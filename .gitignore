@@ -1,0 +1,11 @@
+# Godot 4+ ignore
+.godot/
+*.translation
+*.tmp
+*.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc

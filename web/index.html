@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>THE OFFICE CELLS — Dunder Mifflin Intern Onboarding (GAME ON)</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --border: #30363d;
+      --accent: #ffd84d;
+      --red: #c8232c;
+      --teal: #55efc4;
+      --text: #e6edf3;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 12px;
+      gap: 10px;
+    }
+    header {
+      width: 1280px;
+      max-width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--red);
+      border-radius: 8px;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    header h1 {
+      font-size: 18px;
+      color: var(--accent);
+      letter-spacing: 0.4px;
+    }
+    header p {
+      font-size: 12px;
+      color: #9da7b3;
+    }
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      background: #21262d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.15s;
+    }
+    .btn:hover {
+      background: #30363d;
+      border-color: var(--accent);
+    }
+    .btn.primary {
+      background: var(--red);
+      border-color: #ff5252;
+      color: #fff;
+    }
+    canvas {
+      width: 1280px;
+      max-width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #1a1f29;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      image-rendering: pixelated;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+    }
+    .editor-drawer {
+      width: 1280px;
+      max-width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      font-size: 13px;
+    }
+    .card {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+    .card h3 {
+      color: var(--teal);
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+    .card label {
+      display: block;
+      font-size: 12px;
+      color: #9da7b3;
+      margin-top: 6px;
+    }
+    .card input[type="file"], .card input[type="color"], .card input[type="text"] {
+      margin-top: 4px;
+      width: 100%;
+      font-size: 12px;
+      color: var(--text);
+      background: #161b22;
+      border: 1px solid var(--border);
+      padding: 4px 6px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>THE OFFICE CELLS: Dunder Mifflin Intern Onboarding (GAME ON — Modo História)</h1>
+      <p>Engine Base: Física & Atlas extraídos de <code>Dead Cells (res.pak / data.cdb)</code> via REA • Cenário Modular: <code>The Office (Scranton)</code></p>
+    </div>
+    <div class="toolbar">
+      <button class="btn primary" id="btnToggleSkin">Trocar Skin [T]: Estagiário The Office</button>
+      <button class="btn" id="btnRoom0">Setor 1: Recepção</button>
+      <button class="btn" id="btnRoom1">Setor 2: Bullpen</button>
+      <button class="btn" id="btnRoom2">Setor 3: Sala do Michael</button>
+    </div>
+  </header>
+
+  <canvas id="gameCanvas" width="1280" height="720"></canvas>
+
+  <section class="editor-drawer">
+    <div class="card">
+      <h3>1. Mudar Personagem Principal (Ao Vivo ou na Pasta)</h3>
+      <p>Substitua em <code>assets/custom_override/player/</code> ou teste um sprite/strip PNG agora mesmo:</p>
+      <label>Testar Sprite / Strip do Personagem (.png):
+        <input type="file" id="uploadPlayerSprite" accept="image/png" />
+      </label>
+      <label>Cor da Gravata Física (Verlet <code>skin.scarfs</code>):
+        <input type="color" id="tieColorPicker" value="#c8232c" />
+      </label>
+    </div>
+    <div class="card">
+      <h3>2. Mudar Cenário de The Office (Ao Vivo ou na Pasta)</h3>
+      <p>Substitua em <code>assets/sprites/office/</code> ou teste uma nova parede ou mesa agora mesmo:</p>
+      <label>Trocar Parede de Fundo (<code>wall_background.png</code>):
+        <input type="file" id="uploadWallTex" accept="image/png" />
+      </label>
+      <label>Trocar Mesa / Plataforma (<code>desk_platform.png</code>):
+        <input type="file" id="uploadDeskTex" accept="image/png" />
+      </label>
+    </div>
+    <div class="card">
+      <h3>3. Controles Dead Cells + Modo História</h3>
+      <p>
+        • <b>[A / D]</b> ou <b>[Setas]</b>: Correr pelo escritório<br/>
+        • <b>[Espaço / W]</b>: Pulo & Pulo Duplo (<i>AirJumpBeheaded</i>)<br/>
+        • <b>[Shift / K]</b>: Esquiva Rápida (<i>DodgeRoll 0.4s</i>)<br/>
+        • <b>[S + Espaço]</b>: Descer da mesa / <b>[C]</b>: Dive Attack<br/>
+        • <b>[E]</b>: Conversar com Pam, Jim, Dwight, Michael / Portas
+      </p>
+    </div>
+  </section>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+
+    const ANIM_META = {
+      idle: { frames: 16, fps: 14 },
+      walk: { frames: 16, fps: 18 },
+      run:  { frames: 16, fps: 22 },
+      jump: { frames: 6,  fps: 15 },
+      fall: { frames: 5,  fps: 14 },
+      land: { frames: 2,  fps: 14 },
+      roll: { frames: 15, fps: 36 }
+    };
+
+    const skins = { office_intern: {}, beheaded_original: {}, custom: {} };
+    const officeTex = {};
+    let config = null;
+
+    function loadImg(src) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    async function loadAllAssets() {
+      const resp = await fetch("../data/onboarding_config.json");
+      config = await resp.json();
+
+      for (const anim of Object.keys(ANIM_META)) {
+        skins.office_intern[anim] = await loadImg(`../assets/sprites/player/${anim}_strip.png`);
+        skins.beheaded_original[anim] = await loadImg(`../assets/sprites/beheaded_original/${anim}_strip.png`);
+      }
+
+      officeTex.parallax = await loadImg("../assets/sprites/office/parallax_back.png");
+      officeTex.wall = await loadImg("../assets/sprites/office/wall_background.png");
+      officeTex.desk = await loadImg("../assets/sprites/office/desk_platform.png");
+      officeTex.cabinet = await loadImg("../assets/sprites/office/filing_cabinet.png");
+      officeTex.watercooler = await loadImg("../assets/sprites/office/watercooler.png");
+      officeTex.sign = await loadImg("../assets/sprites/office/dunder_mifflin_sign.png");
+      officeTex.door = await loadImg("../assets/sprites/office/office_door.png");
+      officeTex.stapler = await loadImg("../assets/sprites/office/jelly_stapler.png");
+      officeTex.mug = await loadImg("../assets/sprites/office/worlds_best_boss_mug.png");
+      officeTex.pamDesk = await loadImg("../assets/sprites/office/pam_reception_desk.png");
+      officeTex.michaelDesk = await loadImg("../assets/sprites/office/michael_desk.png");
+      officeTex.sofa = await loadImg("../assets/sprites/office/reception_sofa.png");
+      officeTex.chalkboard = await loadImg("../assets/sprites/office/chalkboard_tutorial.png");
+      officeTex.vending = await loadImg("../assets/sprites/office/vending_machine.png");
+      officeTex.carpet = await loadImg("../assets/sprites/office/office_carpet.png");
+      officeTex.papers = await loadImg("../assets/sprites/office/research_papers.png");
+      officeTex.chandelier = await loadImg("../assets/sprites/office/chandelier.png");
+      officeTex.godRay = await loadImg("../assets/sprites/office/god_ray.png");
+      officeTex.beamL = await loadImg("../assets/sprites/office/black_beam_left.png");
+      officeTex.beamR = await loadImg("../assets/sprites/office/black_beam_right.png");
+      for (const nid of ["pam", "jim", "dwight", "michael"]) {
+        officeTex[`npc_${nid}`] = await loadImg(`../assets/sprites/npcs/${nid}_idle_strip.png`);
+      }
+
+      loadRoom(0, 140);
+      requestAnimationFrame(loop);
+    }
+
+    const keys = {};
+    const justPressed = {};
+    window.addEventListener("keydown", (e) => {
+      if (!keys[e.code]) justPressed[e.code] = true;
+      keys[e.code] = true;
+      if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) {
+        e.preventDefault();
+      }
+    });
+    window.addEventListener("keyup", (e) => { keys[e.code] = false; });
+
+    const player = {
+      x: 140, y: 510, vx: 0, vy: 0, facing: 1,
+      onGround: true, jumpsLeft: 2, coyote: 0,
+      isRolling: false, rollTimer: 0, rollCd: 0,
+      isDiving: false, dropTimer: 0, speedCombo: 0,
+      skin: "office_intern", anim: "idle", frame: 0,
+      tieColor: "#c8232c",
+      tiePts: Array.from({ length: 7 }, (_, i) => ({ x: 140, y: 475 + i * 4.5, px: 140, py: 475 + i * 4.5 })),
+      ghosts: []
+    };
+
+    let currentRoomIdx = 0;
+    let roomWidth = 1280;
+    const groundY = 510;
+    let platforms = [];
+    let npcs = [];
+    let items = [];
+    let doors = [];
+    const collected = {};
+    const completedMissions = {};
+    let dossiesCount = 0;
+    let dialogueActive = false, dialogueNpc = null, dialogueIdx = 0;
+    let quizActive = false, quizData = null, gameWon = false;
+    let toastMsg = "Bem-vindo ao 1º Dia na Dunder Mifflin! Use [A/D], [Espaço], [Shift] Roll e [E] Interagir.";
+    let toastTimer = 6.0;
+    let camX = 640;
+
+    function showToast(msg, dur = 4.0) {
+      toastMsg = msg;
+      toastTimer = dur;
+    }
+
+    function loadRoom(idx, spawnX) {
+      const salas = config.salas;
+      currentRoomIdx = Math.max(0, Math.min(idx, salas.length - 1));
+      const r = salas[currentRoomIdx];
+      roomWidth = r.largura || 1280;
+      platforms = (r.plataformas || []).map(p => ({
+        tipo: p.tipo,
+        x: p.x,
+        y: p.y,
+        topY: p.y + (p.tipo === "mesa" ? -26 : -52),
+        halfW: p.tipo === "mesa" ? 64 : 34
+      }));
+      npcs = JSON.parse(JSON.stringify(r.npcs || []));
+      items = (r.itens || []).filter(i => !collected[i.id]).map(i => ({ ...i }));
+      doors = JSON.parse(JSON.stringify(r.portas || []));
+      player.x = spawnX;
+      player.y = groundY;
+      player.vx = 0;
+      player.vy = 0;
+    }
+
+    function toggleSkin() {
+      player.skin = player.skin === "office_intern"
+        ? "beheaded_original"
+        : (skins.custom.idle ? (player.skin === "beheaded_original" ? "custom" : "office_intern") : "office_intern");
+      const label = player.skin === "office_intern" ? "Estagiário The Office" : (player.skin === "beheaded_original" ? "Beheaded Original" : "Custom Sprite");
+      document.getElementById("btnToggleSkin").textContent = `Trocar Skin [T]: ${label}`;
+      showToast(`Skin alterada para: ${label}`, 3.0);
+    }
+
+    document.getElementById("btnToggleSkin").onclick = toggleSkin;
+    document.getElementById("btnRoom0").onclick = () => loadRoom(0, 140);
+    document.getElementById("btnRoom1").onclick = () => loadRoom(1, 140);
+    document.getElementById("btnRoom2").onclick = () => loadRoom(2, 140);
+    document.getElementById("tieColorPicker").oninput = (e) => { player.tieColor = e.target.value; };
+
+    document.getElementById("uploadPlayerSprite").onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      loadImg(url).then(img => {
+        if (!img) return;
+        for (const k of Object.keys(ANIM_META)) skins.custom[k] = img;
+        player.skin = "custom";
+        document.getElementById("btnToggleSkin").textContent = "Trocar Skin [T]: Custom Sprite";
+        showToast("Sprite principal atualizado ao vivo!", 4.0);
+      });
+    };
+
+    document.getElementById("uploadWallTex").onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      loadImg(URL.createObjectURL(file)).then(img => { if (img) { officeTex.wall = img; showToast("Parede do cenário atualizada ao vivo!", 3.5); } });
+    };
+
+    document.getElementById("uploadDeskTex").onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      loadImg(URL.createObjectURL(file)).then(img => { if (img) { officeTex.desk = img; showToast("Mesa/plataforma atualizada ao vivo!", 3.5); } });
+    };
+
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.033, (now - lastTime) / 1000);
+      lastTime = now;
+      update(dt, now / 1000);
+      render(now / 1000);
+      for (const k in justPressed) delete justPressed[k];
+      requestAnimationFrame(loop);
+    }
+
+    function update(dt, t) {
+      if (toastTimer > 0) toastTimer = Math.max(0, toastTimer - dt);
+      if (justPressed["KeyT"]) toggleSkin();
+
+      if (quizActive) {
+        if (justPressed["Digit1"] || justPressed["Numpad1"]) answerQuiz(0);
+        if (justPressed["Digit2"] || justPressed["Numpad2"]) answerQuiz(1);
+        if (justPressed["Digit3"] || justPressed["Numpad3"]) answerQuiz(2);
+        return;
+      }
+
+      if (dialogueActive) {
+        if (justPressed["KeyE"] || justPressed["Space"] || justPressed["Enter"]) {
+          dialogueIdx++;
+          if (dialogueIdx >= dialogueNpc.dialogos.length) {
+            dialogueActive = false;
+            if (dialogueNpc.quiz_final) {
+              quizData = dialogueNpc.quiz_final;
+              quizActive = true;
+            }
+          }
+        }
+        return;
+      }
+
+      if (justPressed["KeyE"]) {
+        for (const npc of npcs) {
+          if (Math.abs(player.x - npc.x) < 85) {
+            dialogueNpc = npc;
+            dialogueIdx = 0;
+            dialogueActive = true;
+            if (npc.missao_id === "cracha_recepcao") {
+              completedMissions["cracha_recepcao"] = true;
+              showToast("Missão Concluída: Crachá de Onboarding recebido da Pam!", 4.0);
+            }
+            return;
+          }
+        }
+        for (const door of doors) {
+          if (Math.abs(player.x - door.x) < 75) {
+            loadRoom(door.destino_sala, door.destino_x);
+            showToast(`Entrou em: ${config.salas[currentRoomIdx].nome}`, 3.0);
+            return;
+          }
+        }
+      }
+
+      if (player.rollCd > 0) player.rollCd = Math.max(0, player.rollCd - dt);
+      if (player.dropTimer > 0) player.dropTimer = Math.max(0, player.dropTimer - dt);
+      if (player.speedCombo > 0) player.speedCombo = Math.max(0, player.speedCombo - dt);
+
+      let dir = 0;
+      if (keys["KeyA"] || keys["ArrowLeft"]) dir -= 1;
+      if (keys["KeyD"] || keys["ArrowRight"]) dir += 1;
+      const wantDown = keys["KeyS"] || keys["ArrowDown"];
+      const wantJump = justPressed["Space"] || justPressed["KeyW"] || justPressed["ArrowUp"];
+      const wantRoll = justPressed["ShiftLeft"] || justPressed["ShiftRight"] || justPressed["KeyK"];
+      const wantDive = justPressed["KeyC"];
+
+      if (wantRoll && !player.isRolling && player.rollCd <= 0) {
+        player.isRolling = true;
+        player.rollTimer = 0.40;
+        player.rollCd = 0.77;
+        player.frame = 0;
+        if (dir !== 0) player.facing = dir;
+      }
+
+      if (wantDive && !player.onGround && !player.isDiving) {
+        player.isDiving = true;
+        player.vx = 0;
+        player.vy = 780;
+      }
+
+      if (player.isRolling) {
+        player.rollTimer -= dt;
+        player.vx = player.facing * 490;
+        if (player.rollTimer <= 0) player.isRolling = false;
+      } else if (!player.isDiving) {
+        const mult = player.speedCombo > 0 ? 1.4 : 1.0;
+        player.vx = dir * 290 * mult;
+        if (dir !== 0) player.facing = dir;
+      }
+
+      if (wantJump && !player.isDiving) {
+        if (wantDown && player.onGround && player.y < groundY - 5) {
+          player.dropTimer = 0.22;
+          player.onGround = false;
+        } else if (player.onGround || player.coyote > 0) {
+          player.vy = -470;
+          player.onGround = false;
+          player.coyote = 0;
+          player.jumpsLeft = 1;
+          player.frame = 0;
+        } else if (player.jumpsLeft > 0) {
+          player.vy = -410;
+          player.jumpsLeft--;
+          player.frame = 0;
+        }
+      }
+
+      if (!player.isDiving) player.vy += 1250 * dt;
+      const prevY = player.y;
+      player.x = Math.max(36, Math.min(roomWidth - 36, player.x + player.vx * dt));
+      player.y += player.vy * dt;
+
+      player.onGround = false;
+      if (player.vy >= 0 && player.dropTimer <= 0) {
+        for (const p of platforms) {
+          if (Math.abs(player.x - p.x) <= p.halfW && prevY <= p.topY + 6 && player.y >= p.topY) {
+            player.y = p.topY;
+            player.vy = 0;
+            player.onGround = true;
+            player.isDiving = false;
+            break;
+          }
+        }
+      }
+      if (player.y >= groundY) {
+        player.y = groundY;
+        player.vy = 0;
+        player.onGround = true;
+        player.isDiving = false;
+      }
+
+      if (player.onGround) {
+        player.coyote = 0.12;
+        player.jumpsLeft = 2;
+      } else {
+        player.coyote = Math.max(0, player.coyote - dt);
+      }
+
+      const nextAnim = player.isRolling ? "roll" : (!player.onGround ? (player.vy < 0 ? "jump" : "fall") : (Math.abs(player.vx) > 10 ? "run" : "idle"));
+      if (nextAnim !== player.anim) {
+        player.anim = nextAnim;
+        player.frame = 0;
+      }
+      const meta = ANIM_META[player.anim];
+      player.frame = (player.frame + meta.fps * dt) % meta.frames;
+
+      // Coleta de itens
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i];
+        if (Math.hypot(player.x - it.x, (player.y - 32) - it.y) < 52) {
+          collected[it.id] = true;
+          if (it.tipo === "caneca_cafe") player.speedCombo = 8.0;
+          if (it.tipo === "dossie") {
+            dossiesCount++;
+            if (dossiesCount >= 3) completedMissions["dossies_cultura"] = true;
+          }
+          if (it.tipo === "grampeador_gelatina") completedMissions["grampeador_gelatina"] = true;
+          showToast(`Coletado: ${it.titulo} — ${it.dica}`, 4.5);
+          items.splice(i, 1);
+        }
+      }
+
+      // Fisica Verlet da gravata do estagiario
+      const anchorX = player.x + player.facing * 4;
+      const anchorY = player.y - 36;
+      player.tiePts[0].x = anchorX;
+      player.tiePts[0].y = anchorY;
+      for (let i = 1; i < player.tiePts.length; i++) {
+        const pt = player.tiePts[i];
+        const vx = (pt.x - pt.px) * 0.86;
+        const vy = (pt.y - pt.py) * 0.86;
+        pt.px = pt.x; pt.py = pt.y;
+        pt.x += vx + (-player.vx * 0.15 - player.facing * 15) * dt * dt;
+        pt.y += vy + 260 * dt * dt;
+      }
+      for (let iter = 0; iter < 4; iter++) {
+        for (let i = 1; i < player.tiePts.length; i++) {
+          const a = player.tiePts[i - 1], b = player.tiePts[i];
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const d = Math.hypot(dx, dy) || 0.001;
+          b.x = a.x + (dx / d) * 4.5;
+          b.y = a.y + (dy / d) * 4.5;
+        }
+      }
+
+      const targetCam = Math.max(640, Math.min(roomWidth - 640, player.x));
+      camX += (targetCam - camX) * 0.14;
+    }
+
+    function answerQuiz(idx) {
+      if (idx === quizData.correta) {
+        quizActive = false;
+        completedMissions["aprovacao_michael"] = true;
+        gameWon = true;
+        showToast("PARABÉNS! Onboarding Concluído! Troféu Dundie & Super Final do GAME ON desbloqueados!", 8.0);
+      } else {
+        showToast("Dwight: 'FALSO! Pense como um estagiário integrado e tente novamente ([1], [2] ou [3])!'", 4.0);
+      }
+    }
+
+    function render(t) {
+      if (!config) return;
+      const room = config.salas[currentRoomIdx];
+      ctx.save();
+      ctx.fillStyle = "#121622";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const left = camX - 640;
+      ctx.translate(-left, 0);
+
+      if (officeTex.parallax) {
+        const pw = officeTex.parallax.width * 1.5, ph = officeTex.parallax.height * 1.5;
+        for (let x = -(left * 0.35 % pw); x < roomWidth; x += pw) {
+          ctx.drawImage(officeTex.parallax, x, 40, pw, ph);
+        }
+      }
+
+      if (officeTex.wall) {
+        const tw = officeTex.wall.width * 1.85, th = officeTex.wall.height * 1.85;
+        for (let x = 0; x < roomWidth; x += tw) {
+          ctx.drawImage(officeTex.wall, x, groundY - th + 24, tw, th);
+          if (officeTex.godRay) {
+            ctx.save();
+            ctx.globalAlpha = 0.22;
+            ctx.drawImage(officeTex.godRay, x + 55, groundY - th + 75, officeTex.godRay.width * 1.9, th - 60);
+            ctx.drawImage(officeTex.godRay, x + 410, groundY - th + 75, officeTex.godRay.width * 1.9, th - 60);
+            ctx.restore();
+          }
+        }
+      }
+      ctx.fillStyle = "#181c26";
+      ctx.fillRect(0, groundY, roomWidth, 720 - groundY);
+      ctx.fillStyle = "#3c2b22";
+      ctx.fillRect(0, groundY, roomWidth, 14);
+      ctx.fillStyle = "#7a5943";
+      ctx.fillRect(0, groundY, roomWidth, 3);
+
+      if (officeTex.carpet) {
+        const cw = officeTex.carpet.width * 1.3, ch = officeTex.carpet.height * 0.55;
+        for (let cx = 160; cx < roomWidth - 200; cx += cw + 120) {
+          ctx.drawImage(officeTex.carpet, cx, groundY - 4, cw, ch);
+        }
+      }
+
+      if (officeTex.sign) ctx.drawImage(officeTex.sign, 190, 125, officeTex.sign.width * 1.25, officeTex.sign.height * 1.25);
+      if (officeTex.watercooler) ctx.drawImage(officeTex.watercooler, 120, groundY - officeTex.watercooler.height * 1.2, officeTex.watercooler.width * 1.2, officeTex.watercooler.height * 1.2);
+
+      if (currentRoomIdx === 0) {
+        if (officeTex.sofa) ctx.drawImage(officeTex.sofa, 45, groundY - officeTex.sofa.height * 1.25, officeTex.sofa.width * 1.25, officeTex.sofa.height * 1.25);
+        if (officeTex.chalkboard) ctx.drawImage(officeTex.chalkboard, 465, groundY - officeTex.chalkboard.height * 1.2, officeTex.chalkboard.width * 1.2, officeTex.chalkboard.height * 1.2);
+        if (officeTex.pamDesk) ctx.drawImage(officeTex.pamDesk, 205, groundY - officeTex.pamDesk.height * 1.25, officeTex.pamDesk.width * 1.25, officeTex.pamDesk.height * 1.25);
+      } else if (currentRoomIdx === 1) {
+        if (officeTex.papers) ctx.drawImage(officeTex.papers, 640, 210, officeTex.papers.width * 1.15, officeTex.papers.height * 1.15);
+        if (officeTex.vending) ctx.drawImage(officeTex.vending, 1220, groundY - officeTex.vending.height * 1.35, officeTex.vending.width * 1.35, officeTex.vending.height * 1.35);
+      } else if (currentRoomIdx === 2) {
+        if (officeTex.chandelier) ctx.drawImage(officeTex.chandelier, 560, 78, officeTex.chandelier.width * 1.2, officeTex.chandelier.height * 1.2);
+        if (officeTex.michaelDesk) ctx.drawImage(officeTex.michaelDesk, 760, groundY - officeTex.michaelDesk.height * 1.45 + 4, officeTex.michaelDesk.width * 1.45, officeTex.michaelDesk.height * 1.45);
+      }
+
+      for (const door of doors) {
+        if (officeTex.door) {
+          const dw = officeTex.door.width * 1.45, dh = officeTex.door.height * 1.45;
+          ctx.drawImage(officeTex.door, door.x - dw * 0.5, groundY - dh + 4, dw, dh);
+        }
+        ctx.fillStyle = "#ffd84d";
+        ctx.font = "bold 13px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(door.rotulo, door.x, groundY - 150);
+      }
+
+      for (const p of platforms) {
+        const tex = p.tipo === "mesa" ? officeTex.desk : officeTex.cabinet;
+        if (tex) {
+          const sc = p.tipo === "mesa" ? 1.25 : 1.15;
+          const w = tex.width * sc, h = tex.height * sc;
+          const topOff = p.tipo === "mesa" ? 37.5 : 7.0;
+          ctx.drawImage(tex, p.x - w * 0.5, p.topY - topOff, w, h);
+        }
+      }
+
+      // NPCs animados em 16 frames extraídos de Dead Cells
+      for (const npc of npcs) {
+        const bob = Math.sin(t * 3.2 + npc.x * 0.05) * 2;
+        ctx.fillStyle = "rgba(0,0,0,0.35)";
+        ctx.fillRect(npc.x - 16, groundY - 3, 32, 6);
+        const nstrip = officeTex[`npc_${npc.id}`];
+        if (nstrip) {
+          const fw = nstrip.width / 16, fh = nstrip.height;
+          const fidx = Math.floor(t * 12 + npc.x * 0.1) % 16;
+          const face = player.x < npc.x ? -1 : 1;
+          const sc = 1.35;
+          ctx.save();
+          ctx.translate(npc.x, groundY - fh * sc * 0.33);
+          ctx.scale(face * sc, sc);
+          ctx.drawImage(nstrip, fidx * fw, 0, fw, fh, -fw * 0.5, -fh * 0.5, fw, fh);
+          ctx.restore();
+        }
+        ctx.fillStyle = "rgba(16,20,28,0.90)";
+        ctx.fillRect(npc.x - 78, groundY - 108 + bob, 156, 24);
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 13px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(npc.nome, npc.x, groundY - 91 + bob);
+        if (Math.abs(player.x - npc.x) < 88) {
+          ctx.fillStyle = "#ffd84d";
+          ctx.fillRect(npc.x - 62, groundY - 136 + bob, 124, 22);
+          ctx.fillStyle = "#111";
+          ctx.fillText("[E] Conversar", npc.x, groundY - 120 + bob);
+        }
+      }
+
+      // Itens
+      for (const it of items) {
+        const iy = it.y + Math.sin(t * 4 + it.x * 0.03) * 5;
+        ctx.fillStyle = "rgba(255,220,70,0.25)";
+        ctx.beginPath();
+        ctx.arc(it.x, iy, 22, 0, Math.PI * 2);
+        ctx.fill();
+        if (it.tipo === "grampeador_gelatina" && officeTex.stapler) {
+          ctx.drawImage(officeTex.stapler, it.x - 22, iy - 18, 44, 36);
+        } else if (it.tipo === "caneca_cafe" && officeTex.mug) {
+          ctx.drawImage(officeTex.mug, it.x - 18, iy - 18, 36, 36);
+        } else {
+          ctx.fillStyle = "#f6e7c1";
+          ctx.fillRect(it.x - 14, iy - 18, 28, 36);
+          ctx.fillStyle = "#c8232c";
+          ctx.fillRect(it.x - 14, iy - 18, 28, 6);
+        }
+      }
+
+      // Jogador (Sprite extraido de Dead Cells)
+      const skinMap = skins[player.skin] || skins.office_intern;
+      const strip = skinMap[player.anim] || skins.office_intern[player.anim];
+      if (strip) {
+        const meta = ANIM_META[player.anim];
+        const totalFrames = (player.skin === "custom" && strip.width % strip.height === 0) ? Math.max(1, strip.width / strip.height) : meta.frames;
+        const fw = strip.width / totalFrames;
+        const fh = strip.height;
+        const idx = Math.floor(player.frame) % totalFrames;
+        const scale = 1.35;
+        ctx.save();
+        ctx.translate(player.x, player.y - fh * scale * 0.33);
+        ctx.scale(player.facing * scale, scale);
+        ctx.drawImage(strip, idx * fw, 0, fw, fh, -fw * 0.5, -fh * 0.5, fw, fh);
+        ctx.restore();
+      }
+
+      // Gravata Verlet
+      if (player.skin !== "beheaded_original") {
+        ctx.strokeStyle = player.tieColor;
+        ctx.lineWidth = 4;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(player.tiePts[0].x, player.tiePts[0].y);
+        for (let i = 1; i < player.tiePts.length; i++) ctx.lineTo(player.tiePts[i].x, player.tiePts[i].y);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+
+      // HUD
+      ctx.fillStyle = "rgba(13, 17, 23, 0.9)";
+      ctx.fillRect(16, 14, 480, 74);
+      ctx.fillStyle = "#c8232c";
+      ctx.fillRect(16, 14, 5, 74);
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 15px sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(room.nome, 30, 38);
+      ctx.fillStyle = "#55efc4";
+      ctx.font = "13px sans-serif";
+      ctx.fillText(`Dossiês: ${dossiesCount}/3  |  Speed Combo: ${player.speedCombo > 0 ? "ATIVO (+40%)" : "Pegue Café"}`, 30, 60);
+
+      if (toastTimer > 0) {
+        ctx.fillStyle = "rgba(16, 22, 34, 0.92)";
+        ctx.fillRect(280, 100, 720, 32);
+        ctx.fillStyle = "#ffd84d";
+        ctx.font = "bold 13px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(toastMsg, 640, 121);
+      }
+
+      if (dialogueActive && dialogueNpc) {
+        ctx.fillStyle = "rgba(10, 14, 22, 0.95)";
+        ctx.fillRect(120, 555, 1040, 140);
+        ctx.fillStyle = "#ffd84d";
+        ctx.font = "bold 16px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(`${dialogueNpc.nome} — ${dialogueNpc.cargo}`, 142, 585);
+        ctx.fillStyle = "#fff";
+        ctx.font = "15px sans-serif";
+        ctx.fillText(dialogueNpc.dialogos[dialogueIdx], 142, 620);
+        ctx.fillStyle = "#55efc4";
+        ctx.font = "13px sans-serif";
+        ctx.fillText("Pressione [E] ou [Espaço] para avançar", 142, 675);
+      }
+
+      if (quizActive && quizData) {
+        ctx.fillStyle = "rgba(10, 16, 28, 0.97)";
+        ctx.fillRect(100, 495, 1080, 200);
+        ctx.fillStyle = "#55efc4";
+        ctx.font = "bold 15px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(quizData.pergunta, 122, 528);
+        ctx.fillStyle = "#ffd84d";
+        ctx.font = "14px sans-serif";
+        quizData.opcoes.forEach((opt, i) => ctx.fillText(opt, 132, 565 + i * 30));
+        ctx.fillStyle = "#fff";
+        ctx.fillText("Pressione [1], [2] ou [3] no teclado!", 122, 675);
+      }
+    }
+
+    loadAllAssets();
+  </script>
+</body>
+</html>
