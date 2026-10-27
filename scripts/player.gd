@@ -52,6 +52,7 @@ var anim_frame: float = 0.0
 var sprite_scale: float = 1.45
 
 const SKIN_ORDER: Array[String] = [
+	"estagiario",
 	"beheaded_suit",
 	"office_intern",
 	"banker_suit",
@@ -61,14 +62,30 @@ const SKIN_ORDER: Array[String] = [
 ]
 
 const SKIN_LABELS := {
-	"beheaded_suit": "The Beheaded Executivo (Dead Cells Suit)",
-	"office_intern": "Jim Halpert (Camisa & Gravata)",
-	"banker_suit": "Michael Scott (Terno Executivo)",
-	"alucard_exec": "Dwight Schrute (Camisa Mostarda)",
-	"casual_jacket": "Pam Beesly (Cardigã Rosa)",
-	"beheaded_original": "Beheaded Clássico (Dead Cells)",
+	"estagiario": "Estagiário (camisa social e gravata)",
+	"beheaded_suit": "Prisioneiro de Terno",
+	"office_intern": "Estagiário (versão antiga)",
+	"banker_suit": "Terno Executivo",
+	"alucard_exec": "Camisa Mostarda",
+	"casual_jacket": "Cardigã Rosa",
+	"beheaded_original": "Prisioneiro Clássico (Dead Cells)",
 	"custom": "Skin Customizada (Override)"
 }
+## Animações extras que algumas skins têm (ex.: estagiário); as que não têm caem no básico.
+const EXTRA_ANIMS := ["jump_top", "roll_start", "roll_end", "hey", "think", "knock", "look", "look_back",
+	"what", "no", "yes", "oh_yes", "wow", "me", "show", "look_self", "drink", "sit", "sleep", "wave"]
+## Animações que tocam uma vez e param no último quadro.
+const ONE_SHOT := ["jump", "jump_top", "fall", "land", "roll_start", "roll_end", "hey", "knock", "look", "look_back",
+	"what", "no", "yes", "oh_yes", "wow", "me", "show", "look_self", "drink", "sit", "wave"]
+
+## Gravata do estagiário com física, como o cachecol do Dead Cells: presa ao nó desenhado
+## no sprite (ponto de cada quadro em anim.json) e desenhada em pixels do sprite.
+const TIE_SEGS := [2.4, 2.6, 2.8, 2.8, 2.6]
+const TIE_HALF_W := [0.85, 1.0, 1.2, 1.45, 1.5, 0.55]
+const TIE_GRAVITY := 1100.0
+const TIE_DRAG := 4.0
+const TIE_STIFF := 0.22
+const TIE_COLORS := [Color8(214, 38, 48), Color8(255, 104, 108), Color8(140, 16, 28), Color8(176, 24, 36)]
 
 # Estrutura: skin_name -> { anim_name -> { "tex": Texture2D, "frames": int, "w": int, "h": int, "fps": float } }
 var animations: Dictionary = {}
@@ -81,8 +98,22 @@ var tie_segments: int = 6
 var tie_seg_len: float = 3.6
 var tie_enabled: bool = true
 
+var tie_px: Node2D
+var tie_pts: Array[Vector2] = []
+var tie_old: Array[Vector2] = []
+var tie_show := false
+var tie_anchor_prev := Vector2.ZERO
+## 0..1: quanto a gravata está batendo ao vento (o som de pano usa)
+var tie_flap := 0.0
+## tempo parado sem fazer nada (puxa as animações de espera: olhar, sentar, cochilar)
+var idle_time := 0.0
+
 # Rastro visual (afterimage) do Dodge Roll e Speed Combo igual Dead Cells
 var ghost_trails: Array[Dictionary] = []
+## Animação de contexto (conversa, porta, elevador) tocada com o estagiário parado.
+var context_anim := ""
+var context_next := ""
+var context_hold := false
 
 const ANIM_META := {
 	"idle": {"frames": 16, "fps": 12.0},
@@ -107,11 +138,17 @@ func _init() -> void:
 	sprite_node.position = Vector2(0, -2.0)
 	sprite_node.z_index = 1
 
+	tie_px = Node2D.new()
+	tie_px.z_index = 2
+	tie_px.draw.connect(_draw_pixel_tie)
+
 func _ready() -> void:
 	if tie_line.get_parent() == null:
 		add_child(tie_line)
 	if sprite_node.get_parent() == null:
 		add_child(sprite_node)
+	if tie_px.get_parent() == null:
+		add_child(tie_px)
 	_init_tie()
 
 func setup_from_config(player_cfg: Dictionary) -> void:
@@ -160,6 +197,7 @@ func _load_external_texture(res_path: String) -> Texture2D:
 func reload_all_skins() -> void:
 	animations.clear()
 	var folders := {
+		"estagiario": "res://assets/sprites/skins/estagiario",
 		"beheaded_suit": "res://assets/sprites/skins/beheaded_suit",
 		"office_intern": "res://assets/sprites/skins/office_intern",
 		"banker_suit": "res://assets/sprites/skins/banker_suit",
@@ -171,15 +209,16 @@ func reload_all_skins() -> void:
 	for skin_key in folders.keys():
 		animations[skin_key] = {}
 		var base_dir: String = folders[skin_key]
-		for anim_name in ANIM_META.keys():
+		var skin_meta := _load_anim_meta(base_dir)
+		for anim_name in ANIM_META.keys() + EXTRA_ANIMS:
 			var strip_path := "%s/%s_strip.png" % [base_dir, anim_name]
 			var tex := _load_external_texture(strip_path)
 			if tex != null:
-				var meta: Dictionary = ANIM_META[anim_name]
-				var fcount: int = int(meta["frames"])
+				var meta: Dictionary = skin_meta.get(anim_name, ANIM_META.get(anim_name, {"frames": 1, "fps": 12.0}))
+				var fcount: int = int(meta.get("frames", 1))
 				var tw: int = tex.get_width()
 				var th: int = tex.get_height()
-				if skin_key == "custom" and tw > 0 and th > 0 and tw % th == 0:
+				if tw > 0 and th > 0 and tw % th == 0:
 					fcount = max(1, int(tw / th))
 				var fw: int = max(1, int(tw / fcount))
 				animations[skin_key][anim_name] = {
@@ -187,11 +226,42 @@ func reload_all_skins() -> void:
 					"frames": fcount,
 					"w": fw,
 					"h": th,
-					"fps": float(meta["fps"])
+					"fps": float(meta.get("fps", 12.0)),
+					"tie": meta.get("tie", [])
 				}
 	if animations.has("custom") and animations["custom"].size() > 0:
 		current_skin = "custom"
 	_apply_current_frame()
+
+## fps e quadros por animação de uma skin (anim.json ao lado das tiras), se houver.
+func _load_anim_meta(base_dir: String) -> Dictionary:
+	var path := ProjectSettings.globalize_path(base_dir + "/anim.json")
+	if not FileAccess.file_exists(path):
+		return {}
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return parsed if typeof(parsed) == TYPE_DICTIONARY else {}
+
+
+## Toca uma animação de contexto quando o estagiário está parado; "then" entra depois
+## de uma animação de uma vez só, e hold segura o último quadro.
+func play_context(anim_name: String, then := "", hold := false) -> void:
+	context_anim = anim_name
+	context_next = then
+	context_hold = hold
+	if current_anim != anim_name:
+		current_anim = anim_name
+		anim_frame = 0.0
+
+
+func clear_context() -> void:
+	context_anim = ""
+	context_next = ""
+	context_hold = false
+
+
+func has_anim(anim_name: String) -> bool:
+	return animations.get(current_skin, {}).has(anim_name)
+
 
 func get_skin_display_name() -> String:
 	return String(SKIN_LABELS.get(current_skin, current_skin))
@@ -205,7 +275,11 @@ func cycle_skin() -> String:
 		current_skin = order[0]
 	else:
 		current_skin = order[(idx + 1) % order.size()]
+	tie_pts.clear()
 	_apply_current_frame()
+	# roupa nova: ele se olha de cima a baixo
+	if has_anim("look_self") and on_ground and absf(velocity.x) < 10.0:
+		play_context("look_self")
 	return get_skin_display_name()
 
 func activate_speed_combo(duration: float = 8.0) -> void:
@@ -332,24 +406,52 @@ func update_player(delta: float, room_width: float, platforms: Array, input_lock
 	# Selecao de animacao estilo Dead Cells
 	var next_anim: String = "idle"
 	if is_rolling:
-		next_anim = "roll"
+		next_anim = "roll_start" if roll_timer > roll_duration_max - 0.08 and has_anim("roll_start") else "roll"
 	elif not on_ground:
-		next_anim = "jump" if velocity.y < 0.0 else "fall"
+		if absf(velocity.y) < 130.0 and has_anim("jump_top"):
+			next_anim = "jump_top"
+		else:
+			next_anim = "jump" if velocity.y < 0.0 else "fall"
 	elif land_timer > 0.0 and abs(velocity.x) < 10.0:
 		next_anim = "land"
 	elif abs(velocity.x) > 10.0:
 		next_anim = "run" if speed_combo_timer > 0.0 or abs(velocity.x) > 180.0 else "walk"
 	else:
 		next_anim = "idle"
+	if context_anim != "" and on_ground and not is_rolling and abs(velocity.x) < 10.0 and has_anim(context_anim):
+		next_anim = context_anim
+	elif context_anim != "" and (abs(velocity.x) > 10.0 or not on_ground):
+		clear_context()
 
 	if next_anim != current_anim:
 		current_anim = next_anim
 		anim_frame = 0.0
 
+	_update_idle(delta, input_locked)
 	_advance_animation(delta)
 	_update_tie_verlet(delta)
+	_update_pixel_tie(delta)
 	_update_ghost_trails(delta)
 	queue_redraw()
+
+## Parado por um tempo: olha para trás, se olha ou faz "uau"; mais tempo, senta e cochila.
+func _update_idle(delta: float, input_locked: bool) -> void:
+	if input_locked or not on_ground or is_rolling or absf(velocity.x) > 10.0:
+		idle_time = 0.0
+		return
+	if context_anim != "":
+		if context_anim not in ["sit", "sleep"]:
+			idle_time = minf(idle_time, 12.0)
+		return
+	var before := idle_time
+	idle_time += delta
+	if before < 9.0 and idle_time >= 9.0:
+		var pick: Array = [["look", "look_back"], ["look_self", ""], ["wow", ""]].pick_random()
+		if has_anim(pick[0]):
+			play_context(pick[0], pick[1])
+	elif before < 22.0 and idle_time >= 22.0 and has_anim("sit"):
+		play_context("sit", "sleep")
+
 
 func _advance_animation(delta: float) -> void:
 	var skin_map: Dictionary = animations.get(current_skin, {})
@@ -363,7 +465,13 @@ func _advance_animation(delta: float) -> void:
 		fps *= 1.3
 	anim_frame += fps * delta
 	var total: int = int(data["frames"])
-	if current_anim in ["jump", "fall", "land"]:
+	if current_anim in ONE_SHOT and current_anim != "fall":
+		if anim_frame >= float(total) and current_anim == context_anim and not context_hold:
+			# terminou a animação de contexto: passa para a seguinte (ou volta ao normal)
+			if context_next != "":
+				play_context(context_next, "", false)
+				return
+			clear_context()
 		anim_frame = min(anim_frame, float(total - 1))
 	else:
 		anim_frame = fmod(anim_frame, float(total))
@@ -389,8 +497,118 @@ func _apply_current_frame() -> void:
 	# Portanto, position.y = -1.5 * sprite_scale coloca a sola dos pes 100% encostada no chao!
 	sprite_node.position = Vector2(0, -1.5 * sprite_scale)
 
+func _current_anim_data() -> Dictionary:
+	var skin_map: Dictionary = animations.get(current_skin, {})
+	return skin_map.get(current_anim, {})
+
+
+func _update_pixel_tie(delta: float) -> void:
+	var data := _current_anim_data()
+	var ties: Array = data.get("tie", [])
+	if ties.is_empty():
+		tie_show = false
+		tie_px.visible = false
+		return
+	tie_px.visible = true
+	var t: Array = ties[clampi(int(floor(anim_frame)), 0, ties.size() - 1)]
+	var px := sprite_scale
+	var local := sprite_node.position + Vector2((float(t[0]) - 75.0) * facing * px, (float(t[1]) - 75.0) * px)
+	var anchor := to_global(local)
+	tie_show = int(t[2]) == 1
+	var n := TIE_SEGS.size()
+	var wpx := px * absf(global_scale.y)
+	if tie_pts.size() != n + 1 or anchor.distance_to(tie_pts[0]) > 160.0:
+		tie_pts.clear()
+		tie_old.clear()
+		var p := anchor
+		for i in range(n + 1):
+			tie_pts.append(p)
+			tie_old.append(p)
+			if i < n:
+				p += Vector2(0.0, float(TIE_SEGS[i]) * wpx)
+		tie_anchor_prev = anchor
+	var steps := clampi(int(ceil(delta / 0.0083)), 1, 4)
+	var h := maxf(delta / float(steps), 0.0001)
+	var now := Time.get_ticks_msec() * 0.001
+	var speed := minf(velocity.length(), 700.0)
+	var flap := 0.0
+	for st in range(steps):
+		var a := tie_anchor_prev.lerp(anchor, float(st + 1) / float(steps))
+		tie_pts[0] = a
+		tie_old[0] = a
+		for i in range(1, n + 1):
+			var p: Vector2 = tie_pts[i]
+			var v: Vector2 = (p - tie_old[i]) / h
+			tie_old[i] = p
+			var dir: Vector2 = (p - tie_pts[i - 1]).normalized()
+			# o vento faz a gravata tremular, mais forte na ponta e quanto mais rápido ele vai
+			var flutter := Vector2(-dir.y, dir.x) * sin(now * 23.0 + float(i) * 1.7) * speed * 6.0 * float(i) / float(n)
+			var acc := Vector2(0.0, TIE_GRAVITY) - v * TIE_DRAG + flutter
+			tie_pts[i] = p + v * h * 0.995 + acc * h * h
+			flap = maxf(flap, v.length())
+		for _k in range(3):
+			tie_pts[0] = a
+			for i in range(1, n + 1):
+				var d: Vector2 = tie_pts[i] - tie_pts[i - 1]
+				var dl := d.length()
+				if dl > 0.0001:
+					tie_pts[i] = tie_pts[i - 1] + d * (float(TIE_SEGS[i - 1]) * wpx / dl)
+			# rigidez: cada ponto tende a seguir a direção do segmento anterior
+			for i in range(2, n + 1):
+				var pd: Vector2 = (tie_pts[i - 1] - tie_pts[i - 2]).normalized()
+				var want: Vector2 = tie_pts[i - 1] + pd * float(TIE_SEGS[i - 1]) * wpx
+				tie_pts[i] = tie_pts[i].lerp(want, TIE_STIFF)
+	tie_anchor_prev = anchor
+	tie_flap = clampf((flap - 120.0) / 500.0, 0.0, 1.0)
+	tie_px.queue_redraw()
+
+
+## Rasteriza a gravata na grade de pixels do sprite: miolo vermelho, borda clara do lado
+## da luz (cima/esquerda, como no sprite), borda escura do outro e uma listra discreta.
+func _draw_pixel_tie() -> void:
+	if not tie_show or tie_pts.size() < 2 or modulate.a <= 0.01:
+		return
+	var px := sprite_scale
+	var uv: Array[Vector2] = []
+	for p in tie_pts:
+		var l: Vector2 = to_local(p) - sprite_node.position
+		uv.append(Vector2(l.x / (float(facing) * px) + 75.0, l.y / px + 75.0))
+	var cells := {}
+	var light := Vector2(-0.7, -0.7)
+	for i in range(uv.size() - 1):
+		var a: Vector2 = uv[i]
+		var seg: Vector2 = uv[i + 1] - a
+		var ln := maxf(seg.length(), 0.001)
+		var nrm := Vector2(-seg.y, seg.x) / ln
+		var steps := maxi(2, int(ceil(ln / 0.35)))
+		for k in range(steps + 1):
+			var f := float(k) / float(steps)
+			var c0: Vector2 = a + seg * f
+			var hw: float = lerpf(float(TIE_HALF_W[i]), float(TIE_HALF_W[i + 1]), f)
+			var w := -hw
+			while w <= hw + 0.001:
+				var q: Vector2 = c0 + nrm * w
+				var cell := Vector2i(int(floor(q.x)), int(floor(q.y)))
+				var edge := absf(w) > hw - 0.55
+				var kind := 0
+				if edge:
+					kind = 1 if (nrm * signf(w)).dot(light) > 0.0 else 2
+				var prev: int = cells.get(cell, -1)
+				if prev == -1 or (prev != 0 and kind == 0):
+					cells[cell] = kind
+				w += 0.5
+	for cell in cells:
+		var kind: int = cells[cell]
+		var col: Color = TIE_COLORS[kind]
+		if kind == 0 and posmod(cell.x + cell.y, 5) == 0:
+			col = TIE_COLORS[3]
+		var x0 := (float(cell.x) - 75.0) if facing > 0 else (75.0 - float(cell.x) - 1.0)
+		tie_px.draw_rect(Rect2(sprite_node.position + Vector2(x0 * px, (float(cell.y) - 75.0) * px), Vector2(px, px)), col)
+
+
 func _update_tie_verlet(delta: float) -> void:
-	if not tie_enabled:
+	# o estagiário usa a gravata em pixels (_update_pixel_tie)
+	if not tie_enabled or current_skin == "estagiario" or not _current_anim_data().get("tie", []).is_empty():
 		tie_line.visible = false
 		return
 

@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://bbiukgf8so6jg"
+path="res://.godot/imported/adys_12.fnt-bb6b3cbefd2ac5fb5a314726feef0608.fontdata"
+
+[deps]
+
+source_file="res://assets/fonts/dc/adys_12.fnt"
+dest_files=["res://.godot/imported/adys_12.fnt-bb6b3cbefd2ac5fb5a314726feef0608.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

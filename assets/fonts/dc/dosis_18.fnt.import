@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://dgb38uq48n328"
+path="res://.godot/imported/dosis_18.fnt-f658f0a69b83a9ee2be8f14dba338d0b.fontdata"
+
+[deps]
+
+source_file="res://assets/fonts/dc/dosis_18.fnt"
+dest_files=["res://.godot/imported/dosis_18.fnt-f658f0a69b83a9ee2be8f14dba338d0b.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

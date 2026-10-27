@@ -1,16 +1,21 @@
 extends Node2D
 class_name ScrantonEndingCutscene
 
-const Scranton3DTakesScript = preload("res://scripts/scranton_3d_takes.gd")
+const Scranton3DTakesScript = preload("res://scripts/efetivado_3d_director.gd")
 
 ## Final desenhado em tempo real. O vídeo enviado serve somente como mapa de
 ## montagem: nenhum frame dele é exibido no jogo.
 
 signal cutscene_finished()
 
-const TOTAL_DURATION := 17.925805
-const EPILOGUE_DURATION := 3.6
-const CUTS := [0.0, 1.04762, 1.61905, 3.23810, 8.52381, 9.52381, 10.19050, 10.71430, 12.76190, 16.04760, TOTAL_DURATION]
+const TOTAL_DURATION := 143.8
+const EPILOGUE_DURATION := 0.0
+const CUTS := [
+	0.0, 3.0, 7.1, 9.3, 12.7, 16.2, 26.1, 28.3,
+	31.7, 34.6, 39.2, 40.3, 40.7, 45.6, 49.3, 51.3,
+	59.3, 66.8, 74.3, 80.3, 83.8, 86.8, 90.3, 93.8,
+	99.5, 109.3, 111.7, 115.7, 119.3, 128.3, 133.8, TOTAL_DURATION
+]
 const EMERALD := Color("#37f2a0")
 const PAPER := Color("#f3edda")
 const PAPER_BLUE := Color("#d6e5e8")
@@ -26,6 +31,7 @@ var three_d_takes: SubViewport
 var hero_strips: Dictionary = {}
 var paper_seeds: Array[Vector4] = []
 var spark_seeds: Array[Vector4] = []
+var paused := false
 
 func _ready() -> void:
 	z_index = 150
@@ -55,7 +61,7 @@ func _make_particle_seeds() -> void:
 
 func _init_audio() -> void:
 	audio_player = AudioStreamPlayer.new()
-	var audio_path := "res://assets/audio/loki_ending_theme.ogg"
+	var audio_path := "res://assets/audio/efetivado_score_original.ogg"
 	if ResourceLoader.exists(audio_path):
 		audio_player.stream = load(audio_path)
 	audio_player.volume_db = -3.0
@@ -65,11 +71,13 @@ func start_cutscene() -> void:
 	is_active = true
 	visible = true
 	elapsed = 0.0
+	paused = false
 	last_take = -1
 	flash_alpha = 0.0
 	shake_strength = 0.0
 	if audio_player != null and audio_player.stream != null:
 		audio_player.stop()
+		audio_player.stream_paused = false
 		audio_player.play()
 	if three_d_takes != null:
 		three_d_takes.set_cutscene_active(true)
@@ -81,6 +89,7 @@ func stop_cutscene() -> void:
 	is_active = false
 	visible = false
 	if audio_player != null:
+		audio_player.stream_paused = false
 		audio_player.stop()
 	if three_d_takes != null:
 		three_d_takes.set_cutscene_active(false)
@@ -88,6 +97,9 @@ func stop_cutscene() -> void:
 
 func _process(delta: float) -> void:
 	if not is_active:
+		return
+	if paused:
+		queue_redraw()
 		return
 	elapsed += delta
 	var take := _take_index()
@@ -112,9 +124,32 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not is_active:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode in [KEY_SPACE, KEY_ENTER, KEY_ESCAPE]:
+		if event.keycode == KEY_SPACE:
+			paused = not paused
+			if audio_player != null:
+				audio_player.stream_paused = paused
+			get_viewport().set_input_as_handled()
+			queue_redraw()
+		elif event.keycode == KEY_LEFT:
+			elapsed = maxf(0.0, elapsed - 5.0)
+			last_take = -1
+			_seek_audio_to_timeline()
+			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_RIGHT:
+			elapsed = minf(TOTAL_DURATION - 0.01, elapsed + 5.0)
+			last_take = -1
+			_seek_audio_to_timeline()
+			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_R:
+			start_cutscene()
+			get_viewport().set_input_as_handled()
+		elif event.keycode in [KEY_ENTER, KEY_ESCAPE]:
 			get_viewport().set_input_as_handled()
 			stop_cutscene()
+
+func _seek_audio_to_timeline() -> void:
+	if audio_player != null and audio_player.stream != null and audio_player.playing:
+		audio_player.seek(elapsed)
 
 func _take_index() -> int:
 	if elapsed >= TOTAL_DURATION:
@@ -436,20 +471,12 @@ func _draw_film_finish(take: int, progress: float) -> void:
 		var fade := minf(clampf(progress / 0.16, 0.0, 1.0), clampf((1.0 - progress) / 0.12, 0.0, 1.0))
 		_draw_subtitle(subtitle, fade)
 	draw_rect(Rect2(0, 716, 1280 * clampf(elapsed / TOTAL_DURATION, 0.0, 1.0), 4), EMERALD)
-	_draw_pixel_text("[ESPAÇO] PULAR", Vector2(1172, 699), 12, Color(1, 1, 1, 0.42), true)
+	_draw_pixel_text("[ESPAÇO] PAUSAR  •  [ESC] PULAR", Vector2(1090, 699), 12, Color(1, 1, 1, 0.42), true)
 
 func _subtitle_for_take(take: int) -> String:
 	var lines := [
-		"A porta do Arquivo das Histórias se abriu.",
-		"Ele ainda era só o estagiário.",
-		"Mas alguém precisava atravessar.",
-		"A última folha escolheu seu guardião.",
-		"O tempo de Scranton se partiu.",
-		"Cada história exigia uma mão.",
-		"Ele não soltou nenhuma.",
-		"Cada folha. Cada vida. Cada história.",
-		"Por Scranton. Por todos eles.",
-		"O estagiário tornou-se o guardião da última página."
+		"Seis meses achando que eu era só mais um estagiário de passagem…",
+		"…mas alguém precisa segurar tudo isso de pé. E agora eu sei quem."
 	]
 	return lines[take] if take >= 0 and take < lines.size() else ""
 

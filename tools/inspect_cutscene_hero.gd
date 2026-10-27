@@ -35,6 +35,10 @@ func _print_tree(node: Node, indent: String) -> void:
 func _collect(node: Node, meshes: Array[String], animations: Array[StringName]) -> void:
 	if node is MeshInstance3D:
 		meshes.append(node.name)
+		var mesh_instance := node as MeshInstance3D
+		for surface in range(mesh_instance.mesh.get_surface_count()):
+			var material := mesh_instance.get_active_material(surface)
+			print("CUTSCENE_HERO_MATERIAL=", node.name, ":", surface, ":", material.get_class() if material != null else "null")
 	elif node is AnimationPlayer:
 		for animation_name in (node as AnimationPlayer).get_animation_list():
 			if animation_name != "RESET" and animation_name not in animations:

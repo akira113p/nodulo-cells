@@ -23,6 +23,7 @@ func _initialize() -> void:
 	var mesh_count := _count_type(instance, "MeshInstance3D")
 	var skeleton_count := _count_type(instance, "Skeleton3D")
 	var animations := _collect_animations(instance)
+	_print_mesh_bounds(instance)
 
 	if mesh_count < 1:
 		failures.append("expected at least one MeshInstance3D")
@@ -63,6 +64,18 @@ func _collect_animations(node: Node) -> PackedStringArray:
 			if animation_name not in names:
 				names.append(animation_name)
 	return names
+
+
+func _print_mesh_bounds(node: Node) -> void:
+	if node is MeshInstance3D:
+		var mesh_instance := node as MeshInstance3D
+		print("GTA_CAMEO_MESH %s transform=%s aabb=%s" % [
+			mesh_instance.name,
+			mesh_instance.transform,
+			mesh_instance.get_aabb(),
+		])
+	for child in node.get_children():
+		_print_mesh_bounds(child)
 
 
 func _finish(failures: Array[String]) -> void:

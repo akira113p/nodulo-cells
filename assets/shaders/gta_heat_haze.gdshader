@@ -15,5 +15,5 @@ void fragment() {
 	vec2 offset = vec2(wave, abs(wave) * 0.45) * strength * edge;
 	vec3 scene_color = textureLod(screen_texture, SCREEN_UV + offset, 0.0).rgb;
 	ALBEDO = mix(scene_color, tint.rgb, 0.035);
-	ALPHA = edge * 0.19;
+	ALPHA = edge * 0.075;
 }

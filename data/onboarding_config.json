@@ -1,364 +1,446 @@
 {
-  "meta": {
-    "titulo_jogo": "THE OFFICE CELLS: Dia 1 em Scranton",
-    "subtitulo": "GAME ON — Modo História: Onboarding de Estagiários na Dunder Mifflin",
-    "engine_base": "Dead Cells (Heaps/HashLink data.cdb + BATL multi-page .atlas + paletas *_s.png extraídos via REA)",
-    "dica_edicao": "Pressione [O] a qualquer momento para rever a Abertura Completa com Música! Pressione [T] para alternar entre as 5 Skins Jogáveis."
+ "meta": {
+  "empresa": "Nódulo",
+  "titulo_jogo": "NÓDULO CELLS: Dia 1 no Andar Dead Cells",
+  "subtitulo": "Onboarding de Estagiários — o escritório onde cada andar é um jogo",
+  "andar_atual": "Prédio da Nódulo",
+  "engine_base": "Assets do Dead Cells (Motion Twin / Evil Empire) extraídos do res.pak com REA + tools/extract_dc_office.py. Uso acadêmico, sem fins lucrativos.",
+  "dica_edicao": "Cada andar é uma fase: termine a fase para o elevador liberar o próximo andar. [F5] recarrega JSON e sprites."
+ },
+ "player": {
+  "nome": "O Estagiário Decapitado",
+  "cargo": "Estagiário — Dia 1 no Andar Dead Cells",
+  "skin_padrao": "estagiario",
+  "pasta_sprites_custom": "res://assets/custom_override/player",
+  "pasta_sprites_office": "res://assets/sprites/skins/beheaded_suit",
+  "pasta_sprites_original": "res://assets/sprites/skins/beheaded_original",
+  "escala_sprite": 2.15,
+  "gravata_fisica": {
+   "ativa": true,
+   "cor_hex": "#c8232c",
+   "segmentos": 7,
+   "comprimento_segmento": 4.2,
+   "gravidade": 280.0
   },
-  "player": {
-    "nome": "The Corporate Beheaded",
-    "cargo": "Prisioneiro Corporativo — Dia 1 (Onboarding)",
-    "skin_padrao": "beheaded_suit",
-    "pasta_sprites_custom": "res://assets/custom_override/player",
-    "pasta_sprites_office": "res://assets/sprites/skins/beheaded_suit",
-    "pasta_sprites_original": "res://assets/sprites/skins/beheaded_original",
-    "escala_sprite": 2.15,
-    "gravata_fisica": {
-      "ativa": true,
-      "cor_hex": "#c8232c",
-      "segmentos": 7,
-      "comprimento_segmento": 4.2,
-      "gravidade": 280.0
-    },
-    "fisica_dead_cells": {
-      "vida_maxima": 100,
-      "velocidade_corrida": 290.0,
-      "bonus_speed_combo": 1.4,
-      "forca_pulo": -480.0,
-      "forca_pulo_duplo": -420.0,
-      "gravidade": 1250.0,
-      "coyote_time": 0.12,
-      "roll_velocidade": 490.0,
-      "roll_duracao": 0.40,
-      "roll_cooldown": 0.37,
-      "dive_attack_velocidade": 780.0
-    }
+  "fisica_dead_cells": {
+   "vida_maxima": 100,
+   "velocidade_corrida": 290.0,
+   "bonus_speed_combo": 1.4,
+   "forca_pulo": -480.0,
+   "forca_pulo_duplo": -420.0,
+   "gravidade": 1250.0,
+   "coyote_time": 0.12,
+   "roll_velocidade": 490.0,
+   "roll_duracao": 0.4,
+   "roll_cooldown": 0.37,
+   "dive_attack_velocidade": 780.0
+  }
+ },
+ "cenario": {
+  "manifesto_assets": "res://assets/sprites/dc_office/manifest.json",
+  "bioma": "Escritório da Nódulo (andar temático do Dead Cells)",
+  "escala_mundo": 2.0
+ },
+ "missoes_onboarding": [
+  {
+   "id": "cracha_recepcao",
+   "titulo": "1. Check-in na Recepção",
+   "descricao": "Fale com a Guilhermina na Recepção (térreo) para receber o crachá e liberar o elevador."
   },
-  "cenario": {
-    "pasta_custom": "res://assets/custom_override/cenario",
-    "parede_fundo": "res://assets/sprites/office/wall_background.png",
-    "piso_3d": "res://assets/sprites/office/floor_tile.png",
-    "viga_plataforma": "res://assets/sprites/office/platform_beam.png",
-    "corrente_plataforma": "res://assets/sprites/office/chain_tile.png",
-    "mesa_plataforma": "res://assets/sprites/office/desk_platform.png",
-    "arquivo_plataforma": "res://assets/sprites/office/filing_cabinet.png",
-    "bebedouro_checkpoint": "res://assets/sprites/office/watercooler.png",
-    "placa_dunder_mifflin": "res://assets/sprites/office/dunder_mifflin_sign.png",
-    "porta_sala": "res://assets/sprites/office/office_door.png",
-    "item_grampeador_gelatina": "res://assets/sprites/office/jelly_stapler.png",
-    "item_caneca_cafe": "res://assets/sprites/office/worlds_best_boss_mug.png"
+  {
+   "id": "dossies_cultura",
+   "titulo": "2. Coletar os 3 Pergaminhos do Onboarding",
+   "descricao": "Um pergaminho está na Recepção e dois no Open Space (1º andar). Os três liberam o 2º andar."
   },
-  "missoes_onboarding": [
+  {
+   "id": "celula_dourada",
+   "titulo": "3. Recuperar a Célula Dourada",
+   "descricao": "A Lia escondeu uma célula de teste no topo das passarelas do Laboratório de Jogos (2º andar)."
+  },
+  {
+   "id": "aprovacao_diretor",
+   "titulo": "4. Desafio do Colecionador",
+   "descricao": "Suba até a Diretoria (3º andar) e responda ao desafio do Colecionador."
+  }
+ ],
+ "salas": [
+  {
+   "id": "saguao",
+   "nome": "Recepção",
+   "subtitulo": "Crachá • Acessos • Primeiros Passos",
+   "largura": 1280,
+   "cor_ambiente": "#1c2a24",
+   "plataformas": [
     {
-      "id": "cracha_recepcao",
-      "titulo": "1. Check-in na Recepção com a Pam",
-      "descricao": "Fale com a Pam Beesly na Recepção para receber seu Crachá e o Guia do Primeiro Dia."
+     "tipo": "viga_mesa",
+     "x": 540,
+     "top_y": 420
     },
     {
-      "id": "dossies_cultura",
-      "titulo": "2. Coletar os 3 Dossiês do Onboarding",
-      "descricao": "Suba nas plataformas do Salão Principal para coletar: (1) Cultura, (2) Acessos & Git, (3) Mentoria."
-    },
-    {
-      "id": "grampeador_gelatina",
-      "titulo": "3. Recuperar o Grampeador na Gelatina",
-      "descricao": "Jim colocou o grampeador do Dwight na gelatina! Recupere o item na plataforma alta do salão."
-    },
-    {
-      "id": "aprovacao_michael",
-      "titulo": "4. Desafio Final do Michael Scott",
-      "descricao": "Entre na sala do Michael Scott e responda ao desafio prático de integração de estagiários."
+     "tipo": "viga_arquivo",
+     "x": 850,
+     "top_y": 395
     }
-  ],
-  "salas": [
+   ],
+   "npcs": [
     {
-      "id": "recepcao",
-      "nome": "Setor 1: Recepção da Dunder Mifflin (Scranton)",
-      "subtitulo": "Boas-vindas, Crachá e Primeiros Passos do Estagiário",
-      "largura": 1280,
-      "cor_ambiente": "#f3efe6",
-      "plataformas": [
-        { "tipo": "viga_mesa", "x": 540, "top_y": 420 },
-        { "tipo": "viga_arquivo", "x": 850, "top_y": 395 }
-      ],
-      "npcs": [
-        {
-          "id": "pam",
-          "nome": "Pam Beesly",
-          "cargo": "Recepcionista & Madrinha de Onboarding",
-          "x": 285,
-          "y": 520,
-          "missao_id": "cracha_recepcao",
-          "dialogos": [
-            "Pam: Olá! Bem-vindo(a) à Dunder Mifflin Scranton! Eu sou a Pam, a recepcionista.",
-            "Pam: Muita gente acha que o onboarding é só assinar papéis chatos, mas aqui nós cuidamos de verdade da sua integração.",
-            "Pam: Aqui está o seu CRACHÁ DE ACESSO! Use [A/D] para correr, [Espaço] para Pulo Duplo, [Shift] para Roll e [T] para alternar entre as 5 Skins!",
-            "Pam: Dica secreta: se quiser rever nossa abertura clássica com a música tema, basta apertar a tecla [O] a qualquer momento!",
-            "Pam: Siga pela porta à direita até o Salão Principal (Bullpen) para conhecer o resto da equipe!"
-          ]
-        },
-        {
-          "id": "erin",
-          "nome": "Erin Hannon",
-          "cargo": "Suporte de Recepção & Acessos do 1º Dia",
-          "x": 700,
-          "y": 520,
-          "dialogos": [
-            "Erin: Oi!! Já liberei seu e-mail corporativo, seu Slack e seu acesso ao repositório da Dunder Mifflin!",
-            "Erin: Se o telefone tocar, não se assuste! É quase sempre alguém querendo falar com o Michael sobre vendas de papel.",
-            "Erin: Boa sorte no seu primeiro dia! Você vai amar trabalhar aqui!"
-          ]
-        }
-      ],
-      "itens": [
-        {
-          "id": "dossie_cultura",
-          "tipo": "dossie",
-          "missao_id": "dossies_cultura",
-          "titulo": "Guia de Boas-Vindas",
-          "x": 540,
-          "y": 376,
-          "dica": "Cultura Scranton: fazer perguntas cedo evita retrabalho!"
-        }
-      ],
-      "portas": [
-        {
-          "x": 80,
-          "y": 520,
-          "destino_sala": 0,
-          "destino_x": 160,
-          "rotulo": "<- Entrada Dunder Mifflin / Rua"
-        },
-        {
-          "x": 1210,
-          "y": 520,
-          "destino_sala": 1,
-          "destino_x": 140,
-          "rotulo": "Salão Principal ->"
-        }
-      ]
+     "id": "recepcionista",
+     "sprite": "npc_librarian",
+     "nome": "Guilhermina",
+     "cargo": "Recepção & Madrinha do Onboarding",
+     "x": 285,
+     "y": 520,
+     "missao_id": "cracha_recepcao",
+     "dialogos": [
+      "Guilhermina: Bem-vindo(a) à Nódulo! Neste prédio cada andar é uma fase — e cada fase ensina uma parte do seu onboarding.",
+      "Guilhermina: Tome seu CRACHÁ! [A/D] corre, [Espaço] pula duas vezes, [Shift] rola e [E] conversa, abre portas e chama o elevador.",
+      "Guilhermina: O elevador só libera o próximo andar quando você conclui a fase atual. Seu crachá já libera o 1º andar.",
+      "Guilhermina: Ah, e o primeiro pergaminho do onboarding está logo ali, em cima da passarela. Boa sorte!"
+     ]
     },
     {
-      "id": "salao",
-      "nome": "Setor 2: Salão Principal (Bullpen dos Vendedores & Contabilidade)",
-      "subtitulo": "Vendas, Contabilidade, Pegadinhas e Café de Scranton",
-      "largura": 2800,
-      "cor_ambiente": "#eae5d8",
-      "plataformas": [
-        { "tipo": "viga_mesa", "x": 350, "top_y": 420 },
-        { "tipo": "viga_arquivo", "x": 650, "top_y": 340 },
-        { "tipo": "viga_mesa", "x": 970, "top_y": 420 },
-        { "tipo": "viga_arquivo", "x": 1270, "top_y": 340 },
-        { "tipo": "viga_mesa", "x": 1580, "top_y": 420 },
-        { "tipo": "viga_arquivo", "x": 1900, "top_y": 340 },
-        { "tipo": "viga_mesa", "x": 2220, "top_y": 420 }
-      ],
-      "npcs": [
-        {
-          "id": "jim",
-          "nome": "Jim Halpert",
-          "cargo": "Vendedor & Especialista em Pegadinhas",
-          "x": 280,
-          "y": 520,
-          "dialogos": [
-            "Jim: E aí? Bem-vindo ao escritório. (olha diretamente para a câmera e sorri).",
-            "Jim: Se você vir uma gelatina amarela em cima das plataformas altas... pode ser que o grampeador do Dwight esteja dentro dela.",
-            "Jim: Minha dica pro 1º dia: aprenda com quem já está aqui, mantenha o bom humor e tente não irritar muito o Dwight!"
-          ]
-        },
-        {
-          "id": "dwight",
-          "nome": "Dwight Schrute",
-          "cargo": "Assistente PARA O Gerente Regional (Segurança & Processos)",
-          "x": 580,
-          "y": 520,
-          "dialogos": [
-            "Dwight: FALSO! O primeiro dia de um estagiário não é para brincadeiras — é para dominar a disciplina corporativa!",
-            "Dwight: Regra nº 1: Nunca compartilhe sua senha. Regra nº 2: Faça perguntas cedo antes de corromper a base de dados de clientes!",
-            "Dwight: JIM! Onde está meu grampeador?! Estagiário, se você encontrar meu grampeador na gelatina, me devolva imediatamente!",
-            "Dwight: Colete todos os Dossiês de Onboarding se quiser ter permissão para entrar na sala do Michael Scott!"
-          ]
-        },
-        {
-          "id": "kevin",
-          "nome": "Kevin Malone",
-          "cargo": "Contador & Mestre Culinário",
-          "x": 920,
-          "y": 520,
-          "dialogos": [
-            "Kevin: É... oi! Você é o novo estagiário? Você gosta de chili?",
-            "Kevin: O segredo é tostar as cebolas antes. Todo mundo vai se conhecer na panela. Eu fico acordado a noite toda preparando!",
-            "Kevin: Na contabilidade a gente usa um número mágico chamado 'Keleven'. Ele conserta qualquer erro financeiro até às cinco horas!"
-          ]
-        },
-        {
-          "id": "angela",
-          "nome": "Angela Martin",
-          "cargo": "Chefe da Contabilidade & Comitê de Festas",
-          "x": 1220,
-          "y": 520,
-          "dialogos": [
-            "Angela: (olhar de desaprovação severo, braços cruzados).",
-            "Angela: Eu espero que você não coma biscoitos perto do teclado como o Kevin. E que vista roupas adequadas para o ambiente profissional.",
-            "Angela: O Comitê de Planejamento de Festas é uma instituição sagrada. Nada de serpentinas laranjas!"
-          ]
-        },
-        {
-          "id": "oscar",
-          "nome": "Oscar Martinez",
-          "cargo": "Contador Sênior (Análise & Lógica)",
-          "x": 1500,
-          "y": 520,
-          "dialogos": [
-            "Oscar: Na verdade, o onboarding é o processo mais crítico para retenção de talentos segundo os dados estatísticos.",
-            "Oscar: Nos primeiros 30 dias, foque em entender o fluxo de trabalho do time e anote tudo nos dossiês de documentação!"
-          ]
-        },
-        {
-          "id": "stanley",
-          "nome": "Stanley Hudson",
-          "cargo": "Vendedor Sênior",
-          "x": 1820,
-          "y": 520,
-          "dialogos": [
-            "Stanley: (resolvendo palavras cruzadas no jornal, toma um gole de café).",
-            "Stanley: Garoto(a), faltam exatamente 4 horas e 22 minutos para as cinco da tarde. Não me faça perder meu tempo com reuniões inúteis.",
-            "Stanley: Faça seu trabalho direito, vá para casa no horário e aproveite o Dia do Pretzel quando ele chegar."
-          ]
-        },
-        {
-          "id": "andy",
-          "nome": "Andy Bernard",
-          "cargo": "Vendedor (O Nard Dog • Cornell '95)",
-          "x": 2100,
-          "y": 520,
-          "dialogos": [
-            "Andy: Roo-doo-doot-da-doo! Olá, novo colega! Andy Bernard aqui, formado na prestigiada Universidade Cornell! Você conhece?",
-            "Andy: Se precisar de aulas de a cappella, dicas de vendas teatrais ou histórias sobre os Here Comes Treble, venha até a minha mesa!"
-          ]
-        },
-        {
-          "id": "ryan",
-          "nome": "Ryan Howard",
-          "cargo": "Ex-Temporário & Consultor de Inovação",
-          "x": 2360,
-          "y": 520,
-          "dialogos": [
-            "Ryan: (digitando freneticamente no smartphone sem olhar pra você).",
-            "Ryan: O futuro do papel é digital. Eu estou trabalhando numa startup de algoritmos corporativos. O Michael não entende nada de venture capital."
-          ]
-        },
-        {
-          "id": "creed",
-          "nome": "Creed Bratton",
-          "cargo": "Garantia de Qualidade (Supostamente)",
-          "x": 2600,
-          "y": 520,
-          "dialogos": [
-            "Creed: Ninguém me disse que tínhamos estagiários novos hoje. Se alguém perguntar, meu nome não é Creed e eu estive no Canadá o dia todo.",
-            "Creed: Você quer comprar um pote de brotos de feijão mungo? É muito nutritivo, mas cheira como a morte."
-          ]
-        }
-      ],
-      "itens": [
-        {
-          "id": "dossie_2",
-          "tipo": "dossie_raro",
-          "missao_id": "dossies_cultura",
-          "titulo": "Pilar 2: Acessos & Ambiente Git",
-          "x": 650,
-          "y": 300,
-          "dica": "Checklist técnico do Dia 1 concluído: e-mail, repositório e ambiente prontos!"
-        },
-        {
-          "id": "dossie_3",
-          "tipo": "livro_manual",
-          "missao_id": "dossies_cultura",
-          "titulo": "Pilar 3: Mapa da Equipe & Buddy",
-          "x": 1270,
-          "y": 300,
-          "dica": "Ter um mentor/buddy aumenta em mais de 80% a confiança do estagiário na 1ª semana!"
-        },
-        {
-          "id": "grampeador_1",
-          "tipo": "grampeador_gelatina",
-          "missao_id": "grampeador_gelatina",
-          "titulo": "Grampeador na Gelatina",
-          "x": 1900,
-          "y": 300,
-          "dica": "Clássica pegadinha do Jim! Item lendário de The Office recuperado."
-        }
-      ],
-      "portas": [
-        {
-          "x": 75,
-          "y": 520,
-          "destino_sala": 0,
-          "destino_x": 1150,
-          "rotulo": "<- Recepção"
-        },
-        {
-          "x": 2730,
-          "y": 520,
-          "destino_sala": 2,
-          "destino_x": 140,
-          "rotulo": "Sala do Michael Scott ->"
-        }
-      ]
-    },
-    {
-      "id": "sala_michael",
-      "nome": "Setor 3: Sala do Michael Scott (Gerência Regional)",
-      "subtitulo": "Avaliação Final de Onboarding & Premiação Dundie / GAME ON",
-      "largura": 1280,
-      "cor_ambiente": "#e6e1d6",
-      "plataformas": [
-        { "tipo": "viga_mesa", "x": 450, "top_y": 420 },
-        { "tipo": "viga_arquivo", "x": 730, "top_y": 395 }
-      ],
-      "npcs": [
-        {
-          "id": "michael",
-          "nome": "Michael Scott",
-          "cargo": "Gerente Regional (World's Best Boss)",
-          "x": 980,
-          "y": 520,
-          "missao_id": "aprovacao_michael",
-          "quiz_final": {
-            "pergunta": "Michael Scott: 'Para ganhar o seu Troféu DUNDIE de Onboarding (e o NOTEBOOK da Super Final do GAME ON!), qual é a melhor prática para um estagiário nos primeiros dias na empresa?'",
-            "opcoes": [
-              "1) Ficar calado com dúvida por 2 semanas para não incomodar ninguém.",
-              "2) Seguir o Guia de Onboarding, alinhar expectativas com seu Buddy/Time e fazer perguntas claras desde cedo!",
-              "3) Declarar FALÊNCIA gritando no meio do salão igual ao Michael."
-            ],
-            "correta": 1
-          },
-          "dialogos": [
-            "Michael: Bem-vindo à sala do World's Best Boss! Sabia que os primeiros dias decidem se o estagiário vai se sentir em casa ou perdido?",
-            "Michael: Você já falou com a Pam e a Erin, aprendeu com o Jim, o Dwight, o Kevin e o Oscar, e ainda recuperou o grampeador na gelatina!",
-            "Michael: Agora responda com as teclas [1], [2] ou [3] ao Desafio Final de Onboarding para destravar o seu Dundie!"
-          ]
-        }
-      ],
-      "itens": [
-        {
-          "id": "caneca_michael",
-          "tipo": "caneca_cafe",
-          "titulo": "Caneca 'World's Best Boss'",
-          "x": 450,
-          "y": 376,
-          "dica": "Energia máxima para a apresentação do GAME ON!"
-        }
-      ],
-      "portas": [
-        {
-          "x": 75,
-          "y": 520,
-          "destino_sala": 1,
-          "destino_x": 2620,
-          "rotulo": "<- Salão Principal"
-        }
-      ]
+     "id": "caixa",
+     "sprite": "npc_banker",
+     "nome": "Seu Moeda",
+     "cargo": "Acessos & Ponto Eletrônico",
+     "x": 700,
+     "y": 520,
+     "dialogos": [
+      "Seu Moeda: Seu e-mail, o chat da equipe e o acesso ao repositório já estão liberados. Confere tudo hoje mesmo!",
+      "Seu Moeda: O ponto eletrônico fica do lado do elevador. E o elevador? Cada andar dele é um jogo diferente — por enquanto, só o Dead Cells está aberto.",
+      "Seu Moeda: Se algum acesso falhar, avise cedo. Problema de acesso descoberto na sexta vira dor de cabeça na segunda!"
+     ]
     }
-  ]
+   ],
+   "itens": [
+    {
+     "id": "dossie_cultura",
+     "tipo": "dossie",
+     "missao_id": "dossies_cultura",
+     "titulo": "Pergaminho: Cultura",
+     "x": 540,
+     "y": 376,
+     "dica": "Cultura Nódulo: perguntar cedo evita retrabalho!"
+    }
+   ],
+   "portas": [
+    {
+     "x": 80,
+     "y": 520,
+     "destino_sala": 0,
+     "destino_x": 160,
+     "rotulo": "Saída / Rua",
+     "estilo": "rua"
+    },
+    {
+     "x": 1210,
+     "y": 520,
+     "destino_sala": 0,
+     "destino_x": 1150,
+     "rotulo": "Escada de emergência",
+     "estilo": "andar",
+     "trancada": true
+    }
+   ],
+   "andar": 0,
+   "andar_nome": "Térreo",
+   "fase": 1,
+   "elevador_x": 975,
+   "missoes": [
+    "cracha_recepcao"
+   ],
+   "libera": "cracha_recepcao"
+  },
+  {
+   "id": "salao",
+   "nome": "Open Space",
+   "subtitulo": "Equipes • Ferramentas • Café",
+   "largura": 2800,
+   "cor_ambiente": "#1a2622",
+   "plataformas": [
+    {
+     "tipo": "viga_mesa",
+     "x": 470,
+     "top_y": 420
+    },
+    {
+     "tipo": "viga_arquivo",
+     "x": 650,
+     "top_y": 340
+    },
+    {
+     "tipo": "viga_mesa",
+     "x": 970,
+     "top_y": 420
+    },
+    {
+     "tipo": "viga_arquivo",
+     "x": 1270,
+     "top_y": 340
+    },
+    {
+     "tipo": "viga_mesa",
+     "x": 1580,
+     "top_y": 420
+    },
+    {
+     "tipo": "viga_arquivo",
+     "x": 1900,
+     "top_y": 340
+    },
+    {
+     "tipo": "viga_mesa",
+     "x": 2220,
+     "top_y": 420
+    }
+   ],
+   "npcs": [
+    {
+     "id": "ferreiro",
+     "sprite": "npc_blacksmith",
+     "nome": "Mestre Forja",
+     "cargo": "Infraestrutura & TI",
+     "x": 420,
+     "y": 520,
+     "dialogos": [
+      "Mestre Forja: Notebook novo forjado e configurado! Agora é com você: instale o ambiente seguindo o guia do repositório.",
+      "Mestre Forja: Regra da forja: senha não se compartilha, nem com o colega mais simpático. Use o cofre de senhas da empresa."
+     ]
+    },
+    {
+     "id": "alfaiate",
+     "sprite": "npc_tailor",
+     "nome": "Alfaiate",
+     "cargo": "Pessoas & Cultura (RH)",
+     "x": 700,
+     "y": 520,
+     "dialogos": [
+      "Alfaiate: Aqui o traje é confortável, mas reunião com cliente pede roupa social. Na dúvida, pergunte!",
+      "Alfaiate: Feedback é costura fina: a gente faz ajustes pequenos toda semana em vez de um remendo enorme no fim do ano."
+     ]
+    },
+    {
+     "id": "escriba",
+     "sprite": "npc_scribe",
+     "nome": "Escriba",
+     "cargo": "Documentação & Processos",
+     "x": 1150,
+     "y": 520,
+     "dialogos": [
+      "Escriba: Tudo o que você aprender, registre na wiki. O próximo estagiário vai agradecer.",
+      "Escriba: Nos primeiros 30 dias, anote o fluxo do time: quem decide, quem revisa e onde as tarefas ficam."
+     ]
+    },
+    {
+     "id": "mercador",
+     "sprite": "npc_merchant",
+     "nome": "Mercador",
+     "cargo": "Compras & Suprimentos",
+     "x": 1460,
+     "y": 520,
+     "dialogos": [
+      "Mercador: Precisa de monitor, cadeira ou licença de software? Faça o pedido pelo portal, não pelo corredor.",
+      "Mercador: Pedido bem descrito sai em dois dias. Pedido 'urgente' sem descrição sai... nunca."
+     ]
+    },
+    {
+     "id": "doutora",
+     "sprite": "npc_doctor",
+     "nome": "Doutora Peste",
+     "cargo": "Saúde & Segurança",
+     "x": 1760,
+     "y": 520,
+     "dialogos": [
+      "Doutora Peste: Ajuste a altura da cadeira, pause a cada hora e beba água. Estagiário cansado não aprende.",
+      "Doutora Peste: A escada de emergência fica no térreo, do lado das placas verdes. Use-a só em emergência — no dia a dia, elevador."
+     ]
+    },
+    {
+     "id": "veterano",
+     "sprite": "npc_intern",
+     "nome": "Estagiário Veterano",
+     "cargo": "Buddy — Mentor de Integração",
+     "x": 2080,
+     "y": 520,
+     "dialogos": [
+      "Veterano: Eu sou seu buddy! Já fui estagiário aqui no ano passado e hoje fui efetivado.",
+      "Veterano: Dica de ouro: combine uma conversa rápida comigo todo dia na primeira semana. Pergunta boba não existe.",
+      "Veterano: Junte os três pergaminhos e pegue o elevador. O Laboratório de Jogos fica no 2º andar e o Colecionador, na Diretoria, no 3º."
+     ]
+    }
+   ],
+   "itens": [
+    {
+     "id": "dossie_2",
+     "tipo": "dossie_raro",
+     "missao_id": "dossies_cultura",
+     "titulo": "Pergaminho Raro: Acessos & Git",
+     "x": 650,
+     "y": 300,
+     "dica": "Checklist técnico do Dia 1: e-mail, repositório e ambiente prontos!"
+    },
+    {
+     "id": "dossie_3",
+     "tipo": "livro_manual",
+     "missao_id": "dossies_cultura",
+     "titulo": "Manual: Mapa da Equipe & Buddy",
+     "x": 1270,
+     "y": 300,
+     "dica": "Ter um buddy aumenta muito a confiança do estagiário na 1ª semana!"
+    }
+   ],
+   "portas": [],
+   "andar": 1,
+   "andar_nome": "1º andar",
+   "fase": 2,
+   "elevador_x": 230,
+   "missoes": [
+    "dossies_cultura"
+   ],
+   "libera": "dossies_cultura"
+  },
+  {
+   "id": "laboratorio",
+   "nome": "Laboratório de Jogos",
+   "subtitulo": "QA • Playtest • Fliperamas",
+   "largura": 1800,
+   "cor_ambiente": "#1a1f2e",
+   "andar": 2,
+   "andar_nome": "2º andar",
+   "fase": 3,
+   "elevador_x": 200,
+   "missoes": [
+    "celula_dourada"
+   ],
+   "libera": "celula_dourada",
+   "plataformas": [
+    {
+     "tipo": "viga_mesa",
+     "x": 520,
+     "top_y": 430
+    },
+    {
+     "tipo": "viga_arquivo",
+     "x": 780,
+     "top_y": 350
+    },
+    {
+     "tipo": "viga_mesa",
+     "x": 1040,
+     "top_y": 270
+    },
+    {
+     "tipo": "viga_arquivo",
+     "x": 1300,
+     "top_y": 350
+    },
+    {
+     "tipo": "viga_mesa",
+     "x": 1560,
+     "top_y": 430
+    }
+   ],
+   "npcs": [
+    {
+     "id": "testadora",
+     "sprite": "npc_gamer",
+     "nome": "Lia Headset",
+     "cargo": "QA — Testadora dos Mundos",
+     "x": 700,
+     "y": 520,
+     "dialogos": [
+      "Lia: Bem-vindo(a) ao Laboratório de Jogos! Aqui a gente testa os jogos de cada andar antes de abrir para o público.",
+      "Lia: Achou um bug? Anote os passos para reproduzir, o que esperava e o que aconteceu. Bug sem passos vira lenda urbana.",
+      "Lia: Escondi uma CÉLULA DOURADA no topo das passarelas. Considere seu primeiro teste de exploração!"
+     ]
+    },
+    {
+     "id": "gui_jr",
+     "sprite": "npc_guillain_kid",
+     "nome": "Gui Jr.",
+     "cargo": "Estagiário de QA",
+     "x": 1350,
+     "y": 520,
+     "dialogos": [
+      "Gui Jr.: Eu também comecei semana passada! Meu trabalho é jogar os jogos dos andares até eles quebrarem.",
+      "Gui Jr.: Dica de estagiário para estagiário: pergunte cedo. Eu fiquei dois dias travado numa senha que era só pedir.",
+      "Gui Jr.: Os fliperamas ali no meio estão em teste. Não conta pra Lia que eu bati o recorde no horário de trabalho."
+     ]
+    }
+   ],
+   "itens": [
+    {
+     "id": "celula_1",
+     "tipo": "celula_dourada",
+     "missao_id": "celula_dourada",
+     "titulo": "Célula Dourada",
+     "x": 1040,
+     "y": 228,
+     "dica": "Teste de exploração concluído: a Lia ficou orgulhosa."
+    }
+   ],
+   "portas": []
+  },
+  {
+   "id": "gabinete",
+   "nome": "Diretoria",
+   "subtitulo": "Sala do Diretor • Desafio Final",
+   "largura": 1280,
+   "cor_ambiente": "#221c14",
+   "plataformas": [
+    {
+     "tipo": "viga_mesa",
+     "x": 450,
+     "top_y": 420
+    },
+    {
+     "tipo": "viga_arquivo",
+     "x": 730,
+     "top_y": 395
+    }
+   ],
+   "npcs": [
+    {
+     "id": "diretor",
+     "sprite": "npc_collector",
+     "nome": "O Colecionador",
+     "cargo": "Diretor do Andar Dead Cells",
+     "x": 980,
+     "y": 520,
+     "missao_id": "aprovacao_diretor",
+     "dialogos": [
+      "Colecionador: Ah... carne nova no andar. Eu coleciono células, pergaminhos e... estagiários promissores.",
+      "Colecionador: Antes de assinar sua efetivação, quero ver se você entendeu o que importa nos primeiros dias."
+     ],
+     "quiz_final": {
+      "pergunta": "Colecionador: 'Qual é a melhor atitude de um estagiário nos primeiros dias na empresa?'",
+      "opcoes": [
+       "1) Ficar calado com dúvidas por duas semanas para não incomodar ninguém.",
+       "2) Seguir o guia de onboarding, alinhar expectativas com o buddy e o time e perguntar cedo!",
+       "3) Tentar resolver tudo sozinho de madrugada, sem avisar ninguém."
+      ],
+      "correta": 1
+     }
+    }
+   ],
+   "itens": [
+    {
+     "id": "frasco_cafe",
+     "tipo": "caneca_cafe",
+     "titulo": "Frasco de Café",
+     "x": 450,
+     "y": 376,
+     "dica": "Energia máxima! Corrida acelerada por alguns segundos."
+    }
+   ],
+   "portas": [],
+   "andar": 3,
+   "andar_nome": "3º andar",
+   "fase": 4,
+   "elevador_x": 170,
+   "missoes": [
+    "aprovacao_diretor"
+   ]
+  }
+ ]
 }

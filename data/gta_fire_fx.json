@@ -1,0 +1,9478 @@
+{
+ "source": "GTA San Andreas models/effects.fxp (Rockstar Games)",
+ "textures": {
+  "bullethitsmoke": "effectsPC.txd",
+  "sphere": "effectsPC.txd",
+  "cardebris_01": "effectsPC.txd",
+  "collisionsmoke": "effectsPC.txd",
+  "sphere_CJ": "effectsPC.txd",
+  "wjet6": "effectsPC.txd",
+  "fireball6": "effectsPC.txd"
+ },
+ "systems": {
+  "fire": {
+   "prims": [
+    {
+     "infos": {
+      "emspeed": {
+       "speed": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          1.5
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emrate": {
+       "rate": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          3.0
+         ]
+        ]
+       }
+      },
+      "size": {
+       "timemodeprt": 1.0,
+       "sizex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          2.0
+         ],
+         [
+          1.0,
+          1.0
+         ]
+        ]
+       },
+       "sizey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          1.0
+         ],
+         [
+          1.0,
+          1.0
+         ]
+        ]
+       },
+       "sizexbias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeybias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "heathaze": {
+       "timemodeprt": 1.0
+      }
+     },
+     "name": "heathaze",
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "texture": "sphere_CJ",
+     "texture2": "NULL",
+     "texture3": "NULL",
+     "texture4": "NULL",
+     "alphaon": 1.0,
+     "srcblendid": 4.0,
+     "dstblendid": 1.0,
+     "lodstart": 10.0,
+     "lodend": 10.0
+    },
+    {
+     "infos": {
+      "emrate": {
+       "rate": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          10.0
+         ]
+        ]
+       }
+      },
+      "emspeed": {
+       "speed": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          1.0
+         ],
+         [
+          0.5,
+          1.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.5,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emangle": {
+       "min": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          10.0
+         ]
+        ]
+       },
+       "max": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          10.0
+         ]
+        ]
+       }
+      },
+      "emlife": {
+       "life": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.6
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emrotation": {
+       "anglemin": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "anglemax": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          360.0
+         ]
+        ]
+       }
+      },
+      "emsize": {
+       "radius": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeminx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizemaxx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.25
+         ]
+        ]
+       },
+       "sizeminy": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizemaxy": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.25
+         ]
+        ]
+       },
+       "sizeminz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizemaxz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "force": {
+       "timemodeprt": 1.0,
+       "forcex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "forcey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "forcez": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          3.0
+         ]
+        ]
+       }
+      },
+      "rotspeed": {
+       "timemodeprt": 1.0,
+       "mincw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "maxcw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          360.0
+         ]
+        ]
+       },
+       "minccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "maxccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          360.0
+         ]
+        ]
+       }
+      },
+      "colourbright": {
+       "timemodeprt": 1.0,
+       "red": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.75,
+          255.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "green": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.75,
+          150.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "blue": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.75,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "alpha": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.75,
+          255.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.75,
+          32.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "size": {
+       "timemodeprt": 1.0,
+       "sizex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.7
+         ],
+         [
+          0.5,
+          0.6
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.6
+         ],
+         [
+          0.5,
+          0.7
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizexbias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.5,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeybias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.5,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "selflit": {
+       "timemodeprt": 1.0
+      }
+     },
+     "name": "newfirecarbig",
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "texture": "wjet6",
+     "texture2": "NULL",
+     "texture3": "NULL",
+     "texture4": "NULL",
+     "alphaon": 1.0,
+     "srcblendid": 4.0,
+     "dstblendid": 1.0,
+     "lodstart": 10.0,
+     "lodend": 35.0
+    },
+    {
+     "infos": {
+      "emrate": {
+       "rate": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          8.0
+         ]
+        ]
+       }
+      },
+      "emspeed": {
+       "speed": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emangle": {
+       "min": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          10.0
+         ]
+        ]
+       },
+       "max": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          10.0
+         ]
+        ]
+       }
+      },
+      "emlife": {
+       "life": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.6
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emrotation": {
+       "anglemin": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "anglemax": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          360.0
+         ]
+        ]
+       }
+      },
+      "emsize": {
+       "radius": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeminx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizemaxx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.25
+         ]
+        ]
+       },
+       "sizeminy": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizemaxy": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.25
+         ]
+        ]
+       },
+       "sizeminz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizemaxz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "force": {
+       "timemodeprt": 0.0,
+       "forcex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "forcey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "forcez": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          9.0
+         ]
+        ]
+       }
+      },
+      "rotspeed": {
+       "timemodeprt": 1.0,
+       "mincw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          50.0
+         ]
+        ]
+       },
+       "maxcw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          360.0
+         ]
+        ]
+       },
+       "minccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          50.0
+         ]
+        ]
+       },
+       "maxccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          360.0
+         ]
+        ]
+       }
+      },
+      "colourbright": {
+       "timemodeprt": 1.0,
+       "red": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          255.0
+         ],
+         [
+          0.75,
+          255.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "green": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          128.0
+         ],
+         [
+          0.75,
+          128.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "blue": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          0.0
+         ],
+         [
+          0.75,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "alpha": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          255.0
+         ],
+         [
+          0.75,
+          255.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          32.0
+         ],
+         [
+          0.75,
+          32.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "size": {
+       "timemodeprt": 1.0,
+       "sizex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          1.2
+         ],
+         [
+          0.5,
+          1.1
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          1.1
+         ],
+         [
+          0.5,
+          1.2
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizexbias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.5,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeybias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.5,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "selflit": {
+       "timemodeprt": 1.0
+      }
+     },
+     "name": "newfirecar",
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "texture": "bullethitsmoke",
+     "texture2": "NULL",
+     "texture3": "NULL",
+     "texture4": "NULL",
+     "alphaon": 1.0,
+     "srcblendid": 4.0,
+     "dstblendid": 5.0,
+     "lodstart": 10.0,
+     "lodend": 35.0
+    }
+   ],
+   "name": "fire",
+   "length": 1.0,
+   "playmode": 2.0,
+   "culldist": 35.0,
+   "boundingsphere": [
+    0.0,
+    0.0,
+    1.8,
+    2.5
+   ],
+   "num_prims": 3.0
+  },
+  "fire_med": {
+   "prims": [
+    {
+     "infos": {
+      "emspeed": {
+       "speed": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          3.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emrate": {
+       "rate": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          3.0
+         ]
+        ]
+       }
+      },
+      "size": {
+       "timemodeprt": 1.0,
+       "sizex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          3.5
+         ],
+         [
+          1.0,
+          2.0
+         ]
+        ]
+       },
+       "sizey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          1.5
+         ],
+         [
+          1.0,
+          2.0
+         ]
+        ]
+       },
+       "sizexbias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeybias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "heathaze": {
+       "timemodeprt": 1.0
+      }
+     },
+     "name": "heathaze",
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "texture": "sphere_CJ",
+     "texture2": "NULL",
+     "texture3": "NULL",
+     "texture4": "NULL",
+     "alphaon": 1.0,
+     "srcblendid": 4.0,
+     "dstblendid": 1.0,
+     "lodstart": 10.0,
+     "lodend": 10.0
+    },
+    {
+     "infos": {
+      "emrate": {
+       "rate": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          12.0
+         ]
+        ]
+       }
+      },
+      "emspeed": {
+       "speed": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          1.0
+         ],
+         [
+          0.5,
+          1.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.5,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emangle": {
+       "min": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          10.0
+         ]
+        ]
+       },
+       "max": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          10.0
+         ]
+        ]
+       }
+      },
+      "emlife": {
+       "life": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.6
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emrotation": {
+       "anglemin": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "anglemax": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          360.0
+         ]
+        ]
+       }
+      },
+      "emsize": {
+       "radius": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeminx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizemaxx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.25
+         ]
+        ]
+       },
+       "sizeminy": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizemaxy": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.25
+         ]
+        ]
+       },
+       "sizeminz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizemaxz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "force": {
+       "timemodeprt": 1.0,
+       "forcex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "forcey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "forcez": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          15.0
+         ]
+        ]
+       }
+      },
+      "rotspeed": {
+       "timemodeprt": 1.0,
+       "mincw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "maxcw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          360.0
+         ]
+        ]
+       },
+       "minccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "maxccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          360.0
+         ]
+        ]
+       }
+      },
+      "colourbright": {
+       "timemodeprt": 1.0,
+       "red": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.75,
+          255.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "green": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.75,
+          150.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "blue": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.75,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "alpha": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.75,
+          255.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.75,
+          32.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "size": {
+       "timemodeprt": 1.0,
+       "sizex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          1.0
+         ],
+         [
+          0.5,
+          0.9
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.9
+         ],
+         [
+          0.5,
+          1.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizexbias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.5,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeybias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.5,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "selflit": {
+       "timemodeprt": 1.0
+      }
+     },
+     "name": "newfirecarbig",
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "texture": "wjet6",
+     "texture2": "NULL",
+     "texture3": "NULL",
+     "texture4": "NULL",
+     "alphaon": 1.0,
+     "srcblendid": 4.0,
+     "dstblendid": 1.0,
+     "lodstart": 10.0,
+     "lodend": 40.0
+    },
+    {
+     "infos": {
+      "emrate": {
+       "rate": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          8.0
+         ]
+        ]
+       }
+      },
+      "emspeed": {
+       "speed": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emangle": {
+       "min": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          10.0
+         ]
+        ]
+       },
+       "max": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          10.0
+         ]
+        ]
+       }
+      },
+      "emlife": {
+       "life": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.6
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emrotation": {
+       "anglemin": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "anglemax": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          360.0
+         ]
+        ]
+       }
+      },
+      "emsize": {
+       "radius": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeminx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          -0.3
+         ]
+        ]
+       },
+       "sizemaxx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.3
+         ]
+        ]
+       },
+       "sizeminy": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.3
+         ]
+        ]
+       },
+       "sizemaxy": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.3
+         ]
+        ]
+       },
+       "sizeminz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizemaxz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "empos": {
+       "x": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "y": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "z": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.4
+         ]
+        ]
+       }
+      },
+      "force": {
+       "timemodeprt": 0.0,
+       "forcex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "forcey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "forcez": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          25.0
+         ]
+        ]
+       }
+      },
+      "rotspeed": {
+       "timemodeprt": 1.0,
+       "mincw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          50.0
+         ]
+        ]
+       },
+       "maxcw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          360.0
+         ]
+        ]
+       },
+       "minccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          50.0
+         ]
+        ]
+       },
+       "maxccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          360.0
+         ]
+        ]
+       }
+      },
+      "colourbright": {
+       "timemodeprt": 1.0,
+       "red": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          255.0
+         ],
+         [
+          0.75,
+          255.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "green": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          128.0
+         ],
+         [
+          0.75,
+          128.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "blue": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          0.0
+         ],
+         [
+          0.75,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "alpha": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          255.0
+         ],
+         [
+          0.75,
+          255.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          32.0
+         ],
+         [
+          0.75,
+          32.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "size": {
+       "timemodeprt": 1.0,
+       "sizex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          2.25
+         ],
+         [
+          0.5,
+          2.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          2.4
+         ],
+         [
+          0.5,
+          1.6
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizexbias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.5,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeybias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.5,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "selflit": {
+       "timemodeprt": 1.0
+      }
+     },
+     "name": "newfirecar",
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "texture": "bullethitsmoke",
+     "texture2": "NULL",
+     "texture3": "NULL",
+     "texture4": "NULL",
+     "alphaon": 1.0,
+     "srcblendid": 4.0,
+     "dstblendid": 5.0,
+     "lodstart": 10.0,
+     "lodend": 40.0
+    }
+   ],
+   "name": "fire_med",
+   "length": 1.0,
+   "playmode": 2.0,
+   "culldist": 40.0,
+   "boundingsphere": [
+    0.0,
+    0.0,
+    2.0,
+    3.0
+   ],
+   "num_prims": 3.0
+  },
+  "fire_large": {
+   "prims": [
+    {
+     "infos": {
+      "emspeed": {
+       "speed": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          4.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emrate": {
+       "rate": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          3.0
+         ]
+        ]
+       }
+      },
+      "size": {
+       "timemodeprt": 1.0,
+       "sizex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          5.0
+         ],
+         [
+          1.0,
+          2.0
+         ]
+        ]
+       },
+       "sizey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          1.7
+         ],
+         [
+          1.0,
+          2.0
+         ]
+        ]
+       },
+       "sizexbias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeybias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "heathaze": {
+       "timemodeprt": 1.0
+      }
+     },
+     "name": "heathaze",
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "texture": "sphere_CJ",
+     "texture2": "NULL",
+     "texture3": "NULL",
+     "texture4": "NULL",
+     "alphaon": 1.0,
+     "srcblendid": 4.0,
+     "dstblendid": 1.0,
+     "lodstart": 15.0,
+     "lodend": 15.0
+    },
+    {
+     "infos": {
+      "emrate": {
+       "rate": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          9.0
+         ]
+        ]
+       }
+      },
+      "emspeed": {
+       "speed": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          2.0
+         ],
+         [
+          0.5,
+          2.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.5,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emangle": {
+       "min": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          10.0
+         ]
+        ]
+       },
+       "max": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          10.0
+         ]
+        ]
+       }
+      },
+      "emlife": {
+       "life": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.6
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emrotation": {
+       "anglemin": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "anglemax": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          360.0
+         ]
+        ]
+       }
+      },
+      "emsize": {
+       "radius": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeminx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizemaxx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.25
+         ]
+        ]
+       },
+       "sizeminy": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizemaxy": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.25
+         ]
+        ]
+       },
+       "sizeminz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizemaxz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "force": {
+       "timemodeprt": 1.0,
+       "forcex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "forcey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "forcez": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          8.0
+         ]
+        ]
+       }
+      },
+      "rotspeed": {
+       "timemodeprt": 1.0,
+       "mincw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "maxcw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          360.0
+         ]
+        ]
+       },
+       "minccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "maxccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          360.0
+         ]
+        ]
+       }
+      },
+      "colourbright": {
+       "timemodeprt": 1.0,
+       "red": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          255.0
+         ],
+         [
+          0.75,
+          255.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "green": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.75,
+          150.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "blue": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.75,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "alpha": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.75,
+          200.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.75,
+          32.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "size": {
+       "timemodeprt": 1.0,
+       "sizex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          2.1
+         ],
+         [
+          0.5,
+          1.8
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          1.8
+         ],
+         [
+          0.5,
+          2.1
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizexbias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.5,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeybias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.5,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "selflit": {
+       "timemodeprt": 1.0
+      }
+     },
+     "name": "newfirecarbig",
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "texture": "wjet6",
+     "texture2": "NULL",
+     "texture3": "NULL",
+     "texture4": "NULL",
+     "alphaon": 1.0,
+     "srcblendid": 4.0,
+     "dstblendid": 5.0,
+     "lodstart": 15.0,
+     "lodend": 40.0
+    },
+    {
+     "infos": {
+      "emrate": {
+       "rate": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          2.0
+         ]
+        ]
+       }
+      },
+      "emsize": {
+       "radius": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeminx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizemaxx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeminy": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizemaxy": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeminz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizemaxz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emspeed": {
+       "speed": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emangle": {
+       "min": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "max": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          180.0
+         ]
+        ]
+       }
+      },
+      "emlife": {
+       "life": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          3.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "jitter": {
+       "timemodeprt": 1.0,
+       "jitterfactor": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "friction": {
+       "timemodeprt": 1.0,
+       "friction": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          1.0
+         ]
+        ]
+       }
+      },
+      "wind": {
+       "timemodeprt": 1.0,
+       "windfactor": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          5.0
+         ]
+        ]
+       }
+      },
+      "force": {
+       "timemodeprt": 1.0,
+       "forcex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "forcey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "forcez": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          2.0
+         ]
+        ]
+       }
+      },
+      "rotspeed": {
+       "timemodeprt": 1.0,
+       "mincw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "maxcw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          180.0
+         ]
+        ]
+       },
+       "minccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "maxccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          180.0
+         ]
+        ]
+       }
+      },
+      "size": {
+       "timemodeprt": 1.0,
+       "sizex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.1
+         ],
+         [
+          1.0,
+          7.5
+         ]
+        ]
+       },
+       "sizey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.1
+         ],
+         [
+          1.0,
+          7.5
+         ]
+        ]
+       },
+       "sizexbias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeybias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "colourbright": {
+       "timemodeprt": 1.0,
+       "red": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.6,
+          0.0
+         ],
+         [
+          0.8,
+          0.0
+         ]
+        ]
+       },
+       "green": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.6,
+          0.0
+         ],
+         [
+          0.8,
+          0.0
+         ]
+        ]
+       },
+       "blue": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.6,
+          0.0
+         ],
+         [
+          0.8,
+          0.0
+         ]
+        ]
+       },
+       "alpha": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.6,
+          200.0
+         ],
+         [
+          0.8,
+          0.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.6,
+          32.0
+         ],
+         [
+          0.8,
+          0.0
+         ]
+        ]
+       }
+      }
+     },
+     "name": "smoke",
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "texture": "bullethitsmoke",
+     "texture2": "NULL",
+     "texture3": "NULL",
+     "texture4": "NULL",
+     "alphaon": 1.0,
+     "srcblendid": 4.0,
+     "dstblendid": 5.0,
+     "lodstart": 15.0,
+     "lodend": 40.0
+    },
+    {
+     "infos": {
+      "emrate": {
+       "rate": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          9.0
+         ]
+        ]
+       }
+      },
+      "emspeed": {
+       "speed": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          3.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emangle": {
+       "min": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          10.0
+         ]
+        ]
+       },
+       "max": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          10.0
+         ]
+        ]
+       }
+      },
+      "emlife": {
+       "life": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.6
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emrotation": {
+       "anglemin": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "anglemax": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          360.0
+         ]
+        ]
+       }
+      },
+      "emsize": {
+       "radius": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeminx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          -0.3
+         ]
+        ]
+       },
+       "sizemaxx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.3
+         ]
+        ]
+       },
+       "sizeminy": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.3
+         ]
+        ]
+       },
+       "sizemaxy": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.3
+         ]
+        ]
+       },
+       "sizeminz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizemaxz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "empos": {
+       "x": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "y": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "z": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.6
+         ]
+        ]
+       }
+      },
+      "force": {
+       "timemodeprt": 0.0,
+       "forcex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "forcey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "forcez": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          10.0
+         ]
+        ]
+       }
+      },
+      "rotspeed": {
+       "timemodeprt": 1.0,
+       "mincw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          50.0
+         ]
+        ]
+       },
+       "maxcw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          360.0
+         ]
+        ]
+       },
+       "minccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          50.0
+         ]
+        ]
+       },
+       "maxccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          360.0
+         ]
+        ]
+       }
+      },
+      "colourbright": {
+       "timemodeprt": 1.0,
+       "red": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          255.0
+         ],
+         [
+          0.2,
+          255.0
+         ],
+         [
+          0.75,
+          255.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "green": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          128.0
+         ],
+         [
+          0.75,
+          200.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "blue": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          0.0
+         ],
+         [
+          0.75,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "alpha": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          255.0
+         ],
+         [
+          0.75,
+          255.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          32.0
+         ],
+         [
+          0.75,
+          32.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "size": {
+       "timemodeprt": 1.0,
+       "sizex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          3.2
+         ],
+         [
+          0.5,
+          2.8
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          2.8
+         ],
+         [
+          0.5,
+          3.2
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizexbias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.5,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeybias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.5,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "selflit": {
+       "timemodeprt": 1.0
+      }
+     },
+     "name": "newfirecar",
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "texture": "bullethitsmoke",
+     "texture2": "NULL",
+     "texture3": "NULL",
+     "texture4": "NULL",
+     "alphaon": 1.0,
+     "srcblendid": 4.0,
+     "dstblendid": 5.0,
+     "lodstart": 15.0,
+     "lodend": 40.0
+    }
+   ],
+   "name": "fire_large",
+   "length": 1.0,
+   "playmode": 2.0,
+   "culldist": 40.0,
+   "boundingsphere": [
+    0.0,
+    0.0,
+    3.0,
+    4.5
+   ],
+   "num_prims": 4.0
+  },
+  "molotov_flame": {
+   "prims": [
+    {
+     "infos": {
+      "emrate": {
+       "rate": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          50.0
+         ]
+        ]
+       }
+      },
+      "emdir": {
+       "dirx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "diry": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "dirz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          1.0
+         ]
+        ]
+       }
+      },
+      "emangle": {
+       "min": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "max": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          20.0
+         ]
+        ]
+       }
+      },
+      "emlife": {
+       "life": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.5
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emspeed": {
+       "speed": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.4
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.1
+         ]
+        ]
+       }
+      },
+      "colour": {
+       "timemodeprt": 1.0,
+       "red": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          255.0
+         ],
+         [
+          1.0,
+          255.0
+         ]
+        ]
+       },
+       "green": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          255.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "blue": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          128.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "alpha": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          64.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "size": {
+       "timemodeprt": 1.0,
+       "sizex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.15
+         ],
+         [
+          1.0,
+          0.1
+         ]
+        ]
+       },
+       "sizey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.15
+         ],
+         [
+          1.0,
+          0.1
+         ]
+        ]
+       },
+       "sizexbias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.07
+         ],
+         [
+          1.0,
+          0.05
+         ]
+        ]
+       },
+       "sizeybias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.07
+         ],
+         [
+          1.0,
+          0.05
+         ]
+        ]
+       }
+      },
+      "selflit": {
+       "timemodeprt": 1.0
+      }
+     },
+     "name": "ParticleEmitter",
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "texture": "sphere",
+     "texture2": "NULL",
+     "texture3": "NULL",
+     "texture4": "NULL",
+     "alphaon": 1.0,
+     "srcblendid": 4.0,
+     "dstblendid": 1.0,
+     "lodstart": 5.0,
+     "lodend": 15.0
+    }
+   ],
+   "name": "molotov_flame",
+   "length": 10.0,
+   "playmode": 2.0,
+   "culldist": 15.0,
+   "boundingsphere": [
+    0.0,
+    0.0,
+    0.1,
+    0.3
+   ],
+   "num_prims": 1.0
+  },
+  "flamethrower": {
+   "prims": [
+    {
+     "infos": {
+      "emspeed": {
+       "speed": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          6.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emrate": {
+       "rate": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          3.0
+         ]
+        ]
+       }
+      },
+      "emdir": {
+       "dirx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "diry": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          1.0
+         ]
+        ]
+       },
+       "dirz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "size": {
+       "timemodeprt": 1.0,
+       "sizex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          2.0
+         ],
+         [
+          1.0,
+          4.0
+         ]
+        ]
+       },
+       "sizey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          1.0
+         ],
+         [
+          1.0,
+          6.0
+         ]
+        ]
+       },
+       "sizexbias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeybias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "heathaze": {
+       "timemodeprt": 1.0
+      },
+      "spriterect": {
+       "timemodeprt": 1.0,
+       "top": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.5
+         ]
+        ]
+       },
+       "bottom": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "left": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.5
+         ]
+        ]
+       },
+       "right": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          -0.5
+         ]
+        ]
+       }
+      }
+     },
+     "name": "heathaze",
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "texture": "sphere_CJ",
+     "texture2": "NULL",
+     "texture3": "NULL",
+     "texture4": "NULL",
+     "alphaon": 1.0,
+     "srcblendid": 4.0,
+     "dstblendid": 1.0,
+     "lodstart": 10.0,
+     "lodend": 10.0
+    },
+    {
+     "infos": {
+      "emrate": {
+       "rate": {
+        "looped": 0,
+        "keys": [
+         [
+          1.0,
+          20.0
+         ]
+        ]
+       }
+      },
+      "emspeed": {
+       "speed": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          1.0
+         ],
+         [
+          0.5,
+          6.0
+         ],
+         [
+          1.0,
+          6.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.5,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emangle": {
+       "min": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "max": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emlife": {
+       "life": {
+        "looped": 0,
+        "keys": [
+         [
+          1.0,
+          1.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emrotation": {
+       "anglemin": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "anglemax": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emdir": {
+       "dirx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "diry": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          1.0
+         ]
+        ]
+       },
+       "dirz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "force": {
+       "timemodeprt": 0.0,
+       "forcex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "forcey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "forcez": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          1.0
+         ],
+         [
+          1.0,
+          2.0
+         ]
+        ]
+       }
+      },
+      "rotspeed": {
+       "timemodeprt": 1.0,
+       "mincw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "maxcw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.0,
+          500.0
+         ]
+        ]
+       },
+       "minccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "maxccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.0,
+          500.0
+         ]
+        ]
+       }
+      },
+      "colourbright": {
+       "timemodeprt": 1.0,
+       "red": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.05,
+          150.0
+         ],
+         [
+          0.9,
+          150.0
+         ],
+         [
+          1.0,
+          255.0
+         ]
+        ]
+       },
+       "green": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.05,
+          75.0
+         ],
+         [
+          0.9,
+          75.0
+         ],
+         [
+          1.0,
+          128.0
+         ]
+        ]
+       },
+       "blue": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          255.0
+         ],
+         [
+          0.05,
+          0.0
+         ],
+         [
+          0.9,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "alpha": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.05,
+          128.0
+         ],
+         [
+          0.9,
+          128.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          32.0
+         ],
+         [
+          0.05,
+          32.0
+         ],
+         [
+          0.9,
+          32.0
+         ],
+         [
+          1.0,
+          32.0
+         ]
+        ]
+       }
+      },
+      "size": {
+       "timemodeprt": 1.0,
+       "sizex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.1
+         ],
+         [
+          0.3,
+          0.65
+         ],
+         [
+          1.0,
+          2.3
+         ]
+        ]
+       },
+       "sizey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.1
+         ],
+         [
+          0.3,
+          0.65
+         ],
+         [
+          1.0,
+          2.3
+         ]
+        ]
+       },
+       "sizexbias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.3,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeybias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.3,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "selflit": {
+       "timemodeprt": 1.0
+      }
+     },
+     "name": "flameyflames",
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "texture": "bullethitsmoke",
+     "texture2": "NULL",
+     "texture3": "NULL",
+     "texture4": "NULL",
+     "alphaon": 1.0,
+     "srcblendid": 4.0,
+     "dstblendid": 1.0,
+     "lodstart": 10.0,
+     "lodend": 25.0
+    },
+    {
+     "infos": {
+      "emrate": {
+       "rate": {
+        "looped": 0,
+        "keys": [
+         [
+          1.0,
+          20.0
+         ]
+        ]
+       }
+      },
+      "emspeed": {
+       "speed": {
+        "looped": 0,
+        "keys": [
+         [
+          0.3,
+          0.5
+         ],
+         [
+          1.0,
+          5.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.3,
+          0.0
+         ],
+         [
+          1.0,
+          1.5
+         ]
+        ]
+       }
+      },
+      "emangle": {
+       "min": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "max": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emlife": {
+       "life": {
+        "looped": 0,
+        "keys": [
+         [
+          1.0,
+          1.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emrotation": {
+       "anglemin": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "anglemax": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emdir": {
+       "dirx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "diry": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          1.0
+         ]
+        ]
+       },
+       "dirz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "force": {
+       "timemodeprt": 0.0,
+       "forcex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "forcey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "forcez": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          2.0
+         ],
+         [
+          1.0,
+          2.0
+         ]
+        ]
+       }
+      },
+      "rotspeed": {
+       "timemodeprt": 1.0,
+       "mincw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "maxcw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.0,
+          500.0
+         ]
+        ]
+       },
+       "minccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "maxccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.0,
+          500.0
+         ]
+        ]
+       }
+      },
+      "colourbright": {
+       "timemodeprt": 1.0,
+       "red": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.05,
+          255.0
+         ],
+         [
+          0.9,
+          255.0
+         ],
+         [
+          1.0,
+          255.0
+         ]
+        ]
+       },
+       "green": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.05,
+          128.0
+         ],
+         [
+          0.9,
+          128.0
+         ],
+         [
+          1.0,
+          128.0
+         ]
+        ]
+       },
+       "blue": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          255.0
+         ],
+         [
+          0.05,
+          0.0
+         ],
+         [
+          0.9,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "alpha": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.05,
+          255.0
+         ],
+         [
+          0.9,
+          255.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          32.0
+         ],
+         [
+          0.05,
+          32.0
+         ],
+         [
+          0.9,
+          32.0
+         ],
+         [
+          1.0,
+          32.0
+         ]
+        ]
+       }
+      },
+      "size": {
+       "timemodeprt": 1.0,
+       "sizex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.1
+         ],
+         [
+          0.3,
+          0.65
+         ],
+         [
+          1.0,
+          2.3
+         ]
+        ]
+       },
+       "sizey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.1
+         ],
+         [
+          0.3,
+          0.65
+         ],
+         [
+          1.0,
+          2.3
+         ]
+        ]
+       },
+       "sizexbias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.3,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeybias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.3,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "selflit": {
+       "timemodeprt": 1.0
+      }
+     },
+     "name": "lickyflames",
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "texture": "bullethitsmoke",
+     "texture2": "NULL",
+     "texture3": "NULL",
+     "texture4": "NULL",
+     "alphaon": 1.0,
+     "srcblendid": 4.0,
+     "dstblendid": 5.0,
+     "lodstart": 10.0,
+     "lodend": 25.0
+    },
+    {
+     "infos": {
+      "emrate": {
+       "rate": {
+        "looped": 0,
+        "keys": [
+         [
+          1.0,
+          20.0
+         ]
+        ]
+       }
+      },
+      "emspeed": {
+       "speed": {
+        "looped": 0,
+        "keys": [
+         [
+          1.0,
+          8.5
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          1.0,
+          1.5
+         ]
+        ]
+       }
+      },
+      "emangle": {
+       "min": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          -7.0
+         ]
+        ]
+       },
+       "max": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          7.0
+         ]
+        ]
+       }
+      },
+      "emlife": {
+       "life": {
+        "looped": 0,
+        "keys": [
+         [
+          1.0,
+          2.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emrotation": {
+       "anglemin": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "anglemax": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emdir": {
+       "dirx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "diry": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          1.0
+         ]
+        ]
+       },
+       "dirz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "force": {
+       "timemodeprt": 0.0,
+       "forcex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "forcey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "forcez": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          4.0
+         ]
+        ]
+       }
+      },
+      "rotspeed": {
+       "timemodeprt": 1.0,
+       "mincw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.4,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "maxcw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.4,
+          500.0
+         ],
+         [
+          1.0,
+          500.0
+         ]
+        ]
+       },
+       "minccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.4,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "maxccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.4,
+          500.0
+         ],
+         [
+          1.0,
+          500.0
+         ]
+        ]
+       }
+      },
+      "friction": {
+       "timemodeprt": 1.0,
+       "friction": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.98
+         ]
+        ]
+       }
+      },
+      "colourbright": {
+       "timemodeprt": 1.0,
+       "red": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          255.0
+         ],
+         [
+          0.4,
+          0.0
+         ],
+         [
+          0.6,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "green": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          128.0
+         ],
+         [
+          0.4,
+          0.0
+         ],
+         [
+          0.6,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "blue": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          0.0
+         ],
+         [
+          0.4,
+          0.0
+         ],
+         [
+          0.6,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "alpha": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          255.0
+         ],
+         [
+          0.4,
+          255.0
+         ],
+         [
+          0.6,
+          255.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          32.0
+         ],
+         [
+          0.2,
+          32.0
+         ],
+         [
+          0.4,
+          32.0
+         ],
+         [
+          0.6,
+          32.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "size": {
+       "timemodeprt": 1.0,
+       "sizex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.07
+         ],
+         [
+          0.3,
+          1.125
+         ],
+         [
+          1.0,
+          3.75
+         ]
+        ]
+       },
+       "sizey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.07
+         ],
+         [
+          0.3,
+          1.125
+         ],
+         [
+          1.0,
+          3.75
+         ]
+        ]
+       },
+       "sizexbias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.3,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeybias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.3,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      }
+     },
+     "name": "smokeydef",
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "texture": "bullethitsmoke",
+     "texture2": "NULL",
+     "texture3": "NULL",
+     "texture4": "NULL",
+     "alphaon": 1.0,
+     "srcblendid": 4.0,
+     "dstblendid": 5.0,
+     "lodstart": 10.0,
+     "lodend": 25.0
+    }
+   ],
+   "name": "flamethrower",
+   "length": 5.0,
+   "playmode": 2.0,
+   "culldist": 25.0,
+   "boundingsphere": [
+    0.0,
+    4.5,
+    2.0,
+    7.0
+   ],
+   "num_prims": 4.0
+  },
+  "fire_car": {
+   "prims": [
+    {
+     "infos": {
+      "emspeed": {
+       "speed": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          3.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emrate": {
+       "rate": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          3.0
+         ]
+        ]
+       }
+      },
+      "size": {
+       "timemodeprt": 1.0,
+       "sizex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          4.0
+         ],
+         [
+          1.0,
+          2.0
+         ]
+        ]
+       },
+       "sizey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          1.5
+         ],
+         [
+          1.0,
+          1.4
+         ]
+        ]
+       },
+       "sizexbias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeybias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "heathaze": {
+       "timemodeprt": 1.0
+      }
+     },
+     "name": "heathaze",
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "texture": "sphere_CJ",
+     "texture2": "NULL",
+     "texture3": "NULL",
+     "texture4": "NULL",
+     "alphaon": 1.0,
+     "srcblendid": 4.0,
+     "dstblendid": 1.0,
+     "lodstart": 10.0,
+     "lodend": 10.0
+    },
+    {
+     "infos": {
+      "emrate": {
+       "rate": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          20.0
+         ]
+        ]
+       }
+      },
+      "emspeed": {
+       "speed": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          1.0
+         ],
+         [
+          0.5,
+          1.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.5,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emangle": {
+       "min": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          10.0
+         ]
+        ]
+       },
+       "max": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          10.0
+         ]
+        ]
+       }
+      },
+      "emlife": {
+       "life": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.6
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emrotation": {
+       "anglemin": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "anglemax": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          360.0
+         ]
+        ]
+       }
+      },
+      "emsize": {
+       "radius": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeminx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizemaxx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.25
+         ]
+        ]
+       },
+       "sizeminy": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizemaxy": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.25
+         ]
+        ]
+       },
+       "sizeminz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizemaxz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "force": {
+       "timemodeprt": 1.0,
+       "forcex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "forcey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "forcez": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          13.0
+         ]
+        ]
+       }
+      },
+      "rotspeed": {
+       "timemodeprt": 1.0,
+       "mincw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "maxcw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          360.0
+         ]
+        ]
+       },
+       "minccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "maxccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          360.0
+         ]
+        ]
+       }
+      },
+      "colourbright": {
+       "timemodeprt": 1.0,
+       "red": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.75,
+          255.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "green": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.75,
+          150.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "blue": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.75,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "alpha": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.75,
+          255.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.75,
+          32.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "size": {
+       "timemodeprt": 1.0,
+       "sizex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.8
+         ],
+         [
+          0.5,
+          0.7
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.7
+         ],
+         [
+          0.5,
+          0.8
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizexbias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.5,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeybias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.5,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "selflit": {
+       "timemodeprt": 1.0
+      }
+     },
+     "name": "newfirecarbig",
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "texture": "wjet6",
+     "texture2": "NULL",
+     "texture3": "NULL",
+     "texture4": "NULL",
+     "alphaon": 1.0,
+     "srcblendid": 4.0,
+     "dstblendid": 1.0,
+     "lodstart": 10.0,
+     "lodend": 35.0
+    },
+    {
+     "infos": {
+      "emrate": {
+       "rate": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          8.0
+         ]
+        ]
+       }
+      },
+      "emsize": {
+       "radius": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeminx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizemaxx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeminy": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizemaxy": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeminz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizemaxz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emspeed": {
+       "speed": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emangle": {
+       "min": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "max": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          180.0
+         ]
+        ]
+       }
+      },
+      "emlife": {
+       "life": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          2.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "jitter": {
+       "timemodeprt": 1.0,
+       "jitterfactor": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "friction": {
+       "timemodeprt": 1.0,
+       "friction": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          1.0
+         ]
+        ]
+       }
+      },
+      "wind": {
+       "timemodeprt": 1.0,
+       "windfactor": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          5.0
+         ]
+        ]
+       }
+      },
+      "force": {
+       "timemodeprt": 1.0,
+       "forcex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "forcey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "forcez": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          2.5
+         ]
+        ]
+       }
+      },
+      "rotspeed": {
+       "timemodeprt": 1.0,
+       "mincw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "maxcw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          180.0
+         ]
+        ]
+       },
+       "minccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "maxccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          180.0
+         ]
+        ]
+       }
+      },
+      "size": {
+       "timemodeprt": 1.0,
+       "sizex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.1
+         ],
+         [
+          1.0,
+          7.5
+         ]
+        ]
+       },
+       "sizey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.1
+         ],
+         [
+          1.0,
+          7.5
+         ]
+        ]
+       },
+       "sizexbias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeybias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "colourbright": {
+       "timemodeprt": 1.0,
+       "red": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.1,
+          0.0
+         ],
+         [
+          0.6,
+          0.0
+         ],
+         [
+          0.8,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "green": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.1,
+          0.0
+         ],
+         [
+          0.6,
+          0.0
+         ],
+         [
+          0.8,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "blue": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.1,
+          0.0
+         ],
+         [
+          0.6,
+          0.0
+         ],
+         [
+          0.8,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "alpha": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.1,
+          255.0
+         ],
+         [
+          0.6,
+          255.0
+         ],
+         [
+          0.8,
+          255.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.1,
+          0.0
+         ],
+         [
+          0.6,
+          32.0
+         ],
+         [
+          0.8,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      }
+     },
+     "name": "smoke",
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "texture": "bullethitsmoke",
+     "texture2": "NULL",
+     "texture3": "NULL",
+     "texture4": "NULL",
+     "alphaon": 1.0,
+     "srcblendid": 4.0,
+     "dstblendid": 5.0,
+     "lodstart": 10.0,
+     "lodend": 35.0
+    },
+    {
+     "infos": {
+      "emrate": {
+       "rate": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          20.0
+         ]
+        ]
+       }
+      },
+      "emspeed": {
+       "speed": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emangle": {
+       "min": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          10.0
+         ]
+        ]
+       },
+       "max": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          10.0
+         ]
+        ]
+       }
+      },
+      "emlife": {
+       "life": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.6
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emrotation": {
+       "anglemin": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "anglemax": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          360.0
+         ]
+        ]
+       }
+      },
+      "emsize": {
+       "radius": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeminx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          -0.3
+         ]
+        ]
+       },
+       "sizemaxx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.3
+         ]
+        ]
+       },
+       "sizeminy": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.3
+         ]
+        ]
+       },
+       "sizemaxy": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.3
+         ]
+        ]
+       },
+       "sizeminz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizemaxz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "force": {
+       "timemodeprt": 0.0,
+       "forcex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "forcey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "forcez": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          20.0
+         ]
+        ]
+       }
+      },
+      "rotspeed": {
+       "timemodeprt": 1.0,
+       "mincw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          50.0
+         ]
+        ]
+       },
+       "maxcw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          360.0
+         ]
+        ]
+       },
+       "minccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          50.0
+         ]
+        ]
+       },
+       "maxccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          360.0
+         ]
+        ]
+       }
+      },
+      "colourbright": {
+       "timemodeprt": 1.0,
+       "red": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          255.0
+         ],
+         [
+          0.75,
+          255.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "green": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          128.0
+         ],
+         [
+          0.75,
+          128.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "blue": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          0.0
+         ],
+         [
+          0.75,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "alpha": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          255.0
+         ],
+         [
+          0.75,
+          255.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          32.0
+         ],
+         [
+          0.75,
+          32.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "size": {
+       "timemodeprt": 1.0,
+       "sizex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          1.9
+         ],
+         [
+          0.5,
+          1.5
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          1.5
+         ],
+         [
+          0.5,
+          1.9
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizexbias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.5,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeybias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.5,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "selflit": {
+       "timemodeprt": 1.0
+      }
+     },
+     "name": "newfirecar",
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "texture": "bullethitsmoke",
+     "texture2": "NULL",
+     "texture3": "NULL",
+     "texture4": "NULL",
+     "alphaon": 1.0,
+     "srcblendid": 4.0,
+     "dstblendid": 1.0,
+     "lodstart": 10.0,
+     "lodend": 35.0
+    }
+   ],
+   "name": "fire_car",
+   "length": 1.0,
+   "playmode": 2.0,
+   "culldist": 35.0,
+   "boundingsphere": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "num_prims": 4.0
+  },
+  "explosion_molotov": {
+   "prims": [
+    {
+     "infos": {
+      "emrate": {
+       "rate": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          150.0
+         ],
+         [
+          0.1,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emsize": {
+       "radius": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          3.0
+         ]
+        ]
+       },
+       "sizeminx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          -1.0
+         ]
+        ]
+       },
+       "sizemaxx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          1.0
+         ]
+        ]
+       },
+       "sizeminy": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizemaxy": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeminz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizemaxz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          3.0
+         ]
+        ]
+       }
+      },
+      "emspeed": {
+       "speed": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          5.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          2.0
+         ]
+        ]
+       }
+      },
+      "emlife": {
+       "life": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          3.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.3
+         ]
+        ]
+       }
+      },
+      "friction": {
+       "timemodeprt": 1.0,
+       "friction": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.85
+         ]
+        ]
+       }
+      },
+      "wind": {
+       "timemodeprt": 1.0,
+       "windfactor": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          5.0
+         ]
+        ]
+       }
+      },
+      "rotspeed": {
+       "timemodeprt": 1.0,
+       "mincw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          40.0
+         ]
+        ]
+       },
+       "maxcw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          60.0
+         ]
+        ]
+       },
+       "minccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          40.0
+         ]
+        ]
+       },
+       "maxccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          60.0
+         ]
+        ]
+       }
+      },
+      "force": {
+       "timemodeprt": 1.0,
+       "forcex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "forcey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "forcez": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          22.0
+         ]
+        ]
+       }
+      },
+      "size": {
+       "timemodeprt": 1.0,
+       "sizex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          4.0
+         ],
+         [
+          1.0,
+          14.0
+         ]
+        ]
+       },
+       "sizey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          4.0
+         ],
+         [
+          1.0,
+          14.0
+         ]
+        ]
+       },
+       "sizexbias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.0,
+          6.0
+         ]
+        ]
+       },
+       "sizeybias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.0,
+          6.0
+         ]
+        ]
+       }
+      },
+      "colourbright": {
+       "timemodeprt": 1.0,
+       "red": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          12.0
+         ],
+         [
+          0.5,
+          0.0
+         ],
+         [
+          1.0,
+          12.0
+         ]
+        ]
+       },
+       "green": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          12.0
+         ],
+         [
+          0.5,
+          0.0
+         ],
+         [
+          1.0,
+          12.0
+         ]
+        ]
+       },
+       "blue": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          12.0
+         ],
+         [
+          0.5,
+          0.0
+         ],
+         [
+          1.0,
+          12.0
+         ]
+        ]
+       },
+       "alpha": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.5,
+          255.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          132.0
+         ],
+         [
+          0.5,
+          0.0
+         ],
+         [
+          1.0,
+          20.0
+         ]
+        ]
+       }
+      },
+      "selflit": {
+       "timemodeprt": 1.0
+      }
+     },
+     "name": "smoke",
+     "matrix": [
+      0.998,
+      0.06,
+      0.01,
+      -0.06,
+      0.997,
+      -0.047,
+      -0.013,
+      0.047,
+      0.999,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "texture": "bullethitsmoke",
+     "texture2": "NULL",
+     "texture3": "NULL",
+     "texture4": "NULL",
+     "alphaon": 1.0,
+     "srcblendid": 4.0,
+     "dstblendid": 5.0,
+     "lodstart": 120.0,
+     "lodend": 255.0
+    },
+    {
+     "infos": {
+      "emspeed": {
+       "speed": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          11.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          5.0
+         ]
+        ]
+       }
+      },
+      "emangle": {
+       "min": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          10.0
+         ]
+        ]
+       },
+       "max": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          30.0
+         ]
+        ]
+       }
+      },
+      "emrate": {
+       "rate": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          1500.0
+         ],
+         [
+          0.01,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emlife": {
+       "life": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          1.3
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "force": {
+       "timemodeprt": 1.0,
+       "forcex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "forcey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "forcez": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          -15.0
+         ]
+        ]
+       }
+      },
+      "rotspeed": {
+       "timemodeprt": 1.0,
+       "mincw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          90.0
+         ]
+        ]
+       },
+       "maxcw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          180.0
+         ]
+        ]
+       },
+       "minccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          90.0
+         ]
+        ]
+       },
+       "maxccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          180.0
+         ]
+        ]
+       }
+      },
+      "size": {
+       "timemodeprt": 1.0,
+       "sizex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.4
+         ]
+        ]
+       },
+       "sizey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.4
+         ]
+        ]
+       },
+       "sizexbias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.3
+         ]
+        ]
+       },
+       "sizeybias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.3
+         ]
+        ]
+       }
+      },
+      "colourbright": {
+       "timemodeprt": 1.0,
+       "red": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          16.0
+         ],
+         [
+          0.6,
+          16.0
+         ],
+         [
+          1.0,
+          16.0
+         ]
+        ]
+       },
+       "green": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          16.0
+         ],
+         [
+          0.6,
+          16.0
+         ],
+         [
+          1.0,
+          16.0
+         ]
+        ]
+       },
+       "blue": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          16.0
+         ],
+         [
+          0.6,
+          16.0
+         ],
+         [
+          1.0,
+          16.0
+         ]
+        ]
+       },
+       "alpha": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          255.0
+         ],
+         [
+          0.6,
+          255.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          16.0
+         ],
+         [
+          0.6,
+          16.0
+         ],
+         [
+          1.0,
+          16.0
+         ]
+        ]
+       }
+      }
+     },
+     "name": "debris",
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "texture": "cardebris_01",
+     "texture2": "NULL",
+     "texture3": "NULL",
+     "texture4": "NULL",
+     "alphaon": 1.0,
+     "srcblendid": 4.0,
+     "dstblendid": 5.0,
+     "lodstart": 30.0,
+     "lodend": 100.0
+    },
+    {
+     "infos": {
+      "emlife": {
+       "life": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          2.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emangle": {
+       "min": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "max": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          90.0
+         ]
+        ]
+       }
+      },
+      "emspeed": {
+       "speed": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          30.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emsize": {
+       "radius": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.6
+         ]
+        ]
+       },
+       "sizeminx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizemaxx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeminy": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizemaxy": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeminz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizemaxz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emrate": {
+       "rate": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          1200.0
+         ],
+         [
+          0.1,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emrotation": {
+       "anglemin": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "anglemax": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          360.0
+         ]
+        ]
+       }
+      },
+      "force": {
+       "timemodeprt": 1.0,
+       "forcex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          0.0
+         ],
+         [
+          0.3,
+          0.0
+         ]
+        ]
+       },
+       "forcey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          0.0
+         ],
+         [
+          0.3,
+          0.0
+         ]
+        ]
+       },
+       "forcez": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          16.0
+         ],
+         [
+          0.3,
+          16.0
+         ]
+        ]
+       }
+      },
+      "wind": {
+       "timemodeprt": 1.0,
+       "windfactor": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          5.0
+         ]
+        ]
+       }
+      },
+      "friction": {
+       "timemodeprt": 1.0,
+       "friction": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.88
+         ]
+        ]
+       }
+      },
+      "rotspeed": {
+       "timemodeprt": 1.0,
+       "mincw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "maxcw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          120.0
+         ]
+        ]
+       },
+       "minccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "maxccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          120.0
+         ]
+        ]
+       }
+      },
+      "colourbright": {
+       "timemodeprt": 1.0,
+       "red": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          255.0
+         ],
+         [
+          0.02,
+          255.0
+         ],
+         [
+          0.8,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "green": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          255.0
+         ],
+         [
+          0.02,
+          155.0
+         ],
+         [
+          0.8,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "blue": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          255.0
+         ],
+         [
+          0.02,
+          55.0
+         ],
+         [
+          0.8,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "alpha": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.02,
+          150.0
+         ],
+         [
+          0.8,
+          100.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          32.0
+         ],
+         [
+          0.02,
+          32.0
+         ],
+         [
+          0.8,
+          32.0
+         ],
+         [
+          1.0,
+          32.0
+         ]
+        ]
+       }
+      },
+      "size": {
+       "timemodeprt": 1.0,
+       "sizex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.111
+         ],
+         [
+          0.001,
+          4.0
+         ],
+         [
+          1.0,
+          3.0
+         ]
+        ]
+       },
+       "sizey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.111
+         ],
+         [
+          0.001,
+          4.0
+         ],
+         [
+          1.0,
+          3.0
+         ]
+        ]
+       },
+       "sizexbias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.001,
+          0.9
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeybias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.001,
+          0.9
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "selflit": {
+       "timemodeprt": 1.0
+      }
+     },
+     "name": "explosion",
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "texture": "fireball6",
+     "texture2": "NULL",
+     "texture3": "NULL",
+     "texture4": "NULL",
+     "alphaon": 1.0,
+     "srcblendid": 4.0,
+     "dstblendid": 1.0,
+     "lodstart": 120.0,
+     "lodend": 255.0
+    }
+   ],
+   "name": "explosion_molotov",
+   "length": 3.0,
+   "playmode": 0.0,
+   "culldist": 255.0,
+   "boundingsphere": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "num_prims": 3.0
+  },
+  "prt_smokeII_3_expand": {
+   "prims": [
+    {
+     "infos": {
+      "emlife": {
+       "life": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          5.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          2.0
+         ]
+        ]
+       }
+      },
+      "emrotation": {
+       "anglemin": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "anglemax": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          360.0
+         ]
+        ]
+       }
+      },
+      "rotspeed": {
+       "timemodeprt": 1.0,
+       "mincw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "maxcw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          50.0
+         ]
+        ]
+       },
+       "minccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "maxccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          50.0
+         ]
+        ]
+       }
+      },
+      "force": {
+       "timemodeprt": 1.0,
+       "forcex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.299,
+          0.0
+         ],
+         [
+          0.5,
+          0.0
+         ]
+        ]
+       },
+       "forcey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.299,
+          0.0
+         ],
+         [
+          0.5,
+          0.0
+         ]
+        ]
+       },
+       "forcez": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.299,
+          0.0
+         ],
+         [
+          0.5,
+          1.0
+         ]
+        ]
+       }
+      },
+      "size": {
+       "timemodeprt": 1.0,
+       "sizex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.5
+         ],
+         [
+          0.2,
+          2.0
+         ],
+         [
+          1.0,
+          10.0
+         ]
+        ]
+       },
+       "sizey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.5
+         ],
+         [
+          0.2,
+          2.0
+         ],
+         [
+          1.0,
+          10.0
+         ]
+        ]
+       },
+       "sizexbias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.2
+         ],
+         [
+          0.2,
+          1.0
+         ],
+         [
+          1.0,
+          2.0
+         ]
+        ]
+       },
+       "sizeybias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.2
+         ],
+         [
+          0.2,
+          1.0
+         ],
+         [
+          1.0,
+          2.0
+         ]
+        ]
+       }
+      },
+      "colour": {
+       "timemodeprt": 1.0,
+       "red": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          128.0
+         ],
+         [
+          0.2,
+          128.0
+         ],
+         [
+          1.0,
+          128.0
+         ]
+        ]
+       },
+       "green": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          128.0
+         ],
+         [
+          0.2,
+          128.0
+         ],
+         [
+          1.0,
+          128.0
+         ]
+        ]
+       },
+       "blue": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          128.0
+         ],
+         [
+          0.2,
+          128.0
+         ],
+         [
+          1.0,
+          128.0
+         ]
+        ]
+       },
+       "alpha": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          255.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      }
+     },
+     "name": "ParticleEmitter",
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "texture": "collisionsmoke",
+     "texture2": "NULL",
+     "texture3": "NULL",
+     "texture4": "NULL",
+     "alphaon": 1.0,
+     "srcblendid": 4.0,
+     "dstblendid": 5.0,
+     "lodstart": 30.0,
+     "lodend": 50.0
+    }
+   ],
+   "name": "prt_smokeII_3_expand",
+   "length": 5.0,
+   "playmode": 2.0,
+   "culldist": 50.0,
+   "boundingsphere": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "num_prims": 1.0
+  },
+  "smoke30lit": {
+   "prims": [
+    {
+     "infos": {
+      "emlife": {
+       "life": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          60.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emangle": {
+       "min": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "max": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          20.0
+         ]
+        ]
+       }
+      },
+      "emdir": {
+       "dirx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "diry": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "dirz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          1.0
+         ]
+        ]
+       }
+      },
+      "emspeed": {
+       "speed": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.4
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emrate": {
+       "rate": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          1.0
+         ]
+        ]
+       }
+      },
+      "emsize": {
+       "radius": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeminx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          -0.1
+         ]
+        ]
+       },
+       "sizemaxx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.1
+         ]
+        ]
+       },
+       "sizeminy": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          -0.1
+         ]
+        ]
+       },
+       "sizemaxy": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.1
+         ]
+        ]
+       },
+       "sizeminz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizemaxz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "wind": {
+       "timemodeprt": 1.0,
+       "windfactor": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.01
+         ]
+        ]
+       }
+      },
+      "rotspeed": {
+       "timemodeprt": 1.0,
+       "mincw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          12.0
+         ],
+         [
+          1.0,
+          2.0
+         ]
+        ]
+       },
+       "maxcw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          30.0
+         ],
+         [
+          1.0,
+          3.0
+         ]
+        ]
+       },
+       "minccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          12.0
+         ],
+         [
+          1.0,
+          1.0
+         ]
+        ]
+       },
+       "maxccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          30.0
+         ],
+         [
+          1.0,
+          3.0
+         ]
+        ]
+       }
+      },
+      "size": {
+       "timemodeprt": 1.0,
+       "sizex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.37
+         ],
+         [
+          0.2,
+          4.2
+         ],
+         [
+          0.8,
+          16.0
+         ],
+         [
+          1.0,
+          9.0
+         ]
+        ]
+       },
+       "sizey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.37
+         ],
+         [
+          0.2,
+          4.2
+         ],
+         [
+          0.8,
+          16.0
+         ],
+         [
+          1.0,
+          9.0
+         ]
+        ]
+       },
+       "sizexbias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          0.0
+         ],
+         [
+          0.8,
+          5.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeybias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          0.0
+         ],
+         [
+          0.8,
+          5.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "colourbright": {
+       "timemodeprt": 1.0,
+       "red": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          120.0
+         ],
+         [
+          0.2,
+          122.0
+         ],
+         [
+          0.8,
+          122.0
+         ],
+         [
+          1.0,
+          120.0
+         ]
+        ]
+       },
+       "green": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          120.0
+         ],
+         [
+          0.2,
+          122.0
+         ],
+         [
+          0.8,
+          122.0
+         ],
+         [
+          1.0,
+          120.0
+         ]
+        ]
+       },
+       "blue": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          120.0
+         ],
+         [
+          0.2,
+          122.0
+         ],
+         [
+          0.8,
+          122.0
+         ],
+         [
+          1.0,
+          120.0
+         ]
+        ]
+       },
+       "alpha": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          255.0
+         ],
+         [
+          0.8,
+          255.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          82.0
+         ],
+         [
+          0.2,
+          52.0
+         ],
+         [
+          0.8,
+          122.0
+         ],
+         [
+          1.0,
+          120.0
+         ]
+        ]
+       }
+      }
+     },
+     "name": "smoke1",
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "texture": "bullethitsmoke",
+     "texture2": "NULL",
+     "texture3": "NULL",
+     "texture4": "NULL",
+     "alphaon": 1.0,
+     "srcblendid": 4.0,
+     "dstblendid": 5.0,
+     "lodstart": 45.0,
+     "lodend": 155.0
+    },
+    {
+     "infos": {
+      "emsize": {
+       "radius": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeminx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          -0.1
+         ]
+        ]
+       },
+       "sizemaxx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.1
+         ]
+        ]
+       },
+       "sizeminy": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          -0.1
+         ]
+        ]
+       },
+       "sizemaxy": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.1
+         ]
+        ]
+       },
+       "sizeminz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "sizemaxz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emrate": {
+       "rate": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          5.0
+         ],
+         [
+          0.2,
+          0.0
+         ],
+         [
+          0.3,
+          5.0
+         ]
+        ]
+       }
+      },
+      "emspeed": {
+       "speed": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          1.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "emdir": {
+       "dirx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "diry": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "dirz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          1.0
+         ]
+        ]
+       }
+      },
+      "emangle": {
+       "min": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "max": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          20.0
+         ]
+        ]
+       }
+      },
+      "emlife": {
+       "life": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          6.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "wind": {
+       "timemodeprt": 1.0,
+       "windfactor": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.01
+         ]
+        ]
+       }
+      },
+      "rotspeed": {
+       "timemodeprt": 1.0,
+       "mincw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          10.0
+         ]
+        ]
+       },
+       "maxcw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          33.0
+         ]
+        ]
+       },
+       "minccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          11.0
+         ]
+        ]
+       },
+       "maxccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          33.0
+         ]
+        ]
+       }
+      },
+      "size": {
+       "timemodeprt": 1.0,
+       "sizex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.35
+         ],
+         [
+          0.2,
+          1.2
+         ],
+         [
+          1.0,
+          2.6
+         ]
+        ]
+       },
+       "sizey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.35
+         ],
+         [
+          0.2,
+          1.2
+         ],
+         [
+          1.0,
+          2.6
+         ]
+        ]
+       },
+       "sizexbias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "sizeybias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          0.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       }
+      },
+      "colourbright": {
+       "timemodeprt": 1.0,
+       "red": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          120.0
+         ],
+         [
+          0.2,
+          120.0
+         ],
+         [
+          1.0,
+          128.0
+         ]
+        ]
+       },
+       "green": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          120.0
+         ],
+         [
+          0.2,
+          120.0
+         ],
+         [
+          1.0,
+          128.0
+         ]
+        ]
+       },
+       "blue": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          133.0
+         ],
+         [
+          0.2,
+          122.0
+         ],
+         [
+          1.0,
+          128.0
+         ]
+        ]
+       },
+       "alpha": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.2,
+          255.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          38.0
+         ],
+         [
+          0.2,
+          88.0
+         ],
+         [
+          1.0,
+          88.0
+         ]
+        ]
+       }
+      }
+     },
+     "name": "smokefaster",
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "texture": "bullethitsmoke",
+     "texture2": "NULL",
+     "texture3": "NULL",
+     "texture4": "NULL",
+     "alphaon": 1.0,
+     "srcblendid": 4.0,
+     "dstblendid": 5.0,
+     "lodstart": 55.0,
+     "lodend": 155.0
+    }
+   ],
+   "name": "smoke30lit",
+   "length": 1.0,
+   "playmode": 1.0,
+   "culldist": 155.0,
+   "boundingsphere": [
+    0.0,
+    0.0,
+    1.0,
+    3.0
+   ],
+   "num_prims": 2.0
+  },
+  "riot_smoke": {
+   "prims": [
+    {
+     "infos": {
+      "emlife": {
+       "life": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          10.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          3.0
+         ]
+        ]
+       }
+      },
+      "emrotation": {
+       "anglemin": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "anglemax": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          360.0
+         ]
+        ]
+       }
+      },
+      "emdir": {
+       "dirx": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "diry": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "dirz": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          4.0
+         ]
+        ]
+       }
+      },
+      "emangle": {
+       "min": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "max": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          20.0
+         ]
+        ]
+       }
+      },
+      "emspeed": {
+       "speed": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          5.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          2.0
+         ]
+        ]
+       }
+      },
+      "emrate": {
+       "rate": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          4.0
+         ]
+        ]
+       }
+      },
+      "rotspeed": {
+       "timemodeprt": 1.0,
+       "mincw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "maxcw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          50.0
+         ]
+        ]
+       },
+       "minccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       },
+       "maxccw": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          50.0
+         ]
+        ]
+       }
+      },
+      "size": {
+       "timemodeprt": 1.0,
+       "sizex": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          5.0
+         ],
+         [
+          0.1,
+          15.0
+         ],
+         [
+          1.0,
+          32.0
+         ]
+        ]
+       },
+       "sizey": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          5.0
+         ],
+         [
+          0.1,
+          15.0
+         ],
+         [
+          1.0,
+          32.0
+         ]
+        ]
+       },
+       "sizexbias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          2.0
+         ],
+         [
+          0.1,
+          2.0
+         ],
+         [
+          1.0,
+          10.0
+         ]
+        ]
+       },
+       "sizeybias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          2.0
+         ],
+         [
+          0.1,
+          2.0
+         ],
+         [
+          1.0,
+          10.0
+         ]
+        ]
+       }
+      },
+      "colourbright": {
+       "timemodeprt": 1.0,
+       "red": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          32.0
+         ],
+         [
+          0.5,
+          32.0
+         ],
+         [
+          1.0,
+          32.0
+         ]
+        ]
+       },
+       "green": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          32.0
+         ],
+         [
+          0.5,
+          32.0
+         ],
+         [
+          1.0,
+          32.0
+         ]
+        ]
+       },
+       "blue": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          32.0
+         ],
+         [
+          0.5,
+          32.0
+         ],
+         [
+          1.0,
+          32.0
+         ]
+        ]
+       },
+       "alpha": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          255.0
+         ],
+         [
+          0.5,
+          255.0
+         ],
+         [
+          1.0,
+          0.0
+         ]
+        ]
+       },
+       "bias": {
+        "looped": 0,
+        "keys": [
+         [
+          0.0,
+          32.0
+         ],
+         [
+          0.5,
+          32.0
+         ],
+         [
+          1.0,
+          16.0
+         ]
+        ]
+       }
+      }
+     },
+     "name": "ParticleEmitter",
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "texture": "collisionsmoke",
+     "texture2": "NULL",
+     "texture3": "NULL",
+     "texture4": "NULL",
+     "alphaon": 1.0,
+     "srcblendid": 4.0,
+     "dstblendid": 5.0,
+     "lodstart": 30.0,
+     "lodend": 100.0
+    }
+   ],
+   "name": "riot_smoke",
+   "length": 10.0,
+   "playmode": 0.0,
+   "culldist": 100.0,
+   "boundingsphere": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "num_prims": 1.0
+  }
+ }
+}

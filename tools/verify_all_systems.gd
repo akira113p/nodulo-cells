@@ -1,7 +1,7 @@
 extends SceneTree
 
 func _init():
-	print("--- VERIFICANDO PROJETO THE OFFICE CELLS ---")
+	print("--- VERIFICANDO PROJETO NÓDULO CELLS ---")
 	var game_script = load("res://scripts/game.gd")
 	var game = game_script.new()
 	root.add_child(game)

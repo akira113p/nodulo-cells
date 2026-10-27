@@ -25,10 +25,17 @@ INU_REPOSITORY = Path(
     "/home/samuel/Documents/Codex/2026-10-25/cha/work/reference/INU_Tools-GTA-Blender"
 )
 INU_COMMIT = "4389b708994c708da49b29cff66c991661d10d38"
-BODY_PARTS = ("head", "torso", "legs", "feet")
+BODY_PARTS = ("head", "torso", "vest", "legs", "feet")
+# Animações originais do ped.ifp usadas na cena (todas do próprio GTA SA, nada gerado):
+# corrida em pânico, mergulho, impacto no chão, rolamento para apagar o fogo, levantar,
+# cansaço, olhar em volta, coçar a cabeça e a corrida normal do CJ para sair.
+ANIMATIONS = ("sprint_panic", "EV_dive", "FLOOR_hit_f", "Crouch_Roll_L", "getup_front",
+              "IDLE_tired", "flee_lkaround_01", "XPRESSscratch", "run_player", "Run_stop", "KO_skid_front")
+ANIM_INFO_PATH = PROJECT_ROOT / "assets/models/gta_cameo/cj_animations.json"
 TEXTURES = {
     "head": "head8bit",
     "torso": "torso",
+    "vest": "vest",
     "legs": "legs",
     "feet": "feet8bit",
 }
@@ -153,36 +160,79 @@ def consolidate_rig(meshes, armatures):
             bpy.data.objects.remove(armature, do_unlink=True)
 
     rig["source_game"] = "Grand Theft Auto: San Andreas"
-    rig["source_animation"] = "ped.ifp:sprint_panic"
+    rig["source_animation"] = "ped.ifp:" + ",".join(ANIMATIONS)
     rig["converter"] = f"INU Tools {INU_COMMIT}"
     return rig
 
 
 def attach_animation(rig, import_ifp, apply_ifp_action):
+    import json
+
     ifp_path = SOURCE_DIR / "ped.ifp"
     require_file(ifp_path)
-    created = import_ifp(str(ifp_path), bpy.context)
-    if not any(action.name == "sprint_panic" for action in created):
-        raise RuntimeError("ped.ifp does not contain sprint_panic")
-    ok, message = apply_ifp_action("sprint_panic", rig, bpy.context)
-    if not ok:
-        raise RuntimeError(message)
-    action = bpy.data.actions.get("sprint_panic")
-    if action is None:
-        raise RuntimeError("sprint_panic action was not created")
-
-    for other in list(bpy.data.actions):
-        if other != action:
-            bpy.data.actions.remove(other)
+    created = {action.name for action in import_ifp(str(ifp_path), bpy.context)}
+    missing = [name for name in ANIMATIONS if name not in created]
+    if missing:
+        raise RuntimeError(f"ped.ifp does not contain {missing}")
     if rig.animation_data is None:
         rig.animation_data_create()
-    track = rig.animation_data.nla_tracks.new()
-    track.name = "sprint_panic"
-    track.strips.new("sprint_panic", int(action.frame_range[0]), action)
-    rig.animation_data.action = None
+    info = {}
+    kept = set()
+    for name in ANIMATIONS:
+        ok, message = apply_ifp_action(name, rig, bpy.context)
+        if not ok:
+            raise RuntimeError(message)
+        action = bpy.data.actions.get(name)
+        if action is None:
+            raise RuntimeError(f"{name} action was not created")
+        forward = strip_root_motion(action, "Ripped")
+        start, end = action.frame_range
+        info[name] = {"frames": [start, end], "seconds": (end - start) / 30.0, "root_forward_m": forward}
+        track = rig.animation_data.nla_tracks.new()
+        track.name = name
+        track.strips.new(name, int(start), action)
+        rig.animation_data.action = None
+        kept.add(name)
+        print(f"CJ_CONVERT {message}; {name} {start}-{end} forward={forward:.3f}")
+    for other in list(bpy.data.actions):
+        if other.name not in kept:
+            bpy.data.actions.remove(other)
     bpy.context.scene.render.fps = 30
     bpy.context.scene.frame_start = max(0, bpy.context.scene.frame_start)
-    print(f"CJ_CONVERT {message}; frames={bpy.context.scene.frame_start}-{bpy.context.scene.frame_end}")
+    ANIM_INFO_PATH.write_text(json.dumps({"source": "GTA San Andreas anim/ped.ifp (Rockstar Games)",
+                                          "fps": 30, "animations": info}, indent=1), encoding="utf-8")
+
+
+def iter_action_fcurves(action):
+    direct = getattr(action, "fcurves", None)
+    if direct:
+        yield from direct
+        return
+    for layer in action.layers:
+        for strip in layer.strips:
+            for channelbag in strip.channelbags:
+                yield from channelbag.fcurves
+
+
+def strip_root_motion(action, root_bone: str) -> float:
+    """Let Godot own forward travel while preserving GTA's vertical motion (bob, dive,
+    roll). Returns how far the original animation moved forward, so the cutscene can
+    move the actor by the same distance."""
+    path = f'pose.bones["{root_bone}"].location'
+    curves = [curve for curve in iter_action_fcurves(action) if curve.data_path == path]
+    forward_curve = next((curve for curve in curves if curve.array_index == 1), None)
+    if forward_curve is None or not forward_curve.keyframe_points:
+        print(f"CJ_CONVERT {action.name}: no root motion on {path}")
+        return 0.0
+    points = forward_curve.keyframe_points
+    forward = points[len(points) - 1].co[1] - points[0].co[1]
+    for keyframe in points:
+        keyframe.co[1] = 0.0
+        keyframe.handle_left[1] = 0.0
+        keyframe.handle_right[1] = 0.0
+    forward_curve.update()
+    print(f"CJ_CONVERT stripped forward root motion (axis 1) from {path}")
+    return float(forward)
 
 
 def export_glb(meshes, rig) -> None:
@@ -203,7 +253,7 @@ def export_glb(meshes, rig) -> None:
         export_materials="EXPORT",
         export_animations=True,
         export_animation_mode="NLA_TRACKS",
-        export_frame_range=True,
+        export_frame_range=False,
         export_force_sampling=True,
         export_skins=True,
         export_all_influences=False,
@@ -221,6 +271,7 @@ def export_glb(meshes, rig) -> None:
 def main() -> None:
     verify_converter_pin()
     for name in ("ped.ifp", "head.dff", "head.txd", "torso.dff", "torso.txd",
+                 "vest.dff", "vest.txd",
                  "legs.dff", "legs.txd", "feet.dff", "feet.txd"):
         require_file(SOURCE_DIR / name)
 

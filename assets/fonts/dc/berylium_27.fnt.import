@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://jbyhqjpgyfnv"
+path="res://.godot/imported/berylium_27.fnt-b96f3570d7e5c47a698d153daac89368.fontdata"
+
+[deps]
+
+source_file="res://assets/fonts/dc/berylium_27.fnt"
+dest_files=["res://.godot/imported/berylium_27.fnt-b96f3570d7e5c47a698d153daac89368.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2
