@@ -1,0 +1,37 @@
+{
+  "ferramenta": "REA extract_artifact (rea-agents)",
+  "origem": "/home/samuel/.minecraft/versions/26.3/26.3.jar",
+  "origem_sha256": "4508d006323f24fa02876310c192d739af56516eb259000ac50f0909a68c9a2d",
+  "evidencias": [
+    "ev_e98d78076e3431494910079fe2cf721b82a9b90f7d6505714c51ed248d0fcd31"
+  ],
+  "fontes": {
+    "26.3.jar": {
+      "sha256": "4508d006323f24fa02876310c192d739af56516eb259000ac50f0909a68c9a2d",
+      "pacote": "docs/rea/minecraft_26.3_evidence.json.gz",
+      "extracao_id": "aex_84570d279e9e1cb006b9d969dfe1c4397ceabd1178ff4c80c7de4b4a0af4ce24"
+    }
+  },
+  "arquivos": {
+    "net/minecraft/client/model/HumanoidModel.class": "d86498297d0837e473898a1d0c801b9c0b50182058982e8e257fd0d45bf896db",
+    "net/minecraft/client/model/player/PlayerModel.class": "2b079f3f2f1ec200bfd080b5eac968c057f67b955374ec5c567a8765fed83981",
+    "net/minecraft/client/model/npc/VillagerModel.class": "5b60dc5c1eb8b4b8ae6ce15b40d04fea295a557a69b98cc239cb55078762ee70",
+    "net/minecraft/client/model/monster/creeper/CreeperModel.class": "0c76b1b591e5187a2ccc73653ae374d0c97f7c1d564336688b93d44f85bce3ae",
+    "assets/minecraft/textures/entity/player/wide/steve.png": "06628f9cef88520da742ab280a01677ce17c99717f964ed89ed791673121094c",
+    "assets/minecraft/textures/entity/villager/villager.png": "ac6a775858c742fecd5dd18e8f99f308701650e770d30da97773daab92b6f5bd",
+    "assets/minecraft/textures/entity/villager/type/plains.png": "54ea90f039d36436afb94bdb56a4a332746d3390a483db9765e3f651c53b619d",
+    "assets/minecraft/textures/entity/villager/profession/librarian.png": "d9b3ec9c9477339f597d8876960ca08bde9300672f0fc0e168ca3cc795ef5554",
+    "assets/minecraft/textures/entity/creeper/creeper.png": "e5f1cbe223f6838049e4632b250cad7b70c1d30e9717ad7bfe32912731887283",
+    "assets/minecraft/textures/gui/title/background/panorama_0.png": "9c8c5c73ad018a2c2cad2a484b9d389a9ee2a6cb1831d8f30f837f65c76b51f0",
+    "assets/minecraft/textures/gui/title/background/panorama_1.png": "9c8c5c73ad018a2c2cad2a484b9d389a9ee2a6cb1831d8f30f837f65c76b51f0",
+    "assets/minecraft/textures/gui/title/background/panorama_2.png": "9c8c5c73ad018a2c2cad2a484b9d389a9ee2a6cb1831d8f30f837f65c76b51f0",
+    "assets/minecraft/textures/gui/title/background/panorama_3.png": "9c8c5c73ad018a2c2cad2a484b9d389a9ee2a6cb1831d8f30f837f65c76b51f0",
+    "assets/minecraft/textures/gui/title/background/panorama_4.png": "9c8c5c73ad018a2c2cad2a484b9d389a9ee2a6cb1831d8f30f837f65c76b51f0",
+    "assets/minecraft/textures/gui/title/background/panorama_5.png": "9c8c5c73ad018a2c2cad2a484b9d389a9ee2a6cb1831d8f30f837f65c76b51f0",
+    "assets/minecraft/textures/block/grass_block_side.png": "76a677640eb91d6a9aed844bc66e329b1894f89e241a0071333b6678c0854580",
+    "assets/minecraft/textures/block/grass_block_side_overlay.png": "872056682c3b059c04aba88f8b4e706f2526b907e1acef12626a9f912f573a85",
+    "assets/minecraft/textures/block/tnt_side.png": "e895862292492528e8e55d675acb886245485639fd16a4c075f6e64c06404541",
+    "assets/minecraft/textures/item/diamond.png": "fd11635ec666c3febb9e6dd6d3ec49cdfb4d16a2a1d595ebd10e56b302417d08",
+    "assets/minecraft/textures/item/emerald.png": "7aa1f12ee48666b2c3ae56fd9884ee95bf315795bfd1fd6e4ac3d3811ae3aacb"
+  }
+}

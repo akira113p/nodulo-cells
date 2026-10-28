@@ -1,0 +1,974 @@
+{
+ "steve": {
+  "pecas": [
+   {
+    "nome": "head",
+    "pai": "root",
+    "pivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "caixas": [
+     {
+      "tex": [
+       0,
+       0
+      ],
+      "origem": [
+       -4.0,
+       -8.0,
+       -4.0
+      ],
+      "tamanho": [
+       8.0,
+       8.0,
+       8.0
+      ],
+      "inflar": 0.0,
+      "espelhar": false
+     }
+    ]
+   },
+   {
+    "nome": "hat",
+    "pai": "head",
+    "pivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "caixas": [
+     {
+      "tex": [
+       32,
+       0
+      ],
+      "origem": [
+       -4.0,
+       -8.0,
+       -4.0
+      ],
+      "tamanho": [
+       8.0,
+       8.0,
+       8.0
+      ],
+      "inflar": 0.5,
+      "espelhar": false
+     }
+    ]
+   },
+   {
+    "nome": "body",
+    "pai": "root",
+    "pivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "caixas": [
+     {
+      "tex": [
+       16,
+       16
+      ],
+      "origem": [
+       -4.0,
+       0.0,
+       -2.0
+      ],
+      "tamanho": [
+       8.0,
+       12.0,
+       4.0
+      ],
+      "inflar": 0.0,
+      "espelhar": false
+     }
+    ]
+   },
+   {
+    "nome": "right_arm",
+    "pai": "root",
+    "pivo": [
+     -5.0,
+     2.0,
+     0.0
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "caixas": [
+     {
+      "tex": [
+       40,
+       16
+      ],
+      "origem": [
+       -2.0,
+       -2.0,
+       -2.0
+      ],
+      "tamanho": [
+       3.0,
+       12.0,
+       4.0
+      ],
+      "inflar": 0.0,
+      "espelhar": false
+     }
+    ]
+   },
+   {
+    "nome": "left_arm",
+    "pai": "root",
+    "pivo": [
+     5.0,
+     2.0,
+     0.0
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "caixas": [
+     {
+      "tex": [
+       32,
+       48
+      ],
+      "origem": [
+       -1.0,
+       -2.0,
+       -2.0
+      ],
+      "tamanho": [
+       4.0,
+       12.0,
+       4.0
+      ],
+      "inflar": 0.0,
+      "espelhar": false
+     }
+    ]
+   },
+   {
+    "nome": "right_leg",
+    "pai": "root",
+    "pivo": [
+     -1.9,
+     12.0,
+     0.0
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "caixas": [
+     {
+      "tex": [
+       0,
+       16
+      ],
+      "origem": [
+       -2.0,
+       0.0,
+       -2.0
+      ],
+      "tamanho": [
+       4.0,
+       12.0,
+       4.0
+      ],
+      "inflar": 0.0,
+      "espelhar": false
+     }
+    ]
+   },
+   {
+    "nome": "left_leg",
+    "pai": "root",
+    "pivo": [
+     1.9,
+     12.0,
+     0.0
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "caixas": [
+     {
+      "tex": [
+       16,
+       48
+      ],
+      "origem": [
+       -2.0,
+       0.0,
+       -2.0
+      ],
+      "tamanho": [
+       4.0,
+       12.0,
+       4.0
+      ],
+      "inflar": 0.0,
+      "espelhar": false
+     }
+    ]
+   },
+   {
+    "nome": "left_sleeve",
+    "pai": "left_arm",
+    "pivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "caixas": [
+     {
+      "tex": [
+       48,
+       48
+      ],
+      "origem": [
+       -1.0,
+       -2.0,
+       -2.0
+      ],
+      "tamanho": [
+       4.0,
+       12.0,
+       4.0
+      ],
+      "inflar": 0.25,
+      "espelhar": false
+     }
+    ]
+   },
+   {
+    "nome": "right_sleeve",
+    "pai": "right_arm",
+    "pivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "caixas": [
+     {
+      "tex": [
+       40,
+       32
+      ],
+      "origem": [
+       -3.0,
+       -2.0,
+       -2.0
+      ],
+      "tamanho": [
+       4.0,
+       12.0,
+       4.0
+      ],
+      "inflar": 0.25,
+      "espelhar": false
+     }
+    ]
+   },
+   {
+    "nome": "left_pants",
+    "pai": "left_leg",
+    "pivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "caixas": [
+     {
+      "tex": [
+       0,
+       48
+      ],
+      "origem": [
+       -2.0,
+       0.0,
+       -2.0
+      ],
+      "tamanho": [
+       4.0,
+       12.0,
+       4.0
+      ],
+      "inflar": 0.25,
+      "espelhar": false
+     }
+    ]
+   },
+   {
+    "nome": "right_pants",
+    "pai": "right_leg",
+    "pivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "caixas": [
+     {
+      "tex": [
+       0,
+       32
+      ],
+      "origem": [
+       -2.0,
+       0.0,
+       -2.0
+      ],
+      "tamanho": [
+       4.0,
+       12.0,
+       4.0
+      ],
+      "inflar": 0.25,
+      "espelhar": false
+     }
+    ]
+   },
+   {
+    "nome": "jacket",
+    "pai": "body",
+    "pivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "caixas": [
+     {
+      "tex": [
+       16,
+       32
+      ],
+      "origem": [
+       -4.0,
+       0.0,
+       -2.0
+      ],
+      "tamanho": [
+       8.0,
+       12.0,
+       4.0
+      ],
+      "inflar": 0.25,
+      "espelhar": false
+     }
+    ]
+   }
+  ],
+  "classe": "net.minecraft.client.model.player.PlayerModel",
+  "metodo": "createMesh"
+ },
+ "aldeao": {
+  "pecas": [
+   {
+    "nome": "head",
+    "pai": "root",
+    "pivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "caixas": [
+     {
+      "tex": [
+       0,
+       0
+      ],
+      "origem": [
+       -4.0,
+       -10.0,
+       -4.0
+      ],
+      "tamanho": [
+       8.0,
+       10.0,
+       8.0
+      ],
+      "inflar": 0.0,
+      "espelhar": false
+     }
+    ]
+   },
+   {
+    "nome": "hat",
+    "pai": "head",
+    "pivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "caixas": [
+     {
+      "tex": [
+       32,
+       0
+      ],
+      "origem": [
+       -4.0,
+       -10.0,
+       -4.0
+      ],
+      "tamanho": [
+       8.0,
+       10.0,
+       8.0
+      ],
+      "inflar": 0.51,
+      "espelhar": false
+     }
+    ]
+   },
+   {
+    "nome": "hat_rim",
+    "pai": "hat",
+    "pivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rot": [
+     -1.5707964,
+     0.0,
+     0.0
+    ],
+    "caixas": [
+     {
+      "tex": [
+       30,
+       47
+      ],
+      "origem": [
+       -8.0,
+       -8.0,
+       -6.0
+      ],
+      "tamanho": [
+       16.0,
+       16.0,
+       1.0
+      ],
+      "inflar": 0.0,
+      "espelhar": false
+     }
+    ]
+   },
+   {
+    "nome": "nose",
+    "pai": "head",
+    "pivo": [
+     0.0,
+     -2.0,
+     0.0
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "caixas": [
+     {
+      "tex": [
+       24,
+       0
+      ],
+      "origem": [
+       -1.0,
+       -1.0,
+       -6.0
+      ],
+      "tamanho": [
+       2.0,
+       4.0,
+       2.0
+      ],
+      "inflar": 0.0,
+      "espelhar": false
+     }
+    ]
+   },
+   {
+    "nome": "body",
+    "pai": "root",
+    "pivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "caixas": [
+     {
+      "tex": [
+       16,
+       20
+      ],
+      "origem": [
+       -4.0,
+       0.0,
+       -3.0
+      ],
+      "tamanho": [
+       8.0,
+       12.0,
+       6.0
+      ],
+      "inflar": 0.0,
+      "espelhar": false
+     }
+    ]
+   },
+   {
+    "nome": "jacket",
+    "pai": "body",
+    "pivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "caixas": [
+     {
+      "tex": [
+       0,
+       38
+      ],
+      "origem": [
+       -4.0,
+       0.0,
+       -3.0
+      ],
+      "tamanho": [
+       8.0,
+       20.0,
+       6.0
+      ],
+      "inflar": 0.5,
+      "espelhar": false
+     }
+    ]
+   },
+   {
+    "nome": "arms",
+    "pai": "root",
+    "pivo": [
+     0.0,
+     3.0,
+     -1.0
+    ],
+    "rot": [
+     -0.75,
+     0.0,
+     0.0
+    ],
+    "caixas": [
+     {
+      "tex": [
+       44,
+       22
+      ],
+      "origem": [
+       -8.0,
+       -2.0,
+       -2.0
+      ],
+      "tamanho": [
+       4.0,
+       8.0,
+       4.0
+      ],
+      "inflar": 0.0,
+      "espelhar": false
+     },
+     {
+      "tex": [
+       44,
+       22
+      ],
+      "origem": [
+       4.0,
+       -2.0,
+       -2.0
+      ],
+      "tamanho": [
+       4.0,
+       8.0,
+       4.0
+      ],
+      "inflar": 0.0,
+      "espelhar": true
+     },
+     {
+      "tex": [
+       40,
+       38
+      ],
+      "origem": [
+       -4.0,
+       2.0,
+       -2.0
+      ],
+      "tamanho": [
+       8.0,
+       4.0,
+       4.0
+      ],
+      "inflar": 0.0,
+      "espelhar": false
+     }
+    ]
+   },
+   {
+    "nome": "right_leg",
+    "pai": "root",
+    "pivo": [
+     -2.0,
+     12.0,
+     0.0
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "caixas": [
+     {
+      "tex": [
+       0,
+       22
+      ],
+      "origem": [
+       -2.0,
+       0.0,
+       -2.0
+      ],
+      "tamanho": [
+       4.0,
+       12.0,
+       4.0
+      ],
+      "inflar": 0.0,
+      "espelhar": false
+     }
+    ]
+   },
+   {
+    "nome": "left_leg",
+    "pai": "root",
+    "pivo": [
+     2.0,
+     12.0,
+     0.0
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "caixas": [
+     {
+      "tex": [
+       0,
+       22
+      ],
+      "origem": [
+       -2.0,
+       0.0,
+       -2.0
+      ],
+      "tamanho": [
+       4.0,
+       12.0,
+       4.0
+      ],
+      "inflar": 0.0,
+      "espelhar": true
+     }
+    ]
+   }
+  ],
+  "classe": "net.minecraft.client.model.npc.VillagerModel",
+  "metodo": "createBodyModel"
+ },
+ "creeper": {
+  "pecas": [
+   {
+    "nome": "head",
+    "pai": "root",
+    "pivo": [
+     0.0,
+     6.0,
+     0.0
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "caixas": [
+     {
+      "tex": [
+       0,
+       0
+      ],
+      "origem": [
+       -4.0,
+       -8.0,
+       -4.0
+      ],
+      "tamanho": [
+       8.0,
+       8.0,
+       8.0
+      ],
+      "inflar": 0.0,
+      "espelhar": false
+     }
+    ]
+   },
+   {
+    "nome": "body",
+    "pai": "root",
+    "pivo": [
+     0.0,
+     6.0,
+     0.0
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "caixas": [
+     {
+      "tex": [
+       16,
+       16
+      ],
+      "origem": [
+       -4.0,
+       0.0,
+       -2.0
+      ],
+      "tamanho": [
+       8.0,
+       12.0,
+       4.0
+      ],
+      "inflar": 0.0,
+      "espelhar": false
+     }
+    ]
+   },
+   {
+    "nome": "right_hind_leg",
+    "pai": "root",
+    "pivo": [
+     -2.0,
+     18.0,
+     4.0
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "caixas": [
+     {
+      "tex": [
+       0,
+       16
+      ],
+      "origem": [
+       -2.0,
+       0.0,
+       -2.0
+      ],
+      "tamanho": [
+       4.0,
+       6.0,
+       4.0
+      ],
+      "inflar": 0.0,
+      "espelhar": false
+     }
+    ]
+   },
+   {
+    "nome": "left_hind_leg",
+    "pai": "root",
+    "pivo": [
+     2.0,
+     18.0,
+     4.0
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "caixas": [
+     {
+      "tex": [
+       0,
+       16
+      ],
+      "origem": [
+       -2.0,
+       0.0,
+       -2.0
+      ],
+      "tamanho": [
+       4.0,
+       6.0,
+       4.0
+      ],
+      "inflar": 0.0,
+      "espelhar": false
+     }
+    ]
+   },
+   {
+    "nome": "right_front_leg",
+    "pai": "root",
+    "pivo": [
+     -2.0,
+     18.0,
+     -4.0
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "caixas": [
+     {
+      "tex": [
+       0,
+       16
+      ],
+      "origem": [
+       -2.0,
+       0.0,
+       -2.0
+      ],
+      "tamanho": [
+       4.0,
+       6.0,
+       4.0
+      ],
+      "inflar": 0.0,
+      "espelhar": false
+     }
+    ]
+   },
+   {
+    "nome": "left_front_leg",
+    "pai": "root",
+    "pivo": [
+     2.0,
+     18.0,
+     -4.0
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "caixas": [
+     {
+      "tex": [
+       0,
+       16
+      ],
+      "origem": [
+       -2.0,
+       0.0,
+       -2.0
+      ],
+      "tamanho": [
+       4.0,
+       6.0,
+       4.0
+      ],
+      "inflar": 0.0,
+      "espelhar": false
+     }
+    ]
+   }
+  ],
+  "classe": "net.minecraft.client.model.monster.creeper.CreeperModel",
+  "metodo": "createBodyLayer"
+ }
+}

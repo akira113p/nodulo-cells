@@ -1,0 +1,30 @@
+# Arquivos do jar do Minecraft 26.3 que o projeto usa, todos vindos da extração do REA
+# (docs/rea/minecraft_26.3_evidence.json.gz). tools/rea/importar_rea.py confere o SHA-256.
+
+# geometria: bytecode dos modelos (lido por tools/minecraft/geometria_javap.py)
+net/minecraft/client/model/HumanoidModel.class
+net/minecraft/client/model/player/PlayerModel.class
+net/minecraft/client/model/npc/VillagerModel.class
+net/minecraft/client/model/monster/creeper/CreeperModel.class
+
+# peles
+assets/minecraft/textures/entity/player/wide/steve.png
+assets/minecraft/textures/entity/villager/villager.png
+assets/minecraft/textures/entity/villager/type/plains.png
+assets/minecraft/textures/entity/villager/profession/librarian.png
+assets/minecraft/textures/entity/creeper/creeper.png
+
+# o mundo atrás das fendas: o panorama real da tela de título
+assets/minecraft/textures/gui/title/background/panorama_0.png
+assets/minecraft/textures/gui/title/background/panorama_1.png
+assets/minecraft/textures/gui/title/background/panorama_2.png
+assets/minecraft/textures/gui/title/background/panorama_3.png
+assets/minecraft/textures/gui/title/background/panorama_4.png
+assets/minecraft/textures/gui/title/background/panorama_5.png
+
+# fragmentos que atravessam a tela
+assets/minecraft/textures/block/grass_block_side.png
+assets/minecraft/textures/block/grass_block_side_overlay.png
+assets/minecraft/textures/block/tnt_side.png
+assets/minecraft/textures/item/diamond.png
+assets/minecraft/textures/item/emerald.png

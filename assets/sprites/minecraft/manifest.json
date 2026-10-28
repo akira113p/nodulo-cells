@@ -1,0 +1,184 @@
+{
+  "anims": {
+    "npc_mc_steve": {
+      "w": 72,
+      "h": 84,
+      "escala": 2.4,
+      "pe": [
+        36,
+        79
+      ],
+      "file": "res://assets/sprites/minecraft/steve/npc_idle.png",
+      "frames": 24,
+      "fps": 10.0,
+      "corpo": [
+        19,
+        12,
+        53,
+        81
+      ]
+    },
+    "npc_mc_steve_talk": {
+      "w": 72,
+      "h": 84,
+      "escala": 2.4,
+      "pe": [
+        36,
+        79
+      ],
+      "file": "res://assets/sprites/minecraft/steve/npc_talk.png",
+      "frames": 16,
+      "fps": 12.0,
+      "corpo": [
+        19,
+        12,
+        53,
+        81
+      ]
+    },
+    "npc_mc_steve_walk": {
+      "w": 72,
+      "h": 84,
+      "escala": 2.4,
+      "pe": [
+        36,
+        79
+      ],
+      "file": "res://assets/sprites/minecraft/steve/npc_walk.png",
+      "frames": 16,
+      "fps": 14.0,
+      "corpo": [
+        19,
+        12,
+        53,
+        81
+      ]
+    },
+    "npc_mc_steve_mine": {
+      "w": 72,
+      "h": 84,
+      "escala": 2.4,
+      "pe": [
+        36,
+        79
+      ],
+      "file": "res://assets/sprites/minecraft/steve/npc_mine.png",
+      "frames": 8,
+      "fps": 16.0,
+      "corpo": [
+        19,
+        12,
+        53,
+        81
+      ]
+    },
+    "npc_mc_aldeao": {
+      "w": 72,
+      "h": 84,
+      "escala": 2.4,
+      "pe": [
+        36,
+        79
+      ],
+      "file": "res://assets/sprites/minecraft/aldeao/npc_idle.png",
+      "frames": 24,
+      "fps": 10.0,
+      "corpo": [
+        20,
+        7,
+        57,
+        81
+      ]
+    },
+    "npc_mc_aldeao_talk": {
+      "w": 72,
+      "h": 84,
+      "escala": 2.4,
+      "pe": [
+        36,
+        79
+      ],
+      "file": "res://assets/sprites/minecraft/aldeao/npc_talk.png",
+      "frames": 16,
+      "fps": 12.0,
+      "corpo": [
+        20,
+        7,
+        57,
+        81
+      ]
+    },
+    "npc_mc_aldeao_walk": {
+      "w": 72,
+      "h": 84,
+      "escala": 2.4,
+      "pe": [
+        36,
+        79
+      ],
+      "file": "res://assets/sprites/minecraft/aldeao/npc_walk.png",
+      "frames": 16,
+      "fps": 12.0,
+      "corpo": [
+        20,
+        7,
+        57,
+        81
+      ]
+    },
+    "npc_mc_aldeao_no": {
+      "w": 72,
+      "h": 84,
+      "escala": 2.4,
+      "pe": [
+        36,
+        79
+      ],
+      "file": "res://assets/sprites/minecraft/aldeao/npc_no.png",
+      "frames": 12,
+      "fps": 12.0,
+      "corpo": [
+        20,
+        7,
+        57,
+        81
+      ]
+    },
+    "npc_mc_creeper": {
+      "w": 72,
+      "h": 84,
+      "escala": 2.4,
+      "pe": [
+        36,
+        80
+      ],
+      "file": "res://assets/sprites/minecraft/creeper/npc_idle.png",
+      "frames": 16,
+      "fps": 8.0,
+      "corpo": [
+        22,
+        24,
+        50,
+        82
+      ]
+    },
+    "npc_mc_creeper_walk": {
+      "w": 72,
+      "h": 84,
+      "escala": 2.4,
+      "pe": [
+        36,
+        80
+      ],
+      "file": "res://assets/sprites/minecraft/creeper/npc_walk.png",
+      "frames": 12,
+      "fps": 12.0,
+      "corpo": [
+        22,
+        24,
+        50,
+        82
+      ]
+    }
+  }
+}
