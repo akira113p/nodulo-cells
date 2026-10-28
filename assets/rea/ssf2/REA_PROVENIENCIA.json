@@ -12,6 +12,10 @@
   "ev_f22de0b741136d4e70d4aa5320e60ae9d9520029082d8134eea2fd668f5caada",
   "ev_490f9d4bc8d1ab265ce0b54f3383e50d8b1c04f05c4abc31a5ec8eb96ea671fc",
   "ev_b843034618f2287bf1a4291190c35b451297d87e2dd7c14e09a41c8e2f953983",
+  "ev_72b27c85c695af1ba73cf280f68836e5c2240bde04cb215018e2a48eb22459fa",
+  "ev_50d368f1e31cfd7ebdb50dbaf04bd45384ab27a867ed7f6b08bc6fe0bb8c5380",
+  "ev_623594b3235e0509d5b552e08c187df99e8d183fc50af6e95d7a252a4aeb2ea0",
+  "ev_720b052d41918b9ce516c52912c1d92c5bbbb2131a8e679b28465406ba9fc730",
   "ev_f5f5f935edd2184712e8ae3c00fb546c55bf6967801b8cb924336e1bf17c1418"
  ],
  "fontes": {
@@ -40,6 +44,16 @@
    "ssf_sha256": "a45d92cd41933763a39cd0a0ba72553a4525d59e500207242572cd7475152945",
    "swf_sha256": "db21277193beb24da392207cfab9666d0ff52bcd543ea37cc21eb0123483e3ee"
   },
+  "meta_knight": {
+   "membro": "./data/data/DAT162.ssf",
+   "ssf_sha256": "25ba77bd747ee1c75ec14d9a253b5995508a4f9efcad33e888671da2456463bb",
+   "swf_sha256": "de0ecf9a24efdc7921ab6a40b9d18d867deb742bbdb05638eaf3de5e7566c108"
+  },
+  "ganondorf": {
+   "membro": "./data/data/DAT230.ssf",
+   "ssf_sha256": "569b20f93e827cc6bbef9b57323cafebffc486096e71084464cc9d2a4996a5ac",
+   "swf_sha256": "b6b9531f36f17124a55a66ecab03c7e932e0e4788033871255801a2794e88fee"
+  },
   "fundos": {
    "membro": "./data/data/DAT366.ssf",
    "ssf_sha256": "fe0cc728969d2cd465f4225fe2c2332ae0426354aeb6610cf5ed94de65cca9c7",
@@ -47,6 +61,8 @@
   }
  },
  "arquivos": {
+  "chefes/ganondorf.json": "c3eb1150c1e1e67cd3dd8fd24101816478bbdc71a6ac3419be5d9106fbd9d3ca",
+  "chefes/meta_knight.json": "722ebaa7d63d0c9a7a1ca916b73aba0c974627950db0cd9752a2ca705e8a4be4",
   "efeitos/effect_heavyHit.json": "98123491a6cf070949c823cd5a0d4c22a5945b14f0e982126a1ae223cbd2bb13",
   "efeitos/effect_heavyHit_strip.png": "53a8d60aa27af7c8164b6b7351e8ec0089d846ab53890d456011ea92f2df708d",
   "efeitos/effect_hit1.json": "b7aa22200efb8ee768af20acdc6b96c72153036cd12f451cf536ec2848c72603",

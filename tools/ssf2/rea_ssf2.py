@@ -23,6 +23,7 @@ from pathlib import Path
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import avm2 as A  # noqa: E402
 import extract_ssf2 as X  # noqa: E402
 import fonte_swf  # noqa: E402
 import render as R  # noqa: E402
@@ -160,6 +161,29 @@ def exportar_som(w: S.SWF, nome: str, destino: Path) -> float:
 	return dur
 
 
+# --- chefes ----------------------------------------------------------------------------------
+
+def _executar(w: S.SWF, sufixo: str) -> dict:
+	"""Executa o método do personagem que termina em `sufixo` (as classes base SSF2GameObject/
+	SSF2CollisionBoundary devolvem {}); exige exatamente um resultado não vazio."""
+	achados = {}
+	for payload in A.doabc_payloads(w):
+		abc = A.ABC(payload)
+		for m, nome in abc.method_names().items():
+			if nome.endswith(sufixo) and m in abc.bodies:
+				valor = A.to_plain(A.run_literal_builder(abc, abc.bodies[m]))
+				if valor:
+					achados[nome] = valor
+	if len(achados) != 1:
+		raise ValueError("esperava um %s do personagem, achei %s" % (sufixo, sorted(achados)))
+	return next(iter(achados.values()))
+
+
+def dados_de_golpe(w: S.SWF) -> dict:
+	"""Atributos (getOwnStats) e golpes (getAttackStats) do personagem, como o jogo os monta."""
+	return {"stats": _executar(w, ".getOwnStats"), "ataques": _executar(w, ".getAttackStats")}
+
+
 # --- saída ------------------------------------------------------------------------------------
 
 def _salvar(img: Image.Image, rel: str, arquivos: dict) -> None:
@@ -202,6 +226,12 @@ def main() -> None:
 		for nome in SONS:
 			rel = "sons/%s.ogg" % nome
 			exportar_som(w, nome, OUT / rel)
+			arquivos[rel] = _sha256_file(OUT / rel)
+		for chefe in ("meta_knight", "ganondorf"):
+			w, fontes[chefe] = carregar(tar, chefe)
+			rel = "chefes/%s.json" % chefe
+			(OUT / "chefes").mkdir(parents=True, exist_ok=True)
+			(OUT / rel).write_text(json.dumps(dados_de_golpe(w), indent=1, ensure_ascii=False) + "\n")
 			arquivos[rel] = _sha256_file(OUT / rel)
 		w, fontes["fundos"] = carregar(tar, "fundos")
 		for rel in exportar_fundos(w):

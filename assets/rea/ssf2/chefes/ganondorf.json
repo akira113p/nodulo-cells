@@ -1,0 +1,1188 @@
+{
+ "stats": {
+  "classAPI": [
+   "ref",
+   "GanondorfExt"
+  ],
+  "statsName": "ganondorf",
+  "displayName": "Ganondorf",
+  "linkage_id": "ganondorf",
+  "linkage_id2": null,
+  "linkage_id_special": null,
+  "thumbnail": "ganondorf_head",
+  "seriesIcon": "zeldaicon",
+  "width": 22,
+  "height": 64,
+  "maxShieldSize": 1.45,
+  "tiltTossMultiplier": 1,
+  "smashTossMultiplier": 1.2,
+  "shield_scale": 1.2,
+  "jumpSpeed": 17,
+  "jumpSpeedMidair": 16.5,
+  "jumpStartup": 2,
+  "shortHopSpeed": 13.5,
+  "max_jumpSpeed": 8,
+  "groundToAirMultiplier": 0.833,
+  "dodgeSpeed": 16,
+  "dodgeDecel": -1.35,
+  "gravity": 1.6,
+  "weight1": 113,
+  "power": "ganondorf",
+  "norm_xSpeed": 4.4,
+  "max_xSpeed": 9,
+  "max_ySpeed": 13.8,
+  "fastFallSpeed": 18,
+  "accel_start": 0.455,
+  "accel_start_dash": 1.4,
+  "accel_rate": 0.9,
+  "accel_rate_air": 0.85,
+  "decel_rate": -1.35,
+  "decel_rate_air": -0.2,
+  "holdJump": false,
+  "max_jump": 1,
+  "max_projectile": 10,
+  "tetherGrab": false,
+  "roll_speed": 32,
+  "roll_decay": 0.7,
+  "getup_roll_delay": 2,
+  "tech_roll_delay": 5,
+  "climb_roll_delay": 9,
+  "itemScaleRatio": 0.869565217,
+  "special_type": 6,
+  "finalSmashCutin": "ganon_fs_cutin",
+  "normalStats_id": "ganondorf",
+  "specialStats_id": null,
+  "sounds": {
+   "jump": null,
+   "jump_midair": null,
+   "hurt": "ganondorf_hurt1",
+   "hurt2": "ganondorf_hurt2",
+   "hurtBad": "ganondorf_hurtBad1",
+   "hurtBad2": "ganondorf_hurtBad2",
+   "dead": "ganondorf_die1",
+   "dead2": "ganondorf_die2",
+   "pummel": "brawl_punch_m",
+   "screenko": "ganondorf_hurt2",
+   "starko": "ganondorf_starKO",
+   "ledge_grab": "ganondorf_ledge",
+   "winTheme": "ganondorf_victory"
+  },
+  "hurtFrames": 5,
+  "grabDamage": 3
+ },
+ "ataques": {
+  "a": {
+   "canFallOff": false,
+   "cpuAttackQueue": "crouch_attack",
+   "reenableTimer": 15,
+   "attackSound1_id": "ganondorf_swing_s",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 11,
+     "hitLag": -1.1,
+     "effect_id": "effect_elechit_light",
+     "shock": true,
+     "direction": 40,
+     "power": 40,
+     "kbConstant": 85,
+     "effectSound": "brawl_zap_m"
+    },
+    "attackBox2": {
+     "damage": 11,
+     "hitLag": -1.1,
+     "effect_id": "effect_elechit_light",
+     "shock": true,
+     "direction": 40,
+     "power": 40,
+     "kbConstant": 85,
+     "effectSound": "brawl_zap_m"
+    }
+   }
+  },
+  "a_up": {
+   "chargetime_max": 40,
+   "canFallOff": false,
+   "chargeClick": true,
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 21,
+     "camShake": 7,
+     "effect_id": "effect_swordSlash",
+     "direction": 75,
+     "power": 40,
+     "kbConstant": 82,
+     "effectSound": "ganondorf_swordhit_l"
+    },
+    "attackBox2": {
+     "damage": 21,
+     "camShake": 7,
+     "effect_id": "effect_swordSlash",
+     "direction": 75,
+     "power": 40,
+     "kbConstant": 82,
+     "effectSound": "ganondorf_swordhit_l"
+    },
+    "attackBox3": {
+     "damage": 24,
+     "camShake": 9,
+     "effect_id": "effect_swordSlash",
+     "direction": 85,
+     "power": 40,
+     "kbConstant": 78,
+     "effectSound": "ganondorf_swordhit_l"
+    },
+    "attackBox4": {
+     "damage": 24,
+     "camShake": 9,
+     "effect_id": "effect_swordSlash",
+     "direction": 85,
+     "power": 40,
+     "kbConstant": 78,
+     "effectSound": "ganondorf_swordhit_l"
+    },
+    "attackBox5": {
+     "damage": 24,
+     "camShake": 9,
+     "effect_id": "effect_swordSlash",
+     "direction": 85,
+     "power": 40,
+     "kbConstant": 78,
+     "effectSound": "ganondorf_swordhit_l"
+    },
+    "attackBox6": {
+     "damage": 24,
+     "camShake": 9,
+     "effect_id": "effect_swordSlash",
+     "direction": 85,
+     "power": 40,
+     "kbConstant": 78,
+     "effectSound": "ganondorf_swordhit_l"
+    }
+   }
+  },
+  "a_up_tilt": {
+   "xSpeedDecay": -2.8,
+   "refreshRate": 3,
+   "canFallOff": false,
+   "attackVoice1_id": "ganondorf_attackvc1",
+   "attackVoice2_id": "ganondorf_attackvc2",
+   "attackVoice3_id": "ganondorf_attackvc3",
+   "attackVoice4_id": "ganondorf_attackvc4",
+   "attackVoice5_id": "ganondorf_smash2",
+   "attackSound1_id": "ganondorf_swing_smash2",
+   "attackSound2_id": "ganondorf_utiltbang",
+   "attackSound3_id": "ganondorf_swing_ll",
+   "attackSound4_id": "ganondorf_utiltCrash",
+   "attackSound5_id": "ganondorf_utiltExplosion",
+   "attackSound6_id": "ganondorf_hland",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 0,
+     "hitStun": 0,
+     "selfHitStun": 0,
+     "hasEffect": false,
+     "effect_id": null,
+     "direction": 0,
+     "reversableAngle": false,
+     "power": 20,
+     "kbConstant": 0,
+     "effectSound": null
+    },
+    "attackBox2": {
+     "damage": 0,
+     "hitStun": 0,
+     "selfHitStun": 0,
+     "hasEffect": false,
+     "effect_id": null,
+     "direction": 180,
+     "reversableAngle": false,
+     "power": 20,
+     "kbConstant": 0,
+     "effectSound": null
+    },
+    "attackBox3": {
+     "damage": 0,
+     "hitStun": 0,
+     "selfHitStun": 0,
+     "hasEffect": false,
+     "effect_id": null,
+     "direction": 180,
+     "reversableAngle": false,
+     "power": 20,
+     "kbConstant": 0,
+     "effectSound": null
+    }
+   }
+  },
+  "a_forward": {
+   "xSpeedDecay": -1.3,
+   "canFallOff": false,
+   "attackVoice1_id": "ganondorf_attackvc1",
+   "attackVoice2_id": "ganondorf_attackvc2",
+   "attackVoice3_id": "ganondorf_attackvc3",
+   "attackVoice4_id": "ganondorf_attackvc4",
+   "attackSound1_id": "ganondorf_explosion",
+   "attackSound2_id": "ganondorf_swing_m",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 14,
+     "priority": 3,
+     "hitLag": -1,
+     "hitStun": 6,
+     "selfHitStun": 4,
+     "camShake": 10,
+     "effect_id": "effect_darkhit",
+     "darkness": true,
+     "direction": 85,
+     "power": 62,
+     "kbConstant": 70,
+     "effectSound": "brawl_fire_l"
+    }
+   }
+  },
+  "a_forward_tilt": {
+   "xSpeedDecay": -1,
+   "canFallOff": false,
+   "attackVoice1_id": "ganondorf_attackvc1",
+   "attackVoice2_id": "ganondorf_attackvc2",
+   "attackVoice3_id": "ganondorf_attackvc3",
+   "attackVoice4_id": "ganondorf_attackvc4",
+   "attackSound1_id": "ganondorf_swing_m",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 13,
+     "priority": 1,
+     "hitLag": -1,
+     "camShake": 12,
+     "effect_id": "effect_hit1",
+     "direction": 15,
+     "power": 39,
+     "kbConstant": 85,
+     "effectSound": "brawl_kick_l"
+    }
+   }
+  },
+  "a_forwardsmash": {
+   "chargetime_max": 40,
+   "canFallOff": false,
+   "chargeClick": true,
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 24,
+     "camShake": 10,
+     "effect_id": "effect_swordSlash",
+     "direction": 40,
+     "power": 60,
+     "kbConstant": 75,
+     "effectSound": "ganondorf_swordhit_l"
+    },
+    "attackBox2": {
+     "damage": 24,
+     "camShake": 10,
+     "effect_id": "effect_swordSlash",
+     "direction": 40,
+     "power": 60,
+     "kbConstant": 75,
+     "effectSound": "ganondorf_swordhit_l"
+    },
+    "attackBox3": {
+     "damage": 24,
+     "camShake": 10,
+     "effect_id": "effect_swordSlash",
+     "direction": 40,
+     "power": 60,
+     "kbConstant": 75,
+     "effectSound": "ganondorf_swordhit_l"
+    },
+    "attackBox4": {
+     "damage": 24,
+     "camShake": 10,
+     "effect_id": "effect_swordSlash",
+     "direction": 40,
+     "power": 60,
+     "kbConstant": 75,
+     "effectSound": "ganondorf_swordhit_l"
+    }
+   }
+  },
+  "a_down": {
+   "chargetime_max": 40,
+   "chargeClick": true,
+   "attackBoxes": {
+    "attackBox": {
+     "onlyAffectsAir": true,
+     "damage": 5,
+     "hitStun": 1,
+     "selfHitStun": 1,
+     "hitLag": 16,
+     "camShake": 5,
+     "effect_id": "effect_hit1",
+     "reversableAngle": false,
+     "stackKnockback": false,
+     "direction": 90,
+     "power": 60,
+     "kbConstant": 0,
+     "effectSound": "brawl_kick_m"
+    },
+    "attackBox2": {
+     "onlyAffectsGround": true,
+     "damage": 5,
+     "hitStun": 1,
+     "selfHitStun": 1,
+     "hitLag": 16,
+     "camShake": 5,
+     "effect_id": "effect_hit1",
+     "reversableAngle": false,
+     "stackKnockback": false,
+     "direction": 90,
+     "power": 60,
+     "kbConstant": 0,
+     "effectSound": "brawl_kick_m"
+    }
+   }
+  },
+  "a_air": {
+   "allowControl": true,
+   "cancelWhenAirborne": true,
+   "canFallOff": true,
+   "maintainSpeed": true,
+   "attackVoice1_id": "ganondorf_attackvc1",
+   "attackVoice2_id": "ganondorf_attackvc2",
+   "attackVoice3_id": "ganondorf_attackvc3",
+   "attackVoice4_id": "ganondorf_attackvc4",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 12,
+     "hitLag": -1.1,
+     "hitStun": 5,
+     "selfHitStun": 2,
+     "camShake": 8,
+     "effect_id": "effect_hit1",
+     "direction": 45,
+     "reversableAngle": false,
+     "power": 25,
+     "kbConstant": 100,
+     "effectSound": "brawl_fire_m"
+    }
+   }
+  },
+  "a_air_up": {
+   "allowControl": true,
+   "cancelWhenAirborne": true,
+   "canFallOff": true,
+   "attackVoice1_id": "ganondorf_attackvc1",
+   "attackVoice2_id": "ganondorf_attackvc2",
+   "attackVoice3_id": "ganondorf_attackvc3",
+   "attackVoice4_id": "ganondorf_attackvc4",
+   "attackSound1_id": "ganondorf_swing_l",
+   "cpuAttackQueue": "a_air;a_air_forward;a_air_down",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 13,
+     "hitLag": -1.1,
+     "hitStun": 4,
+     "selfHitStun": 2,
+     "effect_id": "effect_hit1",
+     "direction": 45,
+     "power": 35,
+     "kbConstant": 100,
+     "effectSound": "brawl_kick_m"
+    },
+    "attackBox2": {
+     "damage": 13,
+     "hitLag": -1.1,
+     "hitStun": 4,
+     "selfHitStun": 2,
+     "effect_id": "effect_hit1",
+     "direction": 45,
+     "power": 35,
+     "kbConstant": 100,
+     "effectSound": "brawl_kick_m"
+    },
+    "attackBox3": {
+     "damage": 12,
+     "hitLag": -1.1,
+     "hitStun": 4,
+     "selfHitStun": 2,
+     "effect_id": "effect_hit1",
+     "direction": 45,
+     "power": 35,
+     "kbConstant": 100,
+     "effectSound": "brawl_kick_m"
+    }
+   }
+  },
+  "a_air_forward": {
+   "allowControl": true,
+   "cancelWhenAirborne": true,
+   "canFallOff": true,
+   "allowControlGround": false,
+   "cpuAttackQueue": "a",
+   "canUseInAir": true,
+   "attackVoice1_id": "ganondorf_attackvc1",
+   "attackVoice2_id": "ganondorf_attackvc2",
+   "attackVoice3_id": "ganondorf_attackvc3",
+   "attackVoice4_id": "ganondorf_attackvc4",
+   "attackSound1_id": "ganondorf_swing_l",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 17,
+     "camShake": 14,
+     "hitStun": 6,
+     "selfHitStun": 3,
+     "effect_id": "effect_heavyHit",
+     "direction": 45,
+     "power": 60,
+     "kbConstant": 80,
+     "effectSound": "brawl_punch_l"
+    },
+    "attackBox2": {
+     "damage": 17,
+     "camShake": 14,
+     "hitStun": 6,
+     "selfHitStun": 3,
+     "effect_id": "effect_heavyHit",
+     "direction": 45,
+     "power": 60,
+     "kbConstant": 80,
+     "effectSound": "brawl_punch_l"
+    }
+   }
+  },
+  "a_air_backward": {
+   "allowControl": true,
+   "cancelWhenAirborne": true,
+   "canFallOff": true,
+   "allowControlGround": false,
+   "attackVoice1_id": "ganondorf_attackvc1",
+   "attackVoice2_id": "ganondorf_attackvc2",
+   "attackVoice3_id": "ganondorf_attackvc3",
+   "attackVoice4_id": "ganondorf_attackvc4",
+   "attackSound1_id": "ganondorf_swing_m",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 17,
+     "hitLag": -1.1,
+     "hitStun": 5,
+     "selfHitStun": 3,
+     "camShake": 10,
+     "effect_id": "effect_heavyHit",
+     "direction": 45,
+     "power": 20,
+     "kbConstant": 90,
+     "effectSound": "brawl_punch_l"
+    },
+    "attackBox2": {
+     "damage": 18,
+     "hitLag": -1.1,
+     "hitStun": 7,
+     "selfHitStun": 4,
+     "camShake": 14,
+     "effect_id": "effect_darkhit",
+     "darkness": true,
+     "direction": 45,
+     "power": 40,
+     "kbConstant": 90,
+     "effectSound": "brawl_fire_l"
+    }
+   }
+  },
+  "a_air_down": {
+   "allowControl": true,
+   "allowControlGround": false,
+   "cancelWhenAirborne": true,
+   "canFallOff": true,
+   "cpuAttackQueue": "a_air_up;a_air_forward;a_air",
+   "attackVoice1_id": "ganondorf_attackvc1",
+   "attackVoice2_id": "ganondorf_attackvc2",
+   "attackVoice3_id": "ganondorf_attackvc3",
+   "attackVoice4_id": "ganondorf_attackvc4",
+   "attackSound1_id": "ganondorf_swing_ll",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 22,
+     "hitStun": 12,
+     "selfHitStun": 8,
+     "camShake": 16,
+     "effect_id": "effect_elechit_heavy",
+     "shock": true,
+     "direction": 280,
+     "power": 70,
+     "kbConstant": 80,
+     "effectSound": "brawl_zap_l"
+    }
+   }
+  },
+  "b": {
+   "canFallOff": false,
+   "chargeInAir": false,
+   "canUseInAir": true,
+   "allowFastFall": false,
+   "attackVoice1_id": "falcon_",
+   "attackVoice2_id": "pawnch",
+   "attackSound1_id": "fPunchCharge",
+   "attackSound2_id": "fPunchSwing",
+   "attackSound3_id": "fPunchImpact",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 32,
+     "camShake": 20,
+     "hitStun": 10,
+     "selfHitStun": 10,
+     "effect_id": "effect_darkhit",
+     "direction": 50,
+     "power": 120,
+     "kbConstant": 46,
+     "darkness": true,
+     "effectSound": "brawl_bomb_l"
+    }
+   }
+  },
+  "b_air": {
+   "allowControl": true,
+   "allowControlGround": false,
+   "canFallOff": false,
+   "chargeInAir": false,
+   "canUseInAir": true,
+   "attackVoice1_id": "falcon_",
+   "attackVoice2_id": "pawnch",
+   "attackSound1_id": "fPunchCharge",
+   "attackSound2_id": "fPunchSwing",
+   "attackSound3_id": "fPunchImpact",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 38,
+     "camShake": 20,
+     "hitStun": 10,
+     "selfHitStun": 10,
+     "effect_id": "effect_darkhit",
+     "direction": 30,
+     "power": 30,
+     "kbConstant": 100,
+     "darkness": true,
+     "effectSound": "brawl_bomb_l"
+    }
+   }
+  },
+  "b_up": {
+   "refreshRate": 1,
+   "stale": false,
+   "cancelWhenAirborne": false,
+   "xSpeedAccelAir": 0.8,
+   "air_ease": 2,
+   "isRecoveryMove": true,
+   "disableForCPU": true,
+   "canUseInAir": true,
+   "allowFastFall": false,
+   "attackVoice1_id": "ganondorf_attackvc3",
+   "attackSound1_id": "ganondorf_sspec_grab",
+   "attackSound2_id": "ganondorf_upspecial",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 1,
+     "hitStun": 0,
+     "selfHitStun": 0,
+     "camShake": 0,
+     "hasEffect": false,
+     "direction": 20,
+     "power": 50,
+     "kbConstant": 40,
+     "reversableAngle": false,
+     "bypassNonGrabbed": true,
+     "effect_id": "effect_elechit_light",
+     "effectSound": "brawl_zap_s"
+    }
+   }
+  },
+  "b_up_air": {
+   "refreshRate": 1,
+   "stale": false,
+   "xSpeedAccelAir": 0.8,
+   "air_ease": 1.8,
+   "cancelWhenAirborne": false,
+   "isRecoveryMove": true,
+   "disableForCPU": true,
+   "canUseInAir": true,
+   "allowFastFall": false,
+   "attackVoice1_id": "ganondorf_attackvc3",
+   "attackSound1_id": "ganondorf_sspec_grab",
+   "attackSound2_id": "ganondorf_upspecial",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 1,
+     "hitStun": 0,
+     "selfHitStun": 0,
+     "camShake": 0,
+     "hasEffect": false,
+     "direction": 20,
+     "power": 50,
+     "kbConstant": 40,
+     "reversableAngle": false,
+     "bypassNonGrabbed": true,
+     "effect_id": "effect_elechit_light",
+     "effectSound": "brawl_zap_s"
+    }
+   }
+  },
+  "b_forward": {
+   "resetMovement": true,
+   "canFallOff": false,
+   "xSpeedDecay": -0.7777777,
+   "attackSound1_id": "ganondorf_sspec_start",
+   "attackSound2_id": "ganondorf_sspec_dash",
+   "attackSound3_id": "ganondorf_sspec_grab",
+   "attackSound4_id": "ganondorf_sspec_attack",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 12,
+     "hitStun": 2,
+     "hitLag": -1.1,
+     "camShake": 12,
+     "selfHitStun": 0,
+     "direction": 270,
+     "darkness": true,
+     "bypassNonGrabbed": true,
+     "meteorBounce": false,
+     "meteorSFX": null,
+     "forceTumbleFall": true,
+     "reversableAngle": false,
+     "power": 60,
+     "kbConstant": 0,
+     "effect_id": "effect_darkhit",
+     "effectSound": "brawl_bomb_l"
+    }
+   }
+  },
+  "b_forward_air": {
+   "resetMovement": true,
+   "cancelWhenAirborne": false,
+   "xSpeedDecay": -0.7777777,
+   "xSpeedDecayAir": -0.7777777,
+   "air_ease": 0,
+   "attackSound1_id": "ganondorf_sspec_start",
+   "attackSound2_id": "ganondorf_sspec_dash",
+   "attackSound3_id": "ganondorf_sspec_grab",
+   "attackSound4_id": "ganondorf_sspec_attack",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 15,
+     "hitStun": 2,
+     "hitLag": -1.1,
+     "camShake": 15,
+     "selfHitStun": 0,
+     "direction": 270,
+     "darkness": true,
+     "bypassNonGrabbed": true,
+     "meteorBounce": false,
+     "meteorSFX": null,
+     "forceTumbleFall": true,
+     "reversableAngle": false,
+     "power": 60,
+     "kbConstant": 0,
+     "effect_id": "effect_darkhit",
+     "effectSound": "brawl_bomb_l"
+    }
+   }
+  },
+  "b_down": {
+   "air_ease": 0.5,
+   "cancelWhenAirborne": false,
+   "xSpeedDecay": -1,
+   "attackVoice1_id": "ganondorf_dspec",
+   "attackSound1_id": "ganondorf_dspec_sfx",
+   "attackSound2_id": null,
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 13,
+     "hitLag": -1.1,
+     "hitStun": 5,
+     "selfHitStun": 3,
+     "camShake": 10,
+     "effect_id": "effect_darkhit",
+     "darkness": true,
+     "direction": 40,
+     "power": 60,
+     "kbConstant": 60,
+     "effectSound": "brawl_kick_l"
+    },
+    "attackBox2": {
+     "damage": 13,
+     "hitLag": -1.1,
+     "hitStun": 5,
+     "selfHitStun": 3,
+     "camShake": 10,
+     "effect_id": "effect_darkhit",
+     "darkness": true,
+     "direction": 40,
+     "power": 60,
+     "kbConstant": 60,
+     "effectSound": "brawl_kick_l"
+    }
+   }
+  },
+  "b_down_air": {
+   "air_ease": 1,
+   "isRecoveryMove": false,
+   "canUseInAir": true,
+   "allowFastFall": false,
+   "attackVoice1_id": "ganondorf_dspec",
+   "attackSound1_id": "ganondorf_dspec_sfx",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 15,
+     "hitLag": -1.1,
+     "hitStun": 5,
+     "selfHitStun": 3,
+     "camShake": 10,
+     "effect_id": "effect_darkhit",
+     "darkness": true,
+     "reversableAngle": false,
+     "direction": 291,
+     "power": 60,
+     "kbConstant": 80,
+     "effectSound": "brawl_kick_l"
+    },
+    "attackBox2": {
+     "damage": 15,
+     "hitLag": -1.1,
+     "hitStun": 5,
+     "selfHitStun": 3,
+     "camShake": 10,
+     "effect_id": "effect_darkhit",
+     "darkness": true,
+     "reversableAngle": false,
+     "direction": 291,
+     "power": 60,
+     "kbConstant": 80,
+     "effectSound": "brawl_kick_l"
+    }
+   }
+  },
+  "throw_up": {
+   "resetMovement": true,
+   "canFallOff": false,
+   "xSpeedDecay": -0.1,
+   "cpuAttackQueue": "a_air;a_air_forward;a_air_down;a_air_up",
+   "attackVoice1_id": "ganondorf_attackvc1",
+   "attackVoice2_id": "ganondorf_attackvc2",
+   "attackVoice3_id": "ganondorf_attackvc3",
+   "attackVoice4_id": "ganondorf_attackvc4",
+   "attackSound1_id": "cfalcon_swing_m",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 3,
+     "bypassGrabbed": true,
+     "direction": 45,
+     "power": 60,
+     "kbConstant": 100,
+     "effectSound": "brawl_kick_l",
+     "effect_id": "effect_heavyHit"
+    },
+    "attackBox2": {
+     "damage": 4,
+     "bypassNonGrabbed": true,
+     "hasEffect": false,
+     "priority": 4,
+     "hitLag": -1.3,
+     "direction": 70,
+     "camShake": 5,
+     "reversableAngle": false,
+     "power": 30,
+     "kbConstant": 100,
+     "forceTumbleFall": true,
+     "effectSound": "brawl_kick_l",
+     "effect_id": "effect_hit2"
+    }
+   }
+  },
+  "throw_forward": {
+   "resetMovement": true,
+   "canFallOff": false,
+   "xSpeedDecay": -0.1,
+   "attackVoice1_id": "ganondorf_attackvc1",
+   "attackVoice2_id": "ganondorf_attackvc2",
+   "attackVoice3_id": "ganondorf_attackvc3",
+   "attackVoice4_id": "ganondorf_attackvc4",
+   "attackSound1_id": "cfalcon_swing_s",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 3,
+     "bypassGrabbed": true,
+     "direction": 45,
+     "power": 60,
+     "kbConstant": 100,
+     "effectSound": "brawl_kick_l",
+     "effect_id": "effect_heavyHit"
+    },
+    "attackBox2": {
+     "damage": 9,
+     "bypassNonGrabbed": true,
+     "hitStun": 5,
+     "selfHitStun": 4,
+     "direction": 45,
+     "camShake": 6,
+     "reversableAngle": false,
+     "power": 40,
+     "kbConstant": 90,
+     "forceTumbleFall": true,
+     "effect_id": "effect_heavyHit",
+     "effectSound": "brawl_kick_l"
+    }
+   }
+  },
+  "throw_back": {
+   "resetMovement": true,
+   "canFallOff": false,
+   "xSpeedDecay": -0.1,
+   "attackVoice1_id": "ganondorf_attackvc1",
+   "attackVoice2_id": "ganondorf_attackvc2",
+   "attackVoice3_id": "ganondorf_attackvc3",
+   "attackVoice4_id": "ganondorf_attackvc4",
+   "attackSound1_id": "cfalcon_swing_s",
+   "attackSound2_id": "cfalcon_swing_m",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 10,
+     "hitStun": 4,
+     "selfHitStun": 3,
+     "camShake": 7,
+     "direction": 130,
+     "reversableAngle": false,
+     "power": 50,
+     "kbConstant": 85,
+     "bypassNonGrabbed": true,
+     "forceTumbleFall": true,
+     "effect_id": "effect_heavyHit",
+     "effectSound": "brawl_kick_l"
+    }
+   }
+  },
+  "throw_down": {
+   "resetMovement": true,
+   "canFallOff": false,
+   "xSpeedDecay": -0.1,
+   "cpuAttackQueue": "a_air;a_air_forward;a_air_up",
+   "attackVoice1_id": "ganondorf_attackvc1",
+   "attackVoice2_id": "ganondorf_attackvc2",
+   "attackVoice3_id": "ganondorf_attackvc3",
+   "attackVoice4_id": "ganondorf_attackvc4",
+   "attackSound1_id": "cfalcon_swing_m",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 8,
+     "forceTumbleFall": true,
+     "hitStun": 3,
+     "selfHitStun": 1,
+     "camShake": 8,
+     "effect_id": "effect_heavyHit",
+     "direction": 80,
+     "reversableAngle": false,
+     "power": 75,
+     "kbConstant": 70,
+     "bypassNonGrabbed": true,
+     "effectSound": "brawl_kick_l"
+    }
+   }
+  },
+  "crouch_attack": {
+   "xSpeedDecay": -1.9,
+   "canFallOff": false,
+   "attackVoice1_id": "ganondorf_attackvc1",
+   "attackVoice2_id": "ganondorf_attackvc2",
+   "attackVoice3_id": "ganondorf_attackvc3",
+   "attackVoice4_id": "ganondorf_attackvc4",
+   "attackSound1_id": "ganondorf_swing_s",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 13,
+     "hitLag": -1.1,
+     "hitStun": 6,
+     "selfHitStun": 4,
+     "camShake": 10,
+     "effect_id": "effect_hit1",
+     "direction": 75,
+     "power": 30,
+     "kbConstant": 75,
+     "effectSound": "brawl_kick_l"
+    },
+    "attackBox2": {
+     "damage": 13,
+     "hitLag": -1.1,
+     "hitStun": 6,
+     "selfHitStun": 4,
+     "camShake": 10,
+     "effect_id": "effect_hit1",
+     "direction": 85,
+     "power": 30,
+     "kbConstant": 75,
+     "effectSound": "brawl_kick_l"
+    }
+   }
+  },
+  "ledge_attack": {
+   "xSpeedDecay": -1,
+   "attackVoice1_id": "ganondorf_attackvc1",
+   "attackVoice2_id": "ganondorf_attackvc2",
+   "attackVoice3_id": "ganondorf_attackvc3",
+   "attackVoice4_id": "ganondorf_attackvc4",
+   "attackSound1_id": "ganondorf_swing_m",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 9,
+     "priority": 3,
+     "hitStun": 2,
+     "selfHitStun": 1,
+     "direction": 45,
+     "power": 75,
+     "kbConstant": 25,
+     "effect_id": "effect_hit2",
+     "effectSound": "brawl_kick_m"
+    }
+   }
+  },
+  "getup_attack": {
+   "xSpeedDecay": -1,
+   "attackVoice1_id": "cfalcon_grunt1",
+   "attackVoice2_id": "cfalcon_grunt4",
+   "attackVoice3_id": "cfalcon_grunt2",
+   "attackVoice4_id": "cfalcon_grunt3",
+   "attackSound1_id": "cfalcon_swing_l",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 6,
+     "effect_id": "effect_hit2",
+     "direction": 45,
+     "power": 80,
+     "kbConstant": 50,
+     "effectSound": "brawl_kick_m"
+    }
+   }
+  },
+  "kirby": {
+   "attackDelay": 4,
+   "xSpeedDecay": -0.5,
+   "canFallOff": false,
+   "chargeInAir": false,
+   "canUseInAir": true,
+   "allowFastFall": false,
+   "attackSound1_id": "fPunchCharge",
+   "attackSound2_id": "fPunchSwing",
+   "attackSound3_id": "fPunchImpact",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 27,
+     "camShake": 3,
+     "effect_id": "effect_firehit_heavy",
+     "direction": 45,
+     "power": 30,
+     "kbConstant": 102,
+     "darkness": true,
+     "bypassGrabbed": true,
+     "effectSound": "brawl_punch_m"
+    }
+   }
+  },
+  "kirby_air": {
+   "attackDelay": 4,
+   "xSpeedDecay": -0.5,
+   "canFallOff": false,
+   "chargeInAir": false,
+   "canUseInAir": true,
+   "allowFastFall": false,
+   "attackSound1_id": "fPunchCharge",
+   "attackSound2_id": "fPunchSwing",
+   "attackSound3_id": "fPunchImpact",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 27,
+     "camShake": 3,
+     "effect_id": "effect_firehit_heavy",
+     "direction": 45,
+     "power": 30,
+     "kbConstant": 102,
+     "darkness": true,
+     "bypassGrabbed": true,
+     "effectSound": "brawl_punch_m"
+    }
+   }
+  },
+  "special": {
+   "resetMovement": true,
+   "cancelWhenAirborne": false,
+   "air_ease": 0,
+   "canUseInAir": true,
+   "allowFastFall": false,
+   "attackVoice1_id": "falcon_finalSmash",
+   "attackVoice2_id": "blueFalcon",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 42,
+     "hitStun": 4,
+     "selfHitStun": 0,
+     "camShake": 14,
+     "direction": 30,
+     "power": 100,
+     "kbConstant": 150,
+     "darkness": true,
+     "bypassShield": true,
+     "effectSound": "brawl_punch_l"
+    },
+    "attackBox2": {
+     "damage": 42,
+     "hitStun": 4,
+     "selfHitStun": 0,
+     "camShake": 14,
+     "direction": 30,
+     "power": 100,
+     "kbConstant": 150,
+     "darkness": true,
+     "bypassShield": true,
+     "effectSound": "brawl_punch_l"
+    }
+   }
+  },
+  "item_jab": {
+   "allowControl": false,
+   "maintainSpeed": false,
+   "cancelWhenAirborne": true,
+   "canFallOff": false,
+   "canUseInAir": false
+  },
+  "item_tilt": {
+   "allowControl": false,
+   "maintainSpeed": false,
+   "cancelWhenAirborne": true,
+   "canFallOff": false,
+   "canUseInAir": false
+  },
+  "item_dash": {
+   "allowControl": false,
+   "maintainSpeed": false,
+   "cancelWhenAirborne": true,
+   "canFallOff": false,
+   "canUseInAir": false
+  },
+  "item_smash": {
+   "chargetime_max": 40,
+   "chargeClick": true,
+   "allowControl": false,
+   "maintainSpeed": false,
+   "cancelWhenAirborne": true,
+   "canFallOff": false,
+   "canUseInAir": false,
+   "attackVoice1_id": "ganondorf_attackvc2"
+  },
+  "item_homerun": {
+   "allowControl": false,
+   "maintainSpeed": false,
+   "cancelWhenAirborne": true,
+   "canFallOff": false,
+   "canUseInAir": false,
+   "attackVoice1_id": "ganondorf_attackvc1"
+  },
+  "item_fan": {
+   "allowControl": false,
+   "maintainSpeed": false,
+   "cancelWhenAirborne": true,
+   "canFallOff": false,
+   "canUseInAir": false
+  },
+  "item_shoot": {
+   "allowControl": false,
+   "maintainSpeed": false,
+   "canFallOff": false
+  },
+  "item_heavyshoot": {
+   "allowControl": false,
+   "maintainSpeed": false,
+   "canFallOff": false
+  },
+  "item_raise": {
+   "maintainSpeed": false,
+   "canFallOff": false
+  },
+  "item_float": {
+   "maintainSpeed": true,
+   "canFallOff": true
+  },
+  "item_screw": {
+   "refreshRate": 1,
+   "allowControl": true,
+   "air_ease": 0,
+   "maintainSpeed": true,
+   "cancelWhenAirborne": false,
+   "canFallOff": false,
+   "canUseInAir": true,
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 1,
+     "priority": 5,
+     "hitStun": 1,
+     "selfHitStun": 0,
+     "effect_id": "effect_lightHit",
+     "direction": 95,
+     "power": 125,
+     "kbConstant": 10,
+     "stackKnockback": false,
+     "shock": true,
+     "effectSound": "brawl_kick_s"
+    },
+    "attackBox2": {
+     "damage": 1,
+     "priority": 5,
+     "hitStun": 1,
+     "selfHitStun": 0,
+     "effect_id": "effect_lightHit",
+     "direction": 95,
+     "power": 125,
+     "kbConstant": 10,
+     "stackKnockback": false,
+     "shock": true,
+     "effectSound": "brawl_kick_s"
+    }
+   }
+  },
+  "item_firedash": {
+   "allowControl": false,
+   "air_ease": 0,
+   "maintainSpeed": true,
+   "cancelWhenAirborne": false,
+   "canFallOff": false,
+   "canUseInAir": true,
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 8,
+     "effect_id": "effect_firehit_heavy",
+     "direction": 45,
+     "power": 25,
+     "kbConstant": 110,
+     "burn": true,
+     "effectSound": "brawl_fire_l"
+    }
+   }
+  },
+  "item_bubblebounce": {
+   "allowControl": true,
+   "air_ease": -1,
+   "maintainSpeed": true,
+   "cancelWhenAirborne": false,
+   "canFallOff": false,
+   "canUseInAir": true,
+   "xSpeedCap": 6,
+   "xSpeedAccel": 0.75,
+   "xSpeedAccelAir": 0.75,
+   "xSpeedDecay": 0.99,
+   "xSpeedDecayAir": 0.99,
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 6,
+     "effect_id": "effect_waterhit_heavy",
+     "direction": 270,
+     "power": 20,
+     "kbConstant": 80,
+     "effectSound": "sfx_waterhit_m"
+    }
+   }
+  }
+ }
+}

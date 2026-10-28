@@ -20,6 +20,20 @@ import extract_ssf2 as X  # noqa: E402
 TAR = X.TAR_DEFAULT
 
 
+def all_numbers_under_key(node, key: str) -> list:
+	"""Todos os números guardados sob `key` (sem diferenciar maiúsculas) em dicts/listas aninhados."""
+	out = []
+	if isinstance(node, dict):
+		for k, v in node.items():
+			if k.lower() == key and isinstance(v, (int, float)) and not isinstance(v, bool):
+				out.append(v)
+			out += all_numbers_under_key(v, key)
+	elif isinstance(node, list):
+		for v in node:
+			out += all_numbers_under_key(v, key)
+	return out
+
+
 def ffprobe_duration(path: Path) -> float:
 	out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
 		check=True, capture_output=True, text=True).stdout.strip()
@@ -137,6 +151,21 @@ class ReaSsf2Test(unittest.TestCase):
 			self.rea.exportar_som(w, "narrator_go", pasta / f"{i}.ogg")
 			shas.append(hashlib.sha256((pasta / f"{i}.ogg").read_bytes()).hexdigest())
 		self.assertEqual(shas[0], shas[1])
+
+	def _damages(self, chefe):
+		data = json.loads((self.rea.OUT / "chefes" / f"{chefe}.json").read_text())
+		return set(all_numbers_under_key(data["ataques"], "damage"))
+
+	def test_ganondorf_has_warlock_punch_damage(self):
+		self.assertIn(32, self._damages("ganondorf"))
+
+	def test_meta_knight_has_shuttle_loop_and_cape_damage(self):
+		self.assertTrue({9, 11} <= self._damages("meta_knight"))
+
+	def test_stats_have_weight(self):
+		for chefe in ("meta_knight", "ganondorf"):
+			stats = json.loads((self.rea.OUT / "chefes" / f"{chefe}.json").read_text())["stats"]
+			self.assertTrue(any(k.lower().startswith("weight") for k in stats), chefe)
 
 
 if __name__ == "__main__":
