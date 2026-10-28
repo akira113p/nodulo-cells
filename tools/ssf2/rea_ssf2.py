@@ -24,6 +24,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import extract_ssf2 as X  # noqa: E402
+import fonte_swf  # noqa: E402
 import render as R  # noqa: E402
 import swf as S  # noqa: E402
 
@@ -52,6 +53,9 @@ EFEITOS = ["effect_hit1", "effect_hit2", "effect_hit3", "effect_hit4", "effect_h
 SONS = ["narrator_ready", "narrator_go", "narrator_game", "narrator_winner", "crowd_cheer", "crowd_gasp_m",
 	"ssb_hit1", "ssb_hit2", "ssb_hit3", "sw_brawl_hit_S", "sw_brawl_hit_M", "sw_brawl_hit_H", "brawl_punch_s",
 	"brawl_punch_m", "brawl_punch_l", "brawl_kick_m", "brawl_swing_m", "brawl_dodge", "shieldhit", "starkosound"]
+# a fonte dos campos de texto da partida (o "P1" vermelho é um DefineEditText com ela)
+FONTE_HUD = "Nimbus Sans T Black Condensed"
+CHARS_HUD = "0123456789%PABCDEFGHIJKLMNOQRSTUVWXYZ!.-: "
 FPS = 30
 CANVAS = (1024, 1024)
 BITMAP_TAGS = (6, 20, 21, 35, 36, 90)
@@ -186,6 +190,11 @@ def main() -> None:
 		for nome in PARTIDA:
 			quadros, fps = TRECHOS.get(nome, (None, FPS))
 			_salvar_tira(renderizar_simbolo(w, nome, quadros), "partida/" + nome, fps, arquivos)
+		base = OUT / "fonte_hud/nimbus_black_cond_48"
+		fonte_swf.gerar_bmfont(fonte_swf.glifos_definefont3(w, FONTE_HUD), 48, base,
+			fonte_swf.metricas_definefont3(w, FONTE_HUD), CHARS_HUD)
+		for ext in (".fnt", ".png"):
+			arquivos["fonte_hud/nimbus_black_cond_48" + ext] = _sha256_file(base.with_suffix(ext))
 		w, fontes["efeitos"] = carregar(tar, "efeitos")
 		for nome in EFEITOS:
 			_salvar_tira(renderizar_simbolo(w, nome), "efeitos/" + nome, FPS, arquivos)

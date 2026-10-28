@@ -1,6 +1,8 @@
 """Assets do Super Smash Flash 2 para a colisão de mundos: lidos do .tar real do jogo, com os DATs
 apontados pelo manifesto do próprio motor e os SWF dos chefes iguais aos que o REA analisou."""
 
+import contextlib
+import io
 import json
 import subprocess
 import sys
@@ -108,8 +110,22 @@ class ReaSsf2Test(unittest.TestCase):
 	def test_unknown_sound_is_an_error(self):
 		with self.rea.abrir_tar() as tar:
 			w, _ = self.rea.carregar(tar, "audio")
-		with self.assertRaises(ValueError):
+		with self.assertRaises(ValueError), contextlib.redirect_stdout(io.StringIO()):
 			self.rea.exportar_som(w, "nao_existe", Path(tempfile.mkdtemp()) / "x.ogg")
+
+	def test_hud_font_has_every_digit_from_the_game(self):
+		fnt = (self.rea.OUT / "fonte_hud/nimbus_black_cond_48.fnt").read_text()
+		for ch in "0123456789%P":
+			self.assertIn(f"char id={ord(ch)} ", fnt, ch)
+
+	def test_glyphs_come_from_the_swf_font(self):
+		import fonte_swf
+		with self.rea.abrir_tar() as tar:
+			w, _ = self.rea.carregar(tar, "misc")
+		glifos = fonte_swf.glifos_definefont3(w, "Nimbus Sans T Black Condensed")
+		self.assertTrue(all(glifos[c] for c in "0123456789%"))
+		with self.assertRaises(KeyError):
+			fonte_swf.glifos_definefont3(w, "Arial")
 
 
 if __name__ == "__main__":
