@@ -315,8 +315,10 @@ def export_sound(w: S.SWF, name: str, dst: Path):
 			print("   (som %s em formato %d não suportado)" % (name, fmt))
 			return None
 		dst.parent.mkdir(parents=True, exist_ok=True)
+		# bitexact: o muxer Ogg usa número de série fixo em vez de sorteado, então a mesma entrada
+		# dá sempre os mesmos bytes (a proveniência compara SHA-256)
 		cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(src), "-t", "%.4f" % (samples / rate), "-ac", "1",
-			"-c:a", "libvorbis", "-q:a", "5", str(dst)]
+			"-c:a", "libvorbis", "-q:a", "5", "-fflags", "+bitexact", "-flags:a", "+bitexact", str(dst)]
 		subprocess.run(cmd, check=True)
 	return round(samples / rate, 3)
 

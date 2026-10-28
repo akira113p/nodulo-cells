@@ -127,6 +127,17 @@ class ReaSsf2Test(unittest.TestCase):
 		with self.assertRaises(KeyError):
 			fonte_swf.glifos_definefont3(w, "Arial")
 
+	def test_sound_export_is_deterministic(self):
+		import hashlib
+		with self.rea.abrir_tar() as tar:
+			w, _ = self.rea.carregar(tar, "audio")
+		pasta = Path(tempfile.mkdtemp())
+		shas = []
+		for i in range(2):
+			self.rea.exportar_som(w, "narrator_go", pasta / f"{i}.ogg")
+			shas.append(hashlib.sha256((pasta / f"{i}.ogg").read_bytes()).hexdigest())
+		self.assertEqual(shas[0], shas[1])
+
 
 if __name__ == "__main__":
 	unittest.main()
