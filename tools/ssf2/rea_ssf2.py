@@ -81,14 +81,17 @@ def carregar(tar: tarfile.TarFile, recurso: str):
 	return S.SWF(data), {"membro": membro, "ssf_sha256": _sha256(raw), "swf_sha256": _sha256(data)}
 
 
-def gravar_proveniencia(destino: Path, fontes: dict, arquivos: dict, evidencias: list) -> None:
+def gravar_proveniencia(destino: Path, fontes: dict, arquivos: dict, evidencias: list, origem: Path = None,
+		ferramenta: str = None) -> None:
 	"""Chamado só depois de todos os arquivos gravados: uma execução interrompida deixa a
-	proveniência antiga, e o teste de hashes acusa a diferença."""
+	proveniência antiga, e o teste de hashes acusa a diferença. `origem` e `ferramenta` deixam
+	outros jogos (GTA) usarem o mesmo formato."""
 	destino.mkdir(parents=True, exist_ok=True)
+	origem = Path(origem or X.TAR_DEFAULT)
 	prov = {
-		"ferramenta": "tools/ssf2/rea_ssf2.py (SWF decodificado pelo projeto; identidade e conteúdo provados pelo REA)",
-		"origem": str(X.TAR_DEFAULT),
-		"origem_sha256": _sha256_file(X.TAR_DEFAULT),
+		"ferramenta": ferramenta or "tools/ssf2/rea_ssf2.py (SWF decodificado pelo projeto; identidade e conteúdo provados pelo REA)",
+		"origem": str(origem),
+		"origem_sha256": _sha256_file(origem),
 		"evidencias": list(evidencias),
 		"fontes": fontes,
 		"arquivos": dict(sorted(arquivos.items())),

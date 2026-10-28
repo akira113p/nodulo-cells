@@ -1,0 +1,97 @@
+{
+ "ferramenta": "tools/gta/extract_loadscreens.py (TXD decodificado pelo projeto; strings do exe provadas pelo REA)",
+ "origem": "/home/samuel/Documents/Codex/2026-10-25/cha/work/gta_sa_thirore_extracted/gta_sa.exe",
+ "origem_sha256": "a559aa772fd136379155efa71f00c47aad34bbfeae6196b0fe1047d0645cbd26",
+ "evidencias": [
+  "ev_19cda6cb0711a1589eb4378cedb8cb86ef210224ac4ae8bf460d5fdf3340f6cf"
+ ],
+ "fontes": {
+  "gta_sa.exe": {
+   "sha256": "a559aa772fd136379155efa71f00c47aad34bbfeae6196b0fe1047d0645cbd26"
+  },
+  "models/txd/LOADSCS.txd": {
+   "sha256": "e1eeaa9f1960207d2b70a9342c4f8eb95ae29fa0da66570cc10546b470ee1c3c"
+  },
+  "models/txd/loadsc0.txd": {
+   "sha256": "0abd9f536bf4d758d856cedefafcf9e43f2464017338140b19c54da3c7346b42"
+  },
+  "models/txd/loadsc1.txd": {
+   "sha256": "f6847156bdea69381f5a8228c396721cc9f511a67a9bfbdf7edaa1225c8ad653"
+  },
+  "models/txd/loadsc2.txd": {
+   "sha256": "89a1875ccf90d1a58a73996b40ada9c8daa143bba95ddd082a110d04b8c4f945"
+  },
+  "models/txd/loadsc3.txd": {
+   "sha256": "dacf08bf12bdb7dd7ad5b96f6f6ddd2ff250987a3298b6c699e4b7aa97f34abe"
+  },
+  "models/txd/loadsc4.txd": {
+   "sha256": "6b4204a091da56ff95f0e2a5750cf857f8dfc63f61bc8beb2b1ce5587a3bdac2"
+  },
+  "models/txd/loadsc5.txd": {
+   "sha256": "5a68c26c5c1f76e656242612b0d23322d877df453c472b30d40a8be8619feef4"
+  },
+  "models/txd/loadsc6.txd": {
+   "sha256": "fcbb3f9d5df8983d7d36158de1562092fc9dc0291b56a0ff22ac4cc25572c7e0"
+  },
+  "models/txd/loadsc7.txd": {
+   "sha256": "e285c3641e20cacfeba5dee1f5edb044751d09f884e858c1d3e31c2589bb1a8e"
+  },
+  "models/txd/loadsc8.txd": {
+   "sha256": "e8e5432ea450617568258a5b6f19195b65c161a6073a8871c4041a61e84d5a92"
+  },
+  "models/txd/loadsc9.txd": {
+   "sha256": "8610ffe789c1acf87f0760e0a5c4d84b44096e54673b25797cd0c564a796cf56"
+  },
+  "models/txd/loadsc10.txd": {
+   "sha256": "8cb5e8b2db2a2cccf5d33ec103ee05f6d7309389520ce648150884136dd762e8"
+  },
+  "models/txd/loadsc11.txd": {
+   "sha256": "fdb1ecb7d70368686231703613f412f6ae6a573fe61f7f7b431973ccfb7a11d1"
+  },
+  "models/txd/loadsc12.txd": {
+   "sha256": "c8a98dabd0cd2e7eb774c821dcdbd45630e4d3b9e5334cf7360f98a3fbc4eee7"
+  },
+  "models/txd/loadsc13.txd": {
+   "sha256": "fd3f9ef480bcad52389be39626db0e0d8c833cb8b8801cff051c9eea362a7b7e"
+  },
+  "models/txd/loadsc14.txd": {
+   "sha256": "f2989161708b144f589f03b31ba98d9c627908c4bb99fbb21e1189726383dd76"
+  }
+ },
+ "arquivos": {
+  "telas/loadsc0_loadsc0.png": "0904a0b046c9ce2a730fc48f269eb739fd36a5a76c9a6152041f27cd18fdfe12",
+  "telas/loadsc10_loadsc10.png": "c7e1acaa84c0d3d6915b2f72db31738c64675a765adf8a1dfeadd7c2427214f1",
+  "telas/loadsc11_loadsc11.png": "7c7747de661b3d7bce22ef9b1ec7b6f8c706b6c01662897874ef71d46bdc4418",
+  "telas/loadsc12_loadsc12.png": "80f3a9978474a76dcc5f70c133d7474a88b3a411295514c50f023ac7b3982cd3",
+  "telas/loadsc13_loadsc13.png": "3b1ef64b19d66dad1ddd6cc29789c59261329130f8c1bbe0887b98d8e98c177f",
+  "telas/loadsc14_loadsc14.png": "a9790d54706df14458173d67d7516c87c82a563a5e3ace2249511d01eee8963a",
+  "telas/loadsc1_loadsc1.png": "f20cc1b819a2ff11f2b6cf9d506be149923a7e6a45aa3334a2c6062948cfb3f9",
+  "telas/loadsc2_loadsc2.png": "2c1a6578d2252073c2815c614b0ea81ae2cdb8328032539423784e974c49fdb6",
+  "telas/loadsc3_loadsc3.png": "daab98b0caecafcd55e22622da5946365be6f32cd195d8f25479f6df1d594a75",
+  "telas/loadsc4_loadsc4.png": "4d3a37ca52a4abc617214416c24d28237882849747ac66976b46d89aa9ec1d19",
+  "telas/loadsc5_loadsc5.png": "947f1512513b8768b1c14e6bdeebad52a9237167cbdee3e7fa3aacdd54c4067c",
+  "telas/loadsc6_loadsc6.png": "b0ca17d51bb7a8f0831a3d26a27ae41b8adf9425dc9db1f50f8d6c681af4ab20",
+  "telas/loadsc7_loadsc7.png": "9ab53effa1625173f6e4965dd1cc3c24a18bcd36506c9c323395c8b474b20ee2",
+  "telas/loadsc8_loadsc8.png": "233813682b687e94dcc54c12cde59904bd32d8cb12086d8d0d033ecbf980bd2a",
+  "telas/loadsc9_loadsc9.png": "c12252a298b54650f22fb691a744c8ff1d7ab574e05d0416568697bf6b7ea750",
+  "telas/loadscs_eax.png": "c672b9388e9e5f5bc396af0d0bf87747812a80473d8894ba29fc9e0d266c78a4",
+  "telas/loadscs_loadsc0.png": "891170dc0517e95198eaa89a588fc9efe62470404f8d98b5e0d00f79fc861418",
+  "telas/loadscs_loadsc1.png": "f20cc1b819a2ff11f2b6cf9d506be149923a7e6a45aa3334a2c6062948cfb3f9",
+  "telas/loadscs_loadsc10.png": "c7e1acaa84c0d3d6915b2f72db31738c64675a765adf8a1dfeadd7c2427214f1",
+  "telas/loadscs_loadsc11.png": "7c7747de661b3d7bce22ef9b1ec7b6f8c706b6c01662897874ef71d46bdc4418",
+  "telas/loadscs_loadsc12.png": "9a122410175b850b2816a7fe6ae7aba025afba00d635c2de1d52ef7544c54fce",
+  "telas/loadscs_loadsc13.png": "f72c2158e28ee9356060622bf87487b9c2cf60654fd7a1b563a7ec4d42ab45cd",
+  "telas/loadscs_loadsc14.png": "e479b3651131f4b41c84b3c9690297b9d7d964e35cd12b9d85adc4d314442850",
+  "telas/loadscs_loadsc2.png": "2c1a6578d2252073c2815c614b0ea81ae2cdb8328032539423784e974c49fdb6",
+  "telas/loadscs_loadsc3.png": "9a48830f0adf8badd3e177923d27d7ec88dd6aa10c5b6d806b477761eb91eeab",
+  "telas/loadscs_loadsc4.png": "4d3a37ca52a4abc617214416c24d28237882849747ac66976b46d89aa9ec1d19",
+  "telas/loadscs_loadsc5.png": "947f1512513b8768b1c14e6bdeebad52a9237167cbdee3e7fa3aacdd54c4067c",
+  "telas/loadscs_loadsc6.png": "b0ca17d51bb7a8f0831a3d26a27ae41b8adf9425dc9db1f50f8d6c681af4ab20",
+  "telas/loadscs_loadsc7.png": "5eb7c1ff6bbaace62dcd1a63a642884249e40b5fc368b5de918f16557ef7dad8",
+  "telas/loadscs_loadsc8.png": "233813682b687e94dcc54c12cde59904bd32d8cb12086d8d0d033ecbf980bd2a",
+  "telas/loadscs_loadsc9.png": "d44e47973ba14b2a6f8a4e9b4b65b399d8dac61301209ea8243d7fa31dc8eeb7",
+  "telas/loadscs_nvidia.png": "f6729e95b7bd2122f05af3a0bae5e988073f85d2c20325fb109e164545e9cc33",
+  "telas/loadscs_title_pc_eu.png": "257ce7614e397da6768d1701200ce6093b2f56ab4d6c411f9b73600a33941b17",
+  "telas/loadscs_title_pc_us.png": "9a66458ba61487c74fbe4c45c04b1c25d2f6d3d8e0a509ba49faa09f45a1d201"
+ }
+}
