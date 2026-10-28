@@ -2,7 +2,9 @@
 apontados pelo manifesto do próprio motor e os SWF dos chefes iguais aos que o REA analisou."""
 
 import json
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -14,6 +16,12 @@ sys.path.insert(0, str(ROOT / "tools" / "ssf2"))
 import extract_ssf2 as X  # noqa: E402
 
 TAR = X.TAR_DEFAULT
+
+
+def ffprobe_duration(path: Path) -> float:
+	out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+		check=True, capture_output=True, text=True).stdout.strip()
+	return float(out)
 
 
 @unittest.skipUnless(TAR.exists(), "precisa do %s" % TAR)
@@ -86,6 +94,22 @@ class ReaSsf2Test(unittest.TestCase):
 		fundos = list((self.rea.OUT / "fundos").glob("*.png"))
 		self.assertTrue(fundos)
 		self.assertTrue(all(Image.open(f).width >= 480 for f in fundos))
+
+	def test_hit_effects_are_animated(self):
+		for nome in self.rea.EFEITOS:
+			meta = json.loads((self.rea.OUT / "efeitos" / f"{nome}.json").read_text())
+			self.assertGreaterEqual(meta["frames"], 2, nome)
+
+	def test_match_sounds_have_audio(self):
+		for nome in self.rea.SONS:
+			dur = ffprobe_duration(self.rea.OUT / "sons" / f"{nome}.ogg")
+			self.assertGreater(dur, 0.05, nome)
+
+	def test_unknown_sound_is_an_error(self):
+		with self.rea.abrir_tar() as tar:
+			w, _ = self.rea.carregar(tar, "audio")
+		with self.assertRaises(ValueError):
+			self.rea.exportar_som(w, "nao_existe", Path(tempfile.mkdtemp()) / "x.ogg")
 
 
 if __name__ == "__main__":

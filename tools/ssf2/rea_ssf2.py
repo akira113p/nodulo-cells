@@ -46,6 +46,12 @@ PARTIDA = ["shield1", "shield1_hit", "countdownTimer"]
 # "GO!" em fogo (90-109), depois SUDDEN DEATH (111+) e os avisos de tempo. Só a largada vira tira,
 # um quadro sim, um não (15 fps mantém a duração dos 30 fps do jogo)
 TRECHOS = {"countdownTimer": (range(0, 110, 2), 15)}
+# faíscas de golpe (effects) e os sons da partida (audio): anunciador, torcida, golpes, escudo, KO
+EFEITOS = ["effect_hit1", "effect_hit2", "effect_hit3", "effect_hit4", "effect_heavyHit", "effect_lightHit",
+	"effect_swordSlash"]
+SONS = ["narrator_ready", "narrator_go", "narrator_game", "narrator_winner", "crowd_cheer", "crowd_gasp_m",
+	"ssb_hit1", "ssb_hit2", "ssb_hit3", "sw_brawl_hit_S", "sw_brawl_hit_M", "sw_brawl_hit_H", "brawl_punch_s",
+	"brawl_punch_m", "brawl_punch_l", "brawl_kick_m", "brawl_swing_m", "brawl_dodge", "shieldhit", "starkosound"]
 FPS = 30
 CANVAS = (1024, 1024)
 BITMAP_TAGS = (6, 20, 21, 35, 36, 90)
@@ -142,6 +148,14 @@ def exportar_fundos(w: S.SWF, largura_min: int = 480, destino: Path = None) -> l
 	return out
 
 
+def exportar_som(w: S.SWF, nome: str, destino: Path) -> float:
+	"""DefineSound do jogo em OGG (ffmpeg); duração em segundos. Nunca pula calado."""
+	dur = X.export_sound(w, nome, destino)
+	if dur is None:
+		raise ValueError("som %r ausente ou num formato que export_sound não converte" % nome)
+	return dur
+
+
 # --- saída ------------------------------------------------------------------------------------
 
 def _salvar(img: Image.Image, rel: str, arquivos: dict) -> None:
@@ -172,6 +186,14 @@ def main() -> None:
 		for nome in PARTIDA:
 			quadros, fps = TRECHOS.get(nome, (None, FPS))
 			_salvar_tira(renderizar_simbolo(w, nome, quadros), "partida/" + nome, fps, arquivos)
+		w, fontes["efeitos"] = carregar(tar, "efeitos")
+		for nome in EFEITOS:
+			_salvar_tira(renderizar_simbolo(w, nome), "efeitos/" + nome, FPS, arquivos)
+		w, fontes["audio"] = carregar(tar, "audio")
+		for nome in SONS:
+			rel = "sons/%s.ogg" % nome
+			exportar_som(w, nome, OUT / rel)
+			arquivos[rel] = _sha256_file(OUT / rel)
 		w, fontes["fundos"] = carregar(tar, "fundos")
 		for rel in exportar_fundos(w):
 			arquivos[rel] = _sha256_file(OUT / rel)
