@@ -1,9 +1,12 @@
 """Assets do Super Smash Flash 2 para a colisão de mundos: lidos do .tar real do jogo, com os DATs
 apontados pelo manifesto do próprio motor e os SWF dos chefes iguais aos que o REA analisou."""
 
+import json
 import sys
 import unittest
 from pathlib import Path
+
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools" / "ssf2"))
@@ -58,6 +61,31 @@ class ReaSsf2Test(unittest.TestCase):
 				sha = self.rea.carregar(tar, recurso)[1]["swf_sha256"]
 				for ev in ids:
 					self.assertEqual(por_id.get(ev), sha, f"{recurso}: {ev}")
+
+	def test_items_and_pokemon_are_real_and_not_empty(self):
+		for pasta, nomes in (("itens", self.rea.ITENS), ("pokemon", self.rea.POKEMON)):
+			for nome in nomes:
+				img = Image.open(self.rea.OUT / pasta / f"{nome}.png")
+				self.assertIsNotNone(img.getbbox(), nome)
+				self.assertLessEqual(max(img.size), 256, nome)
+		self.assertEqual(len(list((self.rea.OUT / "pokemon").glob("*.png"))), 8)
+
+	def test_match_pieces_are_strips(self):
+		for nome in self.rea.PARTIDA:
+			meta = json.loads((self.rea.OUT / "partida" / f"{nome}.json").read_text())
+			img = Image.open(self.rea.OUT / "partida" / f"{nome}_strip.png")
+			self.assertEqual(img.size, (meta["w"] * meta["frames"], meta["h"]))
+
+	def test_collision_only_symbol_is_an_error(self):
+		with self.rea.abrir_tar() as tar:
+			w, _ = self.rea.carregar(tar, "misc")
+		with self.assertRaises(ValueError):
+			self.rea.renderizar_simbolo(w, "blankmc")  # o MovieClip vazio do próprio misc
+
+	def test_ssf2_backgrounds_exist(self):
+		fundos = list((self.rea.OUT / "fundos").glob("*.png"))
+		self.assertTrue(fundos)
+		self.assertTrue(all(Image.open(f).width >= 480 for f in fundos))
 
 
 if __name__ == "__main__":

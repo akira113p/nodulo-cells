@@ -1,0 +1,62 @@
+{
+ "ferramenta": "tools/ssf2/rea_ssf2.py (SWF decodificado pelo projeto; identidade e conteúdo provados pelo REA)",
+ "origem": "/home/samuel/Downloads/SSF2BetaLinux.v1.4.0.1.tar",
+ "origem_sha256": "187dd35b521ec4815fd276664d5dcd5eb17157120b6099a98daf3d67ea6548d0",
+ "evidencias": [
+  "ev_2712c666acf61ee5d5b72b5b6462cdde9d9430ed9848a7900e8ff031196d38ac",
+  "ev_f54638f25ac30e5d2dff750a1e0a54e791fcc231dacb4529178ab55400c4a6df",
+  "ev_a07e5ecfd2c9473c39f1014923616e473617de842156b25b626b31389f7b3ff4",
+  "ev_5a7e1eed89bf99eb37ccfce933c6c049ad9e376cee834f90df270d90354978f5",
+  "ev_800e7117c1012c68070a747ab746607b1927b18241b1adddafb2c569b3d00a6a",
+  "ev_0626f4143aae53172cee03b06de3eff1d86e69316fa7447c3b9c5dc5ef53805d",
+  "ev_f5f5f935edd2184712e8ae3c00fb546c55bf6967801b8cb924336e1bf17c1418"
+ ],
+ "fontes": {
+  "itens": {
+   "membro": "./data/data/DAT231.ssf",
+   "ssf_sha256": "9c17591c1a5ba3f15820d55e7f1935c331528dc18bd4adc878df37a7a8791c9c",
+   "swf_sha256": "ba6fbbf6405f125f9ad0fb8ce8617ae9400eb15f63a16b5e38852c334962c74b"
+  },
+  "pokemon": {
+   "membro": "./data/data/DAT148.ssf",
+   "ssf_sha256": "ea82c91eb271679c28752c58fbe93c731cb0940fbe646e7f0ec0075fe4265d8f",
+   "swf_sha256": "27305e5a7c62737b921183d9fd9deb900144ddf6851eaf43c4bd4cf2c169e8a5"
+  },
+  "misc": {
+   "membro": "./data/data/DAT67.ssf",
+   "ssf_sha256": "ed547108d5a488869d89485a31973bf9249e5797bfd2f8724bb738e41db16c92",
+   "swf_sha256": "8b916290fc3ad702878e171b33c7f0a6bfe7b27a5d8a54d0e4dcbdba33c9b203"
+  },
+  "fundos": {
+   "membro": "./data/data/DAT366.ssf",
+   "ssf_sha256": "fe0cc728969d2cd465f4225fe2c2332ae0426354aeb6610cf5ed94de65cca9c7",
+   "swf_sha256": "1bd87848bc748e37e8e380fcf762a283762ebf173caf3ce0a551f696a86c8f57"
+  }
+ },
+ "arquivos": {
+  "fundos/1.png": "f559db92c20c4fe54b4c3fab122902bee1be1cadeceb19161a6c67f91b1c1c2d",
+  "fundos/10.png": "fc0b72e671b3614e079bd95079212fcec674135af2ea154a75afcb1d8fd42407",
+  "fundos/3.png": "5cab588c606a572d3a5f43ff39e19f4e16181f89ad84c9c28ae3ac2c67664f57",
+  "fundos/7.png": "f92c20012aaf446cd45f94155111388b37b587f9166f5a6a3a5e6820dd3c897e",
+  "itens/beamsword.png": "f3011d97d76f7fa9453582747c911e32f42854a3afe7fe28e32fce4d368061fc",
+  "itens/bobomb.png": "834732e6322a952bab97fdde93d2fd5e68a43e3099d5a3e1a4977f50e493b96c",
+  "itens/bumper.png": "f5a9ce90ad21a69adad19ced4fba0da1308fdeefffe1d1456bf8709979dfdb2c",
+  "itens/capsule.png": "3d173753c342d0d1fde4819123dc199ebb53b53f3ac9c9043d7733a77d5d8b7a",
+  "itens/crate.png": "a09e125266dc099b6b487db8b2cc1fca70487721acf9a38215ea7730f0a386f4",
+  "itens/energytank.png": "343f9e930273effd542cb31d3463d67ea7af8bee088b84329f6bbce5ff34dc73",
+  "partida/countdownTimer.json": "429f997175bf152910bf4b0e4300adb0d7ec8b434ee77b86fe561a483f8db630",
+  "partida/countdownTimer_strip.png": "90b055b2d39afa85a9a064639ba818174d192c33385c4d8ca9a00ea8f0f36281",
+  "partida/shield1.json": "8d91de252fdbaa80bc38191224f1598366bd5b0d5993e6da4361883cfc27ce44",
+  "partida/shield1_hit.json": "bec07af541af56ea77a500a602d27f5e08659f0efe5847e480ef1f99ff821eb5",
+  "partida/shield1_hit_strip.png": "7cb15e20700fdf27aac88e6b8a9d5e28a57f195f99547c5ac6426724b367aa16",
+  "partida/shield1_strip.png": "062ac5d7ee1e6319bce218a7cc860481ef2704aab080db8750ba4da577e164d1",
+  "pokemon/blastoise.png": "c99f44e7761a433fb917fbf3114b45dbdfe66098f5b390ad4c406de58417a969",
+  "pokemon/chansey.png": "5a18549de27aa43747449d99472e216e141712d6d1aa67b11f53da5eea4b128e",
+  "pokemon/charizard.png": "1bf0d0b96024235625361515e4d433efaa5f6300c53ed0cf3018c559c0258044",
+  "pokemon/magikarp.png": "8573a959b250ad30c01cf5120795b705f9212932a9531c5d3ced2ebec3c61b47",
+  "pokemon/meowth.png": "628f12d1549e19b62488018fcd168ec4564f4aad93151f68c04eafa061894fdb",
+  "pokemon/mew.png": "0a00f1d6dd8c1e1c09869a755ee933dbccb175b3eee8e816615d8e94c0accd4c",
+  "pokemon/snorlax.png": "afa247a8eedf41fd54e61c998e2a2d5800053b03b64ec37b3a29143caa78ebe8",
+  "pokemon/venusaur.png": "67442a417906e1f48bd8d2710f82fca2e063fc282ce515d285a06d3e7574b98a"
+ }
+}

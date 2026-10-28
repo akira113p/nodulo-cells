@@ -15,12 +15,16 @@ ssf2_ganondorf_evidence).
 """
 import hashlib
 import json
+import struct
 import sys
 import tarfile
 from pathlib import Path
 
+from PIL import Image
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import extract_ssf2 as X  # noqa: E402
+import render as R  # noqa: E402
 import swf as S  # noqa: E402
 
 ROOT = X.ROOT
@@ -31,6 +35,20 @@ RECURSOS = {
 	"itens": "DAT231.ssf", "pokemon": "DAT148.ssf", "efeitos": "DAT75.ssf", "audio": "DAT141.ssf",
 	"misc": "DAT67.ssf", "fundos": "DAT366.ssf", "meta_knight": "DAT162.ssf", "ganondorf": "DAT230.ssf",
 }
+
+
+# o que a corrupção deixa cair pelas rachaduras e o elenco do epílogo (símbolos do próprio jogo)
+ITENS = ["beamsword", "bobomb", "capsule", "crate", "bumper", "energytank"]
+POKEMON = ["charizard", "blastoise", "venusaur", "snorlax", "meowth", "chansey", "magikarp", "mew"]
+# peças da partida (misc): escudo, escudo apanhando e a contagem de largada
+PARTIDA = ["shield1", "shield1_hit", "countdownTimer"]
+# o countdownTimer é o cronômetro inteiro da partida (531 quadros): 3 (0-26), 2 (29-55), 1 (59-83) e
+# "GO!" em fogo (90-109), depois SUDDEN DEATH (111+) e os avisos de tempo. Só a largada vira tira,
+# um quadro sim, um não (15 fps mantém a duração dos 30 fps do jogo)
+TRECHOS = {"countdownTimer": (range(0, 110, 2), 15)}
+FPS = 30
+CANVAS = (1024, 1024)
+BITMAP_TAGS = (6, 20, 21, 35, 36, 90)
 
 
 def _sha256(data: bytes) -> str:
@@ -73,3 +91,94 @@ def _sha256_file(path: Path) -> str:
 		for chunk in iter(lambda: f.read(1 << 20), b""):
 			h.update(chunk)
 	return h.hexdigest()
+
+
+# --- símbolos ---------------------------------------------------------------------------------
+
+def _renderer(w: S.SWF) -> R.Renderer:
+	# 1 px da imagem = 1 px do SWF (twips / 20), origem do símbolo no centro do quadro
+	return R.Renderer(w, CANVAS, (1.0 / 20.0, 0.0, 0.0, 1.0 / 20.0, CANVAS[0] / 2.0, CANVAS[1] / 2.0))
+
+
+def resolver_simbolo(w: S.SWF, nome: str) -> str:
+	"""O nome exato se for um MovieClip; senão o primeiro MovieClip (ordem alfabética) que começa
+	com `nome` e desenha algo no quadro 0 (os nomes vizinhos costumam ser sons do mesmo personagem)."""
+	cid = w.symbols.get(nome)
+	if cid is not None and w.kind(cid) == "sprite":
+		return nome
+	r = _renderer(w)
+	for cand in sorted(k for k in w.symbols if k.startswith(nome)):
+		cid = w.symbols[cand]
+		if w.kind(cid) == "sprite" and r.render_sprite_frame(cid, 0).getbbox():
+			return cand
+	raise ValueError("nenhum MovieClip desenhável para %r" % nome)
+
+
+def renderizar_simbolo(w: S.SWF, nome: str, quadros=None) -> list:
+	"""Quadros do MovieClip (todos, ou os de `quadros`), recortados pela mesma caixa."""
+	cid = w.symbols[resolver_simbolo(w, nome)]
+	r = _renderer(w)
+	idx = quadros if quadros is not None else range(w.sprite(cid).frame_count)
+	frames = [r.render_sprite_frame(cid, f) for f in idx]
+	if not any(im.getbbox() for im in frames):
+		raise ValueError("%s: nenhum quadro desenha algo (só caixas de colisão ou vazio)" % nome)
+	box = X.union_bbox(frames)
+	return [im.crop(box) for im in frames]
+
+
+def exportar_fundos(w: S.SWF, largura_min: int = 480, destino: Path = None) -> list:
+	"""Todo bitmap do recurso com largura >= largura_min, como PNG; devolve os caminhos relativos a OUT."""
+	destino = destino or OUT / "fundos"
+	destino.mkdir(parents=True, exist_ok=True)
+	out = []
+	for code, p, ln in S.iter_tags(w.data, w.body, len(w.data)):
+		if code not in BITMAP_TAGS:
+			continue
+		cid = struct.unpack_from("<H", w.data, p)[0]
+		bw, bh, px = w.bitmap(cid)
+		if bw >= largura_min:
+			Image.frombytes("RGBA", (bw, bh), px).save(destino / ("%d.png" % cid))
+			out.append(str((destino / ("%d.png" % cid)).relative_to(OUT)))
+	return out
+
+
+# --- saída ------------------------------------------------------------------------------------
+
+def _salvar(img: Image.Image, rel: str, arquivos: dict) -> None:
+	path = OUT / rel
+	path.parent.mkdir(parents=True, exist_ok=True)
+	img.save(path)
+	arquivos[rel] = _sha256_file(path)
+
+
+def _salvar_tira(frames: list, rel_base: str, fps: float, arquivos: dict) -> None:
+	strip, fw, fh = X.strip(frames, (0, 0) + frames[0].size)
+	_salvar(strip, rel_base + "_strip.png", arquivos)
+	meta = OUT / (rel_base + ".json")
+	meta.write_text(json.dumps({"frames": len(frames), "w": fw, "h": fh, "fps": fps}) + "\n")
+	arquivos[rel_base + ".json"] = _sha256_file(meta)
+
+
+def main() -> None:
+	arquivos, fontes = {}, {}
+	with abrir_tar() as tar:
+		w, fontes["itens"] = carregar(tar, "itens")
+		for nome in ITENS:
+			_salvar(renderizar_simbolo(w, nome)[0], "itens/%s.png" % nome, arquivos)
+		w, fontes["pokemon"] = carregar(tar, "pokemon")
+		for nome in POKEMON:
+			_salvar(renderizar_simbolo(w, nome)[0], "pokemon/%s.png" % nome, arquivos)
+		w, fontes["misc"] = carregar(tar, "misc")
+		for nome in PARTIDA:
+			quadros, fps = TRECHOS.get(nome, (None, FPS))
+			_salvar_tira(renderizar_simbolo(w, nome, quadros), "partida/" + nome, fps, arquivos)
+		w, fontes["fundos"] = carregar(tar, "fundos")
+		for rel in exportar_fundos(w):
+			arquivos[rel] = _sha256_file(OUT / rel)
+	evid = json.loads(EVIDENCIAS.read_text())
+	gravar_proveniencia(OUT, fontes, arquivos, [ev for rec in fontes for ev in evid[rec]])
+	print("%d arquivos em %s" % (len(arquivos), OUT))
+
+
+if __name__ == "__main__":
+	main()

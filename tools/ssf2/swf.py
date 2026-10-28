@@ -255,7 +255,9 @@ def parse_place(code: int, data: bytes, p: int, ln: int) -> Place:
 def _skip_filters(r: Bits):
 	n = r.u8()
 	out = []
-	sizes = {0: 23, 1: 9, 2: 27, 3: 27, 6: 80}
+	# bytes depois do FilterID: DropShadow 23, Blur 9, Glow 15 (cor, blurX, blurY, força, flags),
+	# Bevel 27, ColorMatrix 80
+	sizes = {0: 23, 1: 9, 2: 15, 3: 27, 6: 80}
 	for _ in range(n):
 		fid = r.u8()
 		if fid in sizes:
