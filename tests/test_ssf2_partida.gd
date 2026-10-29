@@ -19,7 +19,8 @@ func _initialize() -> void:
 
 func _run() -> void:
 	for secao in ["_jab_do_ganondorf", "_stale", "_uma_vez_por_golpe", "_smash_carregado", "_atraso_de_comando",
-			"_eventos", "_cancelamento"]:
+			"_eventos", "_cancelamento", "_escudo", "_escudo_quebra", "_prioridade_escudo", "_esquivas", "_agarrao",
+			"_levantar", "_borda_acoes"]:
 		if call(secao) != true:
 			expect(false, "seção %s não terminou (erro de script?)" % secao)
 	if falhas > 0:
@@ -214,4 +215,194 @@ func _cancelamento() -> bool:
 		if e.estado == "golpe" and String(e.golpe_atual).begins_with("a_air"):
 			aereo = true
 	expect(aereo, "ataque no agachamento do pulo sai como aéreo (golpe %s, estado %s)" % [String(e.golpe_atual), e.estado])
+	return true
+
+
+# --- Task 8: escudo, esquivas, agarrões, borda e levantar --------------------------------------------------
+
+func _escudo() -> bool:
+	var p = _partida("ganondorf", _distancia("ganondorf", "a", 2, "attackBox"))
+	var e = p.lutadores[0]
+	for i in 3:
+		p.passo([_e({"escudo": true, "escudo_p": i == 0}), _e()])
+	expect(e.estado == "escudo", "escudo erguido (%s)" % e.estado)
+	var antes: float = e.escudo_hp
+	var teve := {}
+	for i in 10:
+		p.passo([_e({"escudo": true}), _e({"ataque_p": i == 0})])
+		for ev in p.eventos:
+			if String(ev.t) == "escudo":
+				teve = ev
+	# Character.takeShieldDamage: o escudo perde dano × stale × 0,7 × 2 (mais o desgaste de segurar)
+	var golpe := 11.0 * 1.05 * 0.7 * 2.0
+	expect(e.dano == 0.0, "o escudo segura o golpe (dano %.2f)" % e.dano)
+	expect(antes - e.escudo_hp >= golpe - 0.01 and antes - e.escudo_hp <= golpe + 1.12 * 10 + 0.01,
+		"o escudo perde %.2f do golpe (perdeu %.2f)" % [golpe, antes - e.escudo_hp])
+	expect(not teve.is_empty() and int(teve.get("lutador", -1)) == 0 and not bool(teve.get("quebrou", true)), "evento escudo")
+	var baixo: float = e.escudo_hp
+	for i in 30:
+		p.passo([_e(), _e()])
+	expect(e.escudo_hp > baixo, "solto, o escudo volta a crescer (%.2f → %.2f)" % [baixo, e.escudo_hp])
+	return true
+
+
+func _escudo_quebra() -> bool:
+	var p = _partida("ganondorf", _distancia("ganondorf", "a", 2, "attackBox"))
+	var e = p.lutadores[0]
+	for i in 3:
+		p.passo([_e({"escudo": true, "escudo_p": i == 0}), _e()])
+	e.escudo_hp = 5.0
+	var quebrou := false
+	var tonto := false
+	for i in 200:
+		p.passo([_e({"escudo": true}), _e({"ataque_p": i == 0})])
+		for ev in p.eventos:
+			if String(ev.t) == "escudo" and bool(ev.get("quebrou", false)):
+				quebrou = true
+		if e.estado == "atordoado" and e.anim == "dizzy":
+			tonto = true
+			break
+	expect(quebrou, "o escudo quebra (evento com quebrou)")
+	expect(tonto, "escudo quebrado deixa o lutador tonto, animação dizzy (%s, %s)" % [e.estado, e.anim])
+	return true
+
+
+func _prioridade_escudo() -> bool:
+	# Review Focus 1: no escudo, o pulo sai do escudo e o golpe agarra
+	var p = _partida("ganondorf", 300.0)
+	var e = p.lutadores[0]
+	for i in 8:
+		p.passo([_e({"escudo": true, "escudo_p": i == 0}), _e()])
+	p.passo([_e({"escudo": true, "pulo": true, "pulo_p": true}), _e()])
+	expect(e.estado == "pulo_prep", "escudo + pulo pula (%s)" % e.estado)
+	var q = _partida("ganondorf", 300.0)
+	var f = q.lutadores[0]
+	for i in 8:
+		q.passo([_e({"escudo": true, "escudo_p": i == 0}), _e()])
+	q.passo([_e({"escudo": true, "ataque_p": true}), _e()])
+	expect(f.estado == "agarrando", "escudo + golpe agarra (%s)" % f.estado)
+	return true
+
+
+func _esquivas() -> bool:
+	# rolamento: anda para o lado e, nos quadros intangíveis (setIntangibility do script), o jab não acerta
+	var dx := _distancia("ganondorf", "a", 2, "attackBox")
+	var p = _partida("ganondorf", dx)
+	var e = p.lutadores[0]
+	var x0: float = e.pos.x
+	for i in 4:
+		p.passo([_e({"escudo": true, "escudo_p": i == 0}), _e()])
+	var intangivel := false
+	for i in 20:
+		p.passo([_e({"escudo": true, "x": -1, "x_toque": i == 0}), _e({"ataque_p": i == 1})])
+		if e.estado == "rolando" and not e.pode_ser_atingido():
+			intangivel = true
+	expect(intangivel, "o rolamento tem quadros intangíveis")
+	expect(e.dano == 0.0, "o jab passa pelo rolamento (dano %.2f)" % e.dano)
+	expect(e.pos.x < x0 - 10.0, "o rolamento anda para o lado (%.1f → %.1f)" % [x0, e.pos.x])
+	# esquiva aérea: no ar, escudo → esquiva com quadros intangíveis
+	var a = _partida("ganondorf", 300.0)
+	var b = a.lutadores[0]
+	b.posicionar(Vector2(X0, 250.0))
+	for i in 4:  # m_justTechedTimer (3 quadros) começa incompleto no Character.<init>
+		a.passo([_e(), _e()])
+	a.passo([_e({"escudo": true, "escudo_p": true}), _e()])
+	var intang_ar := false
+	for i in 12:
+		a.passo([_e({"escudo": true}), _e()])
+		if b.estado == "esquiva_ar" and not b.pode_ser_atingido():
+			intang_ar = true
+	expect(intang_ar, "esquiva aérea com quadros intangíveis")
+	return true
+
+
+func _agarrao() -> bool:
+	var p = _partida("meta_knight", 20.0)
+	var e = p.lutadores[0]
+	var m = p.lutadores[1]
+	var pegou := false
+	for i in 12:
+		p.passo([_e({"agarrar_p": i == 0}), _e()])
+		if e.estado == "agarrando" and m.estado == "agarrado":
+			pegou = true
+			break
+	expect(pegou, "o estagiário agarra o Meta Knight (%s / %s)" % [e.estado, m.estado])
+	var d: Dictionary = Dados.lutador("estagiario")
+	var g: Dictionary = d.golpes.throw_forward
+	var caixa: Dictionary = Motor.ataque_completo(d.ataques[g.ataque].attackBoxes[g.caixa])
+	var esperado := float(caixa.damage) * 1.05
+	for i in 40:
+		p.passo([_e({"x": 1, "x_toque": i == 0}), _e()])
+		if m.dano > 0.0:
+			break
+	expect(absf(m.dano - esperado) < 0.0001, "arremesso para a frente: dano %.4f (esperado %.4f)" % [m.dano, esperado])
+	expect(m.vel_kb.length() > 0.0 and m.estado in ["atingido", "voando"], "o arremesso lança (%s, %s)" % [m.estado, str(m.vel_kb)])
+	return true
+
+
+func _levantar() -> bool:
+	# lançado a 80% para cima, cai em tombo no chão e levanta com cima
+	var p = _partida("ganondorf", 300.0)
+	var e = p.lutadores[0]
+	e.dano = 80.0
+	var golpe := Motor.ataque_completo({"damage": 10, "direction": 80, "power": 30, "kbConstant": 100, "hitLag": -1})
+	golpe["xloc"] = e.pos.x - 10.0
+	golpe["yloc"] = e.pos.y
+	e.receber_golpe(golpe, null)
+	var visto := {}
+	for i in 200:
+		var cima := visto.has("no_chao") and not visto.has("levantando")
+		p.passo([_e({"y": -1 if cima else 0, "y_toque": cima}), _e()])
+		visto[e.estado] = true
+		if visto.has("levantando") and e.estado == "parado":
+			break
+	expect(visto.has("voando") or visto.has("caindo"), "lançado em tombo")
+	expect(visto.has("no_chao"), "cai deitado no chão")
+	expect(visto.has("levantando"), "levanta com cima")
+	expect(e.estado == "parado" and e.no_chao, "termina em pé (%s)" % e.estado)
+	return true
+
+
+func _pendurar(p) -> Object:
+	var e = p.lutadores[0]
+	var borda: Vector2 = Dados.palco().bordas[0].pos
+	for i in 16:
+		p.passo([_e(), _e()])
+	e.posicionar(borda + Vector2(-14.0, -60.0))
+	e.face = 1
+	for i in 30:
+		p.passo([_e(), _e()])
+		if e.estado == "pendurado":
+			break
+	for i in 6:
+		p.passo([_e(), _e()])
+	return e
+
+
+func _borda_acoes() -> bool:
+	var borda: Vector2 = Dados.palco().bordas[0].pos
+	var p = _partida("ganondorf", 300.0)
+	var e = _pendurar(p)
+	expect(e.estado == "pendurado", "pendurado na borda")
+	p.passo([_e({"x": 1, "x_toque": true}), _e()])
+	expect(e.estado == "subindo", "para o palco: sobe (%s)" % e.estado)
+	for i in 40:
+		p.passo([_e(), _e()])
+		if e.estado == "parado":
+			break
+	expect(e.estado == "parado" and e.no_chao and e.pos.x > borda.x, "termina em pé no palco (%s, %s)" % [e.estado, str(e.pos)])
+	var q = _partida("ganondorf", 300.0)
+	var f = _pendurar(q)
+	q.passo([_e({"escudo": true, "escudo_p": true}), _e()])
+	expect(f.estado == "rolando_borda", "escudo na borda: rola para o palco (%s)" % f.estado)
+	var r = _partida("ganondorf", 300.0)
+	var h = _pendurar(r)
+	r.passo([_e({"ataque_p": true}), _e()])
+	expect(h.estado == "ataque_borda" and h.golpe_atual == "ledge_attack", "golpe na borda: ledge_attack (%s, %s)" % [h.estado, h.golpe_atual])
+	var teve_caixa := false
+	for i in 30:
+		r.passo([_e(), _e()])
+		if not h.caixas_ataque().is_empty():
+			teve_caixa = true
+	expect(teve_caixa, "o ledge_attack tem caixa de golpe")
 	return true

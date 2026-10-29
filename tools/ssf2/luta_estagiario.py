@@ -347,10 +347,16 @@ def main() -> None:
 	golpes = {r: {"ataque": a, "caixa": c} for r, (a, c) in GOLPES.items()}
 	for r, ar in GOLPES_AR.items():
 		golpes[r]["ataque_ar"] = GOLPES[r][0] if r != "b_up" else "b_up_air"
+	# onde o agarrado fica: o touchBox do Mario no quadro "grabbed" do agarrão dele
+	grab_mario = LL.caixas_da_stance(w_mario, w_mario.symbols["mario"], "grab")
+	st_grab = X.stance_of(w_mario, w_mario.symbols["mario"], "grab")
+	q_grabbed = w_mario.sprite(st_grab.char).labels["grabbed"]
+	toque = grab_mario[q_grabbed].get("toque")
 	bola = fonte["projeteis"]["mario_fireball"]
 	dados = {"id": "estagiario", "nome": "Estagiário", "stats": fonte["stats"], "ataques": fonte["ataques"],
 		"animacoes": anims, "golpes": golpes, "sons": {}, "sons_ausentes": [],
-		"projeteis": {"caneca": dict(bola, fonte="mario_fireball", sprite="estagiario/caneca.png")}}
+		"projeteis": {"caneca": dict(bola, fonte="mario_fireball", sprite="estagiario/caneca.png")},
+		"toque_agarre": toque}
 	(PASTA / "lutador.json").write_text(json.dumps(dados, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 	(PASTA / "indices.json").write_text(json.dumps({"base": sorted(base), "fora_da_skin": fora,
 		"altura_stand_px": altura_px}, indent=1) + "\n", encoding="utf-8")

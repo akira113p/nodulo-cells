@@ -105,7 +105,8 @@ class ABC:
 			self.multinames.append(name)
 		n = r.u30()
 		self.methods = []
-		for _ in range(n):
+		self.padroes = {}  # índice do método → valores-padrão dos parâmetros opcionais (os últimos)
+		for mi in range(n):
 			pc = r.u30()
 			r.u30()
 			for _ in range(pc):
@@ -113,9 +114,11 @@ class ABC:
 			name = r.u30()
 			flags = r.u8()
 			if flags & 0x08:
+				opcoes = []
 				for _ in range(r.u30()):
-					r.u30()
-					r.u8()
+					val, kind = r.u30(), r.u8()
+					opcoes.append(self._opcao(val, kind))
+				self.padroes[mi] = opcoes
 			if flags & 0x80:
 				for _ in range(pc):
 					r.u30()
@@ -195,6 +198,19 @@ class ABC:
 		if isinstance(mn, int):
 			return self.strings[mn]
 		return mn
+
+	def _opcao(self, val: int, kind: int):
+		"""Valor-padrão de um parâmetro opcional (constant kind da ABC)."""
+		if kind == 0x03:
+			return self.ints[val]
+		if kind == 0x04:
+			return self.uints[val]
+		if kind == 0x06:
+			v = self.doubles[val]
+			return int(v) if v == v and float(v).is_integer() else v
+		if kind == 0x01:
+			return self.strings[val]
+		return {0x0B: True, 0x0A: False, 0x0C: None, 0x00: None}.get(kind)
 
 	def method_names(self):
 		"""índice do método -> 'Classe.metodo'"""

@@ -59,9 +59,11 @@ const HEAVY_LAND := 55
 const NOMES := {IDLE: "parado", WALK: "andando", RUN: "correndo", DASH: "correndo", DASH_INIT: "correndo",
 	TURN: "correndo", SKID: "freando", CROUCH: "agachado", JUMP_CHAMBER: "pulo_prep", JUMP_RISING: "ar",
 	JUMP_MIDAIR_RISING: "ar", JUMP_FALLING: "ar", LAND: "pousando", HEAVY_LAND: "pousando", LEDGE_HANG: "pendurado",
-	LEDGE_CLIMB: "subindo", LEDGE_ROLL: "subindo", DISABLED: "indefeso", ATTACKING: "golpe", SHIELDING: "escudo",
-	INJURED: "atingido", FLYING: "voando", TUMBLE_FALL: "caindo", CRASH_LAND: "no_chao", CRASH_GETUP: "levantando",
-	DEAD: "morto", REVIVAL: "renascendo", ENTRANCE: "entrada"}
+	LEDGE_CLIMB: "subindo", LEDGE_ROLL: "rolando_borda", DISABLED: "indefeso", ATTACKING: "golpe", SHIELDING: "escudo",
+	SHIELD_DROP: "escudo", INJURED: "atingido", FLYING: "voando", TUMBLE_FALL: "caindo", CRASH_LAND: "no_chao",
+	CRASH_GETUP: "levantando", DEAD: "morto", REVIVAL: "renascendo", ENTRANCE: "entrada", DIZZY: "atordoado",
+	DODGE_ROLL: "rolando", ROLL: "rolando", SIDESTEP_DODGE: "esquiva", AIR_DODGE: "esquiva_ar", GRABBING: "agarrando",
+	CAUGHT: "agarrado", TECH_GROUND: "tecnica", TECH_ROLL: "tecnica", STUNNED: "atordoado"}
 
 # os estados ocupados de Character.inFreeState e o CFreeState que libera cada um
 const OCUPADOS := [DEAD, INJURED, FLYING, DISABLED, ATTACKING, SHIELDING, DODGE_ROLL, SIDESTEP_DODGE, AIR_DODGE,
@@ -157,6 +159,22 @@ var _tumbled_crash := false
 var _can_bounce := false
 var _has_bounced := false
 var _rng := RandomNumberGenerator.new()
+
+# defesa (Task 8): escudo, esquivas, agarrões, borda e levantar
+var escudo_hp := 100.0  # m_shieldPower (Character.<init>)
+var agarrado_por: RefCounted = null  # quem segura este lutador (CAUGHT)
+var agarrando: RefCounted = null  # quem este lutador segura (m_grabbed)
+var _grab_timer := 0.0
+var _pummel_timer := 0.0
+var _shield_timer := 0
+var _shield_delay := 0
+var _roll_timer := 0
+var _current_roll_speed := 0.0
+var _dizzy_timer := 0.0
+var _dizzy_shield := false
+var _tech_ready := false
+var _can_tech := true
+var _tech_let_go := true
 
 
 func _init(d: Dictionary, p: RefCounted, i: int, f: int) -> void:
@@ -278,10 +296,15 @@ func passo(entrada: Dictionary) -> void:
 	_check_frame_control()
 	_check_timers()
 	_check_hit_lag()
+	_m_check_dizzy()
+	_m_check_teching()
 	_m_forces()
 	_m_ground_collision_test()
+	_m_char_shield()
+	_m_char_grab()
 	_m_char_jump()
 	_m_char_attack()
+	_m_char_roll()
 	_m_char_hang()
 	_m_char_crouch()
 	_m_char_run()
@@ -295,6 +318,11 @@ func passo(entrada: Dictionary) -> void:
 
 func _atualizar_publicos() -> void:
 	estado = String(NOMES.get(cs, "estado_%d" % cs))
+	if cs == ATTACKING:
+		if golpe_atual.begins_with("throw_"):
+			estado = "arremessando"
+		elif golpe_atual == "ledge_attack":
+			estado = "ataque_borda"
 	carga = int(_atk.get("carga", 0))
 	pulos_ar = maxi(0, int(stats.get("max_jump", 1)) - _jump_count)
 
@@ -449,6 +477,26 @@ func _m_control_frames() -> void:
 			_tocar("flying" if _tem_rotulo("flying") else "hurt")
 		CRASH_LAND, CRASH_GETUP:
 			_tocar("crash")
+		SHIELDING, SHIELD_DROP:
+			_tocar("defend")
+		DIZZY:
+			_tocar("dizzy" if no_chao else "falling")
+		DODGE_ROLL:
+			_tocar("dodgeroll")
+		SIDESTEP_DODGE:
+			_tocar("sidestep")
+		AIR_DODGE:
+			_tocar("airdodge")
+		ROLL:
+			_tocar("roll" if _tem_rotulo("roll") else "dodgeroll")
+		TECH_GROUND:
+			_tocar("tech_ground" if _tem_rotulo("tech_ground") else "getup")
+		TECH_ROLL:
+			_tocar("tech_roll" if _tem_rotulo("tech_roll") else "dodgeroll")
+		GRABBING:
+			_tocar("grab")
+		CAUGHT:
+			_tocar("hurt")
 		_:
 			pass
 
@@ -643,6 +691,16 @@ func _comando(c: Array, prof: int) -> void:
 			intangivel = -1 if (c.size() > 1 and bool(c[1])) else 0
 		"resetMovement":
 			vel = Vector2.ZERO
+		"setXSpeed":
+			# InteractiveSprite.setXSpeed(v, absoluto = true): relativo ao lado para onde olha quando falso
+			var v := _num(c[1]) if c.size() > 1 else 0.0
+			var absoluto := bool(c[2]) if c.size() > 2 and c[2] is bool else true
+			vel.x = v if absoluto else v * face
+		"setYSpeed":
+			var vy := _num(c[1]) if c.size() > 1 else 0.0
+			vel.y = vy
+			if vy < 0.0 and no_chao:
+				_unattach_from_ground()
 		_:
 			pass  # especiais e agarrões: Tasks 8–9
 
@@ -975,6 +1033,18 @@ func _check_timers() -> void:
 			_ir_para("getup", 0)
 		elif _completo("m_crashTimer") and (bool(_pressed["BUTTON2"]) or bool(_pressed["BUTTON1"])) and _tem_rotulo("getup_attack"):
 			_attack("getup_attack", 1)
+	_tick("m_shieldDelayTimer")
+	if cs == SHIELDING:
+		_shield_timer += 1
+		if _shield_delay > 5 and not _hitstun_ou_paralisia() and _completo("m_shieldDelayTimer"):
+			escudo_hp -= 0.56 * 2.0
+			if escudo_hp <= 0.0:
+				_break_shield()
+	if cs == LEDGE_HANG and (bool(_pressed["BUTTON2"]) or bool(_pressed["BUTTON1"])) \
+			and _tempo("m_ledgeHangTimer") > int(lit.get("borda_espera", 4)):
+		_reset("m_ledgeHangTimer")
+		_subir_da_borda(1.0, 15)
+		_attack("ledge_attack", 1)
 	if cs == LEDGE_HANG:
 		_tick("m_ledgeHangTimer")
 		if _tempo("m_ledgeHangTimer") >= 14:
@@ -985,6 +1055,9 @@ func _check_timers() -> void:
 			_set_state(IDLE)
 	if intangivel > 0 and cs != LEDGE_HANG:
 		intangivel -= 1
+	if invencivel > 0:
+		invencivel -= 1
+	_tick("m_justTechedTimer")
 
 
 func _check_frame_control() -> void:
@@ -992,7 +1065,9 @@ func _check_frame_control() -> void:
 		if vel.y >= -5.0 and bool(_var_clipe("done", true)):
 			_set_state(JUMP_FALLING)
 	if cs == TUMBLE_FALL and no_chao:
-		_initiate_crash()
+		_ground_bounce_check()
+	if cs == AIR_DODGE and no_chao:
+		_set_state(LAND)
 
 
 # --- Character.m_forces ---------------------------------------------------------------------------
@@ -1972,6 +2047,10 @@ func pode_ser_atingido() -> bool:
 	return not (cs in [DEAD, REVIVAL, STAR_KO, SCREEN_KO]) and intangivel == 0 and invencivel == 0
 
 
+func no_escudo() -> bool:
+	return cs == SHIELDING
+
+
 ## Caixas de golpe do quadro atual no mundo: {"rect", "caixa", "dados"} com os valores-padrão do AttackDamage,
 ## o que os scripts mudaram (updateAttackBoxStats) e o stale/carga do golpe.
 func caixas_ataque() -> Array:
@@ -2066,6 +2145,18 @@ func receber_golpe(g: Dictionary, atacante, area: Rect2 = Rect2()) -> Dictionary
 	if estado_antes == LEDGE_HANG:
 		_unattach_from_ledge()
 		_ledge = {}
+	if agarrando != null:
+		var solto = agarrando
+		agarrando = null
+		if solto.cs == CAUGHT:
+			solto.agarrado_por = null
+			solto._set_state(IDLE)
+	if estado_antes == CAUGHT and agarrado_por != null:
+		if agarrado_por.agarrando == self:
+			agarrado_por.agarrando = null
+		agarrado_por = null
+	if estado_antes == SHIELDING:
+		_deactivate_shield()
 	if estado_antes == ATTACKING:
 		golpe_atual = ""
 		_landing_lag = null
@@ -2101,6 +2192,10 @@ func receber_golpe(g: Dictionary, atacante, area: Rect2 = Rect2()) -> Dictionary
 			eventos.append({"t": "tremor", "forca": 12})
 	if float(g.get("camShake", 0.0)) > 0.0:
 		eventos.append({"t": "tremor", "forca": int(g.get("camShake", 0))})
+	if float(g.get("dizzy", 0.0)) > 0.0 and cs != DIZZY:
+		_set_state(DIZZY)
+		_dizzy_timer = float(g.get("dizzy", 0.0)) + 0.6 * dano
+		_reset("m_stunCancelTimer")
 	var ang := _direcao_do_golpe(g)
 	if no_chao and ang > 180.0 and ang < 360.0 and not (bool(g.get("forceTumbleFall", false)) and not bool(g.get("meteorBounce", true))):
 		if ang >= 260.0 and ang <= 280.0:
@@ -2184,7 +2279,11 @@ func _initiate_crash() -> void:
 
 # Character.groundBounceCheck (sem tech: Task 8)
 func _ground_bounce_check() -> void:
-	if cs == FLYING and _can_bounce and _net_y() >= _st("max_ySpeed") - 1.0:
+	if cs == CRASH_LAND and _tumbled_crash and quadro <= 2 and bool(_pressed["SHIELD"]) and not _hitstun_ou_paralisia():
+		_perform_ground_tech()
+	elif (cs == FLYING or cs == TUMBLE_FALL) and _can_tech and not _has_bounced and _tech_ready and not _hitstun_ou_paralisia():
+		_perform_ground_tech()
+	elif cs == FLYING and _can_bounce and _net_y() >= _st("max_ySpeed") - 1.0:
 		_to_bounce()
 	elif cs == FLYING or cs == TUMBLE_FALL:
 		_initiate_crash()
@@ -2205,3 +2304,484 @@ func _to_bounce() -> void:
 	while v < 12.0 and g > 0.0:
 		hitlag += 1
 		v += g
+
+
+# --- escudo: Character.initShield / m_charShield / takeShieldDamage / m_breakShield --------------------------
+
+func _m_char_shield() -> void:
+	var segura := bool(_held["SHIELD"])
+	var apertou := bool(_pressed["SHIELD"])
+	if not no_chao and apertou and _livre([ATTACKING]) and not _nao_interrompivel() and not _landing_skidding_chambering() \
+			and _completo("m_justTechedTimer") and not (cs in [AIR_DODGE, TUMBLE_FALL, DISABLED]):
+		_init_air_dodge()
+	elif segura and no_chao and _livre() and not _landing_skidding_chambering() and cs != TUMBLE_FALL:
+		_init_shield()
+	elif not segura and cs == SHIELDING and not _hitstun_ou_paralisia() and _completo("m_shieldDelayTimer") and _shield_timer > 0:
+		_deactivate_shield()
+		_reset("m_shieldDropLag")
+		_set_state(SHIELD_DROP)
+		_ir_para("shielddrop", 0)
+	if cs in [SHIELDING, DODGE_ROLL, AIR_DODGE, SIDESTEP_DODGE]:
+		_shield_delay += 1
+	if cs == SHIELDING:
+		var esq := bool(_pressed["LEFT"])
+		var dir := bool(_pressed["RIGHT"])
+		var pode_esquivar := _completo("m_shieldDelayTimer") and not _hitstun_ou_paralisia() and no_chao \
+			and not bool(_pressed["GRAB"]) and bool(stats.get("canDodge", true))
+		if _jump_count < int(stats.get("max_jump", 1)) and _pulo_apertado() and _completo("m_shieldDelayTimer"):
+			_deactivate_shield()
+			_jump_chamber()
+		elif esq and not dir and pode_esquivar:
+			_init_dodge_roll(false)
+		elif dir and not esq and pode_esquivar:
+			_init_dodge_roll(true)
+		elif bool(_pressed["DOWN"]) and pode_esquivar:
+			_init_sidestep()
+	if cs == SHIELD_DROP:
+		_tick("m_shieldDropLag")
+		if _completo("m_shieldDropLag"):
+			_set_state(IDLE)
+	if cs != SHIELDING and escudo_hp < 100.0 and not (cs in [DODGE_ROLL, AIR_DODGE, SIDESTEP_DODGE, GRABBING]):
+		escudo_hp = minf(100.0, escudo_hp + 0.14 * 2.0)
+
+
+func _init_shield() -> void:  # Character.initShield
+	if escudo_hp < 25.0:
+		escudo_hp = 25.0
+	_shield_timer = 0
+	_shield_delay = 0
+	eventos.append({"t": "som", "id": "shield_brawl", "lutador": indice})
+	if cs == DASH:
+		vel.x = 0.0
+	_set_state(SHIELDING)
+
+
+func _deactivate_shield() -> void:  # Character.m_deactivateShield
+	if cs == SHIELDING:
+		_shield_timer = 0
+
+
+## Character.takeShieldDamage: o golpe no escudo gasta escudo, empurra, congela e atordoa o escudo.
+func receber_no_escudo(g: Dictionary, atacante) -> bool:
+	if cs != SHIELDING or invencivel != 0:
+		return false
+	if atacante != null:
+		_ids_recebidos.append(int(atacante.id_do_golpe()))
+	var carga_dano := SSF2Motor.dano_carregado(float(g.get("damage", 0.0)), float(g.get("chargetime", 0)),
+		float(g.get("chargetime_max", 0)), float(g.get("charge_damageMultiplier", 1.0)))
+	var base_escudo := float(g.get("shieldDamage", -1.0))
+	var dano_escudo := (base_escudo if base_escudo >= 0.0 else carga_dano) * float(g.get("staleMultiplier", 1.05))
+	if dano_escudo <= 0.0 and float(g.get("damage", 0.0)) > 0.0:
+		dano_escudo = 1.0
+	eventos.append({"t": "som", "id": String(g.get("shieldSound", "shieldhit")), "lutador": indice})
+	escudo_hp -= dano_escudo * 0.7 * 2.0
+	# empurrão: 0,35 × min(20, velocidade do recuo sem dano), na direção do golpe, sem subir
+	var kb := SSF2Motor.knockback(float(g.get("kbConstant", 100.0)), float(g.get("power", 0.0)), float(g.get("weightKB", 0.0)),
+		0.0, 0.0, _st("weight1", 100.0), false, _st("damageRatio", 1.0), float(g.get("attackRatio", 1.0)))
+	var v := minf(20.0, SSF2Motor.velocidade(kb))
+	var ang := _direcao_do_golpe(g)
+	vel_kb = Vector2(v * 0.35 * cos(deg_to_rad(ang)), 0.0)
+	var xloc := float(g.get("xloc", pos.x))
+	if bool(g.get("reversableAngle", true)) and float(g.get("direction", 0.0)) >= 0.0 and pos.x != xloc:
+		vel_kb.x = absf(vel_kb.x) if pos.x > xloc else -absf(vel_kb.x)
+	var w2 := float((SSF2Motor.dados().get("personagem", {}) as Dictionary).get("weight2", 0.177888))
+	var a2 := _angulo_entre(vel_kb.x, vel_kb.y)
+	kb_decaimento = Vector2(-w2 * cos(deg_to_rad(a2)), w2 * sin(deg_to_rad(a2)))
+	_congelado = true
+	hitstun = SSF2Motor.hitstun(float(g.get("hitStun", -1.0)), dano_escudo, bool(g.get("shock", false)), false)
+	_reset("m_shieldDelayTimer")
+	_timer("m_shieldDelayTimer")[1] = int(floor(round((carga_dano + 4.45) / 2.235) * float(g.get("shieldStunMultiplier", 1.0)) / 2.0))
+	var quebrou := escudo_hp <= 0.0
+	eventos.append({"t": "escudo", "lutador": indice, "quebrou": quebrou})
+	if quebrou:
+		_break_shield()
+	_atualizar_publicos()
+	return true
+
+
+func _break_shield() -> void:  # Character.m_breakShield
+	_deactivate_shield()
+	_set_state(IDLE)
+	vel = Vector2.ZERO
+	vel_kb = Vector2.ZERO
+	escudo_hp = 60.0
+	_congelado = false
+	hitstun = 0
+	var g := SSF2Motor.ataque_completo({"power": _st("shieldBreakPower", 14.0), "kbConstant": _st("shieldBreakKBConstant", 100.0),
+		"weightKB": _st("shieldBreakWeightKB", 40.0), "isForward": face < 0, "direction": 90, "dizzy": 90, "xloc": pos.x,
+		"yloc": pos.y, "staleMultiplier": 1.0})
+	receber_golpe(g, null)
+	eventos.append({"t": "som", "id": "shieldbreak", "lutador": indice})
+	eventos.append({"t": "escudo", "lutador": indice, "quebrou": true})
+	_dizzy_shield = true
+	invencivel = 15
+
+
+# Character.m_checkDizzy: tonto conta para baixo no chão
+func _m_check_dizzy() -> void:
+	if cs != DIZZY:
+		return
+	_tick("m_stunCancelTimer")
+	if not no_chao and _completo("m_stunCancelTimer") and not _dizzy_shield:
+		_set_state(TUMBLE_FALL)
+		return
+	if not no_chao:
+		return
+	if anim != "dizzy":
+		_tocar("dizzy")
+	_finish("m_stunCancelTimer")
+	_dizzy_timer -= 1.0
+	if not _dizzy_shield:
+		var l1 := _struggle(3)
+		if l1 > 0:
+			_dizzy_timer -= l1 - 1
+	if _dizzy_timer <= 0.0:
+		_dizzy_timer = 0.0
+		_dizzy_shield = false
+		_set_state(IDLE)
+
+
+func _struggle(quanto: int = 4) -> int:  # Character.Struggle (o padrão do parâmetro é 4)
+	var l2 := 0
+	if bool(_pressed["UP"]) or bool(_pressed["DOWN"]) or bool(_pressed["LEFT"]) or bool(_pressed["RIGHT"]):
+		l2 += quanto
+	if bool(_pressed["BUTTON2"]):
+		l2 += quanto
+	if bool(_pressed["BUTTON1"]):
+		l2 += quanto
+	return l2
+
+
+# --- esquivas e rolamentos: initDodgeRoll / initSideStepDodge / initAirDodge / initRoll / m_charRoll ---------------
+
+func _init_dodge_roll(direita: bool) -> void:
+	if cs == ATTACKING:
+		_force_end_attack()
+	_deactivate_shield()
+	eventos.append({"t": "som", "id": "roll_brawl", "lutador": indice})
+	var olhava := face > 0
+	face = -1 if direita else 1  # rola de costas para onde vai (m_faceLeft para rolar à direita)
+	_roll_timer = maxi(1, int(_st("dodgeStartup", 0.0)) + 1)
+	_set_state(DODGE_ROLL)
+	if ((olhava and bool(_held["RIGHT"])) or (not olhava and bool(_held["LEFT"]))) and (_linha.get("rotulos", {}) as Dictionary).has("forward"):
+		_ir_para("forward", 0)
+	vel = Vector2.ZERO
+	vel_kb = Vector2.ZERO
+
+
+func _init_sidestep() -> void:
+	if cs == ATTACKING:
+		_force_end_attack()
+	_deactivate_shield()
+	eventos.append({"t": "som", "id": "brawl_dodge", "lutador": indice})
+	_set_state(SIDESTEP_DODGE)
+	intangivel = -1
+
+
+func _init_air_dodge() -> void:
+	if cs == ATTACKING:
+		_force_end_attack()
+	eventos.append({"t": "som", "id": "brawl_dodge", "lutador": indice})
+	_finish("m_midAirJumpConstantTime")
+	_set_state(AIR_DODGE)
+
+
+func _init_roll(direita: bool) -> void:  # Character.initRoll: rolar ao levantar
+	eventos.append({"t": "som", "id": "roll_brawl", "lutador": indice})
+	face = -1 if direita else 1
+	_roll_timer = maxi(1, int(_st("getup_roll_delay", 0.0)))
+	_set_state(ROLL)
+
+
+func _rolar(velocidade: float, decaimento: float, inverte: bool) -> void:
+	_attach_to_ground()
+	_roll_timer -= 1
+	if _roll_timer == 0:
+		vel.x = -velocidade if face > 0 else velocidade
+		if inverte:
+			vel.x *= -1.0
+		_current_roll_speed = vel.x
+	elif _roll_timer < 0:
+		vel.x = _current_roll_speed * decaimento
+		_current_roll_speed = round(vel.x * 10.0) / 10.0
+		if absf(_current_roll_speed) < 0.5:
+			vel.x = 0.0
+
+
+func _m_char_roll() -> void:
+	var espera := int(lit.get("borda_espera", 4))
+	if cs == LEDGE_HANG and bool(_pressed["SHIELD"]) and _tempo("m_ledgeHangTimer") > espera:
+		_reset("m_ledgeHangTimer")
+		_roll_timer = maxi(1, int(_st("climb_roll_delay", 0.0)))
+		_subir_da_borda(4.0, 10)
+		_set_state(LEDGE_ROLL)
+	elif cs == LEDGE_HANG and ((face > 0 and bool(_pressed["RIGHT"])) or (face < 0 and bool(_pressed["LEFT"]))) \
+			and _tempo("m_ledgeHangTimer") > espera:
+		_reset("m_ledgeHangTimer")
+		_subir_da_borda(4.0, 10)
+		_set_state(LEDGE_CLIMB)
+	elif no_chao and cs == CRASH_LAND and bool(_pressed["RIGHT"]) != bool(_pressed["LEFT"]) and _completo("m_crashTimer"):
+		_init_roll(bool(_pressed["RIGHT"]))
+	elif (cs == LEDGE_ROLL or cs == ROLL) and not _hitstun_ou_paralisia():
+		_rolar(_st("roll_speed"), _st("roll_decay", 0.65), cs == ROLL)
+	elif cs == TECH_ROLL and not _hitstun_ou_paralisia():
+		_rolar(_st("roll_speed"), _st("roll_decay", 0.65), true)
+	elif cs == DODGE_ROLL and not _hitstun_ou_paralisia():
+		_attach_to_ground()
+		_roll_timer -= 1
+		if _roll_timer == 0:
+			vel.x = -_st("dodgeSpeed") if face > 0 else _st("dodgeSpeed")
+			_current_roll_speed = vel.x
+		else:
+			var dec := _st("dodgeDecel")
+			if dec > 0.0:
+				_current_roll_speed *= dec
+			elif dec < 0.0 and _current_roll_speed != 0.0:
+				var l2 := -dec if _current_roll_speed < 0.0 else dec
+				var antes := _current_roll_speed
+				_current_roll_speed += l2
+				if (_current_roll_speed < 0.0 and antes > 0.0) or (_current_roll_speed > 0.0 and antes < 0.0):
+					_current_roll_speed = 0.0
+			vel.x = _current_roll_speed
+			_current_roll_speed = round(vel.x * 10.0) / 10.0
+			if absf(_current_roll_speed) < 0.5:
+				vel.x = 0.0
+
+
+# m_charRoll / checkTimers (borda): anda para dentro do palco até o terreno, desce 5 e gruda no chão
+func _subir_da_borda(primeiro: float, maximo: int) -> void:
+	var lado := 1.0 if face > 0 else -1.0
+	pos.x += primeiro * lado
+	pos.y += 5.0
+	var n := 0
+	while not _terreno_em(pos.x, pos.y) and n < maximo:
+		pos.x += lado
+		n += 1
+	if n >= maximo:
+		pos.x -= n * lado
+	_ledge = {}
+	intangivel = 0
+	no_chao = true
+	_plataforma = _chao_em(pos.x, pos.y)
+	if _plataforma.is_empty():
+		_plataforma = _terreno_info(pos.x, pos.y)
+	_attach_to_ground()
+
+
+# --- tech: Character.m_checkTeching / performGroundTech ---------------------------------------------------
+
+func _m_check_teching() -> void:
+	var apertou := bool(_pressed["SHIELD"])
+	if _can_tech:
+		if _tech_ready:
+			var tinha := _completo("m_techTimer")
+			_tick("m_techTimer")
+			if _completo("m_techTimer") and tinha:
+				_tech_ready = false
+			elif _tech_let_go and apertou:
+				_tech_ready = false
+				_can_tech = false
+				_reset("m_techDelay")
+				_tech_let_go = false
+			if _tech_ready and not apertou:
+				_tech_let_go = true
+		elif _completo("m_techDelay"):
+			if _tech_let_go and apertou:
+				_tech_let_go = false
+				_tech_ready = true
+				_reset("m_techTimer")
+				_reset("m_techDelay")
+			elif not apertou:
+				_tech_let_go = true
+		else:
+			_tick("m_techDelay")
+	else:
+		_tick("m_techDelay")
+		if _completo("m_techDelay"):
+			_can_tech = true
+			_reset("m_techDelay")
+
+
+func _perform_ground_tech() -> void:
+	vel = Vector2.ZERO
+	vel_kb = Vector2(vel_kb.x * 0.5, 0.0)
+	_can_tech = false
+	_tech_ready = false
+	_reset("m_techTimer")
+	_reset("m_techDelay")
+	hitlag = -1
+	_reset("m_justTechedTimer")
+	eventos.append({"t": "som", "id": "tech_sfx", "lutador": indice})
+	eventos.append({"t": "efeito", "id": "tech_effect", "pos": pos, "face": face, "escala": 1.0, "lutador": indice})
+	if bool(_held["RIGHT"]) != bool(_held["LEFT"]):
+		face = -1 if bool(_held["RIGHT"]) else 1
+		_roll_timer = maxi(1, int(_st("tech_roll_delay", 0.0)))
+		_set_state(TECH_ROLL)
+	else:
+		_set_state(TECH_GROUND)
+
+
+# --- agarrões: Character.m_charGrab / initGrab / reactionGrab / grabRelease / Struggle --------------------------
+
+func _m_char_grab() -> void:
+	if (cs == SHIELDING and (bool(_pressed["BUTTON2"]) or bool(_pressed["GRAB"])) and _completo("m_shieldDelayTimer")) \
+			or (bool(_pressed["GRAB"]) and no_chao and _livre() and not _landing_skidding_chambering()):
+		_init_grab()
+		return
+	if cs != GRABBING:
+		return
+	if agarrando == null:
+		return
+	# segurando: o agarrado se debate, o tempo acaba ou o agarrador arremessa
+	_grab_timer -= 1.0
+	_grab_timer -= agarrando._struggle(4)
+	if agarrando.cs != CAUGHT:
+		agarrando = null
+		_set_state(IDLE)
+		return
+	if _grab_timer <= 0.0:
+		soltar_agarrado(true)
+		return
+	var esq := bool(_pressed["LEFT"])
+	var dir := bool(_pressed["RIGHT"])
+	if esq != dir:
+		_arremessar("throw_forward" if (dir and face > 0) or (esq and face < 0) else "throw_back")
+	elif bool(_pressed["DOWN"]):
+		_arremessar("throw_down")
+	elif bool(_pressed["UP"]):
+		_arremessar("throw_up")
+	elif bool(_pressed["BUTTON2"]) or bool(_pressed["GRAB"]):
+		if (_linha.get("rotulos", {}) as Dictionary).has("attack"):
+			_atk["id"] = _novo_uid()
+			_ir_para("attack", 0)
+
+
+func _init_grab() -> void:  # Character.initGrab
+	var antes := cs
+	if cs == DASH and vel.x != 0.0:
+		var m := _st("max_xSpeed")
+		vel.x = m if vel.x > 0.0 else -m
+	if cs == ATTACKING:
+		_force_end_attack()
+	_buffer = {}
+	_atk = {"frame": "grab", "id": _novo_uid(), "tipo": 1}
+	golpe_atual = ""
+	_set_state(GRABBING)
+	if antes == SHIELDING:
+		_deactivate_shield()
+	if antes in [DASH, TURN, RUN] and (_linha.get("rotulos", {}) as Dictionary).has("dashgrab"):
+		_ir_para("dashgrab", 0)
+	_running_speed_level = false
+	if antes == TURN:
+		face = -face
+	elif antes in [DASH, RUN, IDLE, WALK]:
+		if bool(_held["RIGHT"]):
+			face = 1
+		elif bool(_held["LEFT"]):
+			face = -1
+
+
+## Caixas que agarram no quadro atual (grabBox; no estagiário, a mão do soco do agarrão).
+func caixas_agarre() -> Array:
+	if cs != GRABBING or agarrando != null:
+		return []
+	var cx := caixas_do_quadro()
+	var out := []
+	if cx.has("agarre"):
+		out.append(_ret_no_mundo(cx["agarre"]))
+	elif _sem_script():
+		for nome in (cx.get("atk", {}) as Dictionary):
+			out.append(_ret_no_mundo(cx["atk"][nome]))
+	return out
+
+
+## Character.reactionGrab: prende a vítima.
+func prender(v) -> bool:
+	if agarrando != null or v.cs in [CAUGHT, INJURED, FLYING, LEDGE_HANG, DEAD] or v.intangivel != 0 or v.invencivel != 0:
+		return false
+	eventos.append({"t": "som", "id": "grab", "lutador": indice})
+	if (_linha.get("rotulos", {}) as Dictionary).has("grabbed"):
+		_ir_para("grabbed", 0)
+	elif _tem_rotulo("grab_hold"):
+		_tocar("grab_hold")
+	agarrando = v
+	_grab_timer = (90.0 + v.dano * 1.7) / 2.0  # Utils.calculateGrabLength
+	_pummel_timer = _grab_timer / 13.0 * 3.0  # Utils.calculatePummelTime
+	v._ser_preso(self)
+	return true
+
+
+func _ser_preso(quem) -> void:
+	if cs == ATTACKING:
+		_force_end_attack()
+	agarrado_por = quem
+	face = -quem.face
+	vel = Vector2.ZERO
+	vel_kb = Vector2.ZERO
+	_ledge = {}
+	_set_state(CAUGHT)
+
+
+## Onde o agarrado fica: o touchBox do quadro (no estagiário, o touchBox do Mario no quadro "grabbed").
+func ponto_de_agarre() -> Vector2:
+	var t = caixas_do_quadro().get("toque")
+	if not (t is Array):
+		t = dados.get("toque_agarre")
+	if t is Array:
+		var r := _ret_no_mundo(t)
+		return Vector2(r.get_center().x, pos.y)
+	return pos + Vector2(_st("width") * face, 0.0)
+
+
+func _arremessar(rotulo: String) -> void:
+	if not _tem_rotulo(rotulo):
+		return
+	var v = agarrando
+	_attack(rotulo, 1)
+	agarrando = v
+
+
+## Character.grabRelease: os dois se soltam e se empurram.
+func soltar_agarrado(empurra: bool) -> void:
+	var v = agarrando
+	agarrando = null
+	if v != null and v.cs == CAUGHT:
+		v.agarrado_por = null
+		v._set_state(IDLE)
+		if empurra:
+			v._empurrar_ao_soltar(-v.face)
+	if empurra:
+		_empurrar_ao_soltar(face)
+	elif cs == GRABBING:
+		_set_state(IDLE)
+
+
+func _empurrar_ao_soltar(lado: int) -> void:
+	_set_state(IDLE)
+	var g := SSF2Motor.ataque_completo({"damage": 0, "direction": 0, "isForward": lado < 0, "power": 7, "weightKB": 40,
+		"kbConstant": 60, "reversableAngle": false, "hasEffect": false, "attackRatio": 1.0 / _st("damageRatio", 1.0),
+		"xloc": pos.x + 5.0 * lado, "yloc": pos.y, "staleMultiplier": 1.0})
+	receber_golpe(g, null)
+
+
+## O arremesso acerta quem está agarrado: devolve as caixas do golpe se o arremesso está ativo agora (no
+## estagiário sem caixa, o meio da animação).
+func golpe_de_arremesso() -> Array:
+	if cs != ATTACKING or not golpe_atual.begins_with("throw_") or agarrando == null:
+		return []
+	var cx := caixas_ataque()
+	if not cx.is_empty():
+		return cx
+	if _sem_script() and quadro == int(int(_linha.get("quadros", 1)) / 2):
+		var d: Dictionary = _atk.get("dados", {})
+		var cfg: Dictionary = (dados.get("golpes", {}) as Dictionary).get(golpe_atual, {})
+		var base: Dictionary = (d.get("attackBoxes", {}) as Dictionary).get(String(cfg.get("caixa", "attackBox")), {})
+		if not base.is_empty():
+			var g := SSF2Motor.ataque_completo(base)
+			g["staleMultiplier"] = float(_atk.get("stale", 1.05))
+			g["isForward"] = bool(_atk.get("is_forward", true))
+			g["xloc"] = pos.x
+			g["yloc"] = pos.y
+			g["isThrow"] = true
+			return [{"rect": Rect2(pos, Vector2.ONE), "caixa": String(cfg.get("caixa", "attackBox")), "dados": g}]
+	return []

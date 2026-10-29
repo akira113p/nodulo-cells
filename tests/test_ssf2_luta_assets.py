@@ -223,6 +223,13 @@ class Chefes(unittest.TestCase):
 					self.assertEqual(len(m), 4)
 					self.assertGreater(m[2], 0)
 
+	def test_agarre(self):
+		# o agarrão do SSF2 pega com o grabBox e segura o adversário no touchBox
+		for i, d in self.l.items():
+			cx = d["animacoes"]["grab"]["caixas"]
+			self.assertTrue(any("agarre" in c for c in cx), "%s sem grabBox" % i)
+			self.assertTrue(any("toque" in c for c in cx), "%s sem touchBox" % i)
+
 	def test_linha_do_tempo(self):
 		# sub-rótulos e scripts de quadro de cada stance (o motor decide estados por eles)
 		mk = self.l["meta_knight"]["animacoes"]
@@ -336,6 +343,11 @@ class Estagiario(unittest.TestCase):
 			maos = [c["mao"] for c in self.d["animacoes"][r]["caixas"] if c.get("mao")]
 			self.assertTrue(maos, r)
 			self.assertEqual(len(maos[0]), 4)
+
+	def test_toque_do_mario(self):
+		# o estagiário segura o agarrado no touchBox do Mario (quadro "grabbed")
+		t = self.d["toque_agarre"]
+		self.assertEqual(len(t), 4)
 
 	def test_linha_do_mario(self):
 		# a lógica dos estados de movimento do estagiário segue a linha do tempo do Mario no mesmo rótulo

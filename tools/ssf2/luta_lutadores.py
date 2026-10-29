@@ -66,25 +66,31 @@ def _caixa(w: S.SWF, o, matriz) -> list:
 	return [round(min(xs), 2), round(min(ys), 2), round(max(xs) - min(xs), 2), round(max(ys) - min(ys), 2)]
 
 
+EXTRAS = {"hand": "mao", "grabBox": "agarre", "touchBox": "toque"}
+
+
 def caixas_do_quadro(w: S.SWF, dl: dict, matriz) -> dict:
-	"""hitBox* → "hurt", attackBox* → "atk" e a "hand" (com que o SSF2 agarra a borda) → "mao"."""
-	hurt, atk, mao = [], {}, None
+	"""hitBox* → "hurt", attackBox* → "atk"; e as caixas de uma só: "hand" (agarra a borda) → "mao", "grabBox"
+	(agarra o adversário) → "agarre", "touchBox" (onde o agarrado fica) → "toque"."""
+	hurt, atk, extras = [], {}, {}
 	for _, o in sorted(dl.items()):
 		nome = o.name or ""
-		if not (nome.startswith("hitBox") or nome.startswith("attackBox") or nome == "hand"):
+		chave = EXTRAS.get(nome.rstrip("0123456789"))
+		if not (nome.startswith("hitBox") or nome.startswith("attackBox") or chave):
 			continue
 		r = _caixa(w, o, S.mat_mul(matriz, o.matrix))
 		if r is None:
 			continue
 		if nome.startswith("hitBox"):
 			hurt.append(r)
-		elif nome == "hand":
-			mao = mao or r
+		elif chave:
+			extras.setdefault(chave, r)
 		else:
 			atk[nome] = r
 	out = {"hurt": hurt, "atk": atk}
-	if mao:
-		out["mao"] = mao
+	for k in ("mao", "agarre", "toque"):
+		if k in extras:
+			out[k] = extras[k]
 	return out
 
 

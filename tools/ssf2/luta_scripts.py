@@ -9,7 +9,7 @@ dura enquanto o clipe está em `dash`; o golpe acaba no `endAttack`). Variáveis
 próprio clipe (`done = true`, lida pelo motor com getStanceVar) viram `["set", nome, valor]`.
 
 Aqui cada script vira uma lista de comandos `[nome, arg…]` com os argumentos literais (chamadas em
-`self`, no próprio clipe ou em `SSF2API`). `SSF2API.isReady()` e `self` valem verdadeiro e
+`self`, no próprio clipe ou em `SSF2API`). `parent`, `SSF2API.isReady()` e `self` valem verdadeiro e
 `getMetalStatus()` falso, como numa partida; um desvio cuja condição segue desconhecida vai pelo
 caminho de quando ela é falsa (pula o bloco do `if`), e desvio para trás (laço) não é seguido. `ramos`
 conta os desvios desconhecidos de cada quadro.
@@ -29,9 +29,10 @@ ARIT = {"add": lambda a, b: a + b, "subtract": lambda a, b: a - b, "multiply": l
 DO_CLIPE = {"gotoAndPlay", "gotoAndStop", "stop", "play", "nextFrame", "prevFrame"}
 THIS, SELF = ("this",), ("self",)
 API = ("ref", "SSF2API")
-# valores que o script testa e que, numa partida, são sempre os mesmos: a API está pronta e o personagem
-# existe (`SSF2API.isReady() && self`); ninguém está de metal (`getMetalStatus()`)
-CONHECIDOS = {("call", "isReady"): True, ("call", "getMetalStatus"): False, SELF: True, THIS: True}
+# valores que o script testa e que, numa partida, são sempre os mesmos: o clipe está no palco e a API pronta
+# (`parent && SSF2API.isReady() && self`); ninguém está de metal (`getMetalStatus()`)
+CONHECIDOS = {("call", "isReady"): True, ("call", "getMetalStatus"): False, SELF: True, THIS: True,
+	("ref", "parent"): True}
 
 
 def _linhas(abc, code) -> list:

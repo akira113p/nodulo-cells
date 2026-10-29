@@ -1214,7 +1214,7 @@
      ]
     },
     "ramos": {
-     "0": 5
+     "0": 3
     },
     "quadros": 68
    }
@@ -3872,6 +3872,23 @@
      "loop": 3
     },
     "scripts": {
+     "0": [
+      [
+       "setGlobalVariable",
+       "canStartRise",
+       true
+      ],
+      [
+       "setGlobalVariable",
+       "jab",
+       false
+      ],
+      [
+       "setGlobalVariable",
+       "jab2",
+       false
+      ]
+     ],
      "3": [
       [
        "setGlobalVariable",
@@ -3885,9 +3902,6 @@
        "loop"
       ]
      ]
-    },
-    "ramos": {
-     "0": 3
     },
     "quadros": 5
    }
@@ -4079,6 +4093,29 @@
      "shielddrop": 4
     },
     "scripts": {
+     "0": [
+      [
+       "addEventListener",
+       [
+        "get",
+        "CHAR_SHIELD_HIT"
+       ],
+       [
+        "get",
+        "outOfShield"
+       ]
+      ],
+      [
+       "setGlobalVariable",
+       "jab",
+       false
+      ],
+      [
+       "setGlobalVariable",
+       "jab2",
+       false
+      ]
+     ],
      "3": [
       [
        "stancePlayFrame",
@@ -4090,9 +4127,6 @@
        "endAttack"
       ]
      ]
-    },
-    "ramos": {
-     "0": 6
     },
     "quadros": 10
    }
@@ -6002,7 +6036,7 @@
      ]
     },
     "ramos": {
-     "0": 4,
+     "0": 1,
      "20": 12
     },
     "quadros": 30
@@ -7194,7 +7228,6 @@
      ]
     },
     "ramos": {
-     "0": 3,
      "1": 12
     },
     "quadros": 14
@@ -7443,7 +7476,6 @@
      ]
     },
     "ramos": {
-     "0": 3,
      "2": 12
     },
     "quadros": 14
@@ -7665,7 +7697,6 @@
      ]
     },
     "ramos": {
-     "0": 3,
      "2": 12
     },
     "quadros": 16
@@ -8251,6 +8282,13 @@
    "linha_mario": {
     "rotulos": {},
     "scripts": {
+     "0": [
+      [
+       "setXSpeed",
+       14,
+       false
+      ]
+     ],
      "2": [
       [
        "attachEffect",
@@ -8295,7 +8333,6 @@
      ]
     },
     "ramos": {
-     "0": 3,
      "2": 12
     },
     "quadros": 20
@@ -11239,6 +11276,12 @@
      "continue": 30
     },
     "scripts": {
+     "0": [
+      [
+       "setLandingLag",
+       false
+      ]
+     ],
      "1": [
       [
        "setLandingLag",
@@ -11319,9 +11362,6 @@
        "endAttack"
       ]
      ]
-    },
-    "ramos": {
-     "0": 3
     },
     "quadros": 38
    }
@@ -11701,6 +11741,12 @@
      "continue": 23
     },
     "scripts": {
+     "0": [
+      [
+       "setLandingLag",
+       false
+      ]
+     ],
      "2": [
       [
        "setLandingLag",
@@ -11770,7 +11816,6 @@
      ]
     },
     "ramos": {
-     "0": 3,
      "3": 12
     },
     "quadros": 29
@@ -11983,6 +12028,12 @@
      "continue": 16
     },
     "scripts": {
+     "0": [
+      [
+       "setLandingLag",
+       false
+      ]
+     ],
      "1": [
       [
        "setLandingLag",
@@ -12023,9 +12074,6 @@
        "endAttack"
       ]
      ]
-    },
-    "ramos": {
-     "0": 3
     },
     "quadros": 21
    }
@@ -12184,6 +12232,12 @@
      "continue": 20
     },
     "scripts": {
+     "0": [
+      [
+       "setLandingLag",
+       false
+      ]
+     ],
      "2": [
       [
        "setLandingLag",
@@ -12301,9 +12355,6 @@
        "endAttack"
       ]
      ]
-    },
-    "ramos": {
-     "0": 3
     },
     "quadros": 27
    }
@@ -13894,6 +13945,17 @@
     "rotulos": {},
     "scripts": {
      "0": [
+      [
+       "addEventListener",
+       [
+        "get",
+        "CHAR_ATTACK_COMPLETE"
+       ],
+       [
+        "get",
+        "toHelpless"
+       ]
+      ],
       [
        "set",
        "speed",
@@ -16713,6 +16775,19 @@
    "linha_mario": {
     "rotulos": {},
     "scripts": {
+     "0": [
+      [
+       "swapDepthsWithGrabbedOpponent",
+       false
+      ],
+      [
+       "bringBehind",
+       [
+        "get",
+        "enemy"
+       ]
+      ]
+     ],
      "1": [
       [
        "playSound",
@@ -16790,7 +16865,7 @@
      ]
     },
     "ramos": {
-     "0": 6,
+     "0": 1,
      "1": 1,
      "4": 1,
      "6": 1,
@@ -17145,6 +17220,19 @@
    "linha_mario": {
     "rotulos": {},
     "scripts": {
+     "0": [
+      [
+       "swapDepthsWithGrabbedOpponent",
+       false
+      ],
+      [
+       "bringBehind",
+       [
+        "get",
+        "enemy"
+       ]
+      ]
+     ],
      "1": [
       [
        "playSound",
@@ -17252,7 +17340,7 @@
      ]
     },
     "ramos": {
-     "0": 6,
+     "0": 1,
      "2": 1,
      "4": 1,
      "6": 1,
@@ -17522,6 +17610,15 @@
    "linha_mario": {
     "rotulos": {},
     "scripts": {
+     "0": [
+      [
+       "swapDepths",
+       [
+        "get",
+        "enemy"
+       ]
+      ]
+     ],
      "1": [
       [
        "playSound",
@@ -17565,7 +17662,6 @@
      ]
     },
     "ramos": {
-     "0": 3,
      "12": 12
     },
     "quadros": 22
@@ -17985,6 +18081,15 @@
    "linha_mario": {
     "rotulos": {},
     "scripts": {
+     "0": [
+      [
+       "swapDepths",
+       [
+        "get",
+        "enemy"
+       ]
+      ]
+     ],
      "1": [
       [
        "playSound",
@@ -18014,7 +18119,6 @@
      ]
     },
     "ramos": {
-     "0": 6,
      "10": 12
     },
     "quadros": 21
@@ -19592,6 +19696,21 @@
        "set",
        "xframe",
        "hurt1"
+      ],
+      [
+       "setGlobalVariable",
+       "canStartRise",
+       true
+      ],
+      [
+       "setGlobalVariable",
+       "jab",
+       false
+      ],
+      [
+       "setGlobalVariable",
+       "jab2",
+       false
       ]
      ],
      "8": [
@@ -19814,9 +19933,6 @@
        "spin"
       ]
      ]
-    },
-    "ramos": {
-     "0": 3
     },
     "quadros": 80
    }
@@ -20188,9 +20304,24 @@
    ],
    "linha_mario": {
     "rotulos": {},
-    "scripts": {},
-    "ramos": {
-     "0": 3
+    "scripts": {
+     "0": [
+      [
+       "setGlobalVariable",
+       "canStartRise",
+       true
+      ],
+      [
+       "setGlobalVariable",
+       "jab",
+       false
+      ],
+      [
+       "setGlobalVariable",
+       "jab2",
+       false
+      ]
+     ]
     },
     "quadros": 8
    }
@@ -20362,9 +20493,24 @@
    ],
    "linha_mario": {
     "rotulos": {},
-    "scripts": {},
-    "ramos": {
-     "0": 3
+    "scripts": {
+     "0": [
+      [
+       "setGlobalVariable",
+       "canStartRise",
+       true
+      ],
+      [
+       "setGlobalVariable",
+       "jab",
+       false
+      ],
+      [
+       "setGlobalVariable",
+       "jab2",
+       false
+      ]
+     ]
     },
     "quadros": 20
    }
@@ -20584,10 +20730,40 @@
      "collapse": 40
     },
     "scripts": {
+     "0": [
+      [
+       "set",
+       "ready",
+       false
+      ],
+      [
+       "setGlobalVariable",
+       "canStartRise",
+       true
+      ],
+      [
+       "setGlobalVariable",
+       "jab",
+       false
+      ],
+      [
+       "setGlobalVariable",
+       "jab2",
+       false
+      ],
+      [
+       "playSound",
+       "mario_landLight"
+      ]
+     ],
      "12": [
       [
        "attachEffect",
        "effect_land"
+      ],
+      [
+       "playSound",
+       "mario_landLight"
       ]
      ],
      "13": [
@@ -20629,8 +20805,6 @@
      ]
     },
     "ramos": {
-     "0": 3,
-     "12": 3,
      "15": 1,
      "25": 1,
      "35": 1,
@@ -21577,15 +21751,34 @@
      "loop": 1
     },
     "scripts": {
+     "0": [
+      [
+       "setGlobalVariable",
+       "canStartRise",
+       true
+      ],
+      [
+       "setGlobalVariable",
+       "jab",
+       false
+      ],
+      [
+       "setGlobalVariable",
+       "jab2",
+       false
+      ],
+      [
+       "playSound",
+       "mario_dizzy",
+       true
+      ]
+     ],
      "37": [
       [
        "clip.gotoAndStop",
        "loop"
       ]
      ]
-    },
-    "ramos": {
-     "0": 3
     },
     "quadros": 38
    }
@@ -22384,6 +22577,16 @@
    "linha_mario": {
     "rotulos": {},
     "scripts": {
+     "0": [
+      [
+       "setIntangibility",
+       true
+      ],
+      [
+       "playSound",
+       "mario_lift"
+      ]
+     ],
      "3": [
       [
        "playSound",
@@ -22414,9 +22617,6 @@
        "endAttack"
       ]
      ]
-    },
-    "ramos": {
-     "0": 3
     },
     "quadros": 17
    }
@@ -22789,6 +22989,16 @@
    "linha_mario": {
     "rotulos": {},
     "scripts": {
+     "0": [
+      [
+       "playSound",
+       "mario_lift"
+      ],
+      [
+       "setIntangibility",
+       true
+      ]
+     ],
      "3": [
       [
        "playSound",
@@ -22818,9 +23028,6 @@
        "endAttack"
       ]
      ]
-    },
-    "ramos": {
-     "0": 6
     },
     "quadros": 25
    }
@@ -23253,6 +23460,12 @@
    "linha_mario": {
     "rotulos": {},
     "scripts": {
+     "0": [
+      [
+       "setIntangibility",
+       true
+      ]
+     ],
      "3": [
       [
        "playSound",
@@ -23289,7 +23502,6 @@
      ]
     },
     "ramos": {
-     "0": 3,
      "10": 12
     },
     "quadros": 25
@@ -26915,5 +27127,11 @@
    "fonte": "mario_fireball",
    "sprite": "estagiario/caneca.png"
   }
- }
+ },
+ "toque_agarre": [
+  25.86,
+  -3.1,
+  2.93,
+  2.53
+ ]
 }

@@ -33,9 +33,64 @@ func passo(entradas: Array) -> void:
 	for i in lutadores.size():
 		var e: Dictionary = entradas[i] if i < entradas.size() and entradas[i] is Dictionary else SSF2Dados.entrada_vazia()
 		lutadores[i].passo(e)
+	_segurar_agarrados()
+	_agarroes()
+	_arremessos()
 	_acertos()
 	for l in lutadores:
 		eventos.append_array(l.eventos)
+
+
+# Character.repositionGrabbedCharacter: o agarrado fica no touchBox de quem agarra
+func _segurar_agarrados() -> void:
+	for a in lutadores:
+		if a.agarrando != null and a.agarrando.cs == SSF2Lutador.CAUGHT:
+			a.agarrando.pos = a.ponto_de_agarre()
+
+
+# Character.attackCollisionTest: GRAB × HIT → reactionGrab
+func _agarroes() -> void:
+	for a in lutadores:
+		var garras: Array = a.caixas_agarre()
+		if garras.is_empty():
+			continue
+		for v in lutadores:
+			if v == a:
+				continue
+			var pegou := false
+			for gr in garras:
+				for c in v.caixas_dano():
+					if (gr as Rect2).intersects(c):
+						pegou = a.prender(v)
+						break
+				if pegou:
+					break
+			if pegou:
+				_segurar_agarrados()
+				break
+
+
+# o golpe do arremesso acerta quem está agarrado (o SSF2 posiciona o agarrado dentro da caixa do arremesso)
+func _arremessos() -> void:
+	for a in lutadores:
+		var golpes: Array = a.golpe_de_arremesso()
+		if golpes.is_empty():
+			continue
+		var v = a.agarrando
+		if v == null or v.ja_recebeu(a.id_do_golpe()):
+			continue
+		var g: Dictionary = golpes[0]
+		var golpe := String(a.golpe_atual)
+		a.agarrando = null
+		var area := Rect2(v.pos - Vector2(4, 30), Vector2(8, 8))
+		var r: Dictionary = v.receber_golpe(g["dados"], a, area)
+		if not r.is_empty():
+			a.acertou(v, g["dados"])
+			var conta: Dictionary = acertos[v.indice]
+			conta[golpe] = int(conta.get(golpe, 0)) + 1
+			eventos.append({"t": "acerto", "atacante": a.indice, "vitima": v.indice, "golpe": golpe, "caixa": g["caixa"],
+				"dano": r["dano"], "kb": r["kb"], "angulo": r["angulo"], "velocidade": r["velocidade"],
+				"hitstun": r["hitstun"], "hitlag": r["hitlag"], "pos": area.get_center()})
 
 
 # Character.attackCollisionTest / reactionHit: cada golpe acerta cada vítima uma vez por instância (AttackID);
@@ -57,6 +112,11 @@ func _acertos() -> void:
 						continue
 					var area := r_golpe.intersection(c)
 					var golpe := String(a.golpe_atual)
+					if v.no_escudo():
+						# ATTACK × SHIELD (Character.reactionShield → takeShieldDamage)
+						v.receber_no_escudo(g["dados"], a)
+						feito = true
+						break
 					var r: Dictionary = v.receber_golpe(g["dados"], a, area)
 					if not r.is_empty():
 						a.acertou(v, g["dados"])
