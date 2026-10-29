@@ -195,5 +195,68 @@ class Chefes(unittest.TestCase):
 			self.assertTrue((ROOT / "docs" / "rea" / ("ssf2_luta_%s_evidence.json" % i)).exists())
 
 
+ROTULOS_ESTAGIARIO = ["stand", "walk", "run", "skid", "jump", "jump_midair", "fall", "land", "heavyland", "crouch", "defend",
+	"helpless", "edgelean", "a", "a2", "a3", "a_forward_tilt", "a_up_tilt", "crouch_attack", "a_forward", "a_forwardsmash",
+	"a_up", "a_down", "a_air", "a_air_forward", "a_air_backward", "a_air_up", "a_air_down", "b", "b_forward", "b_up",
+	"b_down", "grab", "pummel", "throw_forward", "throw_back", "throw_up", "throw_down", "dodgeroll", "sidestep", "airdodge",
+	"hurt", "flying", "falling", "crash", "getup", "getup_attack", "dizzy", "hang", "climbup", "rollup", "ledge_attack",
+	"taunt", "win", "lose", "entrance", "revival", "starko", "screenko"]
+GOLPES_ESTAGIARIO = ["a", "a2", "a3", "a_forward_tilt", "a_up_tilt", "crouch_attack", "a_forward", "a_forwardsmash", "a_up",
+	"a_down", "a_air", "a_air_forward", "a_air_backward", "a_air_up", "a_air_down", "b_forward", "b_up", "b_down",
+	"ledge_attack", "getup_attack", "grab"]
+
+
+class Estagiario(unittest.TestCase):
+	def setUp(self):
+		self.d = carregar("estagiario/lutador.json")
+
+	def test_rotulos_e_quadros(self):
+		from PIL import Image
+		for r in ROTULOS_ESTAGIARIO:
+			self.assertIn(r, self.d["animacoes"], r)
+			a = self.d["animacoes"][r]
+			self.assertEqual((a["w"], a["h"]), (150, 150), r)
+			self.assertEqual(len(a["indices"]), a["quadros"])
+			self.assertEqual(len(a["caixas"]), a["quadros"])
+			self.assertEqual(len(a["tie"]), a["quadros"])
+			with Image.open(LUTA / a["tira"]) as im:
+				self.assertEqual(im.width, min(a["unicos"], a["colunas"]) * 150, r)
+				self.assertEqual(im.height, -(-a["unicos"] // a["colunas"]) * 150, r)
+			self.assertEqual(a["origem"], [75, 76])
+
+	def test_numeros_do_mario(self):
+		mario = json.loads((ROOT / "assets" / "rea" / "ssf2" / "luta" / "estagiario" / "mario_fonte.json").read_text(encoding="utf-8"))
+		for k in ("weight1", "gravity", "max_jump", "jumpSpeed", "height", "max_xSpeed", "norm_xSpeed", "fastFallSpeed"):
+			self.assertEqual(self.d["stats"][k], mario["stats"][k], k)
+		for rotulo, g in self.d["golpes"].items():
+			self.assertIn(g["ataque"], mario["ataques"], rotulo)
+			self.assertIn(g["caixa"], mario["ataques"][g["ataque"]]["attackBoxes"], rotulo)
+		self.assertEqual(self.d["projeteis"]["caneca"]["fonte"], "mario_fireball")
+
+	def test_caixas_medidas(self):
+		for r in GOLPES_ESTAGIARIO:
+			a = self.d["animacoes"][r]
+			self.assertTrue(any(c["atk"] for c in a["caixas"]), "%s sem quadro ativo" % r)
+		for r in ROTULOS_ESTAGIARIO:
+			for c in self.d["animacoes"][r]["caixas"]:
+				self.assertGreaterEqual(len(c["hurt"]), 1, r)
+
+	def test_so_a_roupa_social(self):
+		ind = carregar("estagiario/indices.json")
+		for r, fora in ind["fora_da_skin"].items():
+			self.assertEqual(fora, 0, "%s usa material que não é da roupa social" % r)
+
+	def test_escala_do_mario(self):
+		a = self.d["animacoes"]["stand"]
+		altura_px = carregar("estagiario/indices.json")["altura_stand_px"]
+		altura = altura_px / a["px_por_unidade"]
+		self.assertAlmostEqual(altura, self.d["stats"]["height"], delta=self.d["stats"]["height"] * 0.10)
+
+	def test_evidencia(self):
+		ev = json.loads(EVIDENCIAS.read_text(encoding="utf-8"))
+		self.assertTrue(ev.get("mario"))
+		self.assertTrue((ROOT / "docs" / "rea" / "ssf2_luta_mario_evidence.json").exists())
+
+
 if __name__ == "__main__":
 	unittest.main()

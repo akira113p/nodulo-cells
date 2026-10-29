@@ -1,0 +1,1106 @@
+{
+ "stats": {
+  "classAPI": [
+   "ref",
+   "MarioExt"
+  ],
+  "statsName": "mario",
+  "displayName": "Mario",
+  "linkage_id": "mario",
+  "linkage_id2": null,
+  "linkage_id_special": null,
+  "thumbnail": "mario_head",
+  "seriesIcon": "MarioSymbol",
+  "width": 26,
+  "height": 46,
+  "maxShieldSize": 1.25,
+  "jumpSpeed": 17.4,
+  "jumpSpeedMidair": 17.4,
+  "jumpStartup": 2,
+  "shortHopSpeed": 9.5,
+  "max_jumpSpeed": 7,
+  "groundToAirMultiplier": 0.909,
+  "dodgeSpeed": 15,
+  "dodgeDecel": -1.03,
+  "gravity": 1.3,
+  "weight1": 100,
+  "power": "mario",
+  "norm_xSpeed": 4,
+  "max_xSpeed": 11,
+  "max_ySpeed": 13,
+  "fastFallSpeed": 16,
+  "accel_start": 0.5,
+  "accel_start_dash": 1.1,
+  "accel_rate": 1.1,
+  "accel_rate_air": 0.7,
+  "decel_rate": -1.04,
+  "decel_rate_air": -0.15,
+  "holdJump": false,
+  "max_jump": 1,
+  "max_projectile": 10,
+  "tetherGrab": false,
+  "roll_speed": 22,
+  "roll_decay": 0.8,
+  "getup_roll_delay": 5,
+  "climb_roll_delay": 9,
+  "itemScaleRatio": 0.6212,
+  "special_type": 1,
+  "finalSmashCutin": "mario_fs_cutin",
+  "normalStats_id": "mario",
+  "specialStats_id": "mario_special",
+  "sounds": {
+   "jump": null,
+   "jump_midair": null,
+   "hurt": "mario_edgegrab",
+   "hurt2": "mario_hurt2",
+   "hurtBad": "mario_hurtBad",
+   "hurtBad2": "mario_hurtBad2",
+   "dead": "mario_dead",
+   "dead2": "mario_dead2",
+   "pummel": "brawl_kick_s",
+   "screenko": "mario_hurtBad",
+   "starko": "mario_star",
+   "ledge_grab": "mario_edgegrab",
+   "winTheme": "MarioVictory"
+  },
+  "hurtFrames": 3,
+  "grabDamage": 1
+ },
+ "ataques": {
+  "a": {
+   "canFallOff": false,
+   "attackVoice1_id": "mario_grunt1",
+   "attackVoice2_id": "mario_grunt2",
+   "attackVoice3_id": "mario_grunt3",
+   "attackVoice4_id": "mario_grunt4",
+   "attackSound1_id": "brawl_swing_l",
+   "attackSound2_id": "brawl_swing_l",
+   "attackSound3_id": "brawl_swing_l",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 3,
+     "priority": 1,
+     "hitStun": 3,
+     "hitLag": -1,
+     "effect_id": "effect_hit1",
+     "direction": 80,
+     "weightKB": 20,
+     "power": 0,
+     "kbConstant": 100,
+     "effectSound": "brawl_punch_s"
+    },
+    "attackBox2": {
+     "damage": 3,
+     "priority": 1,
+     "hitStun": 3,
+     "hitLag": -1,
+     "effect_id": "effect_hit1",
+     "direction": 80,
+     "weightKB": 20,
+     "power": 0,
+     "kbConstant": 100,
+     "effectSound": "brawl_punch_s"
+    }
+   }
+  },
+  "a_up": {
+   "chargetime_max": 40,
+   "canFallOff": false,
+   "chargeClick": true,
+   "attackVoice1_id": "mario_Usmash",
+   "attackSound1_id": null,
+   "attackSound2_id": "brawl_swing_m",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 15,
+     "priority": 5,
+     "hitLag": -1,
+     "effect_id": "effect_heavyHit",
+     "direction": 83,
+     "power": 32,
+     "kbConstant": 97,
+     "effectSound": "brawl_punch_l"
+    },
+    "attackBox2": {
+     "damage": 15,
+     "priority": 5,
+     "hitLag": -1,
+     "effect_id": "effect_heavyHit",
+     "direction": 83,
+     "power": 32,
+     "kbConstant": 97,
+     "effectSound": "brawl_punch_l"
+    },
+    "attackBox3": {
+     "damage": 15,
+     "priority": 5,
+     "hitLag": -1,
+     "effect_id": "effect_heavyHit",
+     "direction": 83,
+     "power": 32,
+     "kbConstant": 97,
+     "effectSound": "brawl_punch_l"
+    }
+   }
+  },
+  "a_up_tilt": {
+   "canFallOff": false,
+   "attackVoice1_id": "mario_grunt1",
+   "attackVoice2_id": "mario_grunt2",
+   "attackVoice3_id": "mario_grunt3",
+   "attackVoice4_id": "mario_grunt4",
+   "attackSound1_id": "brawl_swing_l",
+   "cpuAttackQueue": "a_up_tilt;a_up_smash;a_air_up;throw_down;throw_up",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 8,
+     "priority": 2,
+     "hitLag": -1,
+     "effect_id": "effect_hit2",
+     "direction": 96,
+     "power": 26,
+     "kbConstant": 125,
+     "effectSound": "brawl_punch_m"
+    }
+   }
+  },
+  "a_forward": {
+   "xSpeedDecay": -0.85,
+   "canFallOff": false,
+   "attackVoice1_id": "mario_grunt1",
+   "attackVoice2_id": "mario_grunt2",
+   "attackVoice3_id": "mario_grunt3",
+   "attackVoice4_id": "mario_grunt4",
+   "attackSound1_id": "brawl_swing_m",
+   "cpuAttackQueue": "a_air;a_air_up;a_up_tilt;a_forwardsmash",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 9,
+     "priority": 2,
+     "hitLag": -1,
+     "effect_id": "effect_lightHit",
+     "direction": 75,
+     "power": 70,
+     "kbConstant": 50,
+     "effectSound": "brawl_kick_m"
+    }
+   }
+  },
+  "a_forward_tilt": {
+   "canFallOff": false,
+   "allowFastFall": false,
+   "attackVoice1_id": "mario_grunt1",
+   "attackVoice2_id": "mario_grunt2",
+   "attackVoice3_id": "mario_grunt3",
+   "attackVoice4_id": "mario_grunt4",
+   "attackSound1_id": "brawl_swing_m",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 9,
+     "priority": 3,
+     "hitLag": -1,
+     "shieldStunMultiplier": 1.5,
+     "effect_id": "effect_hit1",
+     "direction": 35,
+     "power": 10,
+     "kbConstant": 100,
+     "effectSound": "brawl_kick_m"
+    }
+   }
+  },
+  "a_forwardsmash": {
+   "chargetime_max": 40,
+   "canFallOff": false,
+   "chargeClick": true,
+   "attackVoice1_id": "mario_Fsmash",
+   "attackSound1_id": "mario_Fsmash_sfx",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 17,
+     "priority": -1,
+     "effect_id": "effect_firehit_heavy",
+     "direction": 50,
+     "power": 25,
+     "kbConstant": 103,
+     "burn": true,
+     "effectSound": "brawl_fire_l"
+    },
+    "attackBox2": {
+     "damage": 14,
+     "priority": 5,
+     "effect_id": "effect_firehit_heavy",
+     "direction": 60,
+     "power": 25,
+     "kbConstant": 99,
+     "effectSound": null
+    }
+   }
+  },
+  "a_down": {
+   "chargetime_max": 40,
+   "canFallOff": false,
+   "chargeClick": true,
+   "attackVoice1_id": "mario_Dsmash",
+   "attackSound1_id": "brawl_swing_l",
+   "attackSound2_id": "brawl_swing_s",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 14,
+     "priority": 5,
+     "hitLag": -1,
+     "effect_id": "effect_hit2",
+     "direction": 30,
+     "power": 30,
+     "kbConstant": 100,
+     "effectSound": "brawl_kick_l"
+    }
+   }
+  },
+  "a_air": {
+   "canFallOff": true,
+   "cancelWhenAirborne": true,
+   "allowControl": true,
+   "attackVoice1_id": "mario_grunt1",
+   "attackVoice2_id": "mario_grunt2",
+   "attackVoice3_id": "mario_grunt3",
+   "attackVoice4_id": "mario_grunt4",
+   "attackSound1_id": "brawl_swing_l",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 12,
+     "priority": 3,
+     "hitStun": 4,
+     "selfHitStun": 2,
+     "hitLag": -1.1,
+     "effect_id": "effect_heavyHit",
+     "direction": 40,
+     "power": 20,
+     "kbConstant": 99,
+     "effectSound": "brawl_punch_m"
+    }
+   }
+  },
+  "a_air_up": {
+   "canFallOff": true,
+   "cancelWhenAirborne": true,
+   "allowControl": true,
+   "attackVoice1_id": "mario_grunt1",
+   "attackVoice2_id": "mario_grunt2",
+   "attackVoice3_id": "mario_grunt3",
+   "attackVoice4_id": "mario_grunt4",
+   "attackSound1_id": "brawl_swing_l",
+   "cpuAttackQueue": "a_air;a_air;a_air_forward;a_air_backward;a_air_up;a_air_up;a_air_down;b_up_air",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 7,
+     "priority": 3,
+     "hitLag": -1.2,
+     "hitStun": 4,
+     "selfHitStun": 2,
+     "effect_id": "effect_heavyHit",
+     "direction": 60,
+     "power": 10,
+     "kbConstant": 110,
+     "effectSound": "brawl_kick_m"
+    },
+    "attackBox2": {
+     "damage": 7,
+     "priority": 3,
+     "hitLag": -1.2,
+     "hitStun": 4,
+     "selfHitStun": 2,
+     "effect_id": "effect_heavyHit",
+     "direction": 45,
+     "power": 10,
+     "kbConstant": 110,
+     "effectSound": "brawl_kick_m"
+    }
+   }
+  },
+  "a_air_forward": {
+   "canFallOff": true,
+   "cancelWhenAirborne": true,
+   "allowControl": true,
+   "attackVoice1_id": "mario_yoohoo",
+   "attackSound1_id": "brawl_swing_l",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 16,
+     "hitStun": 5,
+     "selfHitStun": 3,
+     "camShake": 4,
+     "effect_id": "effect_heavyHit",
+     "direction": 300,
+     "power": 20,
+     "kbConstant": 90,
+     "effectSound": "brawl_punch_l",
+     "reversableAngle": false
+    },
+    "attackBox2": {
+     "damage": 16,
+     "hitLag": -1.1,
+     "hitStun": 5,
+     "selfHitStun": 3,
+     "camShake": 2,
+     "effect_id": "effect_heavyHit",
+     "direction": 55,
+     "power": 20,
+     "kbConstant": 100,
+     "effectSound": "brawl_punch_l"
+    },
+    "attackBox3": {
+     "damage": 16,
+     "hitStun": 5,
+     "selfHitStun": 3,
+     "camShake": 4,
+     "effect_id": "effect_heavyHit",
+     "direction": 300,
+     "power": 20,
+     "kbConstant": 90,
+     "effectSound": "brawl_punch_l",
+     "reversableAngle": false
+    }
+   }
+  },
+  "a_air_backward": {
+   "canFallOff": true,
+   "cancelWhenAirborne": true,
+   "allowControl": true,
+   "attackVoice1_id": "mario_grunt1",
+   "attackVoice2_id": "mario_grunt2",
+   "attackVoice3_id": "mario_grunt3",
+   "attackVoice4_id": "mario_grunt4",
+   "attackSound1_id": "brawl_swing_l",
+   "cpuAttackQueue": "a_air_backward",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 13,
+     "priority": 4,
+     "hitLag": -1.1,
+     "hitStun": 5,
+     "selfHitStun": 2,
+     "effect_id": "effect_heavyHit",
+     "direction": 40,
+     "power": 15,
+     "kbConstant": 110,
+     "effectSound": "brawl_kick_l"
+    }
+   }
+  },
+  "a_air_down": {
+   "canFallOff": true,
+   "cancelWhenAirborne": true,
+   "allowControl": true,
+   "attackVoice1_id": "mario_grunt1",
+   "attackVoice2_id": "mario_grunt2",
+   "attackVoice3_id": "mario_grunt3",
+   "attackVoice4_id": "mario_grunt4",
+   "attackSound1_id": "brawl_swing_m",
+   "cpuAttackQueue": "a_air_up;a_up_tilt;throw_up;throw_down;crouch_attack",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 2,
+     "priority": 2,
+     "hitStun": 2,
+     "selfHitStun": 1,
+     "hitLag": -1.23,
+     "weightKB": 30,
+     "effect_id": "effect_hit2",
+     "direction": 80,
+     "power": 30,
+     "kbConstant": 100,
+     "effectSound": "brawl_kick_s"
+    },
+    "attackBox2": {
+     "damage": 2,
+     "priority": 2,
+     "hitStun": 2,
+     "selfHitStun": 1,
+     "hitLag": -1.23,
+     "weightKB": 30,
+     "effect_id": "effect_hit2",
+     "direction": 80,
+     "power": 30,
+     "kbConstant": 100,
+     "effectSound": "brawl_kick_s"
+    }
+   }
+  },
+  "b": {
+   "attackSound1_id": "fireball",
+   "reenableTimer": 10,
+   "linkFrames": true,
+   "isLongRangeMove": true,
+   "cancelWhenAirborne": true,
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 0,
+     "hasEffect": false,
+     "priority": 0,
+     "hitStun": 0,
+     "selfHitStun": 0,
+     "direction": 30,
+     "power": 0,
+     "kbConstant": 1,
+     "burn": true,
+     "effectSound": null
+    }
+   }
+  },
+  "b_air": {
+   "allowControl": true,
+   "reenableTimer": 10,
+   "linkFrames": true,
+   "allowControlGround": false,
+   "cancelWhenAirborne": false,
+   "attackSound1_id": "fireball",
+   "isLongRangeMove": true,
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 0,
+     "hasEffect": false,
+     "priority": 0,
+     "hitStun": 0,
+     "selfHitStun": 0,
+     "direction": 30,
+     "power": 0,
+     "kbConstant": 1,
+     "burn": true,
+     "effectSound": null
+    }
+   }
+  },
+  "b_up": {
+   "refreshRate": 99,
+   "resetMovement": true,
+   "cancelWhenAirborne": false,
+   "xSpeedDecay": -0.86,
+   "xSpeedDecayAir": -2,
+   "disableForCPU": true,
+   "attackSound1_id": "mario_uspec",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 5,
+     "priority": 3,
+     "hitStun": 2,
+     "selfHitStun": 2,
+     "weightKB": 120,
+     "effect_id": "mario_coin",
+     "direction": 78,
+     "reversableAngle": false,
+     "power": 0,
+     "kbConstant": 100,
+     "effectSound": "mario_uspecCoin"
+    }
+   }
+  },
+  "b_up_air": {
+   "refreshRate": 999,
+   "resetMovement": true,
+   "cancelWhenAirborne": false,
+   "xSpeedDecay": -1,
+   "xSpeedDecayAir": -2,
+   "isRecoveryMove": true,
+   "disableForCPU": true,
+   "attackSound1_id": "mario_uspec",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 4,
+     "priority": 3,
+     "hitStun": 2,
+     "selfHitStun": 2,
+     "weightKB": 120,
+     "effect_id": "mario_coin",
+     "direction": 78,
+     "reversableAngle": false,
+     "power": 0,
+     "kbConstant": 100,
+     "effectSound": "mario_uspecCoin"
+    }
+   }
+  },
+  "b_forward": {
+   "cancelWhenAirborne": false,
+   "allowControlGround": false,
+   "xSpeedAccel": 0.1,
+   "xSpeedAccelAir": 0.1,
+   "xSpeedDecayAir": -1,
+   "air_ease": 5,
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 8,
+     "hasEffect": false,
+     "reverse_character": true,
+     "priority": -1,
+     "hitStun": 0,
+     "selfHitStun": 0,
+     "effect_id": "effect_lightHit",
+     "direction": 180,
+     "reversableAngle": false,
+     "power": 40,
+     "kbConstant": 0,
+     "effectSound": "mario_cape_hit"
+    }
+   }
+  },
+  "b_forward_air": {
+   "air_ease": 5,
+   "allowControlGround": false,
+   "isHorizontalRecoveryMove": true,
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 8,
+     "hasEffect": false,
+     "reverse_character": true,
+     "priority": -1,
+     "hitStun": 0,
+     "selfHitStun": 0,
+     "effect_id": "effect_lightHit",
+     "direction": 180,
+     "reversableAngle": false,
+     "power": 40,
+     "kbConstant": 0,
+     "effectSound": "mario_cape_hit"
+    }
+   }
+  },
+  "b_down": {
+   "cancelWhenAirborne": false,
+   "xSpeedCap": 3,
+   "allowControl": true,
+   "canFallOff": true,
+   "allowFastFall": false,
+   "attackSound1_id": "mario_spin",
+   "attackVoice1_id": "mario_charge",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 1,
+     "priority": 3,
+     "hitStun": 2,
+     "selfHitStun": 2,
+     "weightKB": 40,
+     "effect_id": "effect_lightHit",
+     "direction": 120,
+     "power": 45,
+     "kbConstant": 0,
+     "effectSound": "brawl_kick_m"
+    },
+    "attackBox2": {
+     "damage": 5,
+     "priority": 3,
+     "hitStun": 2,
+     "selfHitStun": 2,
+     "weightKB": 0,
+     "direction": 65,
+     "power": 75,
+     "kbConstant": 100,
+     "effect_id": "effect_lightHit",
+     "effectSound": "brawl_kick_m"
+    }
+   }
+  },
+  "b_down_air": {
+   "xSpeedCap": 3,
+   "cancelWhenAirborne": false,
+   "allowControl": true,
+   "canFallOff": true,
+   "isHorizontalRecoveryMove": true,
+   "isRecoveryMove": true,
+   "allowFastFall": false,
+   "reenableTimer": 10,
+   "attackSound1_id": "mario_spin",
+   "attackVoice1_id": "mario_charge",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 1,
+     "priority": 3,
+     "hitStun": 2,
+     "selfHitStun": 2,
+     "hitLag": -1,
+     "weightKB": 40,
+     "effect_id": "effect_lightHit",
+     "direction": 120,
+     "power": 45,
+     "kbConstant": 0,
+     "effectSound": "brawl_kick_m"
+    },
+    "attackBox2": {
+     "damage": 5,
+     "priority": 3,
+     "hitStun": 2,
+     "selfHitStun": 2,
+     "weightKB": 0,
+     "direction": 65,
+     "power": 75,
+     "kbConstant": 100,
+     "effect_id": "effect_lightHit",
+     "effectSound": "brawl_kick_m"
+    }
+   }
+  },
+  "throw_up": {
+   "canFallOff": false,
+   "attackVoice1_id": "mario_grunt1",
+   "attackVoice2_id": "mario_grunt2",
+   "attackVoice3_id": "mario_grunt3",
+   "attackVoice4_id": "mario_grunt4",
+   "attackSound1_id": "throw_woosh",
+   "cpuAttackQueue": "a_air_forward;a_air;a_up_tilt;a_air_down;a_air_up;a_air_up;b_forward;throw_up;throw_down",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 8,
+     "priority": 0,
+     "hitLag": -1.3,
+     "direction": 85,
+     "power": 80,
+     "kbConstant": 90,
+     "bypassNonGrabbed": true,
+     "hitStun": 0,
+     "selfHitStun": 0,
+     "effectSound": "melee_throw",
+     "reversableAngle": false
+    }
+   }
+  },
+  "throw_forward": {
+   "canFallOff": false,
+   "attackVoice1_id": "mario_grunt1",
+   "attackVoice2_id": "mario_grunt2",
+   "attackVoice3_id": "mario_grunt3",
+   "attackVoice4_id": "mario_grunt4",
+   "attackSound1_id": null,
+   "attackSound2_id": "throw_woosh",
+   "cpuAttackQueue": "a_forward;b;b_air",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 9,
+     "hasEffect": true,
+     "priority": 0,
+     "direction": 45,
+     "power": 60,
+     "kbConstant": 72,
+     "bypassNonGrabbed": true,
+     "reversableAngle": false,
+     "hitStun": 0,
+     "selfHitStun": 0,
+     "effectSound": "melee_throw"
+    }
+   }
+  },
+  "throw_back": {
+   "canFallOff": false,
+   "attackVoice1_id": "mario_bthrow",
+   "attackSound1_id": null,
+   "attackSound2_id": "throw_woosh",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 12,
+     "priority": 0,
+     "direction": 145,
+     "bypassNonGrabbed": true,
+     "reversableAngle": false,
+     "power": 80,
+     "kbConstant": 65,
+     "hitStun": 0,
+     "selfHitStun": 0,
+     "effectSound": "melee_throw"
+    }
+   }
+  },
+  "throw_down": {
+   "canFallOff": false,
+   "attackVoice1_id": "mario_grunt1",
+   "attackVoice2_id": "mario_grunt2",
+   "attackVoice3_id": "mario_grunt3",
+   "attackVoice4_id": "mario_grunt4",
+   "attackSound1_id": "brawl_swing_l",
+   "cpuAttackQueue": "throw_down;a_air;a_air_up;a_air_forward",
+   "attackBoxes": {
+    "attackBox": {
+     "reversableAngle": false,
+     "damage": 9,
+     "priority": 0,
+     "hitLag": -1,
+     "effect_id": "effect_hit3",
+     "direction": 80,
+     "power": 75,
+     "kbConstant": 30,
+     "bypassNonGrabbed": true,
+     "effectSound": "brawl_kick_l"
+    }
+   }
+  },
+  "crouch_attack": {
+   "canFallOff": false,
+   "attackVoice1_id": "mario_grunt1",
+   "attackVoice2_id": "mario_grunt2",
+   "attackVoice3_id": "mario_grunt3",
+   "attackVoice4_id": "mario_grunt4",
+   "attackSound1_id": "brawl_swing_l",
+   "cpuAttackQueue": "a_up_tilt;crouch_attack;a_forwardsmash;a_down;",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 10,
+     "priority": 2,
+     "hitLag": -1,
+     "effect_id": "effect_lightHit",
+     "direction": 70,
+     "power": 30,
+     "kbConstant": 80,
+     "effectSound": "brawl_kick_s"
+    }
+   }
+  },
+  "ledge_attack": {
+   "canFallOff": false,
+   "cancelWhenAirborne": false,
+   "attackVoice1_id": "mario_grunt1",
+   "attackVoice2_id": "mario_grunt2",
+   "attackVoice3_id": "mario_grunt3",
+   "attackVoice4_id": "mario_grunt4",
+   "attackSound1_id": "mario_lightpunch",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 6,
+     "priority": 3,
+     "hitStun": 2,
+     "selfHitStun": 1,
+     "direction": 45,
+     "power": 75,
+     "kbConstant": 25,
+     "effect_id": "effect_hit2",
+     "effectSound": "brawl_kick_m"
+    }
+   }
+  },
+  "getup_attack": {
+   "canFallOff": false,
+   "attackVoice1_id": "mario_grunt1",
+   "attackVoice2_id": "mario_grunt2",
+   "attackVoice3_id": "mario_grunt3",
+   "attackVoice4_id": "mario_grunt4",
+   "attackSound1_id": "mario_lightpunch",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 8,
+     "priority": 3,
+     "hitLag": -1,
+     "effect_id": "effect_hit2",
+     "direction": 50,
+     "power": 80,
+     "kbConstant": 50,
+     "effectSound": "brawl_kick_m"
+    }
+   }
+  },
+  "kirby": {
+   "attackSound1_id": "fireball",
+   "isLongRangeMove": true,
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 0,
+     "hasEffect": false,
+     "priority": 0,
+     "hitStun": 0,
+     "selfHitStun": 0,
+     "direction": 30,
+     "power": 0,
+     "kbConstant": 1,
+     "burn": true,
+     "effectSound": null
+    }
+   }
+  },
+  "kirby_air": {
+   "allowControl": true,
+   "maintainSpeed": true,
+   "attackSound1_id": "fireball",
+   "isLongRangeMove": true,
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 0,
+     "hasEffect": false,
+     "priority": 0,
+     "hitStun": 0,
+     "selfHitStun": 0,
+     "direction": 30,
+     "power": 0,
+     "kbConstant": 1,
+     "burn": true,
+     "effectSound": null
+    }
+   }
+  },
+  "special": {
+   "resetMovement": true,
+   "air_ease": 0,
+   "canUseInAir": true,
+   "cancelWhenAirborne": false,
+   "attackVoice1_id": "mario_final",
+   "attackVoice2_id": "mario_final2",
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 0,
+     "priority": 0,
+     "hitStun": 1,
+     "hitLag": 0.9,
+     "selfHitStun": 0,
+     "direction": 0,
+     "power": 2,
+     "kbConstant": 1,
+     "effectSound": null
+    }
+   }
+  },
+  "item_jab": {
+   "allowControl": false,
+   "maintainSpeed": false,
+   "cancelWhenAirborne": true,
+   "canFallOff": false,
+   "canUseInAir": false
+  },
+  "item_tilt": {
+   "allowControl": false,
+   "maintainSpeed": false,
+   "cancelWhenAirborne": true,
+   "canFallOff": false,
+   "canUseInAir": false
+  },
+  "item_dash": {
+   "allowControl": false,
+   "maintainSpeed": false,
+   "cancelWhenAirborne": true,
+   "canFallOff": false,
+   "canUseInAir": false
+  },
+  "item_smash": {
+   "chargetime_max": 40,
+   "chargeClick": true,
+   "allowControl": false,
+   "maintainSpeed": false,
+   "cancelWhenAirborne": true,
+   "canFallOff": false,
+   "canUseInAir": false,
+   "attackVoice1_id": "mario_grunt3"
+  },
+  "item_homerun": {
+   "allowControl": false,
+   "maintainSpeed": false,
+   "cancelWhenAirborne": true,
+   "canFallOff": false,
+   "canUseInAir": false,
+   "attackVoice1_id": "mario_grunt2"
+  },
+  "item_fan": {
+   "allowControl": false,
+   "maintainSpeed": false,
+   "cancelWhenAirborne": true,
+   "canFallOff": false,
+   "canUseInAir": false
+  },
+  "item_shoot": {
+   "allowControl": false,
+   "maintainSpeed": false,
+   "canFallOff": false
+  },
+  "item_heavyshoot": {
+   "allowControl": false,
+   "maintainSpeed": false,
+   "canFallOff": false
+  },
+  "item_raise": {
+   "maintainSpeed": false,
+   "canFallOff": false
+  },
+  "item_float": {
+   "maintainSpeed": true,
+   "canFallOff": true
+  },
+  "item_screw": {
+   "refreshRate": 1,
+   "allowControl": true,
+   "air_ease": 0,
+   "maintainSpeed": true,
+   "cancelWhenAirborne": false,
+   "canFallOff": false,
+   "canUseInAir": true,
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 1,
+     "priority": 5,
+     "hitStun": 1,
+     "selfHitStun": 0,
+     "effect_id": "effect_lightHit",
+     "direction": 95,
+     "power": 125,
+     "kbConstant": 10,
+     "stackKnockback": false,
+     "shock": true,
+     "effectSound": "brawl_kick_s"
+    },
+    "attackBox2": {
+     "damage": 1,
+     "priority": 5,
+     "hitStun": 1,
+     "selfHitStun": 0,
+     "effect_id": "effect_lightHit",
+     "direction": 95,
+     "power": 125,
+     "kbConstant": 10,
+     "stackKnockback": false,
+     "shock": true,
+     "effectSound": "brawl_kick_s"
+    }
+   }
+  },
+  "item_firedash": {
+   "allowControl": false,
+   "air_ease": 0,
+   "maintainSpeed": true,
+   "cancelWhenAirborne": false,
+   "canFallOff": false,
+   "canUseInAir": true,
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 8,
+     "effect_id": "effect_firehit_heavy",
+     "direction": 45,
+     "power": 25,
+     "kbConstant": 110,
+     "burn": true,
+     "effectSound": "brawl_fire_l"
+    }
+   }
+  },
+  "item_bubblebounce": {
+   "allowControl": true,
+   "air_ease": -1,
+   "maintainSpeed": true,
+   "cancelWhenAirborne": false,
+   "canFallOff": false,
+   "canUseInAir": true,
+   "xSpeedCap": 6,
+   "xSpeedAccel": 0.75,
+   "xSpeedAccelAir": 0.75,
+   "xSpeedDecay": 0.99,
+   "xSpeedDecayAir": 0.99,
+   "attackBoxes": {
+    "attackBox": {
+     "damage": 6,
+     "effect_id": "effect_waterhit_heavy",
+     "direction": 270,
+     "power": 20,
+     "kbConstant": 80,
+     "effectSound": "sfx_waterhit_m"
+    }
+   }
+  }
+ },
+ "projeteis": {
+  "mario_fireball": {
+   "classAPI": [
+    "ref",
+    "SSF2Projectile"
+   ],
+   "linkage_id": "mario_fireball",
+   "width": 11,
+   "height": 11,
+   "time_max": 40,
+   "xspeed": 8,
+   "gravity": 1.1,
+   "maxgravity": 7,
+   "bounce": 9,
+   "bounce_decay": 0.95,
+   "limit": 6,
+   "attack_idle": {
+    "attackBoxes": {
+     "attackBox": {
+      "burn": true,
+      "effectSound": "brawl_fire_m",
+      "damage": 5,
+      "direction": 45,
+      "power": 20,
+      "kbConstant": 0,
+      "priority": 1,
+      "hitStun": 2,
+      "hitLag": -1.2,
+      "effect_id": "effect_firehit_light"
+     }
+    }
+   }
+  },
+  "mario_finale": {
+   "classAPI": [
+    "ref",
+    "SSF2Projectile"
+   ],
+   "linkage_id": "mario_finale_projectile",
+   "width": 245,
+   "height": 182,
+   "time_max": 180,
+   "xspeed": 7,
+   "ghost": true,
+   "canBePocketed": false,
+   "canBeReversed": false,
+   "canBeAbsorbed": false,
+   "surviveDeathBounds": true,
+   "yoffset": -10,
+   "attack_idle": {
+    "refreshRate": 3,
+    "attackBoxes": {
+     "attackBox": {
+      "burn": true,
+      "effectSound": "brawl_fire_l",
+      "damage": 2,
+      "direction": 30,
+      "hitStun": 1,
+      "selfHitStun": 0,
+      "power": 60,
+      "kbConstant": 100,
+      "priority": -1,
+      "hitLag": -1,
+      "reversableAngle": false,
+      "bypassShield": true,
+      "bypassHeavyArmor": true,
+      "bypassSuperArmor": true,
+      "effect_id": "effect_firehit_heavy"
+     },
+     "attackBox2": {
+      "burn": true,
+      "effectSound": "brawl_fire_l",
+      "damage": 2,
+      "direction": 70,
+      "hitStun": 1,
+      "selfHitStun": 0,
+      "power": 60,
+      "kbConstant": 100,
+      "priority": -1,
+      "hitLag": -1,
+      "reversableAngle": false,
+      "bypassShield": true,
+      "bypassHeavyArmor": true,
+      "bypassSuperArmor": true,
+      "effect_id": "effect_firehit_heavy"
+     },
+     "attackBox3": {
+      "burn": true,
+      "effectSound": "brawl_fire_l",
+      "damage": 2,
+      "direction": 0,
+      "hitStun": 1,
+      "selfHitStun": 0,
+      "power": 25,
+      "kbConstant": 100,
+      "priority": -1,
+      "hitLag": -1,
+      "reversableAngle": false,
+      "bypassShield": true,
+      "bypassHeavyArmor": true,
+      "bypassSuperArmor": true,
+      "effect_id": "effect_firehit_heavy"
+     }
+    }
+   }
+  }
+ }
+}
