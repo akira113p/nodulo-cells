@@ -7,3 +7,16 @@ M1,alarme,59.7,55.4,88.9,,0,,0,pós ligado só com efeito de tela
 M1,corredor,45.5,28.9,50.5,,0,,3,scanlines de 40 s mantinham o pós ligado; QualityScaler antigo (18 ms) subia com travadas
 M1,despedida,50.2,38.2,78.7,,0,,3,
 M1,total,53.4,30.7,134.3,,0,,3,
+V1-reteste,corredor,56.7,31.5,33.3,0,0,,0,cena original na mesma sessão térmica do V2 (UHD 620)
+V1-reteste,despedida,57.1,37.6,75.4,0,0,,0,
+V2-antes-otimizar,corredor,46.1,25.4,86.1,,700,,3,cpu do glitch 1.99 ms/quadro (pós 0.55; chuva 0.43)
+V2,alarme,59.8,60.0,137.4,,0,,0,cpu do glitch 0.79 ms/quadro
+V2,corredor,45.8,25.5,74.4,,700,,3,cpu do glitch 1.85 ms/quadro; caos A4 + soco; passe de pós ~2 ms GPU
+V2,despedida,54.3,40.2,58.8,,0,,3,cicatrizes e o fim do soco nos primeiros 2.6 s
+V2,total,54.5,30.0,149.2,,700,,3,
+final,alarme,59.7,55.4,137.1,,0,,0,build final; cpu do glitch 0.86 ms
+final,descer,59.1,34.3,33.2,,0,,0,cpu 1.56 ms
+final,elevador,51.3,19.6,150.0,,0,,0,montagem do 3D da antessala (pico já existia)
+final,corredor,47.0,30.0,70.9,,700,,3,cpu 1.84 ms; soco espera a fala do Forja
+final,despedida,54.5,38.9,65.8,,0,,3,
+final,total,54.4,30.0,150.0,,700,,3,V1 na mesma sessão: 57.7 / 32.3

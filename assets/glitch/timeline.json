@@ -248,6 +248,16 @@
    "v": 93
   },
   {
+   "id": "a_quem_fala",
+   "at": {
+    "stage": "alarme",
+    "t": 18.9
+   },
+   "do": "request",
+   "fx": "speaker_swap",
+   "dur": 0.55
+  },
+  {
    "id": "d_rasgo_tela",
    "at": {
     "stage": "descer",
@@ -350,6 +360,16 @@
    "dur": 2.2
   },
   {
+   "id": "d_cursor",
+   "at": {
+    "stage": "descer",
+    "t": 10.6
+   },
+   "do": "request",
+   "fx": "cursor_ghost",
+   "dur": 2.2
+  },
+  {
    "id": "e_hud",
    "at": {
     "stage": "elevador",
@@ -379,6 +399,15 @@
    "size": 0.3,
    "life": 1.6,
    "inner": "gta"
+  },
+  {
+   "id": "e_pixels",
+   "at": {
+    "stage": "elevador",
+    "t": 0.9
+   },
+   "do": "rain",
+   "pattern": "pixel_rain"
   },
   {
    "id": "c_hud",
@@ -516,9 +545,9 @@
    "shape": "voronoi",
    "patches": 3,
    "realities": [
-    "soturno",
+    "minecraft",
     "flash2d",
-    "alien"
+    "gta"
    ],
    "dur": 6.0
   },
@@ -604,7 +633,8 @@
     "t": 3.6,
     "x": 1450.0,
     "all": true,
-    "t_max": 5.4
+    "t_max": 5.4,
+    "quiet": true
    },
    "do": "punch"
   },
@@ -618,6 +648,16 @@
    "label": "QUARTA PAREDE",
    "v": 12,
    "gag": "F-23"
+  },
+  {
+   "id": "c_conquista",
+   "at": {
+    "after": "c_soco",
+    "dt": 4.2
+   },
+   "do": "gag",
+   "text": "F-ach-1",
+   "kind": "achievement"
   },
   {
    "id": "c_restaurada",

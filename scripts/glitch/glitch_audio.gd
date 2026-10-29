@@ -14,6 +14,7 @@ var _lp: AudioEffectLowPassFilter
 var _lofi: AudioEffectDistortion
 var _delay: AudioEffectDelay
 var _lim: AudioEffectHardLimiter
+var _pan: AudioEffectPanner
 var _added: Array[AudioEffect] = []
 var _players: Array[AudioStreamPlayer] = []
 var _next := 0
@@ -56,7 +57,8 @@ func on_start() -> void:
 	_delay.feedback_active = false
 	_lim = AudioEffectHardLimiter.new()
 	_lim.ceiling_db = -1.0
-	for e in [_lp, _lofi, _delay, _lim]:
+	_pan = AudioEffectPanner.new()
+	for e in [_lp, _lofi, _delay, _pan, _lim]:
 		AudioServer.add_bus_effect(MASTER, e)
 		_added.append(e)
 	_set_enabled()
@@ -142,6 +144,8 @@ func tick(dt: float) -> void:
 		_delay.dry = 1.0 - st * 0.7
 	else:
 		_delay.dry = 1.0
+	# stereo chaos: o som passeia de um lado para o outro
+	_pan.pan = sin(manager.clock * 5.0) * 0.8 * manager.amp("stereo_chaos")
 	# dropout: some em ~5 ms e volta em ~5 ms (o envelope cuida da rampa)
 	var drop: float = manager.amp("dropout")
 	AudioServer.set_bus_volume_db(MASTER, _base_db + (linear_to_db(maxf(1.0 - drop, 0.0001)) if drop > 0.0 else 0.0))

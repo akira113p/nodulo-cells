@@ -124,3 +124,42 @@ Escolha: rgb_split, tearing, blocos, ruído, pixelate, onda e brilho seguem a es
 Contexto: frame_hold, datamosh e rastros precisam do quadro anterior; o Godot não guarda histórico.
 Escolha: cópia da tela (`get_image`) sob demanda, no máximo uma a cada 0,12 s, só enquanto esses
 efeitos (pesados, tier 1–2) estão ativos. Nunca por quadro.
+
+## [2026-10-29 00:40] O soco: Warlock Punch e não "screenko"
+Contexto: o DAT do Ganondorf tem o clipe "b" (Warlock Punch, 51 quadros de frente) e também
+"screenko" (o personagem batendo na tela ao ser nocauteado).
+Escolha: "b" — o pedido é "SOCA a tela"; os dados do golpe (dano 32, camShake 20) vêm do próprio
+jogo e viram a porcentagem de dano estilo Smash na quarta parede. Sons do golpe: `ganondorf_nspec1/2`,
+`ganondorf_nspecvc1/2`, `ganondorf_heh` (os IDs "fPunchCharge"/"falcon_" do código apontam para
+esses exports). "screenko" fica como ideia para depois.
+
+## [2026-10-29 00:55] Gatilhos por tempo de ato
+Contexto: correndo, o jogador atravessa o corredor em ~7 s; A3 e A4 viravam um borrão.
+Escolha: portões "act" (tempo desde o começo do ato), condições com "all"/"t_max" e o soco
+pendente segurando a despedida (no máx. ~8 s de espera, jogador sempre com controle).
+
+## [2026-10-29 01:10] Relógio do glitch
+Contexto: o relógio de parede corria 2× mais rápido que o jogo no `--write-movie`.
+Escolha: glitchTime = delta ÷ time_scale (imune a hitstop e câmera lenta, determinístico com fps fixo).
+
+## [2026-10-29 01:20] Nada de piada por cima da despedida
+Escolha: eventos do A6 (toast F-26, último item, HUD 7%) só disparam no corredor ("strict");
+um jogador rápido pula o A6 e a despedida fica limpa.
+
+## [2026-10-29 01:30] "Soturno" num jogo que já é Dead Cells
+Contexto: o escritório já é feito com a arte do Dead Cells; a grade "soturno" sumia.
+Escolha: soturno virou split-toning petróleo/brasa forte; a mistura do pico usa Minecraft, Smash
+Flash e GTA (estilos novos no shader: blocos de 6 px; tarde quente com grão).
+
+## [2026-10-29 01:40] Golden frames
+Contexto: o resto do jogo usa `randf()` sem seed (faíscas, quedas de energia), então quadros do
+jogo não saem idênticos entre execuções.
+Escolha: sem golden frames por pixel; o determinismo é verificado pelo log de eventos do glitch
+(mesma seed → mesmo hash) e pelas capturas por ato.
+
+## [2026-10-29 01:45] Vazamentos em testes antigos
+Contexto: alguns testes antigos (efetivado, gta_fire_cameo, intro_quarto, ssf2_characters) às vezes
+avisam "ObjectDB leaked" ao sair — áudio do jogo ainda tocando; acontece também com os glitches
+desligados.
+Escolha: o runner `tools/glitch/rodar_testes.sh` reprova vazamento só nos testes dos glitches e do
+final; nos outros mostra "aviso".

@@ -3,7 +3,8 @@ extends Node
 ## Gatilho de um ato/evento ("at"): portões "stage" (estágio atual, ou o seguinte) e/ou "act" (ato
 ## já começado; o tempo passa a contar do começo do ato); condições "t" (s), "x" (x mínimo do
 ## jogador), "x_max" — dispara a primeira que valer, ou todas juntas com "all": true; "t_max" é a
-## rede de segurança (dispara de qualquer jeito); "strict": só no próprio estágio (nunca no seguinte —
+## rede de segurança (dispara de qualquer jeito); "quiet": espera não ter fala na tela (vale até
+## para o t_max); "strict": só no próprio estágio (nunca no seguinte —
 ## nada de piada por cima da despedida). Ou {"after": id, "dt": s}.
 ## Estágios: alarme · descer · elevador · corredor · despedida.
 ## Atos rampam a intensidade de i[0] a i[1] em "len" s (ou de x0 a x1 pela posição). Janelas
@@ -38,6 +39,7 @@ var _clock := 0.0
 var _stage_start := {}
 var _act_start := {}
 var _pending: Array = []
+var _speaking := false
 
 
 static func load_file(path: String) -> Dictionary:
@@ -140,7 +142,8 @@ func step(dt: float) -> void:
 	else:
 		_stage_t += dt
 	var x := float(s.get("x", 0.0))
-	manager.cap = SPEECH_CAP if bool(s.get("speaking", false)) else 1.0
+	_speaking = bool(s.get("speaking", false))
+	manager.cap = SPEECH_CAP if _speaking else 1.0
 	# atos
 	var acts: Array = timeline.get("acts", [])
 	for k in range(act_index + 1, acts.size()):
@@ -174,7 +177,9 @@ func step(dt: float) -> void:
 		elif _act_t >= float(_next_window[wk]):
 			_next_window[wk] = _act_t + _rng.randf_range(float(w.every[0]), float(w.every[1]))
 			var fx := _pick(w)
-			if fx != "":
+			# com a GPU apertada (QualityScaler subiu de tier) sobram menos efeitos aleatórios
+			var skip: float = [0.0, 0.25, 0.5, 0.75][clampi(manager.quality.level, 0, 3)]
+			if fx != "" and _rng.randf() >= skip:
 				manager.request(fx)
 
 
@@ -223,6 +228,8 @@ func _hit(at: Dictionary, x: float) -> bool:
 		if not _act_start.has(aname):
 			return false
 		since = _clock - float(_act_start[aname])
+	if bool(at.get("quiet", false)) and _speaking:
+		return false
 	if at.has("t_max") and since >= float(at.t_max):
 		return true
 	var conds := []

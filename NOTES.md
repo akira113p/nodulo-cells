@@ -134,9 +134,21 @@ sprites do Dead Cells, a antessala 3D.
 
 ## ASSETS (origem)
 
+Nenhum asset de outro jogo foi desenhado à mão: tudo saiu dos arquivos dos jogos (REA) ou já
+estava no projeto. Sons novos são sintetizados no código (originais).
+
 | Arquivo | Fonte | Licença/uso | Onde |
 |---|---|---|---|
-| `assets/rea/**` | Minecraft 26.3, SSF2 Beta 1.4.0.1, GTA SA — extraídos com o REA (proveniência em cada `REA_PROVENIENCIA.json`) | uso acadêmico, sem fins lucrativos (CREDITOS.md) | rasgos, chuva, sons |
+| `assets/rea/ssf2/soco/ganondorf_b_strip.png` + `.json` | SSF2 Beta 1.4.0.1, DAT230 (Ganondorf), clipe "b" (Warlock Punch) quadros 0–50, figurino base — `tools/ssf2/rea_ssf2.py` (SOCO), evidência REA ev_623594b3…/ev_720b052d… | acadêmico, sem fins lucrativos (CREDITOS.md) | o soco |
+| `assets/rea/ssf2/soco/ganondorf_nspec1/2.ogg`, `ganondorf_nspecvc1/2.ogg`, `ganondorf_heh.ogg` | idem, DefineSound do mesmo DAT | idem | carga, impacto, voz, risada |
+| `assets/rea/ssf2/soco/effect_darkhit_strip.png` | idem (faísca escura do golpe) | idem | impacto |
+| `assets/rea/ssf2/fonte_hud/nimbus_black_cond_48.fnt` | SSF2 (DefineFont3 do misc), Plano A | idem | porcentagem de dano na quarta parede |
+| `assets/rea/ssf2/itens/*`, `pokemon/*`, `sons/*` | SSF2 via REA (Plano A) | idem | chuva do céu, sons de impacto |
+| `assets/rea/ssf2/fundos/*`, `minecraft/.../panorama_*`, `gta/telas/loadsc*` | REA (Plano A) | idem | mundos dentro dos rasgos |
+| `assets/rea/minecraft/.../item/*`, `block/*` | Minecraft 26.3 via REA (Plano A) | idem | chuva do céu, piso infectado, objeto trocado |
+| `assets/sprites/dc_office/posters/*`, `props/*` | Dead Cells `res.pak` (já no projeto) | idem | mundo "soturno" nos rasgos, itens do escritório |
+| `assets/sprites/gta_fx/*`, `assets/audio/gta_cameo/cj_vidro.wav` | GTA SA (já no projeto) | idem | destroços caindo, som de vidro |
+| `assets/audio/sacrificio/ruptura.wav` | já no projeto | — | ruptura do soco |
 
 ## SKILLS USADAS
 
@@ -145,10 +157,25 @@ sprites do Dead Cells, a antessala 3D.
 - M1/M2: test-driven-development (tests/test_glitch_core.gd escrito antes do núcleo; 3 correções
   RED→GREEN: escada de intensidade, estágios com continuação, travadas no QualityScaler),
   verification-before-completion (FPS medido, capturas de cada efeito), REA (assets do catálogo).
+- M5/M8: REA (pipeline do SSF2 estendido para o golpe do Ganondorf: clipe "b", sons nspec*,
+  effect_darkhit; testes em tests/test_rea_ssf2.py primeiro), TDD (ciclo dos rasgos, punho em P,
+  1 flash, despedida esperando), systematic-debugging (lambdas copiando variáveis locais no painel;
+  "at" do roteiro colidindo com a posição do rasgo; relógio de parede no --write-movie).
+- M3/M4/M6/M7: TDD nos gatilhos novos do diretor (por ato, all, t_max, soco pendente),
+  verification-before-completion (capturas por grupo, filme da cena inteira, FPS real),
+  performance (perfil de CPU por sistema no log).
+- M11: TDD no FlashAnalyzer (vídeos sintéticos de 5 Hz, 2 Hz e vermelho), fuzz/soak/dispose em
+  tests/test_glitch_robustez.gd.
 
 ## BLOQUEIOS
 
-(nenhum ainda)
+- 60 FPS no corredor na GPU de referência (UHD 620): o corredor original já roda a ~51–57 FPS
+  sem glitch (varia com a temperatura do notebook). Feito no lugar: pós só com efeito ativo, CPU
+  do glitch medida por sistema e reduzida, QualityScaler com piso de 45 FPS. Para destravar:
+  rodar numa GPU dedicada, ou reduzir o custo do fundo 3D da antessala.
+- Golden frames por pixel: o jogo usa `randf()` sem seed fora do glitch; ver DECISIONS.
+- `dc_sacrificio.gd` não é versionado (trabalho de outra sessão): os ganchos estão aplicados na
+  árvore e guardados em `docs/glitch/ganchos_dc_sacrificio.patch`.
 
 ## PEDIDOS COLADOS NA MESMA MENSAGEM (não executados nesta noite)
 
@@ -165,3 +192,53 @@ Tasks 1–8 completas (commits 53526cd..0bdc25e). Decisões principais: Glow do 
 texto); evidência do gta_sa.exe por leitura de bytes (o Ghidra estourou o prazo); itens do GTA
 no catálogo vêm da extração anterior (`assets/sprites/gta_fx`); CREDITOS.md commitado só com a
 seção nova (as 58 linhas pendentes de outra sessão ficaram fora do commit).
+
+## O QUE FOI FEITO (cena dos glitches v2)
+
+- **Núcleo** (`scripts/glitch/`): GlitchManager (intensidade com rampa e teto de 0,3 nas falas,
+  orçamento 100, cooldown, grupos exclusivos, classe pesada, tiers, modo reduzido, seed, relógio
+  próprio imune a hitstop), catálogo de ~70 efeitos validado no carregamento, SafetyGovernor
+  (3 flashes/s, tremor, rotação, flash ≤ 0,5, piscas ≤ 3 Hz — inclusive as quedas de energia
+  originais do Data Center), QualityScaler (piso 45 FPS), CameraJuice (trauma², zoom de soco,
+  holandês, hitstop, câmera lenta), diretor com roteiro em JSON (`assets/glitch/timeline.json`:
+  portões por estágio/ato, `t`/`x`/`all`/`t_max`/`quiet`/`strict`, janelas aleatórias por ato).
+- **Tela**: shader mestre com 20 efeitos + estilos de 7 realidades (`assets/shaders/glitch_master.gdshader`).
+- **Rasgos**: 8 tipos, ciclo completo, mundos reais (Dead Cells, SSF2, Minecraft, GTA) + void/dev/alien.
+- **Mistura**: 9 formas, zonas de física seguras, cor da realidade no jogador, aviso no HUD.
+- **Chuva**: 33 itens, sombra-aviso, quique, pixels, empurrão sem dano, chover para cima, bolsão de tempo.
+- **Sprites/mundo/interface/áudio**: ver `MORNING_REPORT.md`.
+- **O soco**: Warlock Punch real do Ganondorf (SSF2 via REA), beats B1–B18 (`assets/glitch/punch.json`).
+- **Roteiro**: A0 (alarme, sinais) → A1 (texto corrompido, FPS falso, integridade 97%) → A2
+  (descer: tearing, MISSING, piso infectado, fantasmas, janela F-01, primeiro item, micro-rasgo,
+  cursor fantasma) → A3 (elevador e corredor: TV morrendo, GTA entre as scanlines, faixa Dead Cells,
+  Gravidade.exe + soluço, chuva, rasgo do Minecraft, datamosh, clones) → A4 (rasgos SSF2/GTA,
+  Minecraft+Smash+GTA misturados, avalanche + gravidade invertida, tela de travamento, hitboxes
+  vazando, "quarta parede 87%…61%…34%", pico) → A4b/A5 (o soco) → A6 (cicatrizes, "Realidade
+  restaurada. Parcialmente.") → A7 (despedida intacta, cicatrizes fracas).
+
+## FALTANDO
+
+- 60 FPS no corredor na UHD 620 (ver BLOQUEIOS e `docs/glitch/metrics.csv`).
+- Golden frames por pixel; partículas em GPU; menu de opções (F10 faz o papel).
+- Parâmetros `act=`/`t=` na linha de comando (F-teclas de ato existem; `--preview-sacrificio`
+  começa no corredor).
+
+## COMO TESTAR
+
+```bash
+# testes (todos; reprova SCRIPT ERROR/ERROR no console)
+tools/glitch/rodar_testes.sh
+python3 -m unittest tests.test_flash_analyzer tests.test_rea_ssf2 tests.test_rea_proveniencia tests.test_rea_gta
+# a cena sozinha, medindo FPS (precisa de janela)
+"$GODOT" --path . --script res://tools/glitch/rodar_cena.gd -- /tmp/glitch fps --glitch-log
+# a cena gravada em vídeo (30 fps, determinístico)
+"$GODOT" --path . --write-movie /tmp/cena.avi --fixed-fps 30 --script res://tools/glitch/rodar_cena.gd -- /tmp/glitch filme
+# flashes no vídeo
+python3 tools/glitch/flash_analyzer.py /tmp/cena.avi
+# cada efeito isolado / rasgos / mistura / chuva / soco (JPGs)
+"$GODOT" --path . --script res://tools/glitch/capturar_efeitos.gd -- /tmp/ev tela
+"$GODOT" --path . --script res://tools/glitch/capturar_efeitos.gd -- /tmp/ev soco corredor
+```
+
+Opções na linha de comando (depois de `--`): `--glitch-seed=N`, `--glitch-v1`, `--glitch-reduzido`,
+`--glitch-log` (grava `docs/glitch/runlog-<seed>.jsonl`).

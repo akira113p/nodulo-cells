@@ -44,6 +44,9 @@ uniform vec2 radial_center = vec2(0.5, 0.5);
 uniform vec4 shock = vec4(0.5, 0.5, 0.0, 0.0);
 uniform vec2 shock_w = vec2(0.06, 0.0);
 
+uniform float sort_amt = 0.0;
+uniform float sort_steps = 24.0;
+uniform vec2 sort_band = vec2(0.25, 0.9);
 uniform float hist_mix = 0.0;
 uniform float mosh_prob = 0.0;
 uniform vec2 mosh_mv = vec2(0.0, 0.0);
@@ -237,6 +240,26 @@ void fragment() {
 			acc += texture(screen_tex, mix(uv, radial_center, radial_blur * float(i) / 8.0)).rgb;
 		}
 		col = acc / 8.0;
+	}
+	if (sort_amt > 0.0) {
+		// pixel sort aproximado: o pixel mais claro "escorre" para baixo dentro da faixa de luminância
+		vec3 best = col;
+		float bl = lum(col);
+		for (int i = 1; i <= 48; i++) {
+			if (float(i) > sort_steps) {
+				break;
+			}
+			vec3 s = texture(screen_tex, uv - vec2(0.0, px.y * float(i))).rgb;
+			float l = lum(s);
+			if (l < sort_band.x || l > sort_band.y) {
+				break;
+			}
+			if (l > bl) {
+				bl = l;
+				best = s;
+			}
+		}
+		col = mix(col, best, sort_amt);
 	}
 	if (hist_mix > 0.0) {
 		col = mix(col, texture(hist_tex, uv).rgb, hist_mix);

@@ -35,6 +35,7 @@ var _inv_seed := -1
 var _pix_rect := Vector4(0, 0, 1, 1)
 var _pix_seed := -1
 var _u := {}
+var _loop: Array[ImageTexture] = []
 var _sent := {}
 
 
@@ -113,7 +114,7 @@ func _needs_pass() -> bool:
 	if int(mix.shape) != 0 and float(mix.amt) > 0.0:
 		return true
 	for fx in manager.active:
-		if fx.def.kind == "screen" and fx.id != "dead_pixels" and fx.id != "shockwave" and float(fx.amp) > 0.0:
+		if (fx.def.kind == "screen" or fx.id == "frame_loop") and fx.id != "dead_pixels" and fx.id != "shockwave" and float(fx.amp) > 0.0:
 			return true
 	return false
 
@@ -233,6 +234,13 @@ func tick(dt: float) -> void:
 	if a > 0.0:
 		u["radial_center"] = m.inst("radial_zoom_blur").data.get("center", Vector2(0.5, 0.5))
 	on = on or u.radial_blur > 0.001
+	# pixel sort (caro: tier 2, só no painel/caos)
+	a = m.amp("pixel_sort")
+	u["sort_amt"] = a
+	if a > 0.0:
+		u["sort_steps"] = float(m.param("pixel_sort", "steps", 24.0))
+		u["sort_band"] = Vector2(float(m.param("pixel_sort", "lo", 0.25)), float(m.param("pixel_sort", "hi", 0.9)))
+	on = on or a > 0.01
 	# quadro congelado, datamosh e rastros
 	var hist := 0.0
 	var mosh := 0.0
@@ -240,6 +248,19 @@ func tick(dt: float) -> void:
 		if not _hist_ok or m.inst("frame_hold").t < dt * 1.5:
 			snapshot(true)
 		hist = 1.0
+	# frame_loop: grava 3 quadros (a 10 Hz) e depois repete os três em loop, só no visual
+	var lp: Dictionary = m.inst("frame_loop")
+	if not lp.is_empty():
+		var lt: float = lp.t
+		if lt < 0.3:
+			if _loop.size() < 3 and lt >= _loop.size() * 0.1 and snapshot(true):
+				var img := (_hist as ImageTexture).get_image()
+				_loop.append(ImageTexture.create_from_image(img))
+		elif not _loop.is_empty():
+			u["hist_tex"] = _loop[int(lt * 10.0) % _loop.size()]
+			hist = 1.0
+	elif not _loop.is_empty():
+		_loop.clear()
 	a = m.amp("datamosh")
 	if a > 0.0:
 		snapshot(m.clock - _last_snap > 0.25)
@@ -249,7 +270,7 @@ func tick(dt: float) -> void:
 	if a > 0.0:
 		snapshot()
 		hist = maxf(hist, float(m.param("ghost_trails", "k", 0.7)) * a * 0.55)
-	if _hist_ok:
+	if _hist_ok and not u.has("hist_tex"):
 		u["hist_tex"] = _hist
 	u["hist_mix"] = hist if _hist_ok else 0.0
 	u["mosh_prob"] = mosh if _hist_ok else 0.0

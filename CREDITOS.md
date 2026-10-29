@@ -50,8 +50,11 @@ arquivo, com SHA-256 e a evidência do REA, fica no `REA_PROVENIENCIA.json` de c
   panorama do menu e itens (diamante, esmeralda, TNT, bloco de grama).
 - **Super Smash Flash 2 — © McLeodGaming** (`assets/rea/ssf2/`, `tools/ssf2/rea_ssf2.py`):
   itens, Pokémon, peças da partida (escudo, contagem 3-2-1-GO), efeitos de impacto, sons, a
-  fonte do HUD e os dados de golpe do Meta Knight e do Ganondorf. Personagens e marcas da
-  Nintendo e de outras franquias pertencem aos seus donos.
+  fonte do HUD e os dados de golpe do Meta Knight e do Ganondorf. Na cena dos glitches o
+  Ganondorf atravessa um rasgo e soca a tela com o "Warlock Punch" do próprio jogo (quadros,
+  sons do golpe, voz, risada e a faísca escura, de `assets/rea/ssf2/soco/`), e itens e Pokémon
+  do SSF2 caem do céu. Personagens e marcas da Nintendo e de outras franquias pertencem aos
+  seus donos.
 - **GTA San Andreas — © Rockstar Games** (`assets/rea/gta/`, `tools/gta/extract_loadscreens.py`):
   as telas de carregamento do jogo.
 

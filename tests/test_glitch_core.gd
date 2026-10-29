@@ -288,6 +288,23 @@ func _director() -> bool:
 	expect(m6.log_lines().contains("ev s punch"), "x e tempo mínimo juntos disparam o soco")
 	d6.free()
 	m6.free()
+	# "quiet": o soco não cai em cima de uma fala (nem pelo t_max)
+	var m7 := _novo_manager()
+	var d7: Node = Director.new()
+	d7.manager = m7
+	d7.timeline = Director.parse({"acts": [{"id": "A4", "at": {"stage": "corredor"}, "i": [0.6, 0.9], "len": 5.0}],
+		"events": [{"id": "s", "at": {"act": "A4", "t": 1.0, "t_max": 2.0, "quiet": true}, "do": "punch"}]})
+	var st7 := {"stage": "corredor", "x": 0.0, "speaking": true}
+	d7.state_source = func() -> Dictionary: return st7
+	for i in 40:
+		d7.step(0.1)
+		m7.step(0.1)
+	expect(not m7.log_lines().contains("ev s punch") and d7.punch_pending(), "com fala na tela o soco espera")
+	st7.speaking = false
+	d7.step(0.1)
+	expect(m7.log_lines().contains("ev s punch"), "a fala acabou: o soco vem")
+	d7.free()
+	m7.free()
 	var h1 := _rodar_diretor(1337)
 	var h2 := _rodar_diretor(1337)
 	expect(h1 == h2 and h1 != 0, "mesma seed, mesmo log de eventos")
