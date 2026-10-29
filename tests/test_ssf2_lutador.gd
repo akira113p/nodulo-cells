@@ -18,7 +18,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	for secao in ["_pulos_no_ar", "_queda", "_corrida", "_pulo_curto", "_plataforma", "_sem_tunel", "_borda",
-			"_determinismo"]:
+			"_determinismo", "_recuo_decai_depois_do_pulo"]:
 		if call(secao) != true:
 			expect(false, "seção %s não terminou (erro de script?)" % secao)
 	if falhas > 0:
@@ -250,4 +250,20 @@ func _determinismo() -> bool:
 			iguais = false
 			break
 	expect(iguais, "as mesmas 300 entradas dão as mesmas posições e velocidades")
+	return true
+
+
+func _recuo_decai_depois_do_pulo() -> bool:
+	# Character.initMidairJump zera o recuo vertical e chama resetKnockbackDecay: o horizontal continua a decair
+	var l = _novo("ganondorf", Vector2(X_LIVRE, 200.0))
+	for i in 4:
+		l.passo(_e())
+	l.vel_kb = Vector2(-6.0, -3.0)
+	l.kb_decaimento = Vector2(0.15, 0.08)
+	l._jump_count = 0
+	l.passo(_e({"pulo": true, "pulo_p": true}))
+	var depois: float = absf(l.vel_kb.x)
+	for i in 20:
+		l.passo(_e())
+	expect(absf(l.vel_kb.x) < depois - 1.0, "o recuo horizontal continua decaindo depois do pulo no ar (%.2f → %.2f)" % [depois, absf(l.vel_kb.x)])
 	return true

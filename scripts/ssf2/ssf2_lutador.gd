@@ -1586,7 +1586,7 @@ func _init_midair_jump() -> void:
 		elif esq:
 			vel.x = maxf(-acel, -max_ar)
 	vel_kb.y = 0.0
-	kb_decaimento = Vector2.ZERO
+	_reset_knockback_decay()
 	_som_do_personagem("jump_midair")
 	_reset("m_multiJumpDelay")
 	_jump_count += 1
@@ -2383,8 +2383,12 @@ func _direcao_do_golpe(g: Dictionary) -> float:
 	return a
 
 
-func _aplicar_recuo(v: float, a: float) -> void:  # InteractiveSprite.applyKnockbackSpeed + resetKnockbackDecay
+func _aplicar_recuo(v: float, a: float) -> void:  # InteractiveSprite.applyKnockbackSpeed
 	vel_kb = Vector2(v * cos(deg_to_rad(a)), -v * sin(deg_to_rad(a)))
+	_reset_knockback_decay()
+
+
+func _reset_knockback_decay() -> void:  # InteractiveSprite.resetKnockbackDecay: m_weight2 contra o recuo
 	var w2 := float((SSF2Motor.dados().get("personagem", {}) as Dictionary).get("weight2", 0.177888))
 	var ang := _angulo_entre(vel_kb.x, vel_kb.y)
 	kb_decaimento = Vector2(-w2 * cos(deg_to_rad(ang)), w2 * sin(deg_to_rad(ang)))

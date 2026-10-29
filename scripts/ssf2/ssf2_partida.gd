@@ -46,6 +46,10 @@ func passo(entradas: Array) -> void:
 	tick += 1
 	_narrador()
 	var vale := fase == "vai" or fase == "luta"
+	if vale:
+		for l in lutadores:
+			if l.cs == SSF2Lutador.ENTRANCE:
+				l.posicionar(l.pos)
 	for i in lutadores.size():
 		var e: Dictionary = entradas[i] if vale and i < entradas.size() and entradas[i] is Dictionary else SSF2Dados.entrada_vazia()
 		lutadores[i].passo(e)
