@@ -104,6 +104,10 @@
    "bytes": 667,
    "sha256": "efa86ecca4b3e0daa2ff34f7c4e5b3ef7230d508901e8a60773056dc8a22772c"
   },
+  "Character.<cinit>": {
+   "bytes": 46,
+   "sha256": "92e88752d0a1936016ec20e75df94c5c48570dc1a2d04cbbdc4b94dbc0afc7c2"
+  },
   "Character.<init>": {
    "bytes": 5051,
    "sha256": "920e9bae2e050e84272d7fb380cea6921990a5b55d07f3035c3b048e9eaf9bda"
@@ -151,6 +155,10 @@
   "CharacterData.<init>": {
    "bytes": 874,
    "sha256": "693a3efc1209c7860137e5c25c98a692e2f462e869deec4ab651ddf4abfb89c0"
+  },
+  "InteractiveSprite.<init>": {
+   "bytes": 1111,
+   "sha256": "a1ca58d2b2ca41d8990d6bcc502627e822cbf3f6ff43ef9d773cf5a23ae3b894"
   },
   "InteractiveSprite.decel": {
    "bytes": 625,
@@ -200,6 +208,11 @@
  "framerate": 30,
  "largura": 640,
  "personagem": {
+  "classe": {
+   "CROWD_AWE_KNOCKBACK_THRESHOLD": 35,
+   "HEAVY_KNOCKBACK_HITLAG_THRESHOLD": 16,
+   "HEAVY_KNOCKBACK_THRESHOLD": 8.3712
+  },
   "estatisticas_padrao": {
    "accel_rate": 0,
    "accel_rate_air": 0.7,
@@ -410,7 +423,8 @@
    "m_wallClingDelay": 10,
    "m_wallStickTime": 0,
    "m_warioWareIconTimer": 20
-  }
+  },
+  "weight2": 0.177888
  },
  "stale_novo": 1.05,
  "velocity_scale": 3.488,

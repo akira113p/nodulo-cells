@@ -189,6 +189,35 @@ def timers(nome: str = "Character.<init>") -> dict:
 	return out
 
 
+def expressoes(nome: str, utils: dict) -> dict:
+	"""Propriedades que o método inicializa com uma conta de literais e constantes do Utils (ex.:
+	HEAVY_KNOCKBACK_THRESHOLD = 2.4 * Utils.VELOCITY_SCALE)."""
+	out, pilha = {}, []
+	contas = {"multiply": lambda a, b: a * b, "divide": lambda a, b: a / b, "add": lambda a, b: a + b,
+		"subtract": lambda a, b: a - b}
+	for linha in desmontar(nome):
+		op, arg = _op(linha)
+		if op in LITERAIS:
+			pilha.append(_valor(op, arg))
+		elif op in ("getlex", "findpropstrict") and arg == "Utils":
+			pilha.append("Utils")
+		elif op in NEUTROS or op in ("getlocal_0", "findproperty", "findpropstrict"):
+			continue
+		elif op == "getproperty" and pilha and pilha[-1] == "Utils":
+			if arg != "Utils":  # findpropstrict Utils; getproperty Utils; getproperty VELOCITY_SCALE
+				pilha[-1] = utils.get(arg)
+		elif op in contas and len(pilha) >= 2 and all(isinstance(v, (int, float)) for v in pilha[-2:]):
+			b, a = pilha.pop(), pilha.pop()
+			v = contas[op](a, b)
+			pilha.append(int(v) if isinstance(v, float) and v.is_integer() else v)
+		elif op in ("initproperty", "setproperty") and pilha and isinstance(pilha[-1], (int, float)):
+			out[arg] = pilha[-1]
+			pilha = []
+		else:
+			pilha = []
+	return out
+
+
 def literal_no_metodo(nome: str, valor) -> bool:
 	return any(_op(l)[0] in LITERAIS and _valor(*_op(l)) == valor for l in desmontar(nome))
 
@@ -204,7 +233,15 @@ def personagem() -> dict:
 		if not literal_no_metodo(metodo_nome, valor):
 			raise ValueError("%s: literal %r não está em %s" % (chave, valor, metodo_nome))
 		lits[chave] = {"metodo": metodo_nome, "valor": valor}
-	return {"timers": timers(), "estatisticas_padrao": padrao, "literais": lits}
+	utils = atribuicoes("Utils.<cinit>")
+	classe = expressoes("Character.<cinit>", utils)
+	for k in ("HEAVY_KNOCKBACK_THRESHOLD", "HEAVY_KNOCKBACK_HITLAG_THRESHOLD", "CROWD_AWE_KNOCKBACK_THRESHOLD"):
+		if k not in classe:
+			raise ValueError("%s não encontrado no Character.<cinit>" % k)
+	weight2 = expressoes("InteractiveSprite.<init>", utils).get("m_weight2")
+	if weight2 is None:
+		raise ValueError("m_weight2 não encontrado no InteractiveSprite.<init>")
+	return {"timers": timers(), "estatisticas_padrao": padrao, "literais": lits, "classe": classe, "weight2": weight2}
 
 
 def fonte(nome: str) -> dict:
@@ -233,7 +270,8 @@ def construir() -> dict:
 		"stale_novo": novo[0],
 		"ataque_padrao": padrao,
 		"personagem": personagem(),
-		"fontes": {n: fonte(n) for n in list(PORTADOS) + sorted({m for m, _ in LITERAIS_PORTADOS.values()} | set(PADROES))},
+		"fontes": {n: fonte(n) for n in list(PORTADOS) + sorted({m for m, _ in LITERAIS_PORTADOS.values()} | set(PADROES)
+			| {"Character.<cinit>", "InteractiveSprite.<init>"})},
 	}
 
 

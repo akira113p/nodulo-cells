@@ -137,6 +137,27 @@ var _vars_clipe := {}  # variáveis que o script grava no clipe (getStanceVar)
 var _linha: Dictionary = {}  # linha do tempo do rótulo atual: quadros, rotulos, scripts
 var _passos_no_rotulo := 0
 
+# golpes (Character.Attack / m_charAttack / performAttackChecks) e acertos (takeDamage / handleHit)
+var golpe_atual := ""  # m_attack.Frame
+var ja_acertou := {}  # índice da vítima → AttackID com que já a acertou
+var carga := 0  # m_attack.ChargeTime
+var _atk := {}  # m_attack (AttackState)
+var _box_override := {}  # updateAttackBoxStats: número da caixa → campos
+var _ids_recebidos: Array = []  # stackAttackID: instâncias de golpe que já acertaram este lutador
+var _stale_ids: Array = []  # staleIDArray
+var _uid := 0  # Utils.getUID
+var _smash_timer := 0
+var _attack_delay := 0
+var _buffer := {}  # m_pressedControlsBuffer: o último aperto feito num estado que guarda comandos
+var _landing_lag = null  # SSF2CharacterExt.setLandingLag: true → "continue", false → toLand
+var _congelado := false  # m_actionShot
+var _force_tumble_fall := false
+var _forced_crash := false
+var _tumbled_crash := false
+var _can_bounce := false
+var _has_bounced := false
+var _rng := RandomNumberGenerator.new()
+
 
 func _init(d: Dictionary, p: RefCounted, i: int, f: int) -> void:
 	dados = d
@@ -169,6 +190,8 @@ func _init(d: Dictionary, p: RefCounted, i: int, f: int) -> void:
 	elif lista is Array:
 		_jump_speed_list = (lista as Array).duplicate()
 	fila_stale = SSF2Motor.fila_nova()
+	_rng.seed = 7919 + indice
+	_finish("m_hitLagLandDelay")
 	for k in ["LEFT", "RIGHT", "UP", "DOWN", "JUMP", "BUTTON1", "BUTTON2", "SHIELD", "GRAB"]:
 		_held[k] = false
 		_pressed[k] = false
@@ -254,21 +277,25 @@ func passo(entrada: Dictionary) -> void:
 	_ler_controles(entrada)
 	_check_frame_control()
 	_check_timers()
+	_check_hit_lag()
 	_m_forces()
 	_m_ground_collision_test()
 	_m_char_jump()
+	_m_char_attack()
 	_m_char_hang()
 	_m_char_crouch()
 	_m_char_run()
 	_m_char_fall()
 	_m_flip_direction()
 	_check_frame_control()
+	_check_hit_stun()
 	_frames_no_estado += 1
 	_atualizar_publicos()
 
 
 func _atualizar_publicos() -> void:
 	estado = String(NOMES.get(cs, "estado_%d" % cs))
+	carga = int(_atk.get("carga", 0))
 	pulos_ar = maxi(0, int(stats.get("max_jump", 1)) - _jump_count)
 
 
@@ -277,17 +304,33 @@ func _ler_controles(e: Dictionary) -> void:
 	var x := int(e.get("x", 0))
 	var y := int(e.get("y", 0))
 	_held_antes = _held.duplicate()
+	# no SSF2 o BUTTON2 é o golpe normal e o BUTTON1 o especial (Character.m_charAttack, m_charCrouch)
 	_held = {"LEFT": x < 0, "RIGHT": x > 0, "UP": y < 0, "DOWN": y > 0, "JUMP": bool(e.get("pulo", false)),
-		"BUTTON1": bool(e.get("ataque_p", false)), "BUTTON2": bool(e.get("especial_p", false)),
+		"BUTTON2": bool(e.get("ataque", false)) or bool(e.get("ataque_p", false)),
+		"BUTTON1": bool(e.get("especial", false)) or bool(e.get("especial_p", false)),
 		"SHIELD": bool(e.get("escudo", false)), "GRAB": bool(e.get("agarrar_p", false))}
 	for k in _held:
 		_pressed[k] = bool(_held[k]) and not bool(_held_antes.get(k, false))
+	_pressed["BUTTON2"] = _pressed["BUTTON2"] or bool(e.get("ataque_p", false))
+	_pressed["BUTTON1"] = _pressed["BUTTON1"] or bool(e.get("especial_p", false))
+	_pressed["GRAB"] = bool(e.get("agarrar_p", false))
 	_pressed["LEFT"] = _pressed["LEFT"] or (x < 0 and bool(e.get("x_toque", false)))
 	_pressed["RIGHT"] = _pressed["RIGHT"] or (x > 0 and bool(e.get("x_toque", false)))
 	_pressed["UP"] = _pressed["UP"] or (y < 0 and bool(e.get("y_toque", false)))
 	_pressed["DOWN"] = _pressed["DOWN"] or (y > 0 and bool(e.get("y_toque", false)))
 	_pressed["JUMP"] = _pressed["JUMP"] or bool(e.get("pulo_p", false))
 	_pressed["SHIELD"] = _pressed["SHIELD"] or bool(e.get("escudo_p", false))
+	if bool(e.get("smash", false)):
+		_smash_timer = 0
+	# Character.processControlsBuffer: o que foi apertado num estado que guarda comandos vale quando ele acaba
+	var apertou := false
+	for k in ["BUTTON1", "BUTTON2", "JUMP", "SHIELD", "GRAB"]:
+		apertou = apertou or bool(_pressed[k])
+	if _guarda_comandos(cs):
+		if apertou:
+			_buffer = _pressed.duplicate()
+	elif not _buffer.is_empty():
+		_soltar_buffer()
 
 
 func _pulo_apertado() -> bool:  # Character.jumpIsPressed
@@ -301,7 +344,19 @@ func _pulo_segurado() -> bool:  # Character.jumpIsHeld
 # --- estados ------------------------------------------------------------------------------------
 
 func _hitstun_ou_paralisia() -> bool:  # InteractiveSprite.isHitStunOrParalysis: congelado no impacto
-	return hitstun > 0
+	return _congelado
+
+
+func _guarda_comandos(estado_: int) -> bool:  # Character.isBufferableState
+	return estado_ in [LAND, JUMP_CHAMBER, LEDGE_ROLL, LEDGE_CLIMB, TECH_GROUND, TECH_ROLL] \
+		or (estado_ == ATTACKING and not bool(_atk.get("iasa", false)))
+
+
+func _soltar_buffer() -> void:
+	for k in _buffer:
+		if bool(_buffer[k]):
+			_pressed[k] = true
+	_buffer = {}
 
 
 func _livre(permite: Array = []) -> bool:  # Character.inFreeState
@@ -321,7 +376,8 @@ func _in_knockback() -> bool:  # InteractiveSprite.inKnockback
 
 
 func _prevent_fall_off_state() -> bool:  # Character.inPreventFallOffState
-	return cs in [GRABBING, SHIELDING, SHIELD_DROP, TECH_ROLL, DODGE_ROLL, CRASH_GETUP, ROLL, SIDESTEP_DODGE, LEDGE_ROLL]
+	return (cs == ATTACKING and not bool(_atk.get("can_fall_off", true))) \
+		or cs in [GRABBING, SHIELDING, SHIELD_DROP, TECH_ROLL, DODGE_ROLL, CRASH_GETUP, ROLL, SIDESTEP_DODGE, LEDGE_ROLL]
 
 
 # Character.setState
@@ -339,6 +395,8 @@ func _set_state(pedido: int) -> void:
 	elif pedido == LAND:
 		invencivel = 0
 	cs = novo
+	if _guarda_comandos(antes) and not _guarda_comandos(cs) and not _buffer.is_empty():
+		_soltar_buffer()
 	if mudou:
 		_frames_no_estado = 0
 		if intangivel != 0 and not (cs in [CRASH_GETUP, TECH_ROLL, TECH_GROUND, AIR_DODGE, LEDGE_HANG]):
@@ -383,16 +441,30 @@ func _m_control_frames() -> void:
 			_tocar("crouch")
 		TUMBLE_FALL:
 			_tocar("falling")
+		ATTACKING:
+			_tocar(golpe_atual, true)
+		INJURED:
+			_tocar("hurt")
+		FLYING:
+			_tocar("flying" if _tem_rotulo("flying") else "hurt")
+		CRASH_LAND, CRASH_GETUP:
+			_tocar("crash")
 		_:
 			pass
 
 
-# Character.forceEndAttack (sem golpe: só volta ao estado livre)
+# Character.forceEndAttack
 func _force_end_attack() -> void:
 	var antes := cs
 	var alvo := IDLE
-	if cs == ATTACKING and not no_chao:
-		alvo = JUMP_FALLING
+	if cs == SHIELDING or cs == SHIELD_DROP or cs == DODGE_ROLL or cs == SIDESTEP_DODGE:
+		intangivel = 0
+	if cs == ATTACKING:
+		if not no_chao:
+			alvo = JUMP_FALLING
+		_attack_delay = int(_atk.get("attack_delay", 0))
+		golpe_atual = ""
+		_landing_lag = null
 	_ledge = {}
 	_last_ledge = {}
 	if cs == antes and not (cs in [DISABLED, DIZZY, FROZEN, STUNNED]):
@@ -421,12 +493,27 @@ func _linha_de(rotulo: String) -> Dictionary:
 	var a: Dictionary = (dados.get("animacoes", {}) as Dictionary).get(rotulo, {})
 	if a.has("linha_mario") and not (rotulo in ROTULOS_DE_GOLPE) and not (dados.get("golpes", {}) as Dictionary).has(rotulo):
 		return a["linha_mario"]
-	return {"quadros": int(a.get("quadros", 1)), "rotulos": a.get("rotulos", {}), "scripts": a.get("scripts", {})}
+	if a.has("scripts"):
+		return a
+	return {"quadros": int(a.get("quadros", 1)), "rotulos": {}, "scripts": {}}
+
+
+# o golpe acaba por script (endAttack, toHelpless…)? Se não (golpes do estagiário), acaba no último quadro
+func _linha_tem_fim() -> bool:
+	if _linha.has("_tem_fim"):
+		return bool(_linha["_tem_fim"])
+	var tem := false
+	for cmds in (_linha.get("scripts", {}) as Dictionary).values():
+		for c in cmds:
+			if String(c[0]) in ["endAttack", "toHelpless", "toHeavyLand", "toIdle", "toLand"]:
+				tem = true
+	_linha["_tem_fim"] = tem
+	return tem
 
 
 # Character.playFrame: troca de rótulo (a stance nova começa no primeiro quadro)
-func _tocar(rotulo: String) -> void:
-	if anim == rotulo:
+func _tocar(rotulo: String, recomecar: bool = false) -> void:
+	if anim == rotulo and not recomecar:
 		return
 	anim = rotulo
 	_linha = _linha_de(rotulo)
@@ -442,6 +529,12 @@ func _preperform() -> void:
 	if _hitstun_ou_paralisia():
 		return
 	var n := int(_linha.get("quadros", 1))
+	if cs == ATTACKING:
+		if _carregando_sem_rotulo():
+			return
+		if quadro >= n - 1 and not _linha_tem_fim():
+			_end_attack()
+			return
 	quadro = 0 if quadro >= n - 1 else quadro + 1
 	_passos_no_rotulo += 1
 	_rodar_script(quadro, 0)
@@ -515,8 +608,47 @@ func _comando(c: Array, prof: int) -> void:
 				_globais[String(c[1])] = c[2]
 		"resetJumps":
 			_jump_count = 0
+		"playAttackSound":
+			if c.size() > 1:
+				_som_do_golpe("attackSound%d_id" % int(_num(c[1])), "som")
+		"playVoiceSound":
+			if c.size() > 1:
+				_som_do_golpe("attackVoice%d_id" % int(_num(c[1])), "voz")
+		"updateAttackBoxStats":
+			if c.size() > 2 and c[2] is Dictionary:
+				var n := int(_num(c[1]))
+				var o: Dictionary = _box_override.get(n, {})
+				for k in c[2]:
+					var v = c[2][k]
+					if v is bool or v is String or v is float or v is int:
+						o[k] = v
+				_box_override[n] = o
+		"updateAttackStats":
+			if c.size() > 1 and c[1] is Dictionary:
+				_atualizar_golpe(c[1])
+		"refreshAttackID":
+			if cs == ATTACKING:
+				_atk["id"] = _novo_uid()
+		"setLandingLag":
+			if c.size() > 1:
+				_set_landing_lag(bool(c[1]))
+		"toHelpless":
+			_force_end_attack()
+			if not no_chao:
+				_set_state(DISABLED)
+		"toHeavyLand":
+			_force_end_attack()
+			_set_state(HEAVY_LAND)
+		"setIntangibility":
+			intangivel = -1 if (c.size() > 1 and bool(c[1])) else 0
+		"resetMovement":
+			vel = Vector2.ZERO
 		_:
-			pass  # golpes, especiais e agarrões: Tasks 7–9
+			pass  # especiais e agarrões: Tasks 8–9
+
+
+func _num(v) -> float:
+	return float(v) if v is float or v is int else 0.0
 
 
 func _valor_do_script(v) -> float:
@@ -817,6 +949,32 @@ func _check_timers() -> void:
 		_finish("m_fallthroughTimer")
 		_atravessada = -1
 	_tick("m_turnTimer")
+	# m_smashTimer: quadros segurando direção ou botão
+	if not (_held["UP"] or _held["DOWN"] or _held["LEFT"] or _held["RIGHT"] or _held["BUTTON2"] or _held["BUTTON1"]):
+		_smash_timer = 0
+	else:
+		_smash_timer += 1
+	if _attack_delay > 0:
+		_attack_delay -= 1
+	if cs == ATTACKING:
+		_atk["exec"] = int(_atk.get("exec", 0)) + 1
+		_atk["refresh_timer"] = int(_atk.get("refresh_timer", 1)) + 1
+		var rr := int(_atk.get("refresh", 0))
+		if not bool(_atk.get("id_trocado", false)) and rr > 0 and bool(_atk.get("refresh_ready", false)) \
+				and int(_atk["refresh_timer"]) % rr == 0:
+			_atk["id"] = _novo_uid()
+			_atk["id_trocado"] = true
+		elif not _hitstun_ou_paralisia():
+			_atk["id_trocado"] = false
+	# queda deitada: levanta sozinho depois de m_getUpTimer, ou antes com cima/golpe depois de m_crashTimer
+	if cs == CRASH_LAND:
+		_tick("m_getUpTimer")
+		_tick("m_crashTimer")
+		if _completo("m_getUpTimer") or ((bool(_pressed["UP"]) or _forced_crash) and _completo("m_crashTimer")):
+			_set_state(CRASH_GETUP)
+			_ir_para("getup", 0)
+		elif _completo("m_crashTimer") and (bool(_pressed["BUTTON2"]) or bool(_pressed["BUTTON1"])) and _tem_rotulo("getup_attack"):
+			_attack("getup_attack", 1)
 	if cs == LEDGE_HANG:
 		_tick("m_ledgeHangTimer")
 		if _tempo("m_ledgeHangTimer") >= 14:
@@ -833,6 +991,8 @@ func _check_frame_control() -> void:
 	if cs == JUMP_RISING or cs == JUMP_MIDAIR_RISING:
 		if vel.y >= -5.0 and bool(_var_clipe("done", true)):
 			_set_state(JUMP_FALLING)
+	if cs == TUMBLE_FALL and no_chao:
+		_initiate_crash()
 
 
 # --- Character.m_forces ---------------------------------------------------------------------------
@@ -842,12 +1002,24 @@ func _m_forces() -> void:
 		return
 	if _in_knockback() and no_chao and vel_kb.y > 0.0:
 		vel_kb.y = 0.0
-	if vel_kb == Vector2.ZERO:
-		return
-	for vez in 2:  # a 30 quadros/s o recuo anda duas vezes (Main.FRAMERATE == 30)
-		_attempt_to_move(vel_kb.x, 0.0)
-		_attempt_to_move(0.0, vel_kb.y)
-		_decel_knockback()
+	if vel_kb != Vector2.ZERO:
+		for vez in 2:  # a 30 quadros/s o recuo anda duas vezes (Main.FRAMERATE == 30)
+			var cai := no_chao and _will_fall_off(pos.x + vel_kb.x, pos.y, 10.0)
+			if not ((cs == ATTACKING and not bool(_atk.get("can_fall_off", true))) and cai):
+				_attempt_to_move(vel_kb.x, 0.0)
+			_attempt_to_move(0.0, vel_kb.y)
+			_decel_knockback()
+	if cs == FLYING or cs == INJURED:
+		if cs == INJURED:
+			_tick("m_hitLagLandDelay")
+		if hitlag <= 0 and not (cs == INJURED and not _completo("m_hitLagLandDelay") and not _force_tumble_fall):
+			if _force_tumble_fall and no_chao:
+				_initiate_crash()
+			elif (cs == FLYING or _force_tumble_fall) and not no_chao:
+				_set_state(TUMBLE_FALL)
+			else:
+				_set_state(IDLE)
+			_reset("m_hitLagLandDelay")
 
 
 func _decel_knockback() -> void:  # Character.decel_knockback
@@ -870,6 +1042,14 @@ func _decel_knockback() -> void:  # Character.decel_knockback
 func _m_ground_collision_test() -> void:
 	if _hitstun_ou_paralisia() or cs in [LEDGE_HANG, CAUGHT, REVIVAL, STAR_KO, SCREEN_KO]:
 		return
+	var atacando := cs == ATTACKING
+	if cs == CRASH_LAND:
+		_ground_bounce_check()
+	elif cs == FLYING and no_chao and _net_y() >= 0.0:
+		_ground_bounce_check()
+	elif cs == INJURED and no_chao and _net_y() >= 0.0 and _completo("m_hitLagStunTimer"):
+		_set_state(IDLE)
+		vel_kb.y = 0.0
 	var estava := no_chao
 	if no_chao and not (_net_y() < 0.0):
 		_attach_to_ground()
@@ -883,7 +1063,11 @@ func _m_ground_collision_test() -> void:
 	if (not no_chao and l4 and _net_y() < 0.0) or cs == LEDGE_HANG:
 		_plataforma = {}
 		no_chao = false
+	var pousou := false
 	if not no_chao and l4:
+		pousou = true
+		if atacando:
+			_atk["has_landed"] = true
 		_attach_to_ground()
 		if cs != LEDGE_ROLL and cs != LEDGE_CLIMB:
 			_efeito("effect_land")
@@ -904,6 +1088,9 @@ func _m_ground_collision_test() -> void:
 		_set_state(JUMP_FALLING)
 	if cs in [IDLE, LAND, HEAVY_LAND, WALK, JUMP_RISING, JUMP_MIDAIR_RISING, JUMP_FALLING, RUN, DASH, TURN, SKID, HOVER, CROUCH]:
 		_check_ground_state_change()
+	# SSF2Event.GROUND_TOUCH durante o golpe: o que o setLandingLag do script pediu
+	if pousou and atacando and cs == ATTACKING:
+		_tocou_o_chao_no_golpe()
 
 
 # Character.checkGroundStateChange
@@ -1098,11 +1285,15 @@ func _m_char_fall() -> void:
 		elif vel.y < max_y:
 			vel.y = minf(vel.y + g, max_y)
 		var rapida := _st("fastFallSpeed")
+		var ease := float(_atk.get("air_ease", -1.0)) if cs == ATTACKING else -1.0
 		if not _acabou_de_atravessar and bool(_pressed["DOWN"]) and vel.y < rapida and (vel.y > 0.0 or _net_y() > 0.0) \
-				and cs != ATTACKING and _completo("m_midAirJumpConstantTime") \
+				and not (cs == ATTACKING and not bool(_atk.get("allow_fast_fall", false))) and _completo("m_midAirJumpConstantTime") \
 				and not (cs in [STUNNED, FROZEN, DIZZY, FLYING, INJURED]):
 			vel.y = rapida
-			_efeito("effect_fastFall")
+			if not (cs == ATTACKING and ease >= 0.0):
+				_efeito("effect_fastFall")
+		if cs == ATTACKING and ease >= 0.0 and vel.y >= ease:
+			vel.y = ease
 		_attempt_to_move(0.0, vel.y)
 		var _a := antes
 	elif not (cs in [FLYING, INJURED, ATTACKING]) and not _hitstun_ou_paralisia() and _completo("m_midAirJumpConstantTime"):
@@ -1147,7 +1338,9 @@ func _m_char_crouch() -> void:
 		_crouch_frame = -1
 	if cs == CROUCH:
 		_crouch_length += 1
-		if not bool(_held["DOWN"]):
+		if bool(_pressed["BUTTON2"]) and bool(_held["DOWN"]) and _attack_delay <= 0:
+			_attack("crouch_attack", 1)
+		elif not bool(_held["DOWN"]):
 			_set_state(IDLE)
 	else:
 		_crouch_length = 0
@@ -1462,3 +1655,553 @@ func _m_flip_direction() -> void:
 		face = 1
 	elif esq and face > 0 and not dir:
 		face = -1
+
+
+# --- golpes: Character.m_charAttack / Attack / performAttackChecks ---------------------------------------
+
+func _novo_uid() -> int:  # Utils.getUID
+	_uid += 1
+	return indice * 1000000 + _uid
+
+
+func _sem_script() -> bool:  # o estagiário: golpes com os próprios quadros, sem scripts do SSF2
+	return not (dados.get("golpes", {}) as Dictionary).is_empty()
+
+
+# o registro getAttackStats do golpe; no estagiário, o do golpe do Mario que faz a mesma coisa (no ar, o aéreo)
+func _dados_do_golpe(rotulo: String) -> Dictionary:
+	var ataques: Dictionary = dados.get("ataques", {})
+	var g: Dictionary = (dados.get("golpes", {}) as Dictionary).get(rotulo, {})
+	if not g.is_empty():
+		var nome := String(g["ataque"])
+		if not no_chao and g.has("ataque_ar"):
+			nome = String(g["ataque_ar"])
+		return ataques.get(nome, {})
+	return ataques.get(rotulo, {})
+
+
+func _nao_interrompivel() -> bool:  # Character.isNonInterruptableAttack
+	return cs == ATTACKING and not bool(_atk.get("iasa", false))
+
+
+func _flip_para(esq: bool, dir: bool) -> void:  # Character.attackFlipCheck
+	if esq and not dir:
+		face = -1
+	elif dir and not esq:
+		face = 1
+
+
+# Character.Attack
+func _attack(rotulo: String, tipo: int) -> void:
+	var nome := rotulo
+	if not no_chao and tipo == 2 and not rotulo.ends_with("_air") and _tem_rotulo(rotulo + "_air"):
+		nome = rotulo + "_air"
+	if not _tem_rotulo(nome):
+		return
+	var d := _dados_do_golpe(nome)
+	_buffer = {}
+	_atk = {"frame": nome, "tipo": tipo, "id": _novo_uid(), "stale_id": _novo_uid(), "exec": 0, "refresh_timer": 1,
+		"refresh_ready": false, "refresh": int(d.get("refreshRate", 0)), "stale": SSF2Motor.fator_stale(fila_stale, nome),
+		"is_forward": face > 0, "carga": 0, "carga_max": int(d.get("chargetime_max", 0)),
+		"allow_control": bool(d.get("allowControl", false)), "allow_control_ground": bool(d.get("allowControlGround", false)),
+		"x_speed_decay": float(d.get("xSpeedDecay", 0.0)), "x_speed_decay_air": float(d.get("xSpeedDecayAir", 0.0)),
+		"x_speed_accel": float(d.get("xSpeedAccel", 0.0)), "x_speed_accel_air": float(d.get("xSpeedAccelAir", 0.0)),
+		"x_speed_cap": float(d.get("xSpeedCap", -1.0)), "air_ease": float(d.get("air_ease", -1.0)),
+		"can_fall_off": bool(d.get("canFallOff", true)), "cancel_when_airborne": bool(d.get("cancelWhenAirborne", false)),
+		"is_air": not no_chao, "has_landed": false, "attack_delay": int(d.get("attackDelay", 0)),
+		"allow_fast_fall": bool(d.get("allowFastFall", false)), "dados": d}
+	golpe_atual = nome
+	ja_acertou.clear()
+	_box_override.clear()
+	_landing_lag = null
+	if no_chao and not bool(d.get("maintainSpeed", false)):
+		_running_speed_level = false
+		_speed_timer = 0
+	if bool(d.get("chargeClick", false)):
+		eventos.append({"t": "som", "id": "chargeclick", "lutador": indice})
+	if cs != ATTACKING:
+		_set_state(ATTACKING)
+	else:
+		_tocar(nome, true)
+	if _sem_script():
+		# sem script: o aéreo do estagiário pousa como o toLand do SSF2; o som do golpe é o do Mario
+		if not no_chao:
+			_landing_lag = false
+		_som_do_golpe("attackSound1_id", "som")
+
+
+func _som_do_golpe(chave: String, tipo: String) -> void:
+	var d: Dictionary = _atk.get("dados", {})
+	var som = d.get(chave)
+	if som is String:
+		if tipo == "voz":
+			eventos.append({"t": "voz", "lutador": indice, "id": som})
+		else:
+			eventos.append({"t": "som", "id": som, "lutador": indice})
+
+
+func _atualizar_golpe(campos: Dictionary) -> void:  # SSF2API.updateAttackStats
+	var mapa := {"allowControl": "allow_control", "allowControlGround": "allow_control_ground",
+		"cancelWhenAirborne": "cancel_when_airborne", "air_ease": "air_ease", "canFallOff": "can_fall_off",
+		"xSpeedDecay": "x_speed_decay", "xSpeedDecayAir": "x_speed_decay_air", "xSpeedCap": "x_speed_cap",
+		"xSpeedAccel": "x_speed_accel", "xSpeedAccelAir": "x_speed_accel_air", "refreshRate": "refresh",
+		"allowFastFall": "allow_fast_fall"}
+	for k in campos:
+		if mapa.has(k):
+			var v = campos[k]
+			if v is bool or v is float or v is int:
+				_atk[mapa[k]] = v
+
+
+func _m_char_attack() -> void:
+	var esq := bool(_held["LEFT"])
+	var dir := bool(_held["RIGHT"])
+	var cima := bool(_held["UP"])
+	var baixo := bool(_held["DOWN"])
+	var golpe := bool(_pressed["BUTTON2"])
+	var especial := bool(_pressed["BUTTON1"])
+	# jab do estagiário: a, a2, a3 em sequência com o botão apertado de novo depois do quadro ativo
+	if golpe and cs == ATTACKING and _sem_script() and golpe_atual in ["a", "a2"] and _passou_do_ativo():
+		var proximo := "a2" if golpe_atual == "a" else "a3"
+		_force_end_attack()
+		_attack(proximo, 1)
+		golpe = false
+	if (golpe or especial) and _livre([ATTACKING, JUMP_CHAMBER]) and not _nao_interrompivel() and _attack_delay <= 0:
+		if no_chao:
+			if cs == CROUCH and not cima:
+				if golpe and baixo and not esq and not dir and _smash_timer < 4 and _crouch_length < 3 and absf(vel.x) < 0.5:
+					_attack("a_down", 1)
+				elif especial:
+					_especial(esq, dir, cima, baixo)
+			elif especial and cs != JUMP_CHAMBER:
+				_especial(esq, dir, cima, baixo)
+			elif golpe and cs != JUMP_CHAMBER:
+				_golpe_no_chao(esq, dir, cima, baixo)
+			elif especial and cs == JUMP_CHAMBER and cima:
+				_flip_para(esq, dir)
+				_attack("b_up", 2)
+		elif golpe:
+			_golpe_no_ar(esq, dir, cima, baixo)
+		elif especial:
+			_especial(esq, dir, cima, baixo)
+	_carga_do_smash()
+	_checar_golpe()
+
+
+func _passou_do_ativo() -> bool:
+	var a: Dictionary = (dados.get("animacoes", {}) as Dictionary).get(anim, {})
+	var cx: Array = a.get("caixas", [])
+	var ultimo := -1
+	for i in cx.size():
+		if not (cx[i].get("atk", {}) as Dictionary).is_empty():
+			ultimo = i
+	return ultimo >= 0 and quadro > ultimo
+
+
+func _especial(esq: bool, dir: bool, cima: bool, baixo: bool) -> void:
+	if esq != dir:
+		_flip_para(esq, dir)
+		if cima:
+			_attack("b_up", 2)
+		elif baixo:
+			_attack("b_down", 2)
+		else:
+			_attack("b_forward", 2)
+	elif baixo:
+		_attack("b_down", 2)
+	elif cima:
+		_attack("b_up", 2)
+	else:
+		_attack("b", 2)
+
+
+func _golpe_no_chao(esq: bool, dir: bool, cima: bool, baixo: bool) -> void:
+	var maxx := _st("max_xSpeed")
+	if cima and not (cs == JUMP_CHAMBER and (esq or dir)) and _smash_timer < 4:
+		if cs == DASH and absf(vel.x) > maxx:
+			vel.x = maxx if vel.x > 0.0 else -maxx
+		_attack("a_up", 1)
+	elif cima:
+		if cs == DASH and vel.x != 0.0:
+			vel.x = maxx if vel.x > 0.0 else -maxx
+		_attack("a_up_tilt", 1)
+	elif esq != dir and _smash_timer < 5 and (cs != DASH or _frames_no_estado <= 2) and cs != JUMP_CHAMBER:
+		if cs == DASH:
+			vel.x = 0.0
+		_flip_para(esq, dir)
+		_attack("a_forwardsmash", 1)
+	elif cs != JUMP_CHAMBER and ((esq and not dir and face < 0) or (dir and not esq and face > 0)):
+		if not _running_speed_level and cs != DASH:
+			_attack("a_forward_tilt", 1)
+		else:
+			_attack("a_forward", 1)
+	elif _smash_timer < 4 and baixo and cs != DASH and cs != JUMP_CHAMBER:
+		_attack("a_down", 1)
+	elif cs != DASH and cs != JUMP_CHAMBER:
+		if esq != dir:
+			_flip_para(esq, dir)
+			_attack("a_forward_tilt", 1)
+		elif baixo:
+			_attack("crouch_attack", 1)
+		else:
+			_attack("a", 1)
+
+
+func _golpe_no_ar(esq: bool, dir: bool, cima: bool, baixo: bool) -> void:
+	if baixo:
+		_attack("a_air_down", 1)
+	elif (esq and not dir and face < 0) or (dir and not esq and face > 0):
+		_attack("a_air_forward", 1)
+	elif (esq and not dir and face > 0) or (dir and not esq and face < 0):
+		_attack("a_air_backward", 1)
+	elif cima:
+		_attack("a_air_up", 1)
+	else:
+		_attack("a_air", 1)
+
+
+# Character.m_charAttack (carga): no rótulo "charging", segurando o botão a carga sobe até chargetime_max;
+# solto (ou no máximo) vai para "attack" ("attack2" com carga máxima, se houver)
+func _carga_do_smash() -> void:
+	if cs != ATTACKING or int(_atk.get("carga_max", 0)) <= 0:
+		return
+	var rot: Dictionary = _linha.get("rotulos", {})
+	if not rot.has("charging"):
+		return
+	var segurando := bool(_held["BUTTON2"]) or bool(_held["BUTTON1"])
+	var no_carregar := rotulo_atual() == "charging"
+	var c := int(_atk["carga"])
+	var m := int(_atk["carga_max"])
+	if c >= m or (not segurando and no_carregar):
+		if not (rotulo_atual() in ["attack", "attack2", "finish"]):
+			_ir_para("attack2" if c >= m and rot.has("attack2") else "attack", 0)
+	elif c < m and no_carregar:
+		_atk["carga"] = c + 1
+
+
+# estagiário (sem rótulo "charging"): o smash segura o primeiro quadro enquanto o botão fica apertado, até o
+# chargetime_max do Mario
+func _carregando_sem_rotulo() -> bool:
+	var m := int(_atk.get("carga_max", 0))
+	if m <= 0 or quadro != 0 or bool(_atk.get("carga_solta", false)) or (_linha.get("rotulos", {}) as Dictionary).has("charging"):
+		return false
+	if (bool(_held["BUTTON2"]) or bool(_held["BUTTON1"])) and int(_atk["carga"]) < m:
+		_atk["carga"] = int(_atk["carga"]) + 1
+		return true
+	_atk["carga_solta"] = true
+	return false
+
+
+func _speed_cap() -> float:  # Utils.getSpeedCap(XSpeedCap, MaxJumpSpeed)
+	var cap := float(_atk.get("x_speed_cap", -1.0))
+	return cap if cap >= 0.0 else _st("max_jumpSpeed")
+
+
+# Character.performAttackChecks (controle e freio durante o golpe)
+func _checar_golpe() -> void:
+	if cs != ATTACKING:
+		return
+	if not no_chao and bool(_atk.get("cancel_when_airborne", false)) and (not bool(_atk.get("is_air", false)) or bool(_atk.get("has_landed", false))):
+		_force_end_attack()
+		return
+	var esq := bool(_held["LEFT"])
+	var dir := bool(_held["RIGHT"])
+	var controle := (not no_chao and bool(_atk.get("allow_control", false))) \
+		or (no_chao and bool(_atk.get("allow_control", false)) and bool(_atk.get("allow_control_ground", false)))
+	if controle and esq != dir:
+		var sinal := 1.0 if dir else -1.0
+		var cap := _speed_cap()
+		var antes := vel.x
+		var acel := float(_atk.get("x_speed_accel" if no_chao else "x_speed_accel_air", 0.0))
+		if acel == 0.0:
+			acel = _st("accel_rate" if no_chao else "accel_rate_air")
+		if vel.x * sinal < cap:
+			vel.x += acel * sinal
+		if vel.x != antes and vel.x * sinal > cap:
+			vel.x = cap * sinal
+		elif vel.x * sinal > cap:
+			var dec := float(_atk.get("x_speed_decay" if no_chao else "x_speed_decay_air", 0.0))
+			if dec != 0.0:
+				_decel(dec)
+			elif no_chao:
+				_decel(_st("decel_rate"))
+	elif no_chao:
+		var dec := float(_atk.get("x_speed_decay", 0.0))
+		_decel(dec if dec != 0.0 else _st("decel_rate"))
+	else:
+		var dec := float(_atk.get("x_speed_decay_air", 0.0))
+		_decel(dec if dec != 0.0 else _st("decel_rate_air"))
+	var cap2 := float(_atk.get("x_speed_cap", -1.0))
+	if cap2 >= 0.0 and absf(vel.x) > cap2:
+		vel.x = cap2 if vel.x > 0.0 else -cap2
+
+
+# SSF2CharacterExt.setLandingLag: true → no chão pula para "continue"; false → pouso normal (Character.toLand)
+func _set_landing_lag(sim: bool) -> void:
+	_landing_lag = sim
+	if no_chao:
+		_tocou_o_chao_no_golpe()
+
+
+func _tocou_o_chao_no_golpe() -> void:
+	if _landing_lag == null:
+		return
+	if bool(_landing_lag):
+		_landing_lag = null
+		_atk["allow_control"] = false
+		_atk["cancel_when_airborne"] = true
+		_ir_para("continue", 0)
+	else:
+		_landing_lag = null
+		_force_end_attack()
+		_set_state(LAND)
+		vel.y = 0.0
+
+
+# --- acertos: Character.takeDamage / handleHit ------------------------------------------------------------
+
+func id_do_golpe() -> int:
+	return int(_atk.get("id", -1)) if cs == ATTACKING else -1
+
+
+func ja_recebeu(id_golpe: int) -> bool:
+	return id_golpe >= 0 and _ids_recebidos.has(id_golpe)
+
+
+func pode_ser_atingido() -> bool:
+	return not (cs in [DEAD, REVIVAL, STAR_KO, SCREEN_KO]) and intangivel == 0 and invencivel == 0
+
+
+## Caixas de golpe do quadro atual no mundo: {"rect", "caixa", "dados"} com os valores-padrão do AttackDamage,
+## o que os scripts mudaram (updateAttackBoxStats) e o stale/carga do golpe.
+func caixas_ataque() -> Array:
+	if cs != ATTACKING or golpe_atual == "":
+		return []
+	var atk: Dictionary = caixas_do_quadro().get("atk", {})
+	if atk.is_empty():
+		return []
+	var d: Dictionary = _atk.get("dados", {})
+	var caixas_dados: Dictionary = d.get("attackBoxes", {})
+	var cfg: Dictionary = (dados.get("golpes", {}) as Dictionary).get(golpe_atual, {})
+	var nomes: Array = atk.keys()
+	nomes.sort()
+	var out := []
+	for nome in nomes:
+		var nome_dados := String(cfg.get("caixa", nome)) if not cfg.is_empty() else String(nome)
+		var base: Dictionary = caixas_dados.get(nome_dados, {})
+		if base.is_empty():
+			continue
+		var g := SSF2Motor.ataque_completo(base)
+		var n := 1 if nome_dados == "attackBox" else int(nome_dados.trim_prefix("attackBox"))
+		var o: Dictionary = _box_override.get(n, {})
+		for k in o:
+			g[k] = o[k]
+		g["staleMultiplier"] = float(_atk.get("stale", 1.05))
+		g["chargetime"] = int(_atk.get("carga", 0))
+		g["chargetime_max"] = int(_atk.get("carga_max", 0))
+		g["isForward"] = bool(_atk.get("is_forward", true))
+		g["xloc"] = pos.x
+		g["yloc"] = pos.y
+		out.append({"rect": _ret_no_mundo(atk[nome]), "caixa": nome_dados, "dados": g})
+	return out
+
+
+func _classe(k: String) -> float:
+	var cl: Dictionary = (SSF2Motor.dados().get("personagem", {}) as Dictionary).get("classe", {})
+	return float(cl.get(k, 0.0))
+
+
+static func _base360(a: float) -> float:  # Utils.forceBase360
+	return fposmod(a, 360.0)
+
+
+static func _angulo_entre(dx: float, dy: float) -> float:  # Utils.getAngleBetween (y para cima)
+	return _base360(rad_to_deg(atan2(-dy, dx)))
+
+
+# Utils.calculateAttackDirection + Utils.calculateReversedAngle
+func _direcao_do_golpe(g: Dictionary) -> float:
+	var d := float(g.get("direction", 0.0))
+	var a := d
+	if not bool(g.get("isForward", true)):
+		a = 180.0 - a
+	a = _base360(a)
+	if bool(g.get("reversableAngle", true)) and d >= 0.0:
+		var tras := d > 90.0 and d < 270.0
+		var x := cos(deg_to_rad(a))
+		var y := -sin(deg_to_rad(a))
+		var xloc := float(g.get("xloc", pos.x))
+		if pos.x != xloc:
+			x = absf(x) if pos.x > xloc else -absf(x)
+			if tras:
+				x *= -1.0
+			a = _angulo_entre(x, y)
+	return a
+
+
+func _aplicar_recuo(v: float, a: float) -> void:  # InteractiveSprite.applyKnockbackSpeed + resetKnockbackDecay
+	vel_kb = Vector2(v * cos(deg_to_rad(a)), -v * sin(deg_to_rad(a)))
+	var w2 := float((SSF2Motor.dados().get("personagem", {}) as Dictionary).get("weight2", 0.177888))
+	var ang := _angulo_entre(vel_kb.x, vel_kb.y)
+	kb_decaimento = Vector2(-w2 * cos(deg_to_rad(ang)), w2 * sin(deg_to_rad(ang)))
+
+
+## Character.takeDamage: dano, congelamento, recuo, hitlag, estado e eventos. Devolve
+## {"dano", "kb", "angulo", "velocidade", "hitstun", "hitlag"} ou {} se o golpe não vale.
+func receber_golpe(g: Dictionary, atacante, area: Rect2 = Rect2()) -> Dictionary:
+	if not pode_ser_atingido():
+		return {}
+	var antes := dano
+	var estado_antes := cs
+	var carga_dano := SSF2Motor.dano_carregado(float(g.get("damage", 0.0)), float(g.get("chargetime", 0)),
+		float(g.get("chargetime_max", 0)), float(g.get("charge_damageMultiplier", 1.0)))
+	var aplicado := carga_dano * float(g.get("staleMultiplier", 1.05))
+	if float(g.get("damage", 0.0)) > 0.0 and aplicado <= 0.0:
+		aplicado = 1.0
+	dano = minf(dano + aplicado, 999.0)
+	if atacante != null:
+		_ids_recebidos.append(int(atacante.id_do_golpe()))
+		if _ids_recebidos.size() > 32:
+			_ids_recebidos.pop_front()
+	if estado_antes == LEDGE_HANG:
+		_unattach_from_ledge()
+		_ledge = {}
+	if estado_antes == ATTACKING:
+		golpe_atual = ""
+		_landing_lag = null
+	_jump_count = mini(_jump_count, int(stats.get("max_jump", 1)))
+	_congelado = true
+	hitstun = SSF2Motor.hitstun(float(g.get("hitStun", -1.0)), aplicado, bool(g.get("shock", false)), estado_antes == CROUCH)
+	var carregando := estado_antes == ATTACKING and rotulo_atual() == "charging" and int(_atk.get("tipo", 0)) == 1
+	var kb := SSF2Motor.knockback(float(g.get("kbConstant", 100.0)), float(g.get("power", 0.0)), float(g.get("weightKB", 0.0)),
+		carga_dano, antes, _st("weight1", 100.0), carregando, _st("damageRatio", 1.0), float(g.get("attackRatio", 1.0)))
+	var v := SSF2Motor.velocidade(kb)
+	var limiar := _classe("HEAVY_KNOCKBACK_THRESHOLD")
+	_force_tumble_fall = estado_antes != CRASH_LAND and (v >= limiar or bool(g.get("forceTumbleFall", false)))
+	var hl := SSF2Motor.hitlag(kb, float(g.get("hitLag", -1.0)))
+	if hitlag <= 0 or hl > hitlag:
+		hitlag = hl
+	if _force_tumble_fall:
+		_finish("m_hitLagLandDelay")
+	_reset("m_hitLagStunTimer")
+	_atk = {}
+	if v < limiar or hitlag < int(_classe("HEAVY_KNOCKBACK_HITLAG_THRESHOLD")):
+		if _rng.randf() > 0.6:
+			_som_do_personagem("hurt")
+		_set_state(INJURED)
+		if float(g.get("power", 0.0)) >= 1000.0:
+			eventos.append({"t": "tremor", "forca": 6})
+	else:
+		_som_do_personagem("hurtBad" if v > 24.0 else "hurt")
+		_set_state(FLYING)
+		if dano >= 100.0:
+			eventos.append({"t": "torcida", "lutador": indice})
+		if v > _classe("CROWD_AWE_KNOCKBACK_THRESHOLD"):
+			eventos.append({"t": "clarao"})
+			eventos.append({"t": "tremor", "forca": 12})
+	if float(g.get("camShake", 0.0)) > 0.0:
+		eventos.append({"t": "tremor", "forca": int(g.get("camShake", 0))})
+	var ang := _direcao_do_golpe(g)
+	if no_chao and ang > 180.0 and ang < 360.0 and not (bool(g.get("forceTumbleFall", false)) and not bool(g.get("meteorBounce", true))):
+		if ang >= 260.0 and ang <= 280.0:
+			hitlag = roundi(hitlag * 1.2)
+		ang = 360.0 - ang
+	ang = _base360(ang)
+	_aplicar_recuo(v, ang)
+	if absf(vel_kb.x) > 0.01:
+		if face < 0 and ang > 90.0 and ang < 270.0:
+			face = 1
+		elif face > 0 and (ang < 90.0 or ang > 270.0):
+			face = -1
+	else:
+		face = -1 if bool(g.get("isForward", true)) else 1
+	if no_chao and vel_kb.y < 0.0:
+		_unattach_from_ground()
+	_can_bounce = bool(g.get("meteorBounce", true)) and ang >= 200.0 and ang <= 340.0
+	_has_bounced = false
+	if g.get("effectSound") is String:
+		eventos.append({"t": "som", "id": g["effectSound"], "lutador": indice})
+	if g.get("effect_id") is String and bool(g.get("hasEffect", true)):
+		var esc := 0.25 + 0.75 * minf(float(g.get("damage", 0.0)) / 16.0, 1.0)
+		var centro := area.get_center() if area.size != Vector2.ZERO else pos + Vector2(0, -_st("height") * 0.5)
+		eventos.append({"t": "efeito", "id": g["effect_id"], "pos": centro, "face": 1 if bool(g.get("isForward", true)) else -1,
+			"escala": esc, "rotacao": -ang if bool(g.get("isForward", true)) else -(180.0 - ang), "lutador": indice})
+	_atualizar_publicos()
+	return {"dano": aplicado, "kb": kb, "angulo": ang, "velocidade": v, "hitstun": hitstun, "hitlag": hitlag}
+
+
+## Character.handleHit: o golpe entra na fila de golpes repetidos (uma vez por golpe) e o atacante congela.
+func acertou(vitima, g: Dictionary) -> void:
+	_atk["refresh_ready"] = true
+	var sid := int(_atk.get("stale_id", -1))
+	if not _stale_ids.has(sid):
+		SSF2Motor.enfileirar(fila_stale, golpe_atual)
+		_stale_ids.append(sid)
+		if _stale_ids.size() > 32:
+			_stale_ids.pop_front()
+	_atk["stale"] = SSF2Motor.fator_stale(fila_stale, golpe_atual)
+	ja_acertou[vitima.indice] = int(_atk.get("id", -1))
+	if cs != GRABBING:
+		_congelado = true
+		hitstun = SSF2Motor.hitstun_proprio(float(g.get("selfHitStun", -1.0)), SSF2Motor.dano_carregado(float(g.get("damage", 0.0)),
+			float(g.get("chargetime", 0)), float(g.get("chargetime_max", 0)), float(g.get("charge_damageMultiplier", 1.0))))
+	_atualizar_publicos()
+
+
+# Character.checkHitLag
+func _check_hit_lag() -> void:
+	if not _hitstun_ou_paralisia() and hitlag > 0:
+		hitlag -= 1
+		_tick("m_hitLagStunTimer")
+		if no_chao and cs == INJURED and _net_y() >= 0.0 and not _completo("m_hitLagLandDelay"):
+			hitlag = 0
+	elif not _hitstun_ou_paralisia() and hitlag <= 0:
+		_finish("m_hitLagLandDelay")
+
+
+# Character.checkHitStun: o congelamento conta para baixo no fim do passo
+func _check_hit_stun() -> void:
+	if not _congelado:
+		return
+	hitstun -= 1
+	if hitstun < 0:
+		hitstun = 0
+		_congelado = false
+
+
+# Character.initiateCrash: cai deitado
+func _initiate_crash() -> void:
+	_forced_crash = false
+	_tumbled_crash = cs == FLYING or cs == TUMBLE_FALL
+	if cs != CRASH_LAND and cs != CRASH_GETUP:
+		_reset("m_crashTimer")
+		_reset("m_getUpTimer")
+	var voando := cs == FLYING
+	_set_state(CRASH_LAND)
+	if voando:
+		_ir_para("bounce", 0)
+
+
+# Character.groundBounceCheck (sem tech: Task 8)
+func _ground_bounce_check() -> void:
+	if cs == FLYING and _can_bounce and _net_y() >= _st("max_ySpeed") - 1.0:
+		_to_bounce()
+	elif cs == FLYING or cs == TUMBLE_FALL:
+		_initiate_crash()
+
+
+# Character.toBounce: o golpe para baixo quica no chão
+func _to_bounce() -> void:
+	_force_end_attack()
+	_set_state(FLYING)
+	_aplicar_recuo(vel_kb.length(), _angulo_entre(vel_kb.x, -absf(vel_kb.y)))
+	vel.y = -12.0
+	_unattach_from_ground()
+	_can_bounce = false
+	_has_bounced = true
+	hitlag = 0
+	var v := -12.0
+	var g := _st("gravity")
+	while v < 12.0 and g > 0.0:
+		hitlag += 1
+		v += g

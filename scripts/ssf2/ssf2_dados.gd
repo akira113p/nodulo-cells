@@ -43,7 +43,8 @@ static func comum() -> Dictionary:
 
 
 ## Entrada de um passo com tudo solto (contrato do plano: x/y −1, 0 ou 1; *_toque e *_p só no passo em que
-## a tecla foi apertada).
+## a tecla foi apertada; "ataque"/"especial" seguram o botão — carga do smash e especiais segurados).
 static func entrada_vazia() -> Dictionary:
-	return {"x": 0, "y": 0, "x_toque": false, "y_toque": false, "pulo": false, "pulo_p": false, "ataque_p": false,
-		"especial_p": false, "escudo": false, "escudo_p": false, "agarrar_p": false, "smash": false}
+	return {"x": 0, "y": 0, "x_toque": false, "y_toque": false, "pulo": false, "pulo_p": false, "ataque": false,
+		"ataque_p": false, "especial": false, "especial_p": false, "escudo": false, "escudo_p": false, "agarrar_p": false,
+		"smash": false}

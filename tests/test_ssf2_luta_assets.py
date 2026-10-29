@@ -67,6 +67,12 @@ class Motor(unittest.TestCase):
 			self.assertIn(".", lit[nome]["metodo"])
 			self.assertIsInstance(lit[nome]["valor"], (int, float))
 		self.assertEqual(lit["toque_duplo_janela"]["valor"], 6)
+		# constantes de classe do Character.<cinit> e o decaimento do recuo (InteractiveSprite.<init>)
+		cl = self.m["personagem"]["classe"]
+		self.assertAlmostEqual(cl["HEAVY_KNOCKBACK_THRESHOLD"], 2.4 * 3.488, places=6)
+		self.assertEqual(cl["HEAVY_KNOCKBACK_HITLAG_THRESHOLD"], 16)
+		self.assertEqual(cl["CROWD_AWE_KNOCKBACK_THRESHOLD"], 35)
+		self.assertAlmostEqual(self.m["personagem"]["weight2"], 3.488 * 0.051, places=6)
 		self.assertEqual(lit["freio_minimo"]["valor"], 0.5)
 		self.assertEqual(lit["pulo_ar_sem_direcao"]["valor"], 0.3)
 

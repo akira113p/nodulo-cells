@@ -25,8 +25,9 @@ static func dados() -> Dictionary:
 	return _motor
 
 
-# Utils.calculateKnockback
-static func knockback(power: float, kb: float, wdsk: float, dano_ataque: float, dano_vitima: float, peso: float,
+# Utils.calculateKnockback(KBConstant, Power, WeightKB, …): no SSF2 o KBConstant é o crescimento e o Power o
+# recuo base (Character.takeDamage passa nessa ordem)
+static func knockback(kb_constant: float, power: float, wdsk: float, dano_ataque: float, dano_vitima: float, peso: float,
 		carregado: bool, razao_dano: float, razao_ataque: float) -> float:
 	var victim_kb_mult := 1.0
 	var a := dano_ataque
@@ -34,12 +35,12 @@ static func knockback(power: float, kb: float, wdsk: float, dano_ataque: float, 
 		a = 999.0
 	var r: float
 	if wdsk != 0.0:
-		if kb <= 0.0:
-			kb = kb * -1.0
-		r = ((wdsk * 10.0 * 0.05 + 1.0) * victim_kb_mult * 1.4 * (200.0 / (peso + 100.0)) + 18.0) * (power * 0.01) + kb
+		if power <= 0.0:
+			power = power * -1.0
+		r = ((wdsk * 10.0 * 0.05 + 1.0) * victim_kb_mult * 1.4 * (200.0 / (peso + 100.0)) + 18.0) * (kb_constant * 0.01) + power
 	else:
 		r = (((dano_vitima + a) * 0.1 + a * (dano_vitima + a) * 0.05) * victim_kb_mult * 1.4 * (200.0 / (peso + 100.0)) \
-			+ 18.0) * (power * 0.01) + kb
+			+ 18.0) * (kb_constant * 0.01) + power
 	if carregado:
 		r *= 1.2
 	r *= razao_dano
@@ -47,18 +48,18 @@ static func knockback(power: float, kb: float, wdsk: float, dano_ataque: float, 
 	return r
 
 
-# Utils.calculateHitStun
-static func hitstun(hit_stun: float, kb: float, eletrico: bool, agachado: bool) -> int:
+# Utils.calculateHitStun (congelamento no impacto; Character.takeDamage passa o dano aplicado)
+static func hitstun(hit_stun: float, dano: float, eletrico: bool, agachado: bool) -> int:
 	if hit_stun >= 0.0:
 		return ceili(hit_stun)
 	var e := 1.5 if eletrico else 1.0
 	var cc := 2.0 / 3.0 if agachado else 1.0
-	return ceili(cc * (floorf(e * (kb / 3.0 + 3.0)) / 2.0) * (-1.0 * hit_stun) + 0.5)
+	return ceili(cc * (floorf(e * (dano / 3.0 + 3.0)) / 2.0) * (-1.0 * hit_stun) + 0.5)
 
 
-# Utils.calculateHitlag
-static func hitlag(dano: float, hit_lag: float) -> int:
-	var base := floorf(dano * 0.4 * (float(FRAMERATE) / 60.0))
+# Utils.calculateHitlag (m_hitLag; Character.calculateHitLag passa o recuo)
+static func hitlag(recuo: float, hit_lag: float) -> int:
+	var base := floorf(recuo * 0.4 * (float(FRAMERATE) / 60.0))
 	if hit_lag < 0.0:
 		return ceili(base * -hit_lag)
 	return roundi(hit_lag)
@@ -87,11 +88,11 @@ static func dano_carregado(dano: float, tempo: float, tempo_max: float, mult: fl
 	return dano
 
 
-# Utils.calculateSelfHitStun
-static func hitstun_proprio(self_hit_stun: float, kb: float) -> int:
+# Utils.calculateSelfHitStun (Character.handleHit passa o dano carregado)
+static func hitstun_proprio(self_hit_stun: float, dano: float) -> int:
 	if self_hit_stun >= 0.0:
 		return ceili(self_hit_stun)
-	return floori(-self_hit_stun * ((kb / 3.0 + 3.0) / 2.0))
+	return floori(-self_hit_stun * ((dano / 3.0 + 3.0) / 2.0))
 
 
 static func fila_nova() -> Array:
