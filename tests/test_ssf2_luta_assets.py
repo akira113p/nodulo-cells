@@ -52,5 +52,59 @@ class Motor(unittest.TestCase):
 		self.assertTrue((ROOT / "docs" / "rea" / "ssf2_luta_motor_evidence.json").exists())
 
 
+def y_da_superficie(s: dict, x: float):
+	"""y da superfície no x (ou None se o x está fora dela)."""
+	(ax, ay), (bx, by) = s["a"], s["b"]
+	if not (min(ax, bx) - 0.5 <= x <= max(ax, bx) + 0.5):
+		return None
+	if bx == ax:
+		return min(ay, by)
+	return ay + (by - ay) * (x - ax) / (bx - ax)
+
+
+class Palco(unittest.TestCase):
+	def setUp(self):
+		self.p = carregar("palco_desk.json")
+
+	def dentro(self, ret, x, y):
+		rx, ry, rw, rh = ret
+		return rx <= x <= rx + rw and ry <= y <= ry + rh
+
+	def test_limites(self):
+		ko = self.p["limite_ko"]
+		for s in self.p["superficies"]:
+			# o tampo do Desk passa do limite à direita (sair andando é KO), então basta uma ponta dentro
+			self.assertTrue(self.dentro(ko, *s["a"]) or self.dentro(ko, *s["b"]), "superfície fora do limite de KO: %r" % s)
+		cx, cy, cw, ch = self.p["limite_camera"]
+		self.assertTrue(self.dentro(ko, cx, cy) and self.dentro(ko, cx + cw, cy + ch))
+
+	def test_entradas_no_chao(self):
+		for chave in ("p1", "p2"):
+			x, y = self.p["entradas"][chave]
+			ys = [y_da_superficie(s, x) for s in self.p["superficies"]]
+			# os marcadores pN_Start do Desk ficam ~23 px acima do chão; o lutador cai até ele no "pronto"
+			self.assertTrue(any(v is not None and 0 <= v - y <= 30 for v in ys), "%s não tem chão logo abaixo" % chave)
+			self.assertIn(chave, self.p["renascer"])
+
+	def test_tipos(self):
+		tipos = [s["tipo"] for s in self.p["superficies"]]
+		self.assertGreaterEqual(tipos.count("solido"), 1)
+		self.assertGreaterEqual(tipos.count("plataforma"), 3)
+
+	def test_borda(self):
+		self.assertEqual(len(self.p["bordas"]), 1)
+		self.assertEqual(self.p["bordas"][0]["lado"], -1)
+
+	def test_camadas(self):
+		self.assertGreaterEqual(len(self.p["camadas"]), 3)
+		for c in self.p["camadas"]:
+			self.assertTrue((LUTA / c["png"]).exists(), c["png"])
+
+	def test_evidencia(self):
+		ev = json.loads(EVIDENCIAS.read_text(encoding="utf-8"))
+		self.assertTrue(ev.get("desk"))
+		self.assertTrue((ROOT / "docs" / "rea" / "ssf2_luta_desk_evidence.json").exists())
+
+
 if __name__ == "__main__":
 	unittest.main()

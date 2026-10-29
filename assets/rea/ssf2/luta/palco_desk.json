@@ -1,0 +1,354 @@
+{
+ "superficies": [
+  {
+   "tipo": "plataforma",
+   "a": [
+    338.0,
+    211.35
+   ],
+   "b": [
+    397.25,
+    211.35
+   ],
+   "peca": "platform_27"
+  },
+  {
+   "tipo": "plataforma",
+   "a": [
+    338.0,
+    316.1
+   ],
+   "b": [
+    397.25,
+    316.1
+   ],
+   "peca": "platform_27"
+  },
+  {
+   "tipo": "plataforma",
+   "a": [
+    338.0,
+    419.1
+   ],
+   "b": [
+    397.25,
+    419.1
+   ],
+   "peca": "platform_27"
+  },
+  {
+   "tipo": "plataforma",
+   "a": [
+    395.25,
+    263.35
+   ],
+   "b": [
+    451.5,
+    263.35
+   ],
+   "peca": "platform_27"
+  },
+  {
+   "tipo": "plataforma",
+   "a": [
+    395.25,
+    361.1
+   ],
+   "b": [
+    451.5,
+    361.1
+   ],
+   "peca": "platform_27"
+  },
+  {
+   "tipo": "solido",
+   "a": [
+    469.2,
+    74.75
+   ],
+   "b": [
+    482.57,
+    74.75
+   ],
+   "peca": "lampSlopeTerrainR_29",
+   "x_influence": 5.9
+  },
+  {
+   "tipo": "solido",
+   "a": [
+    482.57,
+    74.75
+   ],
+   "b": [
+    501.95,
+    138.25
+   ],
+   "peca": "lampSlopeTerrainR_29",
+   "x_influence": 5.9
+  },
+  {
+   "tipo": "solido",
+   "a": [
+    318.3,
+    137.95
+   ],
+   "b": [
+    337.68,
+    74.45
+   ],
+   "peca": "lampSlopeTerrainL_30",
+   "x_influence": -5.9
+  },
+  {
+   "tipo": "solido",
+   "a": [
+    337.68,
+    74.45
+   ],
+   "b": [
+    351.05,
+    74.45
+   ],
+   "peca": "lampSlopeTerrainL_30",
+   "x_influence": -5.9
+  },
+  {
+   "tipo": "plataforma",
+   "a": [
+    803.8,
+    382.72
+   ],
+   "b": [
+    848.3,
+    382.72
+   ],
+   "peca": "staplerPlatform_32",
+   "quique": 25
+  },
+  {
+   "tipo": "plataforma",
+   "a": [
+    664.25,
+    164.55
+   ],
+   "b": [
+    892.25,
+    164.55
+   ],
+   "peca": "platform_34"
+  },
+  {
+   "tipo": "plataforma",
+   "a": [
+    664.25,
+    228.55
+   ],
+   "b": [
+    892.25,
+    228.55
+   ],
+   "peca": "platform_34"
+  },
+  {
+   "tipo": "solido",
+   "a": [
+    298.7,
+    520.3
+   ],
+   "b": [
+    573.95,
+    520.55
+   ],
+   "peca": "desk_terrain_35"
+  },
+  {
+   "tipo": "solido",
+   "a": [
+    339.2,
+    71.55
+   ],
+   "b": [
+    356.45,
+    71.55
+   ],
+   "peca": "desk_terrain_35"
+  },
+  {
+   "tipo": "solido",
+   "a": [
+    466.7,
+    71.55
+   ],
+   "b": [
+    483.95,
+    71.55
+   ],
+   "peca": "desk_terrain_35"
+  },
+  {
+   "tipo": "solido",
+   "a": [
+    573.95,
+    588.3
+   ],
+   "b": [
+    687.45,
+    588.3
+   ],
+   "peca": "desk_terrain_35"
+  },
+  {
+   "tipo": "solido",
+   "a": [
+    687.45,
+    424.05
+   ],
+   "b": [
+    808.95,
+    424.05
+   ],
+   "peca": "desk_terrain_35"
+  },
+  {
+   "tipo": "solido",
+   "a": [
+    808.95,
+    383.8
+   ],
+   "b": [
+    840.2,
+    383.8
+   ],
+   "peca": "desk_terrain_35"
+  },
+  {
+   "tipo": "solido",
+   "a": [
+    840.2,
+    424.05
+   ],
+   "b": [
+    1403.95,
+    424.05
+   ],
+   "peca": "desk_terrain_35"
+  },
+  {
+   "tipo": "solido",
+   "a": [
+    572.55,
+    520.52
+   ],
+   "b": [
+    690.05,
+    520.52
+   ],
+   "peca": "drawerTerrainGround_41"
+  },
+  {
+   "tipo": "solido",
+   "a": [
+    572.4,
+    470.7
+   ],
+   "b": [
+    621.65,
+    470.7
+   ],
+   "peca": "drawerTerrainGround_41"
+  },
+  {
+   "tipo": "solido",
+   "a": [
+    621.65,
+    424.2
+   ],
+   "b": [
+    689.9,
+    424.2
+   ],
+   "peca": "drawerTerrainGround_41"
+  }
+ ],
+ "mascara_solida": {
+  "png": "desk/solido.png",
+  "pos": [
+   298.45,
+   71.3
+  ],
+  "px_por_unidade": 2.0
+ },
+ "bordas": [
+  {
+   "pos": [
+    298.25,
+    520.7
+   ],
+   "lado": -1
+  }
+ ],
+ "limite_ko": [
+  -217.8,
+  -168.97,
+  1515.25,
+  1041.67
+ ],
+ "limite_camera": [
+  -14.01,
+  7.08,
+  1100.72,
+  710.99
+ ],
+ "entradas": {
+  "p1": [
+   440.1,
+   496.65
+  ],
+  "p2": [
+   892.85,
+   401.85
+  ]
+ },
+ "renascer": {
+  "p1": [
+   552.2,
+   90.1
+  ],
+  "p2": [
+   582.75,
+   90.1
+  ]
+ },
+ "camadas": [
+  {
+   "png": "desk/fundo.png",
+   "pos": [
+    -373.0,
+    -305.0
+   ],
+   "z": 0,
+   "paralaxe": 1.0,
+   "escala": 2.0
+  },
+  {
+   "png": "desk/terreno.png",
+   "pos": [
+    238.0,
+    74.0
+   ],
+   "z": 1,
+   "paralaxe": 1.0,
+   "escala": 2.0
+  },
+  {
+   "png": "desk/frente.png",
+   "pos": [
+    254.5,
+    70.5
+   ],
+   "z": 3,
+   "paralaxe": 1.0,
+   "escala": 2.0
+  }
+ ]
+}

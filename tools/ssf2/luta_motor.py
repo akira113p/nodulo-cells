@@ -107,10 +107,15 @@ def _valor(op: str, arg: str):
 
 
 def atribuicoes(nome: str) -> dict:
-	"""Propriedades que o método inicializa com um literal (ou um array de literais)."""
+	"""Propriedades que o método do motor inicializa com um literal (ou um array de literais)."""
+	return literais(desmontar(nome))
+
+
+def literais(linhas: list) -> dict:
+	"""Propriedades inicializadas com um literal (ou um array de literais) numa desmontagem."""
 	out = {}
 	pend = []
-	for linha in desmontar(nome):
+	for linha in linhas:
 		op, arg = _op(linha)
 		if op in LITERAIS:
 			pend.append(_valor(op, arg))

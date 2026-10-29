@@ -128,9 +128,11 @@ class ABC:
 				r.u30()
 		nclass = r.u30()
 		self.instances = []
+		self.supers = {}  # nome da classe -> nome da superclasse (para saber o tipo de um clipe)
 		for _ in range(nclass):
 			name = r.u30()
-			r.u30()
+			sup = r.u30()
+			self.supers[self.mname(name)] = self.mname(sup)
 			flags = r.u8()
 			if flags & 0x08:
 				r.u30()
