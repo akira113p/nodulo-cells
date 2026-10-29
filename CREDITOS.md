@@ -58,6 +58,23 @@ arquivo, com SHA-256 e a evidência do REA, fica no `REA_PROVENIENCIA.json` de c
 - **GTA San Andreas — © Rockstar Games** (`assets/rea/gta/`, `tools/gta/extract_loadscreens.py`):
   as telas de carregamento do jogo.
 
+## Lutas do SSF2 — extraído com o REA
+
+Os andares 3 e 4 são lutas do *Super Smash Flash 2* no palco Desk. Tudo foi lido do
+`SSF2BetaLinux.v1.4.0.1.tar` com o REA; a origem de cada arquivo (SHA-256 e evidência) fica em
+`assets/rea/ssf2/luta/REA_PROVENIENCIA.json`, e as evidências em `docs/rea/ssf2_luta_*_evidence.json`.
+
+- **Super Smash Flash 2 — © McLeodGaming** (`assets/rea/ssf2/luta/`, `tools/ssf2/luta_*.py`):
+  as fórmulas de recuo, atordoamento, pausa no impacto e golpe repetido (lidas do `data/run`), o
+  palco Desk com colisão, limites e música (`DAT66`, `DAT45`), o Meta Knight (`DAT162`) e o
+  Ganondorf (`DAT230`) com quadros, caixas, números e sons, os números do Mario (`DAT357`) que os
+  golpes do estagiário usam, os efeitos de impacto (`DAT75`), o escudo, a explosão do KO e a
+  contagem 3-2-1-GO (`DAT67`), o contador de dano (`DAT55`), os ícones de vida (`DAT202`) e os
+  sons, o narrador e a música de resultado (`DAT141`). Personagens e marcas da Nintendo pertencem
+  aos seus donos.
+- **Dead Cells — © Motion Twin / Evil Empire**: na luta, o estagiário se mexe e golpeia com
+  quadros da própria skin social dele (atlas `beheadedTerraria` do `res.pak`), sem roupa nova.
+
 ## Outras referências
 
 - A participação especial do CJ (*GTA San Andreas*) usa material de © Rockstar Games.

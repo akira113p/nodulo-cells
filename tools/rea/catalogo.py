@@ -1,6 +1,6 @@
 """assets/rea/catalogo.json: o que a colisão de mundos pode usar, em caminhos res://.
 
-Só entram arquivos listados nas proveniências do REA (Minecraft, SSF2, GTA). A exceção são os
+Só entram arquivos listados nas proveniências do REA (Minecraft, SSF2, GTA e as lutas do SSF2). A exceção são os
 dois destroços do GTA, que o projeto já tinha extraído de effectsPC.txd antes do REA
 (assets/sprites/gta_fx). Rodar de novo gera o mesmo arquivo, byte a byte.
 """
@@ -44,6 +44,8 @@ def _strips(pasta: str, listados: set) -> dict:
 
 def montar() -> dict:
 	mc, ssf2, gta = _proveniencia("minecraft"), _proveniencia("ssf2"), _proveniencia("gta")
+	luta = _proveniencia("ssf2/luta")
+	da_luta = lambda rel: _res("ssf2/luta", rel, luta)
 	for caminho in ITENS_GTA:
 		if not (ROOT / caminho).is_file():
 			raise SystemExit("%s não existe" % caminho)
@@ -69,6 +71,16 @@ def montar() -> dict:
 			"minecraft": [_res("minecraft", r, mc) for r in PANORAMAS],
 			"gta": [_res("gta", r, gta) for r in TELAS_GTA],
 			"ssf2": do_ssf2("fundos/", ".png"),
+		},
+		"luta": {
+			"motor": da_luta("motor.json"),
+			"palco": da_luta("palco_desk.json"),
+			"comum": da_luta("comum/comum.json"),
+			"lutadores": {i: da_luta("%s/lutador.json" % i) for i in ("estagiario", "meta_knight", "ganondorf")},
+			"musica": {
+				"luta": da_luta("comum/musica/Main_bgm_desk.ogg"),
+				"resultado": da_luta("comum/musica/Main_battle_results.ogg"),
+			},
 		},
 	}
 

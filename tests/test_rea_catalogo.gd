@@ -1,6 +1,6 @@
 extends SceneTree
 
-# Todo arquivo citado em assets/rea/catalogo.json abre no Godot: PNG, OGG e a fonte bitmap.
+# Todo arquivo citado em assets/rea/catalogo.json abre no Godot: PNG, OGG, JSON e a fonte bitmap.
 
 const CATALOGO := "res://assets/rea/catalogo.json"
 
@@ -36,6 +36,15 @@ func _initialize() -> void:
 	for grupo in dados.mundos.values():
 		for caminho in grupo:
 			_png(caminho)
+	if not dados.has("luta"):
+		_erro("luta")
+	else:
+		for caminho in [dados.luta.motor, dados.luta.palco, dados.luta.comum]:
+			_json(caminho)
+		for caminho in dados.luta.lutadores.values():
+			_json(caminho)
+		for caminho in dados.luta.musica.values():
+			_ogg(caminho)
 	if falhou:
 		quit(1)
 		return
@@ -52,6 +61,12 @@ func _png(caminho: String) -> void:
 func _ogg(caminho: String) -> void:
 	total += 1
 	if AudioStreamOggVorbis.load_from_file(ProjectSettings.globalize_path(caminho)) == null:
+		_erro(caminho)
+
+
+func _json(caminho: String) -> void:
+	total += 1
+	if typeof(JSON.parse_string(FileAccess.get_file_as_string(caminho))) != TYPE_DICTIONARY:
 		_erro(caminho)
 
 

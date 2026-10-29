@@ -71,6 +71,20 @@
    "res://assets/rea/ssf2/itens/energytank.png"
   ]
  },
+ "luta": {
+  "comum": "res://assets/rea/ssf2/luta/comum/comum.json",
+  "lutadores": {
+   "estagiario": "res://assets/rea/ssf2/luta/estagiario/lutador.json",
+   "ganondorf": "res://assets/rea/ssf2/luta/ganondorf/lutador.json",
+   "meta_knight": "res://assets/rea/ssf2/luta/meta_knight/lutador.json"
+  },
+  "motor": "res://assets/rea/ssf2/luta/motor.json",
+  "musica": {
+   "luta": "res://assets/rea/ssf2/luta/comum/musica/Main_bgm_desk.ogg",
+   "resultado": "res://assets/rea/ssf2/luta/comum/musica/Main_battle_results.ogg"
+  },
+  "palco": "res://assets/rea/ssf2/luta/palco_desk.json"
+ },
  "mundos": {
   "gta": [
    "res://assets/rea/gta/telas/loadsc1_loadsc1.png",

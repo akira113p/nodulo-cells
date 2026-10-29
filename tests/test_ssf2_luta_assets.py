@@ -3,6 +3,7 @@ tudo tirado do .tar real do jogo (e do res.pak do Dead Cells, só para o estagi�
 
 import json
 import re
+import sys
 import unittest
 from pathlib import Path
 
@@ -256,6 +257,87 @@ class Estagiario(unittest.TestCase):
 		ev = json.loads(EVIDENCIAS.read_text(encoding="utf-8"))
 		self.assertTrue(ev.get("mario"))
 		self.assertTrue((ROOT / "docs" / "rea" / "ssf2_luta_mario_evidence.json").exists())
+
+
+class Extras(unittest.TestCase):
+	def setUp(self):
+		self.c = carregar("comum/comum.json")
+
+	def _arquivos(self, no):
+		if isinstance(no, dict):
+			for k, v in no.items():
+				if k == "tira" or (isinstance(v, str) and v.endswith((".png", ".ogg"))):
+					yield v if k != "tira" else v
+				else:
+					yield from self._arquivos(v)
+
+	def test_arquivos_existem(self):
+		for rel in self._arquivos(self.c):
+			self.assertTrue((LUTA / rel).exists(), rel)
+
+	def test_grades(self):
+		from PIL import Image
+		for grupo in ("efeitos", "misc"):
+			for nome, a in self.c[grupo].items():
+				with Image.open(LUTA / a["tira"]) as im:
+					self.assertEqual(im.width, min(a["unicos"], a["colunas"]) * a["w"], nome)
+					self.assertEqual(len(a["indices"]), a["quadros"], nome)
+
+	def test_conteudo(self):
+		for e in ("effect_hit1", "effect_heavyHit", "effect_doublejump", "effect_jump", "effect_land", "effect_fastFall",
+				"effect_swordSlash", "effect_elechit_light", "effect_darkhit", "effect_firehit_light", "star_mc"):
+			self.assertIn(e, self.c["efeitos"])
+		for m in ("shield1", "shield1_hit", "shieldcpu", "shieldcpu_hit", "deathMC_p1", "deathMC_p2",
+				"charge_glow", "contagem", "vai", "game"):
+			self.assertIn(m, self.c["misc"])
+		for s in ("narrator_countdown3", "narrator_countdown2", "narrator_countdown1", "narrator_go", "narrator_game",
+				"deathExplosion", "shield_brawl", "shieldhit", "shieldbreak", "crowd_cheer", "starkosound", "glassbreak"):
+			self.assertIn(s, self.c["sons"])
+		self.assertEqual(set(self.c["hud"]["estoque"]), {"meta_knight", "ganondorf", "estagiario"})
+
+	def test_sons_do_estagiario(self):
+		# os sons de impacto citados pelos golpes do estagiário (números do Mario) existem no banco comum
+		e = carregar("estagiario/lutador.json")
+		for rotulo, g in e["golpes"].items():
+			caixa = e["ataques"][g["ataque"]]["attackBoxes"][g["caixa"]]
+			som = caixa.get("effectSound")
+			if isinstance(som, str):
+				# os do próprio Mario ficam de fora (o estagiário usa os números, não a voz nem os efeitos dele)
+				self.assertTrue(som in self.c["sons"] or (som in self.c["sons_omitidos"] and som.startswith("mario_")), som)
+
+	def test_musicas(self):
+		import subprocess
+		for chave in ("luta", "resultado"):
+			saida = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+				str(LUTA / self.c["musica"][chave])], capture_output=True, text=True, check=True).stdout
+			self.assertGreaterEqual(float(saida), 30.0, chave)
+
+
+class Proveniencia(unittest.TestCase):
+	def test_todo_arquivo_com_hash(self):
+		import hashlib
+		prov = carregar("REA_PROVENIENCIA.json")
+		self.assertEqual(prov["origem_sha256"], "187dd35b521ec4815fd276664d5dcd5eb17157120b6099a98daf3d67ea6548d0")
+		no_disco = {str(p.relative_to(LUTA)) for p in LUTA.rglob("*") if p.is_file() and p.suffix != ".import"
+			and p.name != "REA_PROVENIENCIA.json"}
+		self.assertEqual(set(prov["arquivos"]), no_disco)
+		for rel, h in prov["arquivos"].items():
+			self.assertEqual(hashlib.sha256((LUTA / rel).read_bytes()).hexdigest(), h, rel)
+
+	def test_evidencias(self):
+		ev = json.loads(EVIDENCIAS.read_text(encoding="utf-8"))
+		for chave in ("motor", "desk", "meta_knight", "ganondorf", "mario", "musica", "hud", "misc", "estoques",
+				"efeitos", "audio", "dead_cells"):
+			self.assertTrue(ev.get(chave), chave)
+
+	@unittest.skipUnless(__import__("os").environ.get("SSF2_DETERMINISMO") == "1", "rodar com SSF2_DETERMINISMO=1 (lento)")
+	def test_determinismo(self):
+		import subprocess
+		antes = carregar("REA_PROVENIENCIA.json")["arquivos"]
+		for ferramenta in ("luta_motor.py", "luta_palco.py", "luta_estagiario.py", "luta_extras.py"):
+			subprocess.run([sys.executable, str(ROOT / "tools" / "ssf2" / ferramenta)], check=True, capture_output=True)
+		depois = carregar("REA_PROVENIENCIA.json")["arquivos"]
+		self.assertEqual(antes, depois)
 
 
 if __name__ == "__main__":
