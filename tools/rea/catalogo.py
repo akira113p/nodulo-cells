@@ -1,0 +1,76 @@
+"""assets/rea/catalogo.json: o que a colisão de mundos pode usar, em caminhos res://.
+
+Só entram arquivos listados nas proveniências do REA (Minecraft, SSF2, GTA). A exceção são os
+dois destroços do GTA, que o projeto já tinha extraído de effectsPC.txd antes do REA
+(assets/sprites/gta_fx). Rodar de novo gera o mesmo arquivo, byte a byte.
+"""
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+REA = ROOT / "assets/rea"
+DESTINO = REA / "catalogo.json"
+
+ITENS_MINECRAFT = [
+	"assets/minecraft/textures/item/diamond.png",
+	"assets/minecraft/textures/item/emerald.png",
+	"assets/minecraft/textures/block/tnt_side.png",
+	"assets/minecraft/textures/block/grass_block_side.png",
+]
+ITENS_GTA = ["assets/sprites/gta_fx/cardebris_01.png", "assets/sprites/gta_fx/fireball6.png"]
+PANORAMAS = ["assets/minecraft/textures/gui/title/background/panorama_%d.png" % i for i in range(4)]
+# loadsc0 é o aviso legal; eax, nvidia e title são logotipos. Ficam as artes 1..14.
+TELAS_GTA = ["telas/loadsc%d_loadsc%d.png" % (i, i) for i in range(1, 15)]
+
+
+def _proveniencia(pasta: str) -> set:
+	return set(json.loads((REA / pasta / "REA_PROVENIENCIA.json").read_text())["arquivos"])
+
+
+def _res(pasta: str, relativo: str, listados: set) -> str:
+	if relativo not in listados:
+		raise SystemExit("%s/%s não está na proveniência" % (pasta, relativo))
+	return "res://assets/rea/%s/%s" % (pasta, relativo)
+
+
+def _strips(pasta: str, listados: set) -> dict:
+	saida = {}
+	for rel in sorted(r for r in listados if r.startswith(pasta + "/") and r.endswith(".json")):
+		nome = Path(rel).stem
+		meta = json.loads((REA / "ssf2" / rel).read_text())
+		saida[nome] = dict(meta, strip=_res("ssf2", "%s/%s_strip.png" % (pasta, nome), listados))
+	return saida
+
+
+def montar() -> dict:
+	mc, ssf2, gta = _proveniencia("minecraft"), _proveniencia("ssf2"), _proveniencia("gta")
+	for caminho in ITENS_GTA:
+		if not (ROOT / caminho).is_file():
+			raise SystemExit("%s não existe" % caminho)
+	do_ssf2 = lambda prefixo, ext: sorted(_res("ssf2", r, ssf2) for r in ssf2 if r.startswith(prefixo) and r.endswith(ext))
+	return {
+		"itens": {
+			"minecraft": [_res("minecraft", r, mc) for r in ITENS_MINECRAFT],
+			"ssf2": do_ssf2("itens/", ".png"),
+			"gta": ["res://" + c for c in ITENS_GTA],
+		},
+		"pokemon": do_ssf2("pokemon/", ".png"),
+		"partida": _strips("partida", ssf2),
+		"efeitos": _strips("efeitos", ssf2),
+		"sons": {Path(c).stem: c for c in do_ssf2("sons/", ".ogg")},
+		"fonte_hud": do_ssf2("fonte_hud/", ".fnt")[0],
+		"mundos": {
+			"minecraft": [_res("minecraft", r, mc) for r in PANORAMAS],
+			"gta": [_res("gta", r, gta) for r in TELAS_GTA],
+			"ssf2": do_ssf2("fundos/", ".png"),
+		},
+	}
+
+
+def main() -> None:
+	DESTINO.write_text(json.dumps(montar(), indent=1, sort_keys=True, ensure_ascii=False) + "\n")
+	print(DESTINO.relative_to(ROOT))
+
+
+if __name__ == "__main__":
+	main()

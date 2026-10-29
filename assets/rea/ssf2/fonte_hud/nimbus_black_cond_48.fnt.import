@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://cjl26yntfpvnb"
+path="res://.godot/imported/nimbus_black_cond_48.fnt-d40da8fa9d989f3678c3f257ed864b82.fontdata"
+
+[deps]
+
+source_file="res://assets/rea/ssf2/fonte_hud/nimbus_black_cond_48.fnt"
+dest_files=["res://.godot/imported/nimbus_black_cond_48.fnt-d40da8fa9d989f3678c3f257ed864b82.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

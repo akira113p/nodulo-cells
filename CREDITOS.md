@@ -39,6 +39,22 @@ REA (engenharia reversa) e os scripts `tools/extract_dc_office.py` e
   efeitos (`fxElevatorStart`, `fxOnionSkin`, `fxNovaCombo`...) estão no bytecode embutido.
 - História, personagens do escritório (Nódulo) e textos do onboarding.
 
+## Colisão de mundos — extraído com o REA
+
+Arquivos lidos dos jogos originais com a ferramenta REA (engenharia reversa). A origem de cada
+arquivo, com SHA-256 e a evidência do REA, fica no `REA_PROVENIENCIA.json` de cada pasta;
+`assets/rea/catalogo.json` (`tools/rea/catalogo.py`) lista o que as cenas usam.
+
+- **Minecraft — © Mojang Studios / Microsoft** (`assets/rea/minecraft/`, `tools/minecraft/`):
+  peles do Steve, do aldeão e do Creeper, a geometria dos modelos lida das classes do jogo, o
+  panorama do menu e itens (diamante, esmeralda, TNT, bloco de grama).
+- **Super Smash Flash 2 — © McLeodGaming** (`assets/rea/ssf2/`, `tools/ssf2/rea_ssf2.py`):
+  itens, Pokémon, peças da partida (escudo, contagem 3-2-1-GO), efeitos de impacto, sons, a
+  fonte do HUD e os dados de golpe do Meta Knight e do Ganondorf. Personagens e marcas da
+  Nintendo e de outras franquias pertencem aos seus donos.
+- **GTA San Andreas — © Rockstar Games** (`assets/rea/gta/`, `tools/gta/extract_loadscreens.py`):
+  as telas de carregamento do jogo.
+
 ## Outras referências
 
 - A participação especial do CJ (*GTA San Andreas*) usa material de © Rockstar Games.

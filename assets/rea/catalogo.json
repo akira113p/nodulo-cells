@@ -1,0 +1,159 @@
+{
+ "efeitos": {
+  "effect_heavyHit": {
+   "fps": 30,
+   "frames": 43,
+   "h": 181,
+   "strip": "res://assets/rea/ssf2/efeitos/effect_heavyHit_strip.png",
+   "w": 121
+  },
+  "effect_hit1": {
+   "fps": 30,
+   "frames": 8,
+   "h": 85,
+   "strip": "res://assets/rea/ssf2/efeitos/effect_hit1_strip.png",
+   "w": 97
+  },
+  "effect_hit2": {
+   "fps": 30,
+   "frames": 23,
+   "h": 61,
+   "strip": "res://assets/rea/ssf2/efeitos/effect_hit2_strip.png",
+   "w": 115
+  },
+  "effect_hit3": {
+   "fps": 30,
+   "frames": 14,
+   "h": 95,
+   "strip": "res://assets/rea/ssf2/efeitos/effect_hit3_strip.png",
+   "w": 91
+  },
+  "effect_hit4": {
+   "fps": 30,
+   "frames": 9,
+   "h": 132,
+   "strip": "res://assets/rea/ssf2/efeitos/effect_hit4_strip.png",
+   "w": 148
+  },
+  "effect_lightHit": {
+   "fps": 30,
+   "frames": 14,
+   "h": 95,
+   "strip": "res://assets/rea/ssf2/efeitos/effect_lightHit_strip.png",
+   "w": 91
+  },
+  "effect_swordSlash": {
+   "fps": 30,
+   "frames": 15,
+   "h": 51,
+   "strip": "res://assets/rea/ssf2/efeitos/effect_swordSlash_strip.png",
+   "w": 121
+  }
+ },
+ "fonte_hud": "res://assets/rea/ssf2/fonte_hud/nimbus_black_cond_48.fnt",
+ "itens": {
+  "gta": [
+   "res://assets/sprites/gta_fx/cardebris_01.png",
+   "res://assets/sprites/gta_fx/fireball6.png"
+  ],
+  "minecraft": [
+   "res://assets/rea/minecraft/assets/minecraft/textures/item/diamond.png",
+   "res://assets/rea/minecraft/assets/minecraft/textures/item/emerald.png",
+   "res://assets/rea/minecraft/assets/minecraft/textures/block/tnt_side.png",
+   "res://assets/rea/minecraft/assets/minecraft/textures/block/grass_block_side.png"
+  ],
+  "ssf2": [
+   "res://assets/rea/ssf2/itens/beamsword.png",
+   "res://assets/rea/ssf2/itens/bobomb.png",
+   "res://assets/rea/ssf2/itens/bumper.png",
+   "res://assets/rea/ssf2/itens/capsule.png",
+   "res://assets/rea/ssf2/itens/crate.png",
+   "res://assets/rea/ssf2/itens/energytank.png"
+  ]
+ },
+ "mundos": {
+  "gta": [
+   "res://assets/rea/gta/telas/loadsc1_loadsc1.png",
+   "res://assets/rea/gta/telas/loadsc2_loadsc2.png",
+   "res://assets/rea/gta/telas/loadsc3_loadsc3.png",
+   "res://assets/rea/gta/telas/loadsc4_loadsc4.png",
+   "res://assets/rea/gta/telas/loadsc5_loadsc5.png",
+   "res://assets/rea/gta/telas/loadsc6_loadsc6.png",
+   "res://assets/rea/gta/telas/loadsc7_loadsc7.png",
+   "res://assets/rea/gta/telas/loadsc8_loadsc8.png",
+   "res://assets/rea/gta/telas/loadsc9_loadsc9.png",
+   "res://assets/rea/gta/telas/loadsc10_loadsc10.png",
+   "res://assets/rea/gta/telas/loadsc11_loadsc11.png",
+   "res://assets/rea/gta/telas/loadsc12_loadsc12.png",
+   "res://assets/rea/gta/telas/loadsc13_loadsc13.png",
+   "res://assets/rea/gta/telas/loadsc14_loadsc14.png"
+  ],
+  "minecraft": [
+   "res://assets/rea/minecraft/assets/minecraft/textures/gui/title/background/panorama_0.png",
+   "res://assets/rea/minecraft/assets/minecraft/textures/gui/title/background/panorama_1.png",
+   "res://assets/rea/minecraft/assets/minecraft/textures/gui/title/background/panorama_2.png",
+   "res://assets/rea/minecraft/assets/minecraft/textures/gui/title/background/panorama_3.png"
+  ],
+  "ssf2": [
+   "res://assets/rea/ssf2/fundos/1.png",
+   "res://assets/rea/ssf2/fundos/10.png",
+   "res://assets/rea/ssf2/fundos/3.png",
+   "res://assets/rea/ssf2/fundos/7.png"
+  ]
+ },
+ "partida": {
+  "countdownTimer": {
+   "fps": 15,
+   "frames": 55,
+   "h": 76,
+   "strip": "res://assets/rea/ssf2/partida/countdownTimer_strip.png",
+   "w": 221
+  },
+  "shield1": {
+   "fps": 30,
+   "frames": 85,
+   "h": 72,
+   "strip": "res://assets/rea/ssf2/partida/shield1_strip.png",
+   "w": 72
+  },
+  "shield1_hit": {
+   "fps": 30,
+   "frames": 11,
+   "h": 185,
+   "strip": "res://assets/rea/ssf2/partida/shield1_hit_strip.png",
+   "w": 186
+  }
+ },
+ "pokemon": [
+  "res://assets/rea/ssf2/pokemon/blastoise.png",
+  "res://assets/rea/ssf2/pokemon/chansey.png",
+  "res://assets/rea/ssf2/pokemon/charizard.png",
+  "res://assets/rea/ssf2/pokemon/magikarp.png",
+  "res://assets/rea/ssf2/pokemon/meowth.png",
+  "res://assets/rea/ssf2/pokemon/mew.png",
+  "res://assets/rea/ssf2/pokemon/snorlax.png",
+  "res://assets/rea/ssf2/pokemon/venusaur.png"
+ ],
+ "sons": {
+  "brawl_dodge": "res://assets/rea/ssf2/sons/brawl_dodge.ogg",
+  "brawl_kick_m": "res://assets/rea/ssf2/sons/brawl_kick_m.ogg",
+  "brawl_punch_l": "res://assets/rea/ssf2/sons/brawl_punch_l.ogg",
+  "brawl_punch_m": "res://assets/rea/ssf2/sons/brawl_punch_m.ogg",
+  "brawl_punch_s": "res://assets/rea/ssf2/sons/brawl_punch_s.ogg",
+  "brawl_swing_m": "res://assets/rea/ssf2/sons/brawl_swing_m.ogg",
+  "crowd_cheer": "res://assets/rea/ssf2/sons/crowd_cheer.ogg",
+  "crowd_gasp_m": "res://assets/rea/ssf2/sons/crowd_gasp_m.ogg",
+  "narrator_game": "res://assets/rea/ssf2/sons/narrator_game.ogg",
+  "narrator_go": "res://assets/rea/ssf2/sons/narrator_go.ogg",
+  "narrator_ready": "res://assets/rea/ssf2/sons/narrator_ready.ogg",
+  "narrator_winner": "res://assets/rea/ssf2/sons/narrator_winner.ogg",
+  "shieldhit": "res://assets/rea/ssf2/sons/shieldhit.ogg",
+  "ssb_hit1": "res://assets/rea/ssf2/sons/ssb_hit1.ogg",
+  "ssb_hit2": "res://assets/rea/ssf2/sons/ssb_hit2.ogg",
+  "ssb_hit3": "res://assets/rea/ssf2/sons/ssb_hit3.ogg",
+  "starkosound": "res://assets/rea/ssf2/sons/starkosound.ogg",
+  "sw_brawl_hit_H": "res://assets/rea/ssf2/sons/sw_brawl_hit_H.ogg",
+  "sw_brawl_hit_M": "res://assets/rea/ssf2/sons/sw_brawl_hit_M.ogg",
+  "sw_brawl_hit_S": "res://assets/rea/ssf2/sons/sw_brawl_hit_S.ogg"
+ }
+}
