@@ -6,6 +6,7 @@ extends RefCounted
 
 const SSF2Lutador := preload("res://scripts/ssf2/ssf2_lutador.gd")
 const SSF2Dados := preload("res://scripts/ssf2/ssf2_dados.gd")
+const SSF2Motor := preload("res://scripts/ssf2/ssf2_motor.gd")
 
 var palco: RefCounted
 var lutadores: Array = []
@@ -13,6 +14,8 @@ var tick := 0
 var fase := "pronto"
 var eventos: Array = []
 var acertos: Array = []  # por vítima: {rótulo do golpe: quantas vezes acertou}
+var projeteis: Array = []  # {"dono", "pos", "vel", "dados", "vida", "face", "stale", "golpe", "id", "quiques"}
+var _uid_projetil := 0
 
 
 func _init(p: RefCounted, ids: Array, vidas: int = 2) -> void:
@@ -37,8 +40,88 @@ func passo(entradas: Array) -> void:
 	_agarroes()
 	_arremessos()
 	_acertos()
+	_novos_projeteis()
+	_mover_projeteis()
 	for l in lutadores:
 		eventos.append_array(l.eventos)
+
+
+# SSF2API.fireProjectile: os pedidos de projétil dos lutadores entram no palco
+func _novos_projeteis() -> void:
+	for l in lutadores:
+		for ev in l.eventos:
+			if String(ev.get("t", "")) != "projetil":
+				continue
+			var d: Dictionary = ev["dados"]
+			_uid_projetil += 1
+			projeteis.append({"dono": l.indice, "pos": ev["pos"], "vel": Vector2(float(d.get("xspeed", 0.0)) * int(ev["face"]),
+				float(d.get("yspeed", 0.0))), "dados": d, "vida": int(d.get("time_max", 60)), "face": int(ev["face"]),
+				"stale": float(ev.get("stale", 1.05)), "golpe": String(ev.get("golpe", "b")), "id": _uid_projetil, "quiques": 0})
+
+
+# SSF2Projectile: anda xspeed, cai com gravity até maxgravity, quica no chão com bounce × bounce_decay a cada
+# quique, some no time_max, na parede ou no primeiro acerto
+func _mover_projeteis() -> void:
+	for pr in projeteis.duplicate():
+		var d: Dictionary = pr["dados"]
+		pr["vida"] = int(pr["vida"]) - 1
+		var v: Vector2 = pr["vel"]
+		v.y = minf(v.y + float(d.get("gravity", 0.0)), float(d.get("maxgravity", 99.0)))
+		var de: Vector2 = pr["pos"]
+		var para := de + v
+		if palco.solido_em(Vector2(para.x, de.y - 2.0)):
+			projeteis.erase(pr)
+			continue
+		if v.y > 0.0:
+			var c: Dictionary = palco.chao_sob(para.x, de.y, para.y, false)
+			if not c.is_empty():
+				para.y = float(c["y"])
+				v.y = -float(d.get("bounce", 0.0)) * pow(float(d.get("bounce_decay", 1.0)), int(pr["quiques"]))
+				pr["quiques"] = int(pr["quiques"]) + 1
+		pr["pos"] = para
+		pr["vel"] = v
+		if int(pr["vida"]) <= 0 or palco.fora_do_ko(para) != "":
+			projeteis.erase(pr)
+			continue
+		if _projetil_acerta(pr):
+			projeteis.erase(pr)
+
+
+func _projetil_acerta(pr: Dictionary) -> bool:
+	var d: Dictionary = pr["dados"]
+	var w := float(d.get("width", 10.0))
+	var h := float(d.get("height", 10.0))
+	var corpo_p := Rect2(Vector2(pr["pos"]) - Vector2(w, h) * 0.5, Vector2(w, h))
+	var caixas: Dictionary = ((d.get("attack_idle", {}) as Dictionary).get("attackBoxes", {}) as Dictionary)
+	if caixas.is_empty():
+		return false
+	var g := SSF2Motor.ataque_completo(caixas.get("attackBox", caixas.values()[0]))
+	g["staleMultiplier"] = float(pr["stale"])
+	g["isForward"] = int(pr["face"]) > 0
+	g["xloc"] = Vector2(pr["pos"]).x
+	g["yloc"] = Vector2(pr["pos"]).y
+	var dono = lutadores[int(pr["dono"])]
+	for v in lutadores:
+		if v == dono or not v.pode_ser_atingido():
+			continue
+		for c in v.caixas_dano():
+			if not corpo_p.intersects(c):
+				continue
+			if v.no_escudo():
+				v.receber_no_escudo(g, null)
+				return true
+			var area := corpo_p.intersection(c)
+			var r: Dictionary = v.receber_golpe(g, null, area)
+			if r.is_empty():
+				return false
+			dono.acertou_projetil(String(pr["golpe"]), int(pr["id"]))
+			var conta: Dictionary = acertos[v.indice]
+			conta[String(pr["golpe"])] = int(conta.get(String(pr["golpe"]), 0)) + 1
+			eventos.append({"t": "acerto", "atacante": dono.indice, "vitima": v.indice, "golpe": String(pr["golpe"]),
+				"caixa": "projetil", "dano": r["dano"], "kb": r["kb"], "angulo": r["angulo"], "velocidade": r["velocidade"],
+				"hitstun": r["hitstun"], "hitlag": r["hitlag"], "pos": area.get_center()})
+			return true
+	return false
 
 
 # Character.repositionGrabbedCharacter: o agarrado fica no touchBox de quem agarra

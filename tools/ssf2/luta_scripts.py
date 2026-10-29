@@ -12,7 +12,8 @@ Aqui cada script vira uma lista de comandos `[nome, arg…]` com os argumentos l
 `self`, no próprio clipe ou em `SSF2API`). `parent`, `SSF2API.isReady()` e `self` valem verdadeiro e
 `getMetalStatus()` falso, como numa partida; um desvio cuja condição segue desconhecida vai pelo
 caminho de quando ela é falsa (pula o bloco do `if`), e desvio para trás (laço) não é seguido. `ramos`
-conta os desvios desconhecidos de cada quadro.
+conta os desvios desconhecidos de cada quadro. Condições que o motor avalia na hora (isOnGround,
+getGlobalVariable…) viram `["se", condição, [então], [senão]]` com os dois caminhos.
 """
 import sys
 from pathlib import Path
@@ -69,12 +70,31 @@ def _conhecido(v):
 		return v
 
 
+# condições que o motor sabe avaliar na hora: viram ["se", condição, [então], [senão]] com os dois caminhos
+PREDICADOS = {"isOnGround", "getGlobalVariable", "isFacingRight", "inAir"}
+
+
+def _predicado(v) -> bool:
+	if isinstance(v, tuple) and len(v) >= 2 and v[0] == "call" and v[1] in PREDICADOS:
+		return True
+	return isinstance(v, tuple) and len(v) == 2 and v[0] == "nao" and _predicado(v[1])
+
+
+def _json_cond(v):
+	return [_json_cond(x) if isinstance(x, tuple) else x for x in v]
+
+
 def comandos(abc, code) -> tuple:
 	"""(comandos, ramos) do script de um quadro."""
 	linhas = _linhas(abc, code)
 	por_offset = {o: i for i, (o, _, _) in enumerate(linhas)}
-	out, pilha, ramos = [], [], 0
-	i, passos = 0, 0
+	return _comandos_desde(linhas, por_offset, 0, [], 0)
+
+
+def _comandos_desde(linhas, por_offset, i, pilha, prof) -> tuple:
+	out, ramos = [], 0
+	pilha = list(pilha)
+	passos = 0
 	while 0 <= i < len(linhas) and passos < 5000:
 		passos += 1
 		off, op, arg = linhas[i]
@@ -117,7 +137,7 @@ def comandos(abc, code) -> tuple:
 			pilha.append(-a if _num(a) else None)
 		elif op == "not":
 			a = _conhecido(pilha.pop() if pilha else None)
-			pilha.append((not a) if isinstance(a, bool) else None)
+			pilha.append((not a) if isinstance(a, bool) else (("nao", a) if _predicado(a) else None))
 		elif op == "astypelate":
 			pilha.pop() if pilha else None
 		elif op in ("getlocal_1", "getlocal_2", "getlocal_3", "getlocal"):
@@ -138,6 +158,13 @@ def comandos(abc, code) -> tuple:
 				conds = [_conhecido(pilha.pop() if pilha else None) for _ in range(n)]
 				if n == 1 and isinstance(conds[0], bool):
 					tomar = conds[0] if op == "iftrue" else not conds[0]
+				elif n == 1 and _predicado(conds[0]) and prof < 4 and alvo > off and alvo in por_offset:
+					# os dois caminhos até o fim do script (o trecho comum fica repetido nos dois)
+					segue, _ = _comandos_desde(linhas, por_offset, i, pilha, prof + 1)
+					salta, _ = _comandos_desde(linhas, por_offset, por_offset[alvo], pilha, prof + 1)
+					verdadeiro, falso = (salta, segue) if op == "iftrue" else (segue, salta)
+					out.append(["se", _json_cond(conds[0]), verdadeiro, falso])
+					break
 				else:
 					ramos += 1
 					tomar = True  # condição desconhecida: falsa no código-fonte → pula o bloco
@@ -175,20 +202,28 @@ def roteiro(w, abcs: list, cid: int, n_quadros: int) -> dict:
 	"""{"rotulos": {nome: quadro}, "scripts": {"quadro": [[cmd, arg…], …]}, "ramos": {"quadro": n}}"""
 	sp = w.sprite(cid)
 	classe = classe_do_simbolo(w, cid)
-	scripts, ramos = {}, {}
+	scripts, ramos, rotinas = {}, {}, {}
 	if classe:
 		curto = classe.split(".")[-1]
 		for abc in abcs:
 			for m, nome in abc.method_names().items():
-				if not nome.startswith(curto + ".frame") or m not in abc.bodies:
+				if not nome.startswith(curto + ".") or m not in abc.bodies:
+					continue
+				metodo = nome[len(curto) + 1:]
+				if metodo in ("<init>", "<cinit>"):
+					continue
+				cmds, r = comandos(abc, abc.bodies[m])
+				if not metodo.startswith("frame"):
+					# funções do clipe que os scripts registram (createTimer, addEventListener): ex. steer, toGround
+					if cmds:
+						rotinas[metodo] = cmds
 					continue
 				try:
-					q = int(nome.rsplit("frame", 1)[1]) - 1
+					q = int(metodo[5:]) - 1
 				except ValueError:
 					continue
 				if not 0 <= q < n_quadros:
 					continue
-				cmds, r = comandos(abc, abc.bodies[m])
 				if cmds:
 					scripts[str(q)] = cmds
 				if r:
@@ -197,4 +232,6 @@ def roteiro(w, abcs: list, cid: int, n_quadros: int) -> dict:
 		key=lambda kv: int(kv[0])))}
 	if ramos:
 		out["ramos"] = dict(sorted(ramos.items(), key=lambda kv: int(kv[0])))
+	if rotinas:
+		out["rotinas"] = dict(sorted(rotinas.items()))
 	return out

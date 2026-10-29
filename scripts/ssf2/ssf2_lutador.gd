@@ -8,6 +8,13 @@ extends RefCounted
 
 const SSF2Motor := preload("res://scripts/ssf2/ssf2_motor.gd")
 const SSF2Palco := preload("res://scripts/ssf2/ssf2_palco.gd")
+const SSF2Golpes := preload("res://scripts/ssf2/ssf2_golpes.gd")
+
+# especiais do estagiário: a lógica segue a linha do tempo do Mario no golpe equivalente (o b_forward dele é o
+# golpe na corrida do Mario, Task 4)
+const ESPECIAL_DO_MARIO := {"b": "b", "b_up": "b_up", "b_down": "b_down", "b_forward": "a_forward"}
+# métodos do próprio personagem que os scripts registram como ouvintes (SSF2Character)
+const METODOS_DO_PERSONAGEM := ["toHelpless", "toHeavyLand", "toLand", "toIdle", "endAttack", "jumpToContinue", "dodgeLand"]
 
 # CState.<cinit>
 const IDLE := 0
@@ -176,6 +183,10 @@ var _tech_ready := false
 var _can_tech := true
 var _tech_let_go := true
 
+# scripts: createTimer / addEventListener (Task 9)
+var _timers_script: Array = []  # {"nome", "intervalo", "restante", "conta", "pausa"}
+var _ouvintes := {}  # tipo do evento → [nomes]
+
 
 func _init(d: Dictionary, p: RefCounted, i: int, f: int) -> void:
 	dados = d
@@ -293,6 +304,7 @@ func passo(entrada: Dictionary) -> void:
 	pos_antes = pos
 	_preperform()
 	_ler_controles(entrada)
+	_rodar_timers()
 	_check_frame_control()
 	_check_timers()
 	_check_hit_lag()
@@ -423,6 +435,11 @@ func _set_state(pedido: int) -> void:
 	elif pedido == LAND:
 		invencivel = 0
 	cs = novo
+	if mudou and not _ouvintes.is_empty():
+		_disparar("STATE_CHANGE")
+	if mudou and cs != ATTACKING and cs != ITEM_TOSS:
+		_timers_script.clear()  # flushTimers / removeAllTempEvents
+		_ouvintes.clear()
 	if _guarda_comandos(antes) and not _guarda_comandos(cs) and not _buffer.is_empty():
 		_soltar_buffer()
 	if mudou:
@@ -501,8 +518,19 @@ func _m_control_frames() -> void:
 			pass
 
 
-# Character.forceEndAttack
+# Character.forceEndAttack (m_safeToEndAttack trava a reentrada: o ouvinte de CHAR_ATTACK_COMPLETE pode chamá-lo)
+var _seguro_para_terminar := true
+
+
 func _force_end_attack() -> void:
+	if not _seguro_para_terminar:
+		return
+	_seguro_para_terminar = false
+	_force_end_attack_dentro()
+	_seguro_para_terminar = true
+
+
+func _force_end_attack_dentro() -> void:
 	var antes := cs
 	var alvo := IDLE
 	if cs == SHIELDING or cs == SHIELD_DROP or cs == DODGE_ROLL or cs == SIDESTEP_DODGE:
@@ -513,6 +541,10 @@ func _force_end_attack() -> void:
 		_attack_delay = int(_atk.get("attack_delay", 0))
 		golpe_atual = ""
 		_landing_lag = null
+		if not _ouvintes.is_empty():
+			_disparar("CHAR_ATTACK_COMPLETE")
+			if cs != antes:
+				return
 	_ledge = {}
 	_last_ledge = {}
 	if cs == antes and not (cs in [DISABLED, DIZZY, FROZEN, STUNNED]):
@@ -537,9 +569,27 @@ func _tem_rotulo(r: String) -> bool:
 	return (dados.get("animacoes", {}) as Dictionary).has(r)
 
 
-func _linha_de(rotulo: String) -> Dictionary:
+func _linha_do_mario(rotulo: String) -> bool:
+	if not a_tem_golpes():
+		return false
 	var a: Dictionary = (dados.get("animacoes", {}) as Dictionary).get(rotulo, {})
-	if a.has("linha_mario") and not (rotulo in ROTULOS_DE_GOLPE) and not (dados.get("golpes", {}) as Dictionary).has(rotulo):
+	if ESPECIAL_DO_MARIO.has(rotulo):
+		return true
+	return a.has("linha_mario") and not (rotulo in ROTULOS_DE_GOLPE) and not (dados.get("golpes", {}) as Dictionary).has(rotulo)
+
+
+func a_tem_golpes() -> bool:
+	return not (dados.get("golpes", {}) as Dictionary).is_empty()
+
+
+func _linha_de(rotulo: String) -> Dictionary:
+	var anims: Dictionary = dados.get("animacoes", {})
+	var a: Dictionary = anims.get(rotulo, {})
+	if a_tem_golpes() and ESPECIAL_DO_MARIO.has(rotulo):
+		var fonte: Dictionary = anims.get(String(ESPECIAL_DO_MARIO[rotulo]), {})
+		if fonte.has("linha_mario"):
+			return fonte["linha_mario"]
+	if _linha_do_mario(rotulo) and a.has("linha_mario"):
 		return a["linha_mario"]
 	if a.has("scripts"):
 		return a
@@ -623,11 +673,17 @@ func _var_clipe(nome: String, padrao):  # Character.getStanceVar
 func _rodar_script(q: int, prof: int) -> void:
 	if prof > 4:
 		return
-	var cmds = (_linha.get("scripts", {}) as Dictionary).get(str(q))
-	if cmds == null:
-		return
 	var linha := _linha
 	var rotulo := anim
+	SSF2Golpes.quadro(self, q)
+	var cmds = (_linha.get("scripts", {}) as Dictionary).get(str(q))
+	if cmds != null:
+		_rodar_comandos(cmds, prof, linha, rotulo)
+	if rotulo == anim and is_same(linha, _linha):
+		SSF2Golpes.depois_do_quadro(self, q)
+
+
+func _rodar_comandos(cmds: Array, prof: int, linha: Dictionary, rotulo: String) -> void:
 	for c in cmds:
 		if rotulo != anim or not is_same(linha, _linha):
 			return  # o script trocou de animação: o resto era do clipe antigo
@@ -667,7 +723,7 @@ func _comando(c: Array, prof: int) -> void:
 				var n := int(_num(c[1]))
 				var o: Dictionary = _box_override.get(n, {})
 				for k in c[2]:
-					var v = c[2][k]
+					var v = _resolver(c[2][k])
 					if v is bool or v is String or v is float or v is int:
 						o[k] = v
 				_box_override[n] = o
@@ -693,20 +749,208 @@ func _comando(c: Array, prof: int) -> void:
 			vel = Vector2.ZERO
 		"setXSpeed":
 			# InteractiveSprite.setXSpeed(v, absoluto = true): relativo ao lado para onde olha quando falso
-			var v := _num(c[1]) if c.size() > 1 else 0.0
+			var v := _num(_resolver(c[1])) if c.size() > 1 else 0.0
 			var absoluto := bool(c[2]) if c.size() > 2 and c[2] is bool else true
 			vel.x = v if absoluto else v * face
 		"setYSpeed":
-			var vy := _num(c[1]) if c.size() > 1 else 0.0
+			var vy := _num(_resolver(c[1])) if c.size() > 1 else 0.0
 			vel.y = vy
 			if vy < 0.0 and no_chao:
 				_unattach_from_ground()
+		"se":
+			if c.size() > 3:
+				_rodar_comandos(c[2] if _condicao(c[1]) else c[3], prof, _linha, anim)
+		"createTimer":
+			if c.size() > 3:
+				var nome_t := _nome_de(c[3])
+				if nome_t != "":
+					parar_timer(nome_t)
+					var opcoes: Dictionary = c[4] if c.size() > 4 and c[4] is Dictionary else {}
+					_timers_script.append({"nome": nome_t, "intervalo": maxi(1, int(_num(c[1]))), "restante": int(_num(c[2])),
+						"conta": 0, "pausa": bool(opcoes.get("pauseHitstun", false))})
+		"destroyTimer":
+			if c.size() > 1:
+				parar_timer(_nome_de(c[1]))
+		"addEventListener":
+			if c.size() > 2:
+				var tipo := _nome_de(c[1])
+				var nome_o := _nome_de(c[2])
+				if tipo != "" and nome_o != "":
+					var lista: Array = _ouvintes.get(tipo, [])
+					if not lista.has(nome_o):
+						lista.append(nome_o)
+					_ouvintes[tipo] = lista
+		"removeEventListener":
+			if c.size() > 2:
+				(_ouvintes.get(_nome_de(c[1]), []) as Array).erase(_nome_de(c[2]))
+		"fireProjectile":
+			if c.size() > 1 and c[1] is String:
+				disparar_projetil(String(c[1]), _num(_resolver(c[2])) if c.size() > 2 else 0.0, _num(_resolver(c[3])) if c.size() > 3 else 0.0)
+		"flip":
+			face = -face
+		"unnattachFromGround":
+			_unattach_from_ground()
+		"toIdle":
+			_force_end_attack()
+			_set_state(IDLE)
+		"toLand":
+			_force_end_attack()
+			_set_state(LAND)
+			vel.y = 0.0
 		_:
 			pass  # especiais e agarrões: Tasks 8–9
 
 
 func _num(v) -> float:
 	return float(v) if v is float or v is int else 0.0
+
+
+# ["get", nome] → variável do clipe (ou global do personagem); ["call", "flipX", n] → n para o lado que olha
+func _resolver(v):
+	if v is Array and (v as Array).size() >= 2 and String(v[0]) == "get":
+		var nome := String(v[1])
+		if _vars_clipe.has(nome):
+			return _vars_clipe[nome]
+		return _globais.get(nome)
+	if v is Array and (v as Array).size() >= 3 and String(v[0]) == "call" and String(v[1]) == "flipX" and v[2] != null:
+		return float(v[2]) * face
+	return v
+
+
+func _nome_de(v) -> String:
+	if v is Array and (v as Array).size() >= 2 and String(v[0]) == "get":
+		return String(v[1])
+	return String(v) if v is String else ""
+
+
+func _condicao(c) -> bool:  # ["call", "isOnGround"], ["call", "getGlobalVariable", nome], ["nao", …]
+	if not (c is Array) or (c as Array).is_empty():
+		return false
+	match String(c[0]):
+		"nao":
+			return not _condicao(c[1])
+		"call":
+			match String(c[1]):
+				"isOnGround":
+					return no_chao
+				"inAir":
+					return not no_chao
+				"isFacingRight":
+					return face > 0
+				"getGlobalVariable":
+					return bool(_globais.get(String(c[2]), false)) if c.size() > 2 else false
+	return false
+
+
+# --- timers e ouvintes dos scripts (SSF2API.createTimer / addEventListener) -------------------------------------
+
+func _rodar_timers() -> void:
+	if _timers_script.is_empty():
+		return
+	for t in _timers_script.duplicate():
+		if not _timers_script.has(t):
+			continue
+		if bool(t["pausa"]) and _hitstun_ou_paralisia():
+			continue
+		t["conta"] = int(t["conta"]) + 1
+		if int(t["conta"]) % int(t["intervalo"]) != 0:
+			continue
+		_rodar_rotina(String(t["nome"]))
+		if int(t["restante"]) > 0:
+			t["restante"] = int(t["restante"]) - 1
+			if int(t["restante"]) == 0:
+				_timers_script.erase(t)
+
+
+func parar_timer(nome: String) -> void:
+	for t in _timers_script.duplicate():
+		if String(t["nome"]) == nome:
+			_timers_script.erase(t)
+
+
+func _disparar(tipo: String) -> void:
+	for nome in (_ouvintes.get(tipo, []) as Array).duplicate():
+		_rodar_rotina(String(nome))
+
+
+func _rodar_rotina(nome: String) -> void:
+	if SSF2Golpes.rotina(self, nome):
+		return
+	if nome in METODOS_DO_PERSONAGEM:
+		match nome:
+			"toHelpless":
+				_force_end_attack()
+				if not no_chao:
+					_set_state(DISABLED)
+			"toHeavyLand":
+				_force_end_attack()
+				_set_state(HEAVY_LAND)
+			"toLand", "dodgeLand":
+				if cs == ATTACKING:
+					_force_end_attack()
+				_set_state(LAND)
+				vel.y = 0.0
+			"toIdle":
+				_force_end_attack()
+				_set_state(IDLE)
+			"endAttack":
+				_end_attack()
+			"jumpToContinue":
+				_atk["allow_control"] = false
+				_atk["cancel_when_airborne"] = true
+				_ir_para("continue", 0)
+		return
+	var rot: Dictionary = _linha.get("rotinas", {})
+	if rot.has(nome):
+		_rodar_comandos(rot[nome], 0, _linha, anim)
+
+
+# --- ajudantes para scripts/ssf2/ssf2_golpes.gd --------------------------------------------------------------
+
+func linha_atual() -> Dictionary:
+	return _linha
+
+
+func var_clipe(nome: String, padrao = null):
+	return _vars_clipe.get(nome, padrao)
+
+
+func var_clipe_set(nome: String, v) -> void:
+	_vars_clipe[nome] = v
+
+
+func global(nome: String):
+	return _globais.get(nome)
+
+
+func segura(tecla: String) -> bool:
+	return bool(_held.get(tecla, false))
+
+
+func ir_para(alvo) -> void:
+	_ir_para(alvo, 0)
+
+
+func soltar_do_chao() -> void:
+	if no_chao:
+		_unattach_from_ground()
+
+
+func mudar_golpe(campos: Dictionary) -> void:
+	_atualizar_golpe(campos)
+
+
+## SSF2API.fireProjectile: pede à partida um projétil do lutador (ex.: a caneca, com a bola de fogo do Mario).
+func disparar_projetil(nome: String, dx: float, dy: float) -> void:
+	var dados_p := {}
+	for k in (dados.get("projeteis", {}) as Dictionary):
+		var pr: Dictionary = dados["projeteis"][k]
+		if String(pr.get("fonte", pr.get("linkage_id", k))) == nome or String(k) == nome or String(pr.get("linkage_id", "")) == nome:
+			dados_p = pr
+	if dados_p.is_empty():
+		return
+	eventos.append({"t": "projetil", "id": nome, "lutador": indice, "pos": pos + Vector2(dx * face, dy), "face": face,
+		"dados": dados_p, "stale": float(_atk.get("stale", 1.05)), "golpe": golpe_atual})
 
 
 func _valor_do_script(v) -> float:
@@ -740,7 +984,7 @@ func _som_do_personagem(chave: String) -> void:  # Character.playCharacterSound
 func quadro_visual() -> int:
 	var a: Dictionary = (dados.get("animacoes", {}) as Dictionary).get(anim, {})
 	var n := int(a.get("quadros", 1))
-	if not a.has("linha_mario") or (anim in ROTULOS_DE_GOLPE) or (dados.get("golpes", {}) as Dictionary).has(anim):
+	if not _linha_do_mario(anim):
 		return clampi(quadro, 0, n - 1)
 	var q := int(floor(_passos_no_rotulo * float(a.get("fps", 30)) / 30.0))
 	if bool(a.get("laco", false)):
@@ -1163,7 +1407,11 @@ func _m_ground_collision_test() -> void:
 		_set_state(JUMP_FALLING)
 	if cs in [IDLE, LAND, HEAVY_LAND, WALK, JUMP_RISING, JUMP_MIDAIR_RISING, JUMP_FALLING, RUN, DASH, TURN, SKID, HOVER, CROUCH]:
 		_check_ground_state_change()
-	# SSF2Event.GROUND_TOUCH durante o golpe: o que o setLandingLag do script pediu
+	# SSF2Event.GROUND_TOUCH: ouvintes dos scripts e o que o setLandingLag pediu
+	if pousou and not _ouvintes.is_empty():
+		_disparar("GROUND_TOUCH")
+	if estava and not no_chao and not _ouvintes.is_empty():
+		_disparar("GROUND_LEAVE")
 	if pousou and atacando and cs == ATTACKING:
 		_tocou_o_chao_no_golpe()
 
@@ -1775,6 +2023,9 @@ func _attack(rotulo: String, tipo: int) -> void:
 		return
 	var d := _dados_do_golpe(nome)
 	_buffer = {}
+	_timers_script.clear()
+	_ouvintes.clear()
+	_vars_clipe.clear()
 	_atk = {"frame": nome, "tipo": tipo, "id": _novo_uid(), "stale_id": _novo_uid(), "exec": 0, "refresh_timer": 1,
 		"refresh_ready": false, "refresh": int(d.get("refreshRate", 0)), "stale": SSF2Motor.fator_stale(fila_stale, nome),
 		"is_forward": face > 0, "carga": 0, "carga_max": int(d.get("chargetime_max", 0)),
@@ -1798,7 +2049,7 @@ func _attack(rotulo: String, tipo: int) -> void:
 		_set_state(ATTACKING)
 	else:
 		_tocar(nome, true)
-	if _sem_script():
+	if (_linha.get("scripts", {}) as Dictionary).is_empty():
 		# sem script: o aéreo do estagiário pousa como o toLand do SSF2; o som do golpe é o do Mario
 		if not no_chao:
 			_landing_lag = false
@@ -1820,7 +2071,7 @@ func _atualizar_golpe(campos: Dictionary) -> void:  # SSF2API.updateAttackStats
 		"cancelWhenAirborne": "cancel_when_airborne", "air_ease": "air_ease", "canFallOff": "can_fall_off",
 		"xSpeedDecay": "x_speed_decay", "xSpeedDecayAir": "x_speed_decay_air", "xSpeedCap": "x_speed_cap",
 		"xSpeedAccel": "x_speed_accel", "xSpeedAccelAir": "x_speed_accel_air", "refreshRate": "refresh",
-		"allowFastFall": "allow_fast_fall"}
+		"allowFastFall": "allow_fast_fall", "superArmor": "super_armor", "rotate": "rotate"}
 	for k in campos:
 		if mapa.has(k):
 			var v = campos[k]
@@ -2138,6 +2389,14 @@ func receber_golpe(g: Dictionary, atacante, area: Rect2 = Rect2()) -> Dictionary
 	if float(g.get("damage", 0.0)) > 0.0 and aplicado <= 0.0:
 		aplicado = 1.0
 	dano = minf(dano + aplicado, 999.0)
+	if estado_antes == ATTACKING and bool(_atk.get("super_armor", false)) and not bool(g.get("bypassSuperArmor", false)):
+		# Character.takeDamage com super armadura: Power, KBConstant e HasEffect zerados — só o dano entra
+		if atacante != null:
+			_ids_recebidos.append(int(atacante.id_do_golpe()))
+		if g.get("effectSound") is String:
+			eventos.append({"t": "som", "id": g["effectSound"], "lutador": indice})
+		_atualizar_publicos()
+		return {"dano": aplicado, "kb": 0.0, "angulo": 0.0, "velocidade": 0.0, "hitstun": 0, "hitlag": 0}
 	if atacante != null:
 		_ids_recebidos.append(int(atacante.id_do_golpe()))
 		if _ids_recebidos.size() > 32:
@@ -2223,6 +2482,14 @@ func receber_golpe(g: Dictionary, atacante, area: Rect2 = Rect2()) -> Dictionary
 			"escala": esc, "rotacao": -ang if bool(g.get("isForward", true)) else -(180.0 - ang), "lutador": indice})
 	_atualizar_publicos()
 	return {"dano": aplicado, "kb": kb, "angulo": ang, "velocidade": v, "hitstun": hitstun, "hitlag": hitlag}
+
+
+## Projectile.handleHit: o golpe que soltou o projétil entra na fila de golpes repetidos do dono (uma vez).
+func acertou_projetil(golpe: String, id_projetil: int) -> void:
+	var sid := -id_projetil
+	if not _stale_ids.has(sid):
+		SSF2Motor.enfileirar(fila_stale, golpe)
+		_stale_ids.append(sid)
 
 
 ## Character.handleHit: o golpe entra na fila de golpes repetidos (uma vez por golpe) e o atacante congela.
@@ -2683,7 +2950,12 @@ func _init_grab() -> void:  # Character.initGrab
 
 ## Caixas que agarram no quadro atual (grabBox; no estagiário, a mão do soco do agarrão).
 func caixas_agarre() -> Array:
-	if cs != GRABBING or agarrando != null:
+	if agarrando != null:
+		return []
+	if cs == ATTACKING:
+		var cxa := caixas_do_quadro()
+		return [_ret_no_mundo(cxa["agarre"])] if cxa.has("agarre") else []
+	if cs != GRABBING:
 		return []
 	var cx := caixas_do_quadro()
 	var out := []
@@ -2700,14 +2972,17 @@ func prender(v) -> bool:
 	if agarrando != null or v.cs in [CAUGHT, INJURED, FLYING, LEDGE_HANG, DEAD] or v.intangivel != 0 or v.invencivel != 0:
 		return false
 	eventos.append({"t": "som", "id": "grab", "lutador": indice})
-	if (_linha.get("rotulos", {}) as Dictionary).has("grabbed"):
-		_ir_para("grabbed", 0)
-	elif _tem_rotulo("grab_hold"):
-		_tocar("grab_hold")
 	agarrando = v
 	_grab_timer = (90.0 + v.dano * 1.7) / 2.0  # Utils.calculateGrabLength
 	_pummel_timer = _grab_timer / 13.0 * 3.0  # Utils.calculatePummelTime
 	v._ser_preso(self)
+	if cs == ATTACKING:
+		_disparar("CHAR_GRAB")  # o especial que agarra (Flame Choke, Dark Dive) segue pelo script
+		return true
+	if (_linha.get("rotulos", {}) as Dictionary).has("grabbed"):
+		_ir_para("grabbed", 0)
+	elif _tem_rotulo("grab_hold"):
+		_tocar("grab_hold")
 	return true
 
 

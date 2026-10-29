@@ -6943,6 +6943,15 @@
    "ramos": {
     "0": 1,
     "1": 2
+   },
+   "rotinas": {
+    "uncrouch": [
+     [
+      "setGlobalVariable",
+      "crouchdown",
+      false
+     ]
+    ]
    }
   },
   "entrance": {
@@ -11357,6 +11366,24 @@
       "setGlobalVariable",
       "useWings",
       false
+     ],
+     [
+      "se",
+      [
+       "call",
+       "getGlobalVariable",
+       "screwAttackOn"
+      ],
+      [
+       [
+        "endAttack"
+       ],
+       [
+        "forceAttack",
+        "item_screw"
+       ]
+      ],
+      []
      ]
     ],
     "3": [
@@ -13488,9 +13515,184 @@
       false
      ],
      [
-      "setGlobalVariable",
-      "useWings",
-      true
+      "se",
+      [
+       "call",
+       "getGlobalVariable",
+       "screwAttackOn"
+      ],
+      [
+       [
+        "se",
+        [
+         "call",
+         "getGlobalVariable",
+         "sonicShieldFiredash"
+        ],
+        [
+         [
+          "se",
+          [
+           "call",
+           "getGlobalVariable",
+           "sonicShieldBubbleBounce"
+          ],
+          [
+           [
+            "setGlobalVariable",
+            "useWings",
+            true
+           ],
+           [
+            "se",
+            [
+             "call",
+             "isFacingRight"
+            ],
+            [],
+            []
+           ]
+          ],
+          [
+           [
+            "se",
+            [
+             "call",
+             "getGlobalVariable",
+             "sonicShieldBubbleBounce"
+            ],
+            [
+             [
+              "forceAttack",
+              "item_bubblebounce"
+             ]
+            ],
+            [
+             [
+              "setGlobalVariable",
+              "useWings",
+              true
+             ]
+            ]
+           ]
+          ]
+         ]
+        ],
+        [
+         [
+          "se",
+          [
+           "call",
+           "getGlobalVariable",
+           "sonicShieldFiredash"
+          ],
+          [
+           [
+            "forceAttack",
+            "item_firedash"
+           ]
+          ],
+          [
+           [
+            "se",
+            [
+             "call",
+             "getGlobalVariable",
+             "sonicShieldBubbleBounce"
+            ],
+            [
+             [
+              "setGlobalVariable",
+              "useWings",
+              true
+             ]
+            ],
+            [
+             [
+              "setGlobalVariable",
+              "useWings",
+              true
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       [
+        "se",
+        [
+         "call",
+         "getGlobalVariable",
+         "screwAttackOn"
+        ],
+        [
+         [
+          "forceAttack",
+          "item_screw"
+         ]
+        ],
+        [
+         [
+          "se",
+          [
+           "call",
+           "getGlobalVariable",
+           "sonicShieldFiredash"
+          ],
+          [
+           [
+            "se",
+            [
+             "call",
+             "getGlobalVariable",
+             "sonicShieldBubbleBounce"
+            ],
+            [
+             [
+              "setGlobalVariable",
+              "useWings",
+              true
+             ]
+            ],
+            [
+             [
+              "setGlobalVariable",
+              "useWings",
+              true
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "se",
+            [
+             "call",
+             "getGlobalVariable",
+             "sonicShieldFiredash"
+            ],
+            [
+             [
+              "forceAttack",
+              "item_firedash"
+             ]
+            ],
+            [
+             [
+              "setGlobalVariable",
+              "useWings",
+              true
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
      ]
     ],
     "2": [
@@ -14546,8 +14748,24 @@
    "scripts": {
     "0": [
      [
-      "stancePlayFrame",
-      "capeLoop"
+      "se",
+      [
+       "call",
+       "getGlobalVariable",
+       "useWings"
+      ],
+      [
+       [
+        "stancePlayFrame",
+        "wingsLoop"
+       ]
+      ],
+      [
+       [
+        "stancePlayFrame",
+        "capeLoop"
+       ]
+      ]
      ]
     ],
     "13": [
@@ -15240,8 +15458,24 @@
    "scripts": {
     "0": [
      [
-      "stancePlayFrame",
-      "capeLoop"
+      "se",
+      [
+       "call",
+       "getGlobalVariable",
+       "useWings"
+      ],
+      [
+       [
+        "stancePlayFrame",
+        "wingsLoop"
+       ]
+      ],
+      [
+       [
+        "stancePlayFrame",
+        "capeLoop"
+       ]
+      ]
      ]
     ],
     "13": [
@@ -15576,6 +15810,26 @@
      [
       "playSound",
       "mk_land"
+     ],
+     [
+      "se",
+      [
+       "call",
+       "getGlobalVariable",
+       "useWings"
+      ],
+      [
+       [
+        "setGlobalVariable",
+        "useWings",
+        false
+       ],
+       [
+        "stancePlayFrame",
+        "wingLand"
+       ]
+      ],
+      []
      ]
     ],
     "3": [
@@ -15960,6 +16214,26 @@
      [
       "playSound",
       "mk_landHeavy"
+     ],
+     [
+      "se",
+      [
+       "call",
+       "getGlobalVariable",
+       "useWings"
+      ],
+      [
+       [
+        "setGlobalVariable",
+        "useWings",
+        false
+       ],
+       [
+        "stancePlayFrame",
+        "wingLand"
+       ]
+      ],
+      []
      ]
     ],
     "8": [
@@ -18070,6 +18344,24 @@
     "14": 1,
     "15": 1,
     "16": 1
+   },
+   "rotinas": {
+    "effects": [
+     [
+      "attachEffect",
+      "global_dust_heavy",
+      {
+       "x": [
+        "call",
+        "flipX",
+        7
+       ],
+       "y": 3,
+       "scaleX": -0.5,
+       "scaleY": -0.5
+      }
+     ]
+    ]
    }
   },
   "a_forward": {
@@ -21872,6 +22164,24 @@
    },
    "ramos": {
     "48": 1
+   },
+   "rotinas": {
+    "effects": [
+     [
+      "attachEffect",
+      "global_dust_heavy",
+      {
+       "x": [
+        "call",
+        "flipX",
+        5
+       ],
+       "y": 3,
+       "scaleX": -0.5,
+       "scaleY": -0.5
+      }
+     ]
+    ]
    }
   },
   "a_up_tilt": {
@@ -24167,6 +24477,24 @@
    },
    "ramos": {
     "45": 1
+   },
+   "rotinas": {
+    "effects": [
+     [
+      "attachEffect",
+      "global_dust_heavy",
+      {
+       "x": [
+        "call",
+        "flipX",
+        5
+       ],
+       "y": 3,
+       "scaleX": -0.5,
+       "scaleY": -0.5
+      }
+     ]
+    ]
    }
   },
   "a_down": {
@@ -26158,6 +26486,24 @@
    "ramos": {
     "45": 1,
     "46": 1
+   },
+   "rotinas": {
+    "effects": [
+     [
+      "attachEffect",
+      "global_dust_heavy",
+      {
+       "x": [
+        "call",
+        "flipX",
+        5
+       ],
+       "y": 3,
+       "scaleX": -0.5,
+       "scaleY": -0.5
+      }
+     ]
+    ]
    }
   },
   "a_air": {
@@ -27693,6 +28039,21 @@
      [
       "setLandingLag",
       false
+     ],
+     [
+      "se",
+      [
+       "call",
+       "getGlobalVariable",
+       "useWings"
+      ],
+      [
+       [
+        "stancePlayFrame",
+        "wings"
+       ]
+      ],
+      []
      ]
     ],
     "1": [
@@ -27858,7 +28219,6 @@
     ]
    },
    "ramos": {
-    "0": 1,
     "1": 12,
     "3": 1,
     "27": 12,
@@ -28952,6 +29312,21 @@
      [
       "setLandingLag",
       false
+     ],
+     [
+      "se",
+      [
+       "call",
+       "getGlobalVariable",
+       "useWings"
+      ],
+      [
+       [
+        "stancePlayFrame",
+        "wings"
+       ]
+      ],
+      []
      ]
     ],
     "2": [
@@ -29031,7 +29406,6 @@
     ]
    },
    "ramos": {
-    "0": 1,
     "2": 5,
     "13": 1,
     "21": 5
@@ -30344,6 +30718,21 @@
      [
       "setLandingLag",
       false
+     ],
+     [
+      "se",
+      [
+       "call",
+       "getGlobalVariable",
+       "useWings"
+      ],
+      [
+       [
+        "stancePlayFrame",
+        "wings"
+       ]
+      ],
+      []
      ]
     ],
     "1": [
@@ -30519,7 +30908,6 @@
     ]
    },
    "ramos": {
-    "0": 1,
     "1": 4,
     "2": 1,
     "19": 1,
@@ -32086,6 +32474,21 @@
      [
       "setLandingLag",
       false
+     ],
+     [
+      "se",
+      [
+       "call",
+       "getGlobalVariable",
+       "useWings"
+      ],
+      [
+       [
+        "stancePlayFrame",
+        "wings"
+       ]
+      ],
+      []
      ]
     ],
     "3": [
@@ -32255,7 +32658,6 @@
     ]
    },
    "ramos": {
-    "0": 1,
     "2": 4,
     "3": 1,
     "24": 1,
@@ -33326,6 +33728,21 @@
      [
       "setLandingLag",
       false
+     ],
+     [
+      "se",
+      [
+       "call",
+       "getGlobalVariable",
+       "useWings"
+      ],
+      [
+       [
+        "stancePlayFrame",
+        "wings"
+       ]
+      ],
+      []
      ]
     ],
     "2": [
@@ -33405,7 +33822,7 @@
     ]
    },
    "ramos": {
-    "0": 5,
+    "0": 4,
     "2": 1,
     "14": 1,
     "22": 1
@@ -36553,6 +36970,36 @@
        "get",
        "toGround"
       ]
+     ],
+     [
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [],
+      [
+       [
+        "se",
+        [
+         "call",
+         "getGlobalVariable",
+         "useWings"
+        ],
+        [
+         [
+          "stancePlayFrame",
+          "wings"
+         ]
+        ],
+        [
+         [
+          "stancePlayFrame",
+          "air"
+         ]
+        ]
+       ]
+      ]
      ]
     ],
     "2": [
@@ -36657,6 +37104,24 @@
        "get",
        "effects"
       ]
+     ],
+     [
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [],
+      [
+       [
+        "setYSpeed",
+        -6
+       ],
+       [
+        "stancePlayFrame",
+        "end2"
+       ]
+      ]
      ]
     ],
     "21": [
@@ -36666,20 +37131,64 @@
       false
      ],
      [
-      "addEventListener",
+      "se",
       [
-       "get",
-       "GROUND_TOUCH"
+       "call",
+       "isOnGround"
       ],
       [
-       "get",
-       "toHeavyLand"
+       [
+        "set",
+        "endNext",
+        true
+       ]
+      ],
+      [
+       [
+        "addEventListener",
+        [
+         "get",
+         "GROUND_TOUCH"
+        ],
+        [
+         "get",
+         "toHeavyLand"
+        ]
+       ]
       ]
      ]
     ],
     "31": [
      [
-      "toHelpless"
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [
+       [
+        "se",
+        [
+         "call",
+         "isOnGround"
+        ],
+        [
+         [
+          "endAttack"
+         ]
+        ],
+        [
+         [
+          "toHelpless"
+         ]
+        ]
+       ]
+      ],
+      [
+       [
+        "toHelpless"
+       ]
+      ]
      ]
     ],
     "35": [
@@ -36733,20 +37242,64 @@
       false
      ],
      [
-      "addEventListener",
+      "se",
       [
-       "get",
-       "GROUND_TOUCH"
+       "call",
+       "isOnGround"
       ],
       [
-       "get",
-       "toHeavyLand"
+       [
+        "set",
+        "endNext",
+        true
+       ]
+      ],
+      [
+       [
+        "addEventListener",
+        [
+         "get",
+         "GROUND_TOUCH"
+        ],
+        [
+         "get",
+         "toHeavyLand"
+        ]
+       ]
       ]
      ]
     ],
     "56": [
      [
-      "toHelpless"
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [
+       [
+        "se",
+        [
+         "call",
+         "isOnGround"
+        ],
+        [
+         [
+          "endAttack"
+         ]
+        ],
+        [
+         [
+          "toHelpless"
+         ]
+        ]
+       ]
+      ],
+      [
+       [
+        "toHelpless"
+       ]
+      ]
      ]
     ],
     "60": [
@@ -36853,8 +37406,23 @@
       ]
      ],
      [
-      "setYSpeed",
-      -6
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [
+       [
+        "stancePlayFrame",
+        "end4"
+       ]
+      ],
+      [
+       [
+        "setYSpeed",
+        -6
+       ]
+      ]
      ]
     ],
     "79": [
@@ -36864,20 +37432,55 @@
       false
      ],
      [
-      "addEventListener",
+      "se",
       [
-       "get",
-       "GROUND_TOUCH"
+       "call",
+       "isOnGround"
       ],
       [
-       "get",
-       "toHeavyLand"
+       [
+        "set",
+        "endNext",
+        true
+       ]
+      ],
+      [
+       [
+        "addEventListener",
+        [
+         "get",
+         "GROUND_TOUCH"
+        ],
+        [
+         "get",
+         "toHeavyLand"
+        ]
+       ]
       ]
      ]
     ],
     "89": [
      [
-      "toHelpless"
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [
+       [
+        "setGlobalVariable",
+        "useWings",
+        false
+       ],
+       [
+        "endAttack"
+       ]
+      ],
+      [
+       [
+        "toHelpless"
+       ]
+      ]
      ]
     ],
     "96": [
@@ -36887,14 +37490,30 @@
       false
      ],
      [
-      "addEventListener",
+      "se",
       [
-       "get",
-       "GROUND_TOUCH"
+       "call",
+       "isOnGround"
       ],
       [
-       "get",
-       "toHeavyLand"
+       [
+        "set",
+        "endNext",
+        true
+       ]
+      ],
+      [
+       [
+        "addEventListener",
+        [
+         "get",
+         "GROUND_TOUCH"
+        ],
+        [
+         "get",
+         "toHeavyLand"
+        ]
+       ]
       ]
      ]
     ],
@@ -36907,32 +37526,69 @@
     ],
     "106": [
      [
-      "toHelpless"
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [
+       [
+        "se",
+        [
+         "call",
+         "isOnGround"
+        ],
+        [
+         [
+          "endAttack"
+         ]
+        ],
+        [
+         [
+          "toHelpless"
+         ]
+        ]
+       ]
+      ],
+      [
+       [
+        "toHelpless"
+       ]
+      ]
      ]
     ]
    },
    "ramos": {
-    "0": 1,
     "7": 1,
     "10": 1,
     "13": 1,
     "14": 1,
     "15": 1,
-    "16": 1,
-    "21": 1,
-    "31": 2,
-    "46": 1,
-    "56": 2,
     "65": 1,
     "68": 1,
     "71": 1,
     "72": 1,
-    "73": 1,
-    "74": 1,
-    "79": 1,
-    "89": 2,
-    "96": 1,
-    "106": 2
+    "73": 1
+   },
+   "rotinas": {
+    "effects": [
+     [
+      "attachEffect",
+      "global_dust_cloud"
+     ],
+     [
+      "attachEffect",
+      "global_dust_swirl"
+     ]
+    ],
+    "toGround": [
+     [
+      "updateAttackStats",
+      {
+       "xSpeedCap": 3
+      }
+     ]
+    ]
    }
   },
   "b_air": {
@@ -40077,6 +40733,36 @@
        "get",
        "toGround"
       ]
+     ],
+     [
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [],
+      [
+       [
+        "se",
+        [
+         "call",
+         "getGlobalVariable",
+         "useWings"
+        ],
+        [
+         [
+          "stancePlayFrame",
+          "wings"
+         ]
+        ],
+        [
+         [
+          "stancePlayFrame",
+          "air"
+         ]
+        ]
+       ]
+      ]
      ]
     ],
     "2": [
@@ -40181,6 +40867,24 @@
        "get",
        "effects"
       ]
+     ],
+     [
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [],
+      [
+       [
+        "setYSpeed",
+        -6
+       ],
+       [
+        "stancePlayFrame",
+        "end2"
+       ]
+      ]
      ]
     ],
     "21": [
@@ -40190,20 +40894,64 @@
       false
      ],
      [
-      "addEventListener",
+      "se",
       [
-       "get",
-       "GROUND_TOUCH"
+       "call",
+       "isOnGround"
       ],
       [
-       "get",
-       "toHeavyLand"
+       [
+        "set",
+        "endNext",
+        true
+       ]
+      ],
+      [
+       [
+        "addEventListener",
+        [
+         "get",
+         "GROUND_TOUCH"
+        ],
+        [
+         "get",
+         "toHeavyLand"
+        ]
+       ]
       ]
      ]
     ],
     "31": [
      [
-      "toHelpless"
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [
+       [
+        "se",
+        [
+         "call",
+         "isOnGround"
+        ],
+        [
+         [
+          "endAttack"
+         ]
+        ],
+        [
+         [
+          "toHelpless"
+         ]
+        ]
+       ]
+      ],
+      [
+       [
+        "toHelpless"
+       ]
+      ]
      ]
     ],
     "35": [
@@ -40257,20 +41005,64 @@
       false
      ],
      [
-      "addEventListener",
+      "se",
       [
-       "get",
-       "GROUND_TOUCH"
+       "call",
+       "isOnGround"
       ],
       [
-       "get",
-       "toHeavyLand"
+       [
+        "set",
+        "endNext",
+        true
+       ]
+      ],
+      [
+       [
+        "addEventListener",
+        [
+         "get",
+         "GROUND_TOUCH"
+        ],
+        [
+         "get",
+         "toHeavyLand"
+        ]
+       ]
       ]
      ]
     ],
     "56": [
      [
-      "toHelpless"
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [
+       [
+        "se",
+        [
+         "call",
+         "isOnGround"
+        ],
+        [
+         [
+          "endAttack"
+         ]
+        ],
+        [
+         [
+          "toHelpless"
+         ]
+        ]
+       ]
+      ],
+      [
+       [
+        "toHelpless"
+       ]
+      ]
      ]
     ],
     "60": [
@@ -40377,8 +41169,23 @@
       ]
      ],
      [
-      "setYSpeed",
-      -6
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [
+       [
+        "stancePlayFrame",
+        "end4"
+       ]
+      ],
+      [
+       [
+        "setYSpeed",
+        -6
+       ]
+      ]
      ]
     ],
     "79": [
@@ -40388,20 +41195,55 @@
       false
      ],
      [
-      "addEventListener",
+      "se",
       [
-       "get",
-       "GROUND_TOUCH"
+       "call",
+       "isOnGround"
       ],
       [
-       "get",
-       "toHeavyLand"
+       [
+        "set",
+        "endNext",
+        true
+       ]
+      ],
+      [
+       [
+        "addEventListener",
+        [
+         "get",
+         "GROUND_TOUCH"
+        ],
+        [
+         "get",
+         "toHeavyLand"
+        ]
+       ]
       ]
      ]
     ],
     "89": [
      [
-      "toHelpless"
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [
+       [
+        "setGlobalVariable",
+        "useWings",
+        false
+       ],
+       [
+        "endAttack"
+       ]
+      ],
+      [
+       [
+        "toHelpless"
+       ]
+      ]
      ]
     ],
     "96": [
@@ -40411,14 +41253,30 @@
       false
      ],
      [
-      "addEventListener",
+      "se",
       [
-       "get",
-       "GROUND_TOUCH"
+       "call",
+       "isOnGround"
       ],
       [
-       "get",
-       "toHeavyLand"
+       [
+        "set",
+        "endNext",
+        true
+       ]
+      ],
+      [
+       [
+        "addEventListener",
+        [
+         "get",
+         "GROUND_TOUCH"
+        ],
+        [
+         "get",
+         "toHeavyLand"
+        ]
+       ]
       ]
      ]
     ],
@@ -40431,32 +41289,69 @@
     ],
     "106": [
      [
-      "toHelpless"
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [
+       [
+        "se",
+        [
+         "call",
+         "isOnGround"
+        ],
+        [
+         [
+          "endAttack"
+         ]
+        ],
+        [
+         [
+          "toHelpless"
+         ]
+        ]
+       ]
+      ],
+      [
+       [
+        "toHelpless"
+       ]
+      ]
      ]
     ]
    },
    "ramos": {
-    "0": 1,
     "7": 1,
     "10": 1,
     "13": 1,
     "14": 1,
     "15": 1,
-    "16": 1,
-    "21": 1,
-    "31": 2,
-    "46": 1,
-    "56": 2,
     "65": 1,
     "68": 1,
     "71": 1,
     "72": 1,
-    "73": 1,
-    "74": 1,
-    "79": 1,
-    "89": 2,
-    "96": 1,
-    "106": 2
+    "73": 1
+   },
+   "rotinas": {
+    "effects": [
+     [
+      "attachEffect",
+      "global_dust_cloud"
+     ],
+     [
+      "attachEffect",
+      "global_dust_swirl"
+     ]
+    ],
+    "toGround": [
+     [
+      "updateAttackStats",
+      {
+       "xSpeedCap": 3
+      }
+     ]
+    ]
    }
   },
   "b_up": {
@@ -41324,7 +42219,35 @@
     ],
     "16": [
      [
-      "toHeavyLand"
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [
+       [
+        "toHeavyLand"
+       ]
+      ],
+      [
+       [
+        "updateAttackStats",
+        {
+         "air_ease": 0
+        }
+       ],
+       [
+        "addEventListener",
+        [
+         "get",
+         "GROUND_TOUCH"
+        ],
+        [
+         "get",
+         "toHeavyLand"
+        ]
+       ]
+      ]
      ]
     ],
     "18": [
@@ -41337,14 +42260,31 @@
     ],
     "22": [
      [
-      "toHelpless"
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [
+       [
+        "setGlobalVariable",
+        "useWings",
+        false
+       ],
+       [
+        "endAttack"
+       ]
+      ],
+      [
+       [
+        "toHelpless"
+       ]
+      ]
      ]
     ]
    },
    "ramos": {
-    "3": 1,
-    "16": 1,
-    "22": 1
+    "3": 1
    }
   },
   "b_up_air": {
@@ -42212,7 +43152,35 @@
     ],
     "16": [
      [
-      "toHeavyLand"
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [
+       [
+        "toHeavyLand"
+       ]
+      ],
+      [
+       [
+        "updateAttackStats",
+        {
+         "air_ease": 0
+        }
+       ],
+       [
+        "addEventListener",
+        [
+         "get",
+         "GROUND_TOUCH"
+        ],
+        [
+         "get",
+         "toHeavyLand"
+        ]
+       ]
+      ]
      ]
     ],
     "18": [
@@ -42225,14 +43193,31 @@
     ],
     "22": [
      [
-      "toHelpless"
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [
+       [
+        "setGlobalVariable",
+        "useWings",
+        false
+       ],
+       [
+        "endAttack"
+       ]
+      ],
+      [
+       [
+        "toHelpless"
+       ]
+      ]
      ]
     ]
    },
    "ramos": {
-    "3": 1,
-    "16": 1,
-    "22": 1
+    "3": 1
    }
   },
   "b_forward": {
@@ -44757,8 +45742,23 @@
       }
      ],
      [
-      "stancePlayFrame",
-      "startGround"
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [
+       [
+        "stancePlayFrame",
+        "startGround"
+       ]
+      ],
+      [
+       [
+        "stancePlayFrame",
+        "startAir"
+       ]
+      ]
      ]
     ],
     "8": [
@@ -45391,14 +46391,110 @@
       "refreshAttackID"
      ]
     ],
+    "47": [
+     [
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [],
+      [
+       [
+        "setXSpeed",
+        -5,
+        false
+       ],
+       [
+        "setYSpeed",
+        -12
+       ],
+       [
+        "updateAttackStats",
+        {
+         "air_ease": -1,
+         "allowControl": true
+        }
+       ],
+       [
+        "stancePlayFrame",
+        "endAir"
+       ]
+      ]
+     ]
+    ],
+    "53": [
+     [
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [],
+      [
+       [
+        "se",
+        [
+         "call",
+         "isOnGround"
+        ],
+        [
+         [
+          "playSound",
+          "metal_land_s"
+         ]
+        ],
+        []
+       ]
+      ]
+     ]
+    ],
     "60": [
      [
-      "endAttack"
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [
+       [
+        "setGlobalVariable",
+        "useWings",
+        false
+       ],
+       [
+        "endAttack"
+       ]
+      ],
+      [
+       [
+        "endAttack"
+       ]
+      ]
      ]
     ],
     "74": [
      [
-      "toHelpless"
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [
+       [
+        "setGlobalVariable",
+        "useWings",
+        false
+       ],
+       [
+        "endAttack"
+       ]
+      ],
+      [
+       [
+        "toHelpless"
+       ]
+      ]
      ]
     ]
    },
@@ -45408,6 +46504,82 @@
     "53": 2,
     "60": 1,
     "74": 1
+   },
+   "rotinas": {
+    "steer": [
+     [
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [
+       [
+        "setXSpeed",
+        null,
+        false
+       ],
+       [
+        "setYSpeed",
+        null
+       ],
+       [
+        "updateAttackStats",
+        {
+         "air_ease": -1
+        }
+       ]
+      ],
+      [
+       [
+        "se",
+        [
+         "call",
+         "isOnGround"
+        ],
+        [
+         [
+          "set",
+          "angle",
+          90
+         ],
+         [
+          "setXSpeed",
+          null,
+          false
+         ],
+         [
+          "setYSpeed",
+          null
+         ],
+         [
+          "updateAttackStats",
+          {
+           "air_ease": -1
+          }
+         ]
+        ],
+        [
+         [
+          "setXSpeed",
+          null,
+          false
+         ],
+         [
+          "setYSpeed",
+          null
+         ],
+         [
+          "updateAttackStats",
+          {
+           "air_ease": -1
+          }
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
    }
   },
   "b_forward_air": {
@@ -47932,8 +49104,23 @@
       }
      ],
      [
-      "stancePlayFrame",
-      "startGround"
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [
+       [
+        "stancePlayFrame",
+        "startGround"
+       ]
+      ],
+      [
+       [
+        "stancePlayFrame",
+        "startAir"
+       ]
+      ]
      ]
     ],
     "8": [
@@ -48566,14 +49753,110 @@
       "refreshAttackID"
      ]
     ],
+    "47": [
+     [
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [],
+      [
+       [
+        "setXSpeed",
+        -5,
+        false
+       ],
+       [
+        "setYSpeed",
+        -12
+       ],
+       [
+        "updateAttackStats",
+        {
+         "air_ease": -1,
+         "allowControl": true
+        }
+       ],
+       [
+        "stancePlayFrame",
+        "endAir"
+       ]
+      ]
+     ]
+    ],
+    "53": [
+     [
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [],
+      [
+       [
+        "se",
+        [
+         "call",
+         "isOnGround"
+        ],
+        [
+         [
+          "playSound",
+          "metal_land_s"
+         ]
+        ],
+        []
+       ]
+      ]
+     ]
+    ],
     "60": [
      [
-      "endAttack"
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [
+       [
+        "setGlobalVariable",
+        "useWings",
+        false
+       ],
+       [
+        "endAttack"
+       ]
+      ],
+      [
+       [
+        "endAttack"
+       ]
+      ]
      ]
     ],
     "74": [
      [
-      "toHelpless"
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [
+       [
+        "setGlobalVariable",
+        "useWings",
+        false
+       ],
+       [
+        "endAttack"
+       ]
+      ],
+      [
+       [
+        "toHelpless"
+       ]
+      ]
      ]
     ]
    },
@@ -48583,6 +49866,82 @@
     "53": 2,
     "60": 1,
     "74": 1
+   },
+   "rotinas": {
+    "steer": [
+     [
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [
+       [
+        "setXSpeed",
+        null,
+        false
+       ],
+       [
+        "setYSpeed",
+        null
+       ],
+       [
+        "updateAttackStats",
+        {
+         "air_ease": -1
+        }
+       ]
+      ],
+      [
+       [
+        "se",
+        [
+         "call",
+         "isOnGround"
+        ],
+        [
+         [
+          "set",
+          "angle",
+          90
+         ],
+         [
+          "setXSpeed",
+          null,
+          false
+         ],
+         [
+          "setYSpeed",
+          null
+         ],
+         [
+          "updateAttackStats",
+          {
+           "air_ease": -1
+          }
+         ]
+        ],
+        [
+         [
+          "setXSpeed",
+          null,
+          false
+         ],
+         [
+          "setYSpeed",
+          null
+         ],
+         [
+          "updateAttackStats",
+          {
+           "air_ease": -1
+          }
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
    }
   },
   "b_down": {
@@ -50083,7 +51442,21 @@
     ],
     "53": [
      [
-      "toHelpless"
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [
+       [
+        "endAttack"
+       ]
+      ],
+      [
+       [
+        "toHelpless"
+       ]
+      ]
      ]
     ]
    },
@@ -50092,8 +51465,22 @@
     "7": 4,
     "15": 2,
     "34": 2,
-    "38": 1,
-    "53": 1
+    "38": 1
+   },
+   "rotinas": {
+    "normGravity": [
+     [
+      "removeEventListener",
+      [
+       "get",
+       "STATE_CHANGE"
+      ],
+      [
+       "get",
+       "normGravity"
+      ]
+     ]
+    ]
    }
   },
   "b_down_air": {
@@ -51608,7 +52995,21 @@
     ],
     "33": [
      [
-      "toHelpless"
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [
+       [
+        "endAttack"
+       ]
+      ],
+      [
+       [
+        "toHelpless"
+       ]
+      ]
      ]
     ],
     "34": [
@@ -51660,7 +53061,21 @@
     ],
     "53": [
      [
-      "toHelpless"
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [
+       [
+        "endAttack"
+       ]
+      ],
+      [
+       [
+        "toHelpless"
+       ]
+      ]
      ]
     ]
    },
@@ -51668,10 +53083,50 @@
     "0": 1,
     "7": 3,
     "15": 2,
-    "33": 1,
     "34": 2,
-    "38": 1,
-    "53": 1
+    "38": 1
+   },
+   "rotinas": {
+    "normGravity": [
+     [
+      "removeEventListener",
+      [
+       "get",
+       "STATE_CHANGE"
+      ],
+      [
+       "get",
+       "normGravity"
+      ]
+     ]
+    ],
+    "toGround": [
+     [
+      "removeEventListener",
+      [
+       "get",
+       "GROUND_TOUCH"
+      ],
+      [
+       "get",
+       "toGround"
+      ]
+     ],
+     [
+      "setGlobalVariable",
+      "MKDSpecFrame",
+      [
+       "ref",
+       "currentFrame"
+      ]
+     ],
+     [
+      "forceAttack",
+      "b_down",
+      null,
+      true
+     ]
+    ]
    }
   },
   "grab": {
@@ -53713,6 +55168,21 @@
    },
    "ramos": {
     "38": 2
+   },
+   "rotinas": {
+    "xSpeedDecay": [
+     [
+      "setXSpeed",
+      0
+     ],
+     [
+      "destroyTimer",
+      [
+       "get",
+       "xSpeedDecay"
+      ]
+     ]
+    ]
    }
   },
   "throw_up": {
@@ -54513,6 +55983,29 @@
       70
      ]
     ],
+    "9": [
+     [
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [],
+      [
+       [
+        "setYSpeed",
+        [
+         "get",
+         "speed"
+        ]
+       ],
+       [
+        "stancePlayFrame",
+        "loop2"
+       ]
+      ]
+     ]
+    ],
     "10": [
      [
       "attachEffect",
@@ -54573,8 +56066,22 @@
     "5": 1,
     "6": 2,
     "7": 12,
-    "9": 1,
     "10": 1
+   },
+   "rotinas": {
+    "attachCamera": [
+     [
+      "removeEventListener",
+      [
+       "get",
+       "CHAR_HURT"
+      ],
+      [
+       "get",
+       "attachCamera"
+      ]
+     ]
+    ]
    }
   },
   "throw_forward": {
@@ -59003,6 +60510,17 @@
    },
    "ramos": {
     "14": 3
+   },
+   "rotinas": {
+    "dodgeLand": [
+     [
+      "toLand"
+     ],
+     [
+      "stancePlayFrame",
+      "dodgeland"
+     ]
+    ]
    }
   },
   "hurt": {
@@ -63592,6 +65110,21 @@
     "36": 1,
     "37": 1,
     "50": 1
+   },
+   "rotinas": {
+    "standCountdown": [
+     [
+      "destroyTimer",
+      [
+       "get",
+       "standCountdown"
+      ]
+     ],
+     [
+      "gotoAndStop",
+      "collapse"
+     ]
+    ]
    }
   },
   "roll": {
@@ -76650,6 +78183,7 @@
   "brawl_swing_l": "meta_knight/sons/brawl_swing_l.ogg",
   "grab_swing4": "meta_knight/sons/grab_swing4.ogg",
   "grab_swing5": "meta_knight/sons/grab_swing5.ogg",
+  "metal_land_s": "meta_knight/sons/metal_land_s.ogg",
   "mk_crouch": "meta_knight/sons/mk_crouch.ogg",
   "mk_dash": "meta_knight/sons/mk_dash.ogg",
   "mk_dashAtk_end": "meta_knight/sons/mk_dashAtk_end.ogg",

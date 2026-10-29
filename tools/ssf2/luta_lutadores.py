@@ -187,10 +187,13 @@ def sons_dos_scripts(animacoes: dict, chave: str = None) -> set:
 	out = set()
 	for a in animacoes.values():
 		linha = a.get(chave, a) if chave else a
-		for cmds in (linha or {}).get("scripts", {}).values():
-			for c in cmds:
+		listas = list((linha or {}).get("scripts", {}).values()) + list((linha or {}).get("rotinas", {}).values())
+		while listas:
+			for c in listas.pop():
 				if c[0] == "playSound" and len(c) > 1 and isinstance(c[1], str):
 					out.add(c[1])
+				elif c[0] == "se":  # os dois caminhos de uma condição
+					listas += [c[2], c[3]]
 	return out
 
 

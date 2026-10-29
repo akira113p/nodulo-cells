@@ -23,7 +23,7 @@ import sys
 import tarfile
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import avm2 as A  # noqa: E402
@@ -192,7 +192,7 @@ def colisao(w: S.SWF) -> dict:
 	tipos = classes(w)
 	stage = w.symbols["stage_desk"]
 	terreno = next((o, m) for o, m in filhos(w, stage) if o.name == "terrain")
-	superficies, solidos, bordas, entradas, renascer = [], [], [], {}, {}  # solidos: segmentos
+	superficies, solidos, bordas, entradas, renascer = [], [], [], {}, {}  # solidos: segmentos de cada peça
 	limites = {}
 	for instancia, (o, m) in enumerate(filhos(w, terreno[0].char, terreno[1])):
 		cls = local(w, o.char)
@@ -237,7 +237,7 @@ def colisao(w: S.SWF) -> dict:
 				s["quique"] = props["bounce_speed"]
 			superficies.append(s)
 		if nome_tipo == "solido":
-			solidos += segs
+			solidos.append(segs)
 	if set(limites) != {"deathBoundary", "camBoundary"}:
 		raise ValueError("limites do palco não encontrados: %r" % sorted(limites))
 	return {
@@ -251,10 +251,22 @@ def colisao(w: S.SWF) -> dict:
 	}
 
 
-def mascara_solida(segs: list) -> dict:
-	"""Máscara de tudo que é chão sólido (para paredes e tetos, como o hitTestPoint do SSF2), em PNG
-	a 2 amostras por px do SSF2."""
-	m, x0, y0 = mascara(segs)
+def mascara_solida(pecas: list) -> dict:
+	"""Máscara de tudo que é chão sólido (para paredes e tetos, como o hitTestPoint do SSF2), em PNG a 2
+	amostras por px do SSF2: a união das máscaras de cada peça (o SSF2 testa peça por peça; rasterizar tudo junto
+	no par/ímpar abriria um vão onde duas peças se sobrepõem)."""
+	todos = [p for segs in pecas for s in segs for p in s]
+	x0 = min(p[0] for p in todos) - 1.0 / RES_COLISAO
+	y0 = min(p[1] for p in todos) - 1.0 / RES_COLISAO
+	w = int((max(p[0] for p in todos) - x0) * RES_COLISAO) + 3
+	h = int((max(p[1] for p in todos) - y0) * RES_COLISAO) + 3
+	m = Image.new("L", (w, h), 0)
+	for segs in pecas:
+		mp, px0, py0 = mascara(segs)
+		desloc = (int(round((px0 - x0) * RES_COLISAO)), int(round((py0 - y0) * RES_COLISAO)))
+		camada = Image.new("L", (w, h), 0)
+		camada.paste(mp, desloc)
+		m = ImageChops.lighter(m, camada)
 	if RES_COLISAO != 2.0:
 		m = m.resize((max(1, int(m.width * 2.0 / RES_COLISAO)), max(1, int(m.height * 2.0 / RES_COLISAO))), Image.BOX)
 	m = m.point(lambda v: 255 if v > 127 else 0)

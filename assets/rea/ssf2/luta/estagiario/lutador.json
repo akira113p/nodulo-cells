@@ -1216,6 +1216,15 @@
     "ramos": {
      "0": 3
     },
+    "rotinas": {
+     "uncrouch": [
+      [
+       "setGlobalVariable",
+       "crouchdown",
+       false
+      ]
+     ]
+    },
     "quadros": 68
    }
   },
@@ -2867,17 +2876,41 @@
        "midair"
       ],
       [
-       "playSound",
-       "mario_jumpsfx"
-      ],
-      [
-       "playSound",
-       "jump_common"
-      ],
-      [
-       "setGlobalVariable",
-       "canStartRise",
-       true
+       "se",
+       [
+        "call",
+        "getGlobalVariable",
+        "screwAttackOn"
+       ],
+       [
+        [
+         "endAttack"
+        ],
+        [
+         "forceAttack",
+         "item_screw"
+        ],
+        [
+         "setGlobalVariable",
+         "canStartRise",
+         true
+        ]
+       ],
+       [
+        [
+         "playSound",
+         "mario_jumpsfx"
+        ],
+        [
+         "playSound",
+         "jump_common"
+        ],
+        [
+         "setGlobalVariable",
+         "canStartRise",
+         true
+        ]
+       ]
       ]
      ],
      "27": [
@@ -2890,9 +2923,6 @@
        "endAttack"
       ]
      ]
-    },
-    "ramos": {
-     "0": 1
     },
     "quadros": 51
    }
@@ -3224,8 +3254,177 @@
        false
       ],
       [
-       "playSound",
-       "mario_jump2sfx"
+       "se",
+       [
+        "call",
+        "getGlobalVariable",
+        "screwAttackOn"
+       ],
+       [
+        [
+         "se",
+         [
+          "call",
+          "getGlobalVariable",
+          "sonicShieldFiredash"
+         ],
+         [
+          [
+           "se",
+           [
+            "call",
+            "getGlobalVariable",
+            "sonicShieldBubbleBounce"
+           ],
+           [
+            [
+             "playSound",
+             "mario_jump2sfx"
+            ],
+            [
+             "se",
+             [
+              "call",
+              "isFacingRight"
+             ],
+             [],
+             []
+            ]
+           ],
+           [
+            [
+             "se",
+             [
+              "call",
+              "getGlobalVariable",
+              "sonicShieldBubbleBounce"
+             ],
+             [
+              [
+               "forceAttack",
+               "item_bubblebounce"
+              ]
+             ],
+             [
+              [
+               "playSound",
+               "mario_jump2sfx"
+              ]
+             ]
+            ]
+           ]
+          ]
+         ],
+         [
+          [
+           "se",
+           [
+            "call",
+            "getGlobalVariable",
+            "sonicShieldFiredash"
+           ],
+           [
+            [
+             "forceAttack",
+             "item_firedash"
+            ]
+           ],
+           [
+            [
+             "se",
+             [
+              "call",
+              "getGlobalVariable",
+              "sonicShieldBubbleBounce"
+             ],
+             [
+              [
+               "playSound",
+               "mario_jump2sfx"
+              ]
+             ],
+             [
+              [
+               "playSound",
+               "mario_jump2sfx"
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "se",
+         [
+          "call",
+          "getGlobalVariable",
+          "screwAttackOn"
+         ],
+         [
+          [
+           "forceAttack",
+           "item_screw"
+          ]
+         ],
+         [
+          [
+           "se",
+           [
+            "call",
+            "getGlobalVariable",
+            "sonicShieldFiredash"
+           ],
+           [
+            [
+             "se",
+             [
+              "call",
+              "getGlobalVariable",
+              "sonicShieldBubbleBounce"
+             ],
+             [
+              [
+               "playSound",
+               "mario_jump2sfx"
+              ]
+             ],
+             [
+              [
+               "playSound",
+               "mario_jump2sfx"
+              ]
+             ]
+            ]
+           ],
+           [
+            [
+             "se",
+             [
+              "call",
+              "getGlobalVariable",
+              "sonicShieldFiredash"
+             ],
+             [
+              [
+               "forceAttack",
+               "item_firedash"
+              ]
+             ],
+             [
+              [
+               "playSound",
+               "mario_jump2sfx"
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
       ]
      ],
      "20": [
@@ -3262,9 +3461,6 @@
        "endAttack"
       ]
      ]
-    },
-    "ramos": {
-     "0": 10
     },
     "quadros": 49
    }
@@ -5710,27 +5906,62 @@
     "scripts": {
      "0": [
       [
-       "createTimer",
-       1,
-       39,
+       "se",
        [
-        "get",
-        "updateControls"
+        "call",
+        "getGlobalVariable",
+        "lastUsedJab"
        ],
-       false
-      ],
-      [
-       "continueCombo"
-      ],
-      [
-       "set",
-       "pressed1",
-       false
-      ],
-      [
-       "set",
-       "pressed2",
-       false
+       [
+        [
+         "createTimer",
+         1,
+         39,
+         [
+          "get",
+          "updateControls"
+         ],
+         false
+        ],
+        [
+         "continueCombo"
+        ],
+        [
+         "set",
+         "pressed1",
+         false
+        ],
+        [
+         "set",
+         "pressed2",
+         false
+        ]
+       ],
+       [
+        [
+         "createTimer",
+         1,
+         39,
+         [
+          "get",
+          "updateControls"
+         ],
+         false
+        ],
+        [
+         "continueCombo"
+        ],
+        [
+         "set",
+         "pressed1",
+         false
+        ],
+        [
+         "set",
+         "pressed2",
+         false
+        ]
+       ]
       ]
      ],
      "1": [
@@ -6036,7 +6267,6 @@
      ]
     },
     "ramos": {
-     "0": 1,
      "20": 12
     },
     "quadros": 30
@@ -9275,6 +9505,24 @@
       ]
      ]
     },
+    "rotinas": {
+     "effects": [
+      [
+       "attachEffect",
+       "global_dust_heavy",
+       {
+        "x": [
+         "call",
+         "flipX",
+         5
+        ],
+        "y": 3,
+        "scaleX": -0.5,
+        "scaleY": -0.5
+       }
+      ]
+     ]
+    },
     "quadros": 65
    }
   },
@@ -9624,6 +9872,24 @@
      "65": [
       [
        "endAttack"
+      ]
+     ]
+    },
+    "rotinas": {
+     "effects": [
+      [
+       "attachEffect",
+       "global_dust_heavy",
+       {
+        "x": [
+         "call",
+         "flipX",
+         5
+        ],
+        "y": 3,
+        "scaleX": -0.5,
+        "scaleY": -0.5
+       }
       ]
      ]
     },
@@ -10244,6 +10510,24 @@
      "64": [
       [
        "endAttack"
+      ]
+     ]
+    },
+    "rotinas": {
+     "effects": [
+      [
+       "attachEffect",
+       "global_dust_heavy",
+       {
+        "x": [
+         "call",
+         "flipX",
+         5
+        ],
+        "y": 3,
+        "scaleX": -0.5,
+        "scaleY": -0.5
+       }
       ]
      ]
     },
@@ -13387,6 +13671,64 @@
      "2": 1,
      "5": 1
     },
+    "rotinas": {
+     "glideAway": [
+      [
+       "removeEventListener",
+       [
+        "get",
+        "GROUND_LEAVE"
+       ],
+       [
+        "get",
+        "glideAway"
+       ]
+      ],
+      [
+       "setXSpeed",
+       9,
+       false
+      ],
+      [
+       "print",
+       "gliding"
+      ],
+      [
+       "updateAttackStats",
+       {
+        "air_ease": 0,
+        "xSpeedDecayAir": -0.4,
+        "xSpeedDecay": -0.2,
+        "allowControl": true
+       }
+      ],
+      [
+       "set",
+       "gliding",
+       true
+      ]
+     ],
+     "reflected": [
+      [
+       "playSound",
+       "reflect_sfx"
+      ],
+      [
+       "attachEffect",
+       "reflect_effect",
+       {
+        "x": [
+         "call",
+         "getX"
+        ],
+        "y": [
+         "call",
+         "getY"
+        ]
+       }
+      ]
+     ]
+    },
     "quadros": 19
    }
   },
@@ -14136,6 +14478,19 @@
      "2": 6,
      "3": 7
     },
+    "rotinas": {
+     "moveIt": [
+      [
+       "setXSpeed",
+       null,
+       false
+      ],
+      [
+       "setYSpeed",
+       null
+      ]
+     ]
+    },
     "quadros": 22
    }
   },
@@ -14662,6 +15017,36 @@
        "set",
        "pressed2",
        false
+      ],
+      [
+       "se",
+       [
+        "nao",
+        [
+         "call",
+         "isOnGround"
+        ]
+       ],
+       [],
+       [
+        [
+         "se",
+         [
+          "nao",
+          [
+           "call",
+           "isOnGround"
+          ]
+         ],
+         [
+          [
+           "setYSpeed",
+           0
+          ]
+         ],
+         []
+        ]
+       ]
       ]
      ],
      "2": [
@@ -14688,12 +15073,36 @@
        }
       ],
       [
-       "createTimer",
-       1,
-       0,
+       "se",
        [
-        "get",
-        "rise"
+        "call",
+        "isOnGround"
+       ],
+       [
+        [
+         "attachEffect",
+         "global_dust_swirl"
+        ],
+        [
+         "createTimer",
+         1,
+         0,
+         [
+          "get",
+          "rise"
+         ]
+        ]
+       ],
+       [
+        [
+         "createTimer",
+         1,
+         0,
+         [
+          "get",
+          "rise"
+         ]
+        ]
        ]
       ]
      ],
@@ -14785,6 +15194,21 @@
         "get",
         "rise"
        ]
+      ],
+      [
+       "se",
+       [
+        "call",
+        "isOnGround"
+       ],
+       [],
+       [
+        [
+         "setGlobalVariable",
+         "canStartRise",
+         false
+        ]
+       ]
       ]
      ],
      "18": [
@@ -14794,6 +15218,20 @@
       [
        "attachEffect",
        "global_dust_swirl"
+      ],
+      [
+       "se",
+       [
+        "call",
+        "isOnGround"
+       ],
+       [],
+       [
+        [
+         "setYSpeed",
+         -4
+        ]
+       ]
       ]
      ],
      "19": [
@@ -14822,6 +15260,20 @@
       [
        "playSound",
        "mario_dspec6"
+      ],
+      [
+       "se",
+       [
+        "call",
+        "isOnGround"
+       ],
+       [
+        [
+         "attachEffect",
+         "global_dust_swirl"
+        ]
+       ],
+       []
       ]
      ],
      "22": [
@@ -14842,17 +15294,89 @@
      ],
      "32": [
       [
-       "endAttack"
+       "se",
+       [
+        "call",
+        "isOnGround"
+       ],
+       [
+        [
+         "setGlobalVariable",
+         "canStartRise",
+         true
+        ],
+        [
+         "endAttack"
+        ]
+       ],
+       [
+        [
+         "endAttack"
+        ]
+       ]
       ]
      ]
     },
     "ramos": {
-     "0": 2,
-     "2": 1,
-     "16": 1,
-     "18": 1,
-     "21": 1,
-     "32": 2
+     "32": 1
+    },
+    "rotinas": {
+     "reenableForCPU": [
+      [
+       "setAttackEnabled",
+       true,
+       "b_down_air"
+      ],
+      [
+       "removeEventListener",
+       [
+        "get",
+        "GROUND_TOUCH"
+       ],
+       [
+        "get",
+        "reenableForCPU"
+       ]
+      ]
+     ],
+     "rise": [
+      [
+       "se",
+       [
+        "call",
+        "getGlobalVariable",
+        "canStartRise"
+       ],
+       [
+        [
+         "updateAttackBoxStats",
+         1,
+         {
+          "direction": 145
+         }
+        ]
+       ],
+       [
+        [
+         "set",
+         "pressed1",
+         false
+        ],
+        [
+         "set",
+         "pressed2",
+         false
+        ],
+        [
+         "updateAttackBoxStats",
+         1,
+         {
+          "direction": 145
+         }
+        ]
+       ]
+      ]
+     ]
     },
     "quadros": 33
    }
@@ -15234,6 +15758,21 @@
     },
     "ramos": {
      "38": 4
+    },
+    "rotinas": {
+     "xSpeedDecay": [
+      [
+       "setXSpeed",
+       0
+      ],
+      [
+       "destroyTimer",
+       [
+        "get",
+        "xSpeedDecay"
+       ]
+      ]
+     ]
     },
     "quadros": 51
    }
@@ -16786,6 +17325,15 @@
         "get",
         "enemy"
        ]
+      ],
+      [
+       "se",
+       [
+        "call",
+        "isFacingRight"
+       ],
+       [],
+       []
       ]
      ],
      "1": [
@@ -16796,6 +17344,15 @@
       [
        "forceGrabbedHurtFrame",
        "spin"
+      ],
+      [
+       "se",
+       [
+        "call",
+        "isFacingRight"
+       ],
+       [],
+       []
       ]
      ],
      "4": [
@@ -16809,12 +17366,30 @@
         "get",
         "enemy"
        ]
+      ],
+      [
+       "se",
+       [
+        "call",
+        "isFacingRight"
+       ],
+       [],
+       []
       ]
      ],
      "6": [
       [
        "attachEffect",
        "global_dust_swirl"
+      ],
+      [
+       "se",
+       [
+        "call",
+        "isFacingRight"
+       ],
+       [],
+       []
       ]
      ],
      "7": [
@@ -16824,6 +17399,15 @@
         "get",
         "enemy"
        ]
+      ],
+      [
+       "se",
+       [
+        "call",
+        "isFacingRight"
+       ],
+       [],
+       []
       ]
      ],
      "9": [
@@ -16833,6 +17417,15 @@
         "get",
         "enemy"
        ]
+      ],
+      [
+       "se",
+       [
+        "call",
+        "isFacingRight"
+       ],
+       [],
+       []
       ]
      ],
      "10": [
@@ -16865,12 +17458,7 @@
      ]
     },
     "ramos": {
-     "0": 1,
-     "1": 1,
-     "4": 1,
-     "6": 1,
-     "7": 13,
-     "9": 1
+     "7": 12
     },
     "quadros": 15
    }
@@ -17231,6 +17819,15 @@
         "get",
         "enemy"
        ]
+      ],
+      [
+       "se",
+       [
+        "call",
+        "isFacingRight"
+       ],
+       [],
+       []
       ]
      ],
      "1": [
@@ -17243,6 +17840,15 @@
       [
        "forceGrabbedHurtFrame",
        "spin"
+      ],
+      [
+       "se",
+       [
+        "call",
+        "isFacingRight"
+       ],
+       [],
+       []
       ]
      ],
      "4": [
@@ -17252,12 +17858,30 @@
         "get",
         "enemy"
        ]
+      ],
+      [
+       "se",
+       [
+        "call",
+        "isFacingRight"
+       ],
+       [],
+       []
       ]
      ],
      "6": [
       [
        "playSound",
        "throw_woosh"
+      ],
+      [
+       "se",
+       [
+        "call",
+        "isFacingRight"
+       ],
+       [],
+       []
       ]
      ],
      "8": [
@@ -17271,6 +17895,37 @@
         "get",
         "enemy"
        ]
+      ],
+      [
+       "se",
+       [
+        "call",
+        "isFacingRight"
+       ],
+       [],
+       []
+      ]
+     ],
+     "10": [
+      [
+       "se",
+       [
+        "call",
+        "isFacingRight"
+       ],
+       [],
+       []
+      ]
+     ],
+     "12": [
+      [
+       "se",
+       [
+        "call",
+        "isFacingRight"
+       ],
+       [],
+       []
       ]
      ],
      "14": [
@@ -17280,12 +17935,30 @@
         "get",
         "enemy"
        ]
+      ],
+      [
+       "se",
+       [
+        "call",
+        "isFacingRight"
+       ],
+       [],
+       []
       ]
      ],
      "16": [
       [
        "playSound",
        "throw_woosh"
+      ],
+      [
+       "se",
+       [
+        "call",
+        "isFacingRight"
+       ],
+       [],
+       []
       ]
      ],
      "18": [
@@ -17299,6 +17972,37 @@
         "get",
         "enemy"
        ]
+      ],
+      [
+       "se",
+       [
+        "call",
+        "isFacingRight"
+       ],
+       [],
+       []
+      ]
+     ],
+     "20": [
+      [
+       "se",
+       [
+        "call",
+        "isFacingRight"
+       ],
+       [],
+       []
+      ]
+     ],
+     "22": [
+      [
+       "se",
+       [
+        "call",
+        "isFacingRight"
+       ],
+       [],
+       []
       ]
      ],
      "24": [
@@ -17308,6 +18012,15 @@
         "get",
         "enemy"
        ]
+      ],
+      [
+       "se",
+       [
+        "call",
+        "isFacingRight"
+       ],
+       [],
+       []
       ]
      ],
      "26": [
@@ -17338,21 +18051,6 @@
        "endAttack"
       ]
      ]
-    },
-    "ramos": {
-     "0": 1,
-     "2": 1,
-     "4": 1,
-     "6": 1,
-     "8": 1,
-     "10": 1,
-     "12": 1,
-     "14": 1,
-     "16": 1,
-     "18": 1,
-     "20": 1,
-     "22": 1,
-     "24": 1
     },
     "quadros": 33
    }
@@ -19514,6 +20212,17 @@
       ]
      ]
     },
+    "rotinas": {
+     "dodgeLand": [
+      [
+       "toLand"
+      ],
+      [
+       "stancePlayFrame",
+       "dodgeland"
+      ]
+     ]
+    },
     "quadros": 25
    }
   },
@@ -20810,6 +21519,21 @@
      "35": 1,
      "36": 1,
      "49": 1
+    },
+    "rotinas": {
+     "standCountdown": [
+      [
+       "destroyTimer",
+       [
+        "get",
+        "standCountdown"
+       ]
+      ],
+      [
+       "gotoAndStop",
+       "collapse"
+      ]
+     ]
     },
     "quadros": 50
    }

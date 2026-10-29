@@ -123,6 +123,19 @@ class Palco(unittest.TestCase):
 		self.assertGreaterEqual(tipos.count("solido"), 1)
 		self.assertGreaterEqual(tipos.count("plataforma"), 3)
 
+	def test_gaveta_solida(self):
+		# as peças de terreno se sobrepõem (as duas instâncias da gaveta entre y 524 e 568): o chão sólido é a
+		# união delas, como o hitTestPoint peça por peça do SSF2, não um preenchimento par/ímpar de tudo junto
+		from PIL import Image
+		ms = self.p["mascara_solida"]
+		with Image.open(LUTA / ms["png"]) as im:
+			im = im.convert("L")
+			x0, y0 = ms["pos"]
+			k = ms["px_por_unidade"]
+			for x in (590.0, 620.0, 650.0):
+				for y in range(530, 566, 4):
+					self.assertGreater(im.getpixel((int((x - x0) * k), int((y - y0) * k))), 127, "vão na gaveta em (%s, %s)" % (x, y))
+
 	def test_espessura_das_plataformas(self):
 		# o SSF2 testa a plataforma por ponto no shape: a espessura sai da máscara da própria peça
 		for s in self.p["superficies"]:
@@ -171,10 +184,13 @@ def sons_dos_scripts(animacoes: dict, chave: str = None) -> set:
 	out = set()
 	for a in animacoes.values():
 		linha = a.get(chave, a) if chave else a
-		for cmds in (linha or {}).get("scripts", {}).values():
-			for c in cmds:
+		listas = list((linha or {}).get("scripts", {}).values()) + list((linha or {}).get("rotinas", {}).values())
+		while listas:
+			for c in listas.pop():
 				if c[0] == "playSound" and len(c) > 1 and isinstance(c[1], str):
 					out.add(c[1])
+				elif c[0] == "se":  # os dois caminhos de uma condição
+					listas += [c[2], c[3]]
 	return out
 
 

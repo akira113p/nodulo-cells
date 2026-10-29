@@ -4518,6 +4518,15 @@
    "ramos": {
     "0": 1,
     "1": 1
+   },
+   "rotinas": {
+    "uncrouch": [
+     [
+      "setGlobalVariable",
+      "crouchdown",
+      false
+     ]
+    ]
    }
   },
   "entrance": {
@@ -9600,9 +9609,33 @@
       false
      ],
      [
-      "setGlobalVariable",
-      "canStartRise",
-      true
+      "se",
+      [
+       "call",
+       "getGlobalVariable",
+       "screwAttackOn"
+      ],
+      [
+       [
+        "endAttack"
+       ],
+       [
+        "forceAttack",
+        "item_screw"
+       ],
+       [
+        "setGlobalVariable",
+        "canStartRise",
+        true
+       ]
+      ],
+      [
+       [
+        "setGlobalVariable",
+        "canStartRise",
+        true
+       ]
+      ]
      ]
     ],
     "2": [
@@ -10349,8 +10382,168 @@
       false
      ],
      [
-      "playSound",
-      "ganondorf_jump2"
+      "se",
+      [
+       "call",
+       "getGlobalVariable",
+       "screwAttackOn"
+      ],
+      [
+       [
+        "se",
+        [
+         "call",
+         "getGlobalVariable",
+         "sonicShieldFiredash"
+        ],
+        [
+         [
+          "se",
+          [
+           "call",
+           "getGlobalVariable",
+           "sonicShieldBubbleBounce"
+          ],
+          [
+           [
+            "playSound",
+            "ganondorf_jump2"
+           ]
+          ],
+          [
+           [
+            "se",
+            [
+             "call",
+             "getGlobalVariable",
+             "sonicShieldBubbleBounce"
+            ],
+            [
+             [
+              "forceAttack",
+              "item_bubblebounce"
+             ]
+            ],
+            [
+             [
+              "playSound",
+              "ganondorf_jump2"
+             ]
+            ]
+           ]
+          ]
+         ]
+        ],
+        [
+         [
+          "se",
+          [
+           "call",
+           "getGlobalVariable",
+           "sonicShieldFiredash"
+          ],
+          [
+           [
+            "forceAttack",
+            "item_firedash"
+           ]
+          ],
+          [
+           [
+            "se",
+            [
+             "call",
+             "getGlobalVariable",
+             "sonicShieldBubbleBounce"
+            ],
+            [
+             [
+              "playSound",
+              "ganondorf_jump2"
+             ]
+            ],
+            [
+             [
+              "playSound",
+              "ganondorf_jump2"
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       [
+        "se",
+        [
+         "call",
+         "getGlobalVariable",
+         "screwAttackOn"
+        ],
+        [
+         [
+          "forceAttack",
+          "item_screw"
+         ]
+        ],
+        [
+         [
+          "se",
+          [
+           "call",
+           "getGlobalVariable",
+           "sonicShieldFiredash"
+          ],
+          [
+           [
+            "se",
+            [
+             "call",
+             "getGlobalVariable",
+             "sonicShieldBubbleBounce"
+            ],
+            [
+             [
+              "playSound",
+              "ganondorf_jump2"
+             ]
+            ],
+            [
+             [
+              "playSound",
+              "ganondorf_jump2"
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "se",
+            [
+             "call",
+             "getGlobalVariable",
+             "sonicShieldFiredash"
+            ],
+            [
+             [
+              "forceAttack",
+              "item_firedash"
+             ]
+            ],
+            [
+             [
+              "playSound",
+              "ganondorf_jump2"
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
      ]
     ],
     "18": [
@@ -11769,8 +11962,29 @@
    "scripts": {
     "0": [
      [
-      "stancePlayFrame",
-      "reg"
+      "se",
+      [
+       "call",
+       "getGlobalVariable",
+       "usedUpB"
+      ],
+      [
+       [
+        "setGlobalVariable",
+        "usedUpB",
+        false
+       ],
+       [
+        "stancePlayFrame",
+        "up"
+       ]
+      ],
+      [
+       [
+        "stancePlayFrame",
+        "reg"
+       ]
+      ]
      ]
     ],
     "9": [
@@ -14901,6 +15115,15 @@
    },
    "ramos": {
     "2": 12
+   },
+   "rotinas": {
+    "move": [
+     [
+      "setXSpeed",
+      12,
+      false
+     ]
+    ]
    }
   },
   "a_forward_tilt": {
@@ -18392,6 +18615,24 @@
     "0": 1,
     "8": 1,
     "49": 1
+   },
+   "rotinas": {
+    "effects": [
+     [
+      "attachEffect",
+      "global_dust_heavy",
+      {
+       "x": [
+        "call",
+        "flipX",
+        5
+       ],
+       "y": 3,
+       "scaleX": -0.5,
+       "scaleY": -0.5
+      }
+     ]
+    ]
    }
   },
   "a_up_tilt": {
@@ -24360,6 +24601,24 @@
     "0": 1,
     "6": 1,
     "47": 1
+   },
+   "rotinas": {
+    "effects": [
+     [
+      "attachEffect",
+      "global_dust_heavy",
+      {
+       "x": [
+        "call",
+        "flipX",
+        10
+       ],
+       "y": 3,
+       "scaleX": -0.5,
+       "scaleY": -0.5
+      }
+     ]
+    ]
    }
   },
   "a_down": {
@@ -26704,6 +26963,24 @@
     "0": 1,
     "2": 1,
     "43": 1
+   },
+   "rotinas": {
+    "effects": [
+     [
+      "attachEffect",
+      "global_dust_heavy",
+      {
+       "x": [
+        "call",
+        "flipX",
+        5
+       ],
+       "y": 3,
+       "scaleX": -0.5,
+       "scaleY": -0.5
+      }
+     ]
+    ]
    }
   },
   "a_air": {
@@ -27508,6 +27785,28 @@
    },
    "ramos": {
     "3": 12
+   },
+   "rotinas": {
+    "reflected": [
+     [
+      "playSound",
+      "reflect_sfx"
+     ],
+     [
+      "attachEffect",
+      "reflect_effect",
+      {
+       "x": [
+        "call",
+        "getX"
+       ],
+       "y": [
+        "call",
+        "getY"
+       ]
+      }
+     ]
+    ]
    }
   },
   "a_air_up": {
@@ -34094,10 +34393,96 @@
     ],
     "5": [
      [
-      "updateAttackStats",
-      {
-       "superArmor": true
-      }
+      "se",
+      [
+       "call",
+       "isFacingRight"
+      ],
+      [
+       [
+        "updateAttackStats",
+        {
+         "superArmor": true
+        }
+       ]
+      ],
+      [
+       [
+        "se",
+        [
+         "call",
+         "isFacingRight"
+        ],
+        [
+         [
+          "updateAttackStats",
+          {
+           "superArmor": true
+          }
+         ]
+        ],
+        [
+         [
+          "se",
+          [
+           "call",
+           "isFacingRight"
+          ],
+          [
+           [
+            "se",
+            [
+             "call",
+             "isFacingRight"
+            ],
+            [
+             [
+              "stancePlayFrame",
+              "reversed"
+             ]
+            ],
+            [
+             [
+              "updateAttackStats",
+              {
+               "superArmor": true
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "se",
+            [
+             "nao",
+             [
+              "call",
+              "isFacingRight"
+             ]
+            ],
+            [
+             [
+              "updateAttackStats",
+              {
+               "superArmor": true
+              }
+             ]
+            ],
+            [
+             [
+              "updateAttackStats",
+              {
+               "superArmor": true
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
      ]
     ],
     "6": [
@@ -34173,28 +34558,83 @@
       true
      ],
      [
-      "updateAttackBoxStats",
-      1,
+      "se",
       [
-       "get",
-       "airReverseStats"
+       "call",
+       "isOnGround"
+      ],
+      [
+       [
+        "updateAttackBoxStats",
+        1,
+        [
+         "get",
+         "groundReverseStats"
+        ]
+       ],
+       [
+        "updateAttackStats",
+        {
+         "superArmor": true
+        }
+       ],
+       [
+        "stancePlayFrame",
+        "continue"
+       ]
+      ],
+      [
+       [
+        "updateAttackBoxStats",
+        1,
+        [
+         "get",
+         "airReverseStats"
+        ]
+       ],
+       [
+        "updateAttackStats",
+        {
+         "superArmor": true
+        }
+       ],
+       [
+        "stancePlayFrame",
+        "continue"
+       ]
       ]
-     ],
-     [
-      "updateAttackStats",
-      {
-       "superArmor": true
-      }
-     ],
-     [
-      "stancePlayFrame",
-      "continue"
      ]
     ]
    },
    "ramos": {
     "5": 4,
     "60": 1
+   },
+   "rotinas": {
+    "land": [
+     [
+      "updateAttackBoxStats",
+      1,
+      [
+       "get",
+       "groundNormalStats"
+      ]
+     ],
+     [
+      "playSound",
+      "ganondorf_land"
+     ]
+    ],
+    "unland": [
+     [
+      "updateAttackBoxStats",
+      1,
+      [
+       "get",
+       "airNormalStats"
+      ]
+     ]
+    ]
    }
   },
   "b_air": {
@@ -36441,10 +36881,96 @@
     ],
     "5": [
      [
-      "updateAttackStats",
-      {
-       "superArmor": true
-      }
+      "se",
+      [
+       "call",
+       "isFacingRight"
+      ],
+      [
+       [
+        "updateAttackStats",
+        {
+         "superArmor": true
+        }
+       ]
+      ],
+      [
+       [
+        "se",
+        [
+         "call",
+         "isFacingRight"
+        ],
+        [
+         [
+          "updateAttackStats",
+          {
+           "superArmor": true
+          }
+         ]
+        ],
+        [
+         [
+          "se",
+          [
+           "call",
+           "isFacingRight"
+          ],
+          [
+           [
+            "se",
+            [
+             "call",
+             "isFacingRight"
+            ],
+            [
+             [
+              "stancePlayFrame",
+              "reversed"
+             ]
+            ],
+            [
+             [
+              "updateAttackStats",
+              {
+               "superArmor": true
+              }
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "se",
+            [
+             "nao",
+             [
+              "call",
+              "isFacingRight"
+             ]
+            ],
+            [
+             [
+              "updateAttackStats",
+              {
+               "superArmor": true
+              }
+             ]
+            ],
+            [
+             [
+              "updateAttackStats",
+              {
+               "superArmor": true
+              }
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
      ]
     ],
     "6": [
@@ -36520,28 +37046,83 @@
       true
      ],
      [
-      "updateAttackBoxStats",
-      1,
+      "se",
       [
-       "get",
-       "airReverseStats"
+       "call",
+       "isOnGround"
+      ],
+      [
+       [
+        "updateAttackBoxStats",
+        1,
+        [
+         "get",
+         "groundReverseStats"
+        ]
+       ],
+       [
+        "updateAttackStats",
+        {
+         "superArmor": true
+        }
+       ],
+       [
+        "stancePlayFrame",
+        "continue"
+       ]
+      ],
+      [
+       [
+        "updateAttackBoxStats",
+        1,
+        [
+         "get",
+         "airReverseStats"
+        ]
+       ],
+       [
+        "updateAttackStats",
+        {
+         "superArmor": true
+        }
+       ],
+       [
+        "stancePlayFrame",
+        "continue"
+       ]
       ]
-     ],
-     [
-      "updateAttackStats",
-      {
-       "superArmor": true
-      }
-     ],
-     [
-      "stancePlayFrame",
-      "continue"
      ]
     ]
    },
    "ramos": {
     "5": 4,
     "60": 1
+   },
+   "rotinas": {
+    "land": [
+     [
+      "updateAttackBoxStats",
+      1,
+      [
+       "get",
+       "groundNormalStats"
+      ]
+     ],
+     [
+      "playSound",
+      "ganondorf_land"
+     ]
+    ],
+    "unland": [
+     [
+      "updateAttackBoxStats",
+      1,
+      [
+       "get",
+       "airNormalStats"
+      ]
+     ]
+    ]
    }
   },
   "b_up": {
@@ -38828,14 +39409,28 @@
     ],
     "17": [
      [
-      "addEventListener",
+      "se",
       [
-       "get",
-       "GROUND_TOUCH"
+       "call",
+       "isOnGround"
       ],
       [
-       "get",
-       "toHeavyLand"
+       [
+        "toHeavyLand"
+       ]
+      ],
+      [
+       [
+        "addEventListener",
+        [
+         "get",
+         "GROUND_TOUCH"
+        ],
+        [
+         "get",
+         "toHeavyLand"
+        ]
+       ]
       ]
      ]
     ],
@@ -38857,12 +39452,26 @@
     ],
     "28": [
      [
-      "setGlobalVariable",
-      "usedUpB",
-      true
-     ],
-     [
-      "toHelpless"
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [
+       [
+        "toLand"
+       ]
+      ],
+      [
+       [
+        "setGlobalVariable",
+        "usedUpB",
+        true
+       ],
+       [
+        "toHelpless"
+       ]
+      ]
      ]
     ],
     "29": [
@@ -38936,14 +39545,28 @@
     ],
     "45": [
      [
-      "addEventListener",
+      "se",
       [
-       "get",
-       "GROUND_TOUCH"
+       "call",
+       "isOnGround"
       ],
       [
-       "get",
-       "toHeavyLand"
+       [
+        "toHeavyLand"
+       ]
+      ],
+      [
+       [
+        "addEventListener",
+        [
+         "get",
+         "GROUND_TOUCH"
+        ],
+        [
+         "get",
+         "toHeavyLand"
+        ]
+       ]
       ]
      ]
     ],
@@ -38955,10 +39578,236 @@
    },
    "ramos": {
     "16": 1,
-    "17": 1,
-    "28": 1,
-    "39": 1,
-    "45": 1
+    "39": 1
+   },
+   "rotinas": {
+    "afterImage": [
+     [
+      "attachEffect",
+      "uspecSparkle"
+     ]
+    ],
+    "alterHoriz": [
+     [
+      "se",
+      [
+       "call",
+       "isFacingRight"
+      ],
+      [
+       [
+        "se",
+        [
+         "call",
+         "isFacingRight"
+        ],
+        [
+         [
+          "set",
+          "horiz",
+          7
+         ]
+        ],
+        [
+         [
+          "se",
+          [
+           "call",
+           "isFacingRight"
+          ],
+          [
+           [
+            "se",
+            [
+             "call",
+             "isFacingRight"
+            ],
+            [
+             [
+              "set",
+              "horiz",
+              6
+             ]
+            ],
+            [
+             [
+              "set",
+              "horiz",
+              7
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "se",
+            [
+             "nao",
+             [
+              "call",
+              "isFacingRight"
+             ]
+            ],
+            [
+             [
+              "set",
+              "horiz",
+              7
+             ]
+            ],
+            [
+             [
+              "set",
+              "horiz",
+              7
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       [
+        "se",
+        [
+         "call",
+         "isFacingRight"
+        ],
+        [
+         [
+          "se",
+          [
+           "call",
+           "isFacingRight"
+          ],
+          [
+           [
+            "set",
+            "horiz",
+            8
+           ]
+          ],
+          [
+           [
+            "se",
+            [
+             "call",
+             "isFacingRight"
+            ],
+            [
+             [
+              "set",
+              "horiz",
+              7
+             ]
+            ],
+            [
+             [
+              "set",
+              "horiz",
+              7
+             ]
+            ]
+           ]
+          ]
+         ]
+        ],
+        [
+         [
+          "se",
+          [
+           "nao",
+           [
+            "call",
+            "isFacingRight"
+           ]
+          ],
+          [
+           [
+            "se",
+            [
+             "call",
+             "isFacingRight"
+            ],
+            [
+             [
+              "set",
+              "horiz",
+              7
+             ]
+            ],
+            [
+             [
+              "set",
+              "horiz",
+              7
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "se",
+            [
+             "nao",
+             [
+              "call",
+              "isFacingRight"
+             ]
+            ],
+            [
+             [
+              "set",
+              "horiz",
+              8
+             ]
+            ],
+            [
+             [
+              "set",
+              "horiz",
+              7
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "flipX": [
+     [
+      "se",
+      [
+       "call",
+       "isFacingRight"
+      ],
+      [],
+      []
+     ]
+    ],
+    "playGrabSound": [
+     [
+      "playAttackSound",
+      1
+     ],
+     [
+      "addEffectToList",
+      [
+       "call",
+       "attachEffect",
+       "cmd_grabbed_gfx",
+       null
+      ]
+     ],
+     [
+      "clearEffectsOnStateChange"
+     ]
+    ]
    }
   },
   "b_up_air": {
@@ -41245,14 +42094,28 @@
     ],
     "17": [
      [
-      "addEventListener",
+      "se",
       [
-       "get",
-       "GROUND_TOUCH"
+       "call",
+       "isOnGround"
       ],
       [
-       "get",
-       "toHeavyLand"
+       [
+        "toHeavyLand"
+       ]
+      ],
+      [
+       [
+        "addEventListener",
+        [
+         "get",
+         "GROUND_TOUCH"
+        ],
+        [
+         "get",
+         "toHeavyLand"
+        ]
+       ]
       ]
      ]
     ],
@@ -41274,12 +42137,26 @@
     ],
     "28": [
      [
-      "setGlobalVariable",
-      "usedUpB",
-      true
-     ],
-     [
-      "toHelpless"
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [
+       [
+        "toLand"
+       ]
+      ],
+      [
+       [
+        "setGlobalVariable",
+        "usedUpB",
+        true
+       ],
+       [
+        "toHelpless"
+       ]
+      ]
      ]
     ],
     "29": [
@@ -41353,14 +42230,28 @@
     ],
     "45": [
      [
-      "addEventListener",
+      "se",
       [
-       "get",
-       "GROUND_TOUCH"
+       "call",
+       "isOnGround"
       ],
       [
-       "get",
-       "toHeavyLand"
+       [
+        "toHeavyLand"
+       ]
+      ],
+      [
+       [
+        "addEventListener",
+        [
+         "get",
+         "GROUND_TOUCH"
+        ],
+        [
+         "get",
+         "toHeavyLand"
+        ]
+       ]
       ]
      ]
     ],
@@ -41372,10 +42263,236 @@
    },
    "ramos": {
     "16": 1,
-    "17": 1,
-    "28": 1,
-    "39": 1,
-    "45": 1
+    "39": 1
+   },
+   "rotinas": {
+    "afterImage": [
+     [
+      "attachEffect",
+      "uspecSparkle"
+     ]
+    ],
+    "alterHoriz": [
+     [
+      "se",
+      [
+       "call",
+       "isFacingRight"
+      ],
+      [
+       [
+        "se",
+        [
+         "call",
+         "isFacingRight"
+        ],
+        [
+         [
+          "set",
+          "horiz",
+          7
+         ]
+        ],
+        [
+         [
+          "se",
+          [
+           "call",
+           "isFacingRight"
+          ],
+          [
+           [
+            "se",
+            [
+             "call",
+             "isFacingRight"
+            ],
+            [
+             [
+              "set",
+              "horiz",
+              6
+             ]
+            ],
+            [
+             [
+              "set",
+              "horiz",
+              7
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "se",
+            [
+             "nao",
+             [
+              "call",
+              "isFacingRight"
+             ]
+            ],
+            [
+             [
+              "set",
+              "horiz",
+              7
+             ]
+            ],
+            [
+             [
+              "set",
+              "horiz",
+              7
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       [
+        "se",
+        [
+         "call",
+         "isFacingRight"
+        ],
+        [
+         [
+          "se",
+          [
+           "call",
+           "isFacingRight"
+          ],
+          [
+           [
+            "set",
+            "horiz",
+            8
+           ]
+          ],
+          [
+           [
+            "se",
+            [
+             "call",
+             "isFacingRight"
+            ],
+            [
+             [
+              "set",
+              "horiz",
+              7
+             ]
+            ],
+            [
+             [
+              "set",
+              "horiz",
+              7
+             ]
+            ]
+           ]
+          ]
+         ]
+        ],
+        [
+         [
+          "se",
+          [
+           "nao",
+           [
+            "call",
+            "isFacingRight"
+           ]
+          ],
+          [
+           [
+            "se",
+            [
+             "call",
+             "isFacingRight"
+            ],
+            [
+             [
+              "set",
+              "horiz",
+              7
+             ]
+            ],
+            [
+             [
+              "set",
+              "horiz",
+              7
+             ]
+            ]
+           ]
+          ],
+          [
+           [
+            "se",
+            [
+             "nao",
+             [
+              "call",
+              "isFacingRight"
+             ]
+            ],
+            [
+             [
+              "set",
+              "horiz",
+              8
+             ]
+            ],
+            [
+             [
+              "set",
+              "horiz",
+              7
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "flipX": [
+     [
+      "se",
+      [
+       "call",
+       "isFacingRight"
+      ],
+      [],
+      []
+     ]
+    ],
+    "playGrabSound": [
+     [
+      "playAttackSound",
+      1
+     ],
+     [
+      "addEffectToList",
+      [
+       "call",
+       "attachEffect",
+       "cmd_grabbed_gfx",
+       null
+      ]
+     ],
+     [
+      "clearEffectsOnStateChange"
+     ]
+    ]
    }
   },
   "b_forward": {
@@ -43538,9 +44655,30 @@
       16
      ],
      [
-      "setGlobalVariable",
-      "sspeccancel",
-      false
+      "se",
+      [
+       "call",
+       "getGlobalVariable",
+       "sspeccancel"
+      ],
+      [
+       [
+        "setGlobalVariable",
+        "sspeccancel",
+        false
+       ]
+      ],
+      [
+       [
+        "playAttackSound",
+        1
+       ],
+       [
+        "setXSpeed",
+        -25,
+        false
+       ]
+      ]
      ]
     ],
     "1": [
@@ -43657,11 +44795,50 @@
     ]
    },
    "ramos": {
-    "0": 1,
     "17": 1,
     "19": 1,
     "21": 1,
     "22": 1
+   },
+   "rotinas": {
+    "gotoGrab": [
+     [
+      "removeEventListener",
+      [
+       "get",
+       "CHAR_GRAB"
+      ],
+      [
+       "get",
+       "gotoGrab"
+      ]
+     ],
+     [
+      "destroyTimer",
+      [
+       "get",
+       "move"
+      ]
+     ],
+     [
+      "setXSpeed",
+      null
+     ],
+     [
+      "stancePlayFrame",
+      "grab"
+     ]
+    ],
+    "move": [
+     [
+      "setXSpeed",
+      [
+       "get",
+       "speed"
+      ],
+      false
+     ]
+    ]
    }
   },
   "b_forward_air": {
@@ -46494,6 +47671,31 @@
       ]
      ]
     ],
+    "16": [
+     [
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [
+       [
+        "setGlobalVariable",
+        "sspeccancel",
+        true
+       ],
+       [
+        "forceAttack",
+        "b_forward",
+        [
+         "ref",
+         "currentFrame"
+        ]
+       ]
+      ],
+      []
+     ]
+    ],
     "17": [
      [
       "addEventListener",
@@ -46620,8 +47822,75 @@
     ]
    },
    "ramos": {
-    "16": 1,
     "40": 1
+   },
+   "rotinas": {
+    "gotoGrab": [
+     [
+      "removeEventListener",
+      [
+       "get",
+       "CHAR_GRAB"
+      ],
+      [
+       "get",
+       "gotoGrab"
+      ]
+     ],
+     [
+      "addEventListener",
+      [
+       "get",
+       "GROUND_TOUCH"
+      ],
+      [
+       "get",
+       "land"
+      ]
+     ],
+     [
+      "destroyTimer",
+      [
+       "get",
+       "move"
+      ]
+     ],
+     [
+      "updateAttackStats",
+      {
+       "allowControl": true,
+       "xSpeedCap": 5
+      }
+     ],
+     [
+      "setXSpeed",
+      0
+     ],
+     [
+      "setYSpeed",
+      -16
+     ],
+     [
+      "stancePlayFrame",
+      "grab"
+     ]
+    ],
+    "land": [
+     [
+      "stancePlayFrame",
+      "land"
+     ]
+    ],
+    "move": [
+     [
+      "setXSpeed",
+      [
+       "get",
+       "speed"
+      ],
+      false
+     ]
+    ]
    }
   },
   "b_down": {
@@ -48941,6 +50210,19 @@
        "get",
        "crash"
       ]
+     ],
+     [
+      "se",
+      [
+       "call",
+       "isOnGround"
+      ],
+      [
+       [
+        "toFrame"
+       ]
+      ],
+      []
      ]
     ],
     "13": [
@@ -49175,7 +50457,60 @@
     ]
    },
    "ramos": {
-    "11": 2
+    "11": 1
+   },
+   "rotinas": {
+    "crash": [
+     [
+      "removeEventListener",
+      [
+       "get",
+       "HIT_WALL"
+      ],
+      [
+       "get",
+       "crash"
+      ]
+     ],
+     [
+      "stancePlayFrame",
+      "afterHit"
+     ]
+    ],
+    "physics": [
+     [
+      "setXSpeed",
+      null,
+      false
+     ],
+     [
+      "setYSpeed",
+      null
+     ],
+     [
+      "updateAttackStats",
+      {
+       "air_ease": null
+      }
+     ]
+    ],
+    "toFrame": [
+     [
+      "stancePlayFrame",
+      "continue"
+     ],
+     [
+      "removeEventListener",
+      [
+       "get",
+       "GROUND_TOUCH"
+      ],
+      [
+       "get",
+       "toFrame"
+      ]
+     ]
+    ]
    }
   },
   "b_down_air": {
@@ -51026,6 +52361,36 @@
    "ramos": {
     "0": 1,
     "31": 1
+   },
+   "rotinas": {
+    "physics": [
+     [
+      "setXSpeed",
+      null,
+      false
+     ],
+     [
+      "setYSpeed",
+      null
+     ]
+    ],
+    "toFrame": [
+     [
+      "stancePlayFrame",
+      "continue"
+     ],
+     [
+      "removeEventListener",
+      [
+       "get",
+       "GROUND_TOUCH"
+      ],
+      [
+       "get",
+       "toFrame"
+      ]
+     ]
+    ]
    }
   },
   "grab": {
@@ -53495,6 +54860,21 @@
    },
    "ramos": {
     "38": 2
+   },
+   "rotinas": {
+    "xSpeedDecay": [
+     [
+      "setXSpeed",
+      0
+     ],
+     [
+      "destroyTimer",
+      [
+       "get",
+       "xSpeedDecay"
+      ]
+     ]
+    ]
    }
   },
   "throw_up": {
@@ -60298,6 +61678,17 @@
       "endAttack"
      ]
     ]
+   },
+   "rotinas": {
+    "dodgeLand": [
+     [
+      "toLand"
+     ],
+     [
+      "stancePlayFrame",
+      "dodgeland"
+     ]
+    ]
    }
   },
   "hurt": {
@@ -66319,6 +67710,21 @@
     "35": 1,
     "36": 1,
     "49": 1
+   },
+   "rotinas": {
+    "standCountdown": [
+     [
+      "destroyTimer",
+      [
+       "get",
+       "standCountdown"
+      ]
+     ],
+     [
+      "gotoAndStop",
+      "collapse"
+     ]
+    ]
    }
   },
   "roll": {
@@ -84292,6 +85698,15 @@
    "ramos": {
     "0": 1,
     "1": 1
+   },
+   "rotinas": {
+    "uncrouch": [
+     [
+      "setGlobalVariable",
+      "crouchdown",
+      false
+     ]
+    ]
    }
   }
  },
@@ -84381,6 +85796,7 @@
   "ganondorf_win1": "ganondorf/sons/ganondorf_win1.ogg",
   "grab_swing5": "ganondorf/sons/grab_swing5.ogg",
   "grab_swing6": "ganondorf/sons/grab_swing6.ogg",
+  "reflect_sfx": "ganondorf/sons/reflect_sfx.ogg",
   "sfx_waterhit_m": "ganondorf/sons/sfx_waterhit_m.ogg"
  },
  "sons_ausentes": [
