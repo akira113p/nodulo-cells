@@ -63,8 +63,12 @@
  func _ramp(p: AudioStreamPlayer, goal: float, dt: float, speed: float) -> void:
  	if p.stream == null:
  		return
-@@ -933,10 +951,11 @@
- 		var who := speaker.to_upper()
+@@ -930,13 +948,14 @@
+ 	# legenda: mesma fonte, tamanho e posição das legendas da cena 3D
+ 	if line_alpha > 0.01 and line != "":
+ 		var font := ThemeDB.fallback_font
+-		var who := speaker.to_upper()
++		var who: String = (glitch.speaker_text(speaker) if _glitch_on() else speaker).to_upper()
  		var ww := font.get_string_size(who, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
  		c.draw_string(font, Vector2((vp.x - ww) * 0.5, vp.y - 106.0), who, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(GOLD, 0.9 * line_alpha))
 -		var tw := font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x

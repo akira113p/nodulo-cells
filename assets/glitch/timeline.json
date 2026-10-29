@@ -623,7 +623,8 @@
    "id": "c_restaurada",
    "at": {
     "after": "c_soco",
-    "dt": 9.0
+    "dt": 9.0,
+    "stage": "corredor"
    },
    "do": "gag",
    "text": "F-26",
@@ -634,7 +635,8 @@
    "id": "c_ultimo_item",
    "at": {
     "after": "c_soco",
-    "dt": 9.4
+    "dt": 9.4,
+    "stage": "corredor"
    },
    "do": "rain",
    "pattern": "single"
@@ -643,7 +645,8 @@
    "id": "c_hud_fim",
    "at": {
     "after": "c_soco",
-    "dt": 11.0
+    "dt": 11.0,
+    "stage": "corredor"
    },
    "do": "hud",
    "label": "BANCO DE DADOS",

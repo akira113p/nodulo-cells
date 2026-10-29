@@ -1,0 +1,505 @@
+{
+ "nota": "Itens que caem do céu: props do próprio jogo (Dead Cells), itens/Pokémon do SSF2 e blocos do Minecraft via REA, efeitos do GTA; o cubo MISSING é procedural. Dano zero.",
+ "itens": [
+  {
+   "id": "pasta_arquivo",
+   "path": "res://assets/sprites/dc_office/props/papers_0.png",
+   "reality": "real",
+   "class": "bonk",
+   "size": "M",
+   "gScale": 1.0,
+   "bounces": 2,
+   "life": 4.0,
+   "weight": 3,
+   "acts": [
+    "A2",
+    "A3",
+    "A4",
+    "A6"
+   ]
+  },
+  {
+   "id": "papelada",
+   "path": "res://assets/sprites/dc_office/props/paper_junk_0.png",
+   "reality": "real",
+   "class": "ghost",
+   "size": "S",
+   "gScale": 0.6,
+   "bounces": 1,
+   "life": 4.0,
+   "weight": 2,
+   "acts": [
+    "A3",
+    "A4"
+   ]
+  },
+  {
+   "id": "livro_pista",
+   "path": "res://assets/sprites/dc_office/props/book_clue.png",
+   "reality": "real",
+   "class": "bonk",
+   "size": "S",
+   "gScale": 1.0,
+   "bounces": 2,
+   "life": 4.0,
+   "weight": 2,
+   "acts": [
+    "A3",
+    "A4"
+   ]
+  },
+  {
+   "id": "cofre",
+   "path": "res://assets/sprites/dc_office/props/safe_0.png",
+   "reality": "real",
+   "class": "bonk",
+   "size": "L",
+   "gScale": 1.3,
+   "bounces": 1,
+   "life": 4.0,
+   "weight": 1,
+   "acts": [
+    "A4"
+   ]
+  },
+  {
+   "id": "porquinho",
+   "path": "res://assets/sprites/dc_office/props/piggy_bank.png",
+   "reality": "real",
+   "class": "gag",
+   "size": "M",
+   "gScale": 1.0,
+   "bounces": 1,
+   "life": 3.0,
+   "weight": 1,
+   "acts": [
+    "A3",
+    "A4"
+   ],
+   "gag": "F-34"
+  },
+  {
+   "id": "gramofone",
+   "path": "res://assets/sprites/dc_office/props/gramophone.png",
+   "reality": "real",
+   "class": "gag",
+   "size": "M",
+   "gScale": 1.0,
+   "bounces": 2,
+   "life": 4.0,
+   "weight": 1,
+   "acts": [
+    "A4"
+   ],
+   "gag": "F-36"
+  },
+  {
+   "id": "pergaminho",
+   "path": "res://assets/sprites/dc_office/props/scroll.png",
+   "reality": "soturno",
+   "class": "ghost",
+   "size": "S",
+   "gScale": 1.4,
+   "bounces": 0,
+   "life": 3.0,
+   "weight": 2,
+   "acts": [
+    "A2",
+    "A3",
+    "A4"
+   ]
+  },
+  {
+   "id": "pergaminho_raro",
+   "path": "res://assets/sprites/dc_office/props/scroll_rare.png",
+   "reality": "soturno",
+   "class": "rare",
+   "size": "S",
+   "gScale": 1.4,
+   "bounces": 0,
+   "life": 5.0,
+   "weight": 0.2,
+   "acts": [
+    "A4"
+   ],
+   "gag": "F-29"
+  },
+  {
+   "id": "frasco",
+   "path": "res://assets/sprites/dc_office/props/potion_xl.png",
+   "reality": "soturno",
+   "class": "gag",
+   "size": "S",
+   "gScale": 1.4,
+   "bounces": 0,
+   "life": 3.0,
+   "weight": 1,
+   "acts": [
+    "A3",
+    "A4"
+   ],
+   "gag": "F-10"
+  },
+  {
+   "id": "moeda",
+   "path": "res://assets/sprites/dc_office/props/coin_large.png",
+   "reality": "soturno",
+   "class": "bouncy",
+   "size": "S",
+   "gScale": 1.4,
+   "bounces": 3,
+   "life": 4.0,
+   "weight": 2,
+   "acts": [
+    "A3",
+    "A4",
+    "A6"
+   ]
+  },
+  {
+   "id": "pepita",
+   "path": "res://assets/sprites/dc_office/props/gold_nugget.png",
+   "reality": "soturno",
+   "class": "bouncy",
+   "size": "S",
+   "gScale": 1.4,
+   "bounces": 2,
+   "life": 4.0,
+   "weight": 2,
+   "acts": [
+    "A4"
+   ]
+  },
+  {
+   "id": "celula",
+   "path": "res://assets/sprites/dc_office/props/cell.png",
+   "reality": "soturno",
+   "class": "ghost",
+   "size": "S",
+   "gScale": 1.0,
+   "bounces": 1,
+   "life": 3.0,
+   "weight": 2,
+   "acts": [
+    "A2",
+    "A3",
+    "A4"
+   ]
+  },
+  {
+   "id": "beam_sword",
+   "path": "res://assets/rea/ssf2/itens/beamsword.png",
+   "reality": "flash2d",
+   "class": "ghost",
+   "size": "M",
+   "gScale": 0.7,
+   "bounces": 0,
+   "life": 3.0,
+   "weight": 2,
+   "acts": [
+    "A3",
+    "A4"
+   ]
+  },
+  {
+   "id": "bob_omb",
+   "path": "res://assets/rea/ssf2/itens/bobomb.png",
+   "reality": "flash2d",
+   "class": "bonk",
+   "size": "M",
+   "gScale": 0.7,
+   "bounces": 2,
+   "life": 3.0,
+   "weight": 2,
+   "acts": [
+    "A3",
+    "A4"
+   ]
+  },
+  {
+   "id": "capsula",
+   "path": "res://assets/rea/ssf2/itens/capsule.png",
+   "reality": "flash2d",
+   "class": "gag",
+   "size": "M",
+   "gScale": 0.7,
+   "bounces": 3,
+   "life": 4.0,
+   "weight": 2,
+   "acts": [
+    "A2",
+    "A3",
+    "A4"
+   ],
+   "gag": "F-35"
+  },
+  {
+   "id": "caixote",
+   "path": "res://assets/rea/ssf2/itens/crate.png",
+   "reality": "flash2d",
+   "class": "bonk",
+   "size": "L",
+   "gScale": 0.8,
+   "bounces": 1,
+   "life": 4.0,
+   "weight": 1,
+   "acts": [
+    "A4"
+   ]
+  },
+  {
+   "id": "bumper",
+   "path": "res://assets/rea/ssf2/itens/bumper.png",
+   "reality": "flash2d",
+   "class": "bouncy",
+   "size": "M",
+   "gScale": 0.7,
+   "bounces": 4,
+   "life": 5.0,
+   "weight": 1,
+   "acts": [
+    "A3",
+    "A4"
+   ]
+  },
+  {
+   "id": "energy_tank",
+   "path": "res://assets/rea/ssf2/itens/energytank.png",
+   "reality": "flash2d",
+   "class": "ghost",
+   "size": "M",
+   "gScale": 0.7,
+   "bounces": 2,
+   "life": 4.0,
+   "weight": 1,
+   "acts": [
+    "A4"
+   ]
+  },
+  {
+   "id": "magikarp",
+   "path": "res://assets/rea/ssf2/pokemon/magikarp.png",
+   "reality": "flash2d",
+   "class": "gag",
+   "size": "M",
+   "gScale": 0.8,
+   "bounces": 4,
+   "life": 5.0,
+   "weight": 1.5,
+   "acts": [
+    "A3",
+    "A4",
+    "A6"
+   ],
+   "gag": "F-32"
+  },
+  {
+   "id": "snorlax",
+   "path": "res://assets/rea/ssf2/pokemon/snorlax.png",
+   "reality": "flash2d",
+   "class": "bonk",
+   "size": "L",
+   "gScale": 1.2,
+   "bounces": 0,
+   "life": 4.0,
+   "weight": 0.4,
+   "acts": [
+    "A4"
+   ],
+   "boss": true
+  },
+  {
+   "id": "meowth",
+   "path": "res://assets/rea/ssf2/pokemon/meowth.png",
+   "reality": "flash2d",
+   "class": "bouncy",
+   "size": "M",
+   "gScale": 0.8,
+   "bounces": 3,
+   "life": 4.0,
+   "weight": 1,
+   "acts": [
+    "A4"
+   ]
+  },
+  {
+   "id": "mew",
+   "path": "res://assets/rea/ssf2/pokemon/mew.png",
+   "reality": "flash2d",
+   "class": "rare",
+   "size": "S",
+   "gScale": 0.3,
+   "bounces": 0,
+   "life": 6.0,
+   "weight": 0.3,
+   "acts": [
+    "A4",
+    "A6"
+   ],
+   "gag": "F-37"
+  },
+  {
+   "id": "chansey",
+   "path": "res://assets/rea/ssf2/pokemon/chansey.png",
+   "reality": "flash2d",
+   "class": "bouncy",
+   "size": "M",
+   "gScale": 0.8,
+   "bounces": 3,
+   "life": 4.0,
+   "weight": 1,
+   "acts": [
+    "A4"
+   ]
+  },
+  {
+   "id": "charizard",
+   "path": "res://assets/rea/ssf2/pokemon/charizard.png",
+   "reality": "flash2d",
+   "class": "bonk",
+   "size": "L",
+   "gScale": 0.9,
+   "bounces": 1,
+   "life": 4.0,
+   "weight": 0.5,
+   "acts": [
+    "A4"
+   ]
+  },
+  {
+   "id": "blastoise",
+   "path": "res://assets/rea/ssf2/pokemon/blastoise.png",
+   "reality": "flash2d",
+   "class": "bonk",
+   "size": "L",
+   "gScale": 1.1,
+   "bounces": 1,
+   "life": 4.0,
+   "weight": 0.5,
+   "acts": [
+    "A4"
+   ]
+  },
+  {
+   "id": "venusaur",
+   "path": "res://assets/rea/ssf2/pokemon/venusaur.png",
+   "reality": "flash2d",
+   "class": "bonk",
+   "size": "L",
+   "gScale": 1.1,
+   "bounces": 1,
+   "life": 4.0,
+   "weight": 0.5,
+   "acts": [
+    "A4"
+   ]
+  },
+  {
+   "id": "diamante",
+   "path": "res://assets/rea/minecraft/assets/minecraft/textures/item/diamond.png",
+   "reality": "alien",
+   "class": "rare",
+   "size": "S",
+   "gScale": 1.0,
+   "bounces": 2,
+   "life": 5.0,
+   "weight": 0.4,
+   "acts": [
+    "A3",
+    "A4"
+   ],
+   "gag": "F-38"
+  },
+  {
+   "id": "esmeralda",
+   "path": "res://assets/rea/minecraft/assets/minecraft/textures/item/emerald.png",
+   "reality": "alien",
+   "class": "ghost",
+   "size": "S",
+   "gScale": 1.0,
+   "bounces": 2,
+   "life": 4.0,
+   "weight": 1,
+   "acts": [
+    "A3",
+    "A4"
+   ]
+  },
+  {
+   "id": "tnt",
+   "path": "res://assets/rea/minecraft/assets/minecraft/textures/block/tnt_side.png",
+   "reality": "alien",
+   "class": "gag",
+   "size": "M",
+   "gScale": 1.0,
+   "bounces": 1,
+   "life": 3.5,
+   "weight": 1,
+   "acts": [
+    "A3",
+    "A4"
+   ],
+   "gag": "F-33"
+  },
+  {
+   "id": "bloco_grama",
+   "path": "res://assets/rea/minecraft/assets/minecraft/textures/block/grass_block_side.png",
+   "reality": "alien",
+   "class": "bonk",
+   "size": "M",
+   "gScale": 1.0,
+   "bounces": 1,
+   "life": 4.0,
+   "weight": 2,
+   "acts": [
+    "A2",
+    "A3",
+    "A4"
+   ]
+  },
+  {
+   "id": "destroco_carro",
+   "path": "res://assets/sprites/gta_fx/cardebris_01.png",
+   "reality": "real",
+   "class": "bonk",
+   "size": "M",
+   "gScale": 1.2,
+   "bounces": 2,
+   "life": 3.5,
+   "weight": 1,
+   "acts": [
+    "A4"
+   ]
+  },
+  {
+   "id": "bola_de_fogo",
+   "path": "res://assets/sprites/gta_fx/fireball6.png",
+   "reality": "real",
+   "class": "ghost",
+   "size": "M",
+   "gScale": 1.0,
+   "bounces": 0,
+   "life": 2.0,
+   "weight": 1,
+   "acts": [
+    "A4"
+   ]
+  },
+  {
+   "id": "cubo_missing",
+   "path": "procedural:missing_cube",
+   "reality": "void",
+   "class": "bonk",
+   "size": "M",
+   "gScale": 1.0,
+   "bounces": 2,
+   "life": 4.0,
+   "weight": 2,
+   "acts": [
+    "A2",
+    "A3",
+    "A4"
+   ]
+  }
+ ]
+}

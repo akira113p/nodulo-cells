@@ -34,6 +34,8 @@ var _inv_center := Vector2(0.5, 0.5)
 var _inv_seed := -1
 var _pix_rect := Vector4(0, 0, 1, 1)
 var _pix_seed := -1
+var _u := {}
+var _sent := {}
 
 
 func _ready() -> void:
@@ -104,9 +106,27 @@ func snapshot_texture() -> Texture2D:
 	return _hist if _hist_ok else null
 
 
+## Algum efeito de tela, mistura, onda de choque ou flash valendo agora?
+func _needs_pass() -> bool:
+	if shock.on or flash.a > 0.0 or extra_rgb > 0.0 or extra_block > 0.0:
+		return true
+	if int(mix.shape) != 0 and float(mix.amt) > 0.0:
+		return true
+	for fx in manager.active:
+		if fx.def.kind == "screen" and fx.id != "dead_pixels" and fx.id != "shockwave" and float(fx.amp) > 0.0:
+			return true
+	return false
+
+
 func tick(dt: float) -> void:
 	var m := manager
-	var u := {}
+	_update_dead()
+	if not _needs_pass():
+		if active_pass:
+			_set_pass(false)
+		return
+	var u := _u
+	u.clear()
 	var on := false
 	var vp := get_viewport().get_visible_rect().size
 	u["aspect"] = vp.x / maxf(vp.y, 1.0)
@@ -261,9 +281,12 @@ func tick(dt: float) -> void:
 	on = on or (int(mix.shape) != 0 and float(mix.amt) > 0.0)
 	_set_pass(on)
 	if on:
+		# só o que mudou vai para o shader (cada chamada custa; a maioria fica parada)
 		for k in u:
-			_mat.set_shader_parameter(k, u[k])
-	_update_dead()
+			var v = u[k]
+			if not _sent.has(k) or _sent[k] != v:
+				_sent[k] = v
+				_mat.set_shader_parameter(k, v)
 
 
 func _update_dead() -> void:

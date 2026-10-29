@@ -59,6 +59,7 @@ var _snap_pending := 0
 var _explode_t := -1.0
 var _hud_was := true
 var _rupture := 115.0
+var _last_sig := Vector4.ZERO
 
 var _in_layer: CanvasLayer
 var _mask: Node2D
@@ -336,7 +337,7 @@ func tick(dt: float) -> void:
 			_snap_pending -= 1
 			if _snap_pending == 0:
 				_take_snapshot()
-		AudioServer.playback_speed_scale = pow(clampf(Engine.time_scale, 0.15, 1.0), 0.25)
+		manager.audio_speed = pow(clampf(Engine.time_scale, 0.15, 1.0), 0.25)
 	# na despedida as cicatrizes ficam bem fracas (a cena é dela)
 	if manager.director != null and manager.director.stage() == "despedida":
 		_crack_alpha = move_toward(_crack_alpha, 0.25, dt * 0.15)
@@ -363,7 +364,11 @@ func tick(dt: float) -> void:
 			_explode_t = -1.0
 	_update_shards(gdt)
 	_update_particles(gdt)
-	_redraw()
+	# só as rachaduras paradas: redesenha quando algo muda
+	var sig := Vector4(_crack_r, _crack_alpha, _void_r, float(_stuck.size()))
+	if running or not _shards.is_empty() or not _sparks.is_empty() or not _dust.is_empty() or _pct_t >= 0.0 or sig != _last_sig:
+		_redraw()
+	_last_sig = sig
 
 
 func _redraw() -> void:
@@ -564,7 +569,7 @@ func _end() -> void:
 	running = false
 	_where = "none"
 	manager.hold_intensity = false
-	AudioServer.playback_speed_scale = 1.0
+	manager.audio_speed = 1.0
 	manager.post.extra_rgb = 0.0
 	manager.post.extra_block = 0.0
 	_char_in.visible = true

@@ -45,5 +45,17 @@
  "F-bsod-2": "Estamos coletando algumas informações sobre o erro e depois vamos ignorá-las.",
  "F-bsod-3": "Código de parada: QUARTA_PAREDE_NAO_ENCONTRADA",
  "F-aviso": "Esta cena tem efeitos visuais intensos. [F10] Reduzir efeitos.",
- "hex": ["0xDEADBEEF", "0xBADC0DE", "0xC0FFEE", "0xFEEDFACE"]
+ "hex": [
+  "0xDEADBEEF",
+  "0xBADC0DE",
+  "0xC0FFEE",
+  "0xFEEDFACE"
+ ],
+ "F-32": "Magikarp usou Splash! Nada aconteceu.",
+ "F-33": "TNT do RH: só explode depois das 18h.",
+ "F-34": "Orçamento do trimestre: R$ 3,50.",
+ "F-35": "Cápsula vazia. Igual ao backlog.",
+ "F-36": "♪ música de elevador corrompida ♪",
+ "F-37": "Um Mew passou. Ninguém vai acreditar.",
+ "F-38": "Diamante! Vale 0 pontos de realidade."
 }

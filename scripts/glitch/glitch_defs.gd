@@ -84,7 +84,7 @@ const DEFS := {
 		"red": 0.25, "caps": {"px": 3.0}, "dur": [0.1, 0.8], "p": {"px": [2.0, 12.0]}, "sfx": ""},
 	"fake_error_window": {"kind": "ui", "pri": "P0", "group": "", "heavy": false, "cost": 2, "tier": 0, "min_i": 0.3, "cd": 2.5, "max": 4, "flashes": 0,
 		"red": 1.0, "caps": {}, "dur": [1.0, 2.5], "p": {}, "sfx": "ui_error_beeps"},
-	"fake_bsod": {"kind": "ui", "pri": "P1", "group": "bsod", "heavy": true, "cost": 8, "tier": 0, "min_i": 0.7, "cd": 9999.0, "max": 1, "flashes": 0,
+	"fake_bsod": {"kind": "ui", "pri": "P1", "group": "bsod", "heavy": true, "cost": 8, "tier": 0, "min_i": 0.7, "cd": 9999.0, "max": 1, "flashes": 1,
 		"red": 0.0, "caps": {}, "dur": [0.4, 1.2], "p": {}, "sfx": "ui_error_beeps"},
 	"fps_counter_bug": {"kind": "ui", "pri": "P1", "group": "", "heavy": false, "cost": 1, "tier": 0, "min_i": 0.1, "cd": 6.0, "max": 1, "flashes": 0,
 		"red": 1.0, "caps": {}, "dur": [1.0, 2.0], "p": {}, "sfx": ""},

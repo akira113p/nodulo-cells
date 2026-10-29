@@ -3,7 +3,8 @@ extends Node
 ## Gatilho de um ato/evento ("at"): portões "stage" (estágio atual, ou o seguinte) e/ou "act" (ato
 ## já começado; o tempo passa a contar do começo do ato); condições "t" (s), "x" (x mínimo do
 ## jogador), "x_max" — dispara a primeira que valer, ou todas juntas com "all": true; "t_max" é a
-## rede de segurança (dispara de qualquer jeito). Ou {"after": id, "dt": s}.
+## rede de segurança (dispara de qualquer jeito); "strict": só no próprio estágio (nunca no seguinte —
+## nada de piada por cima da despedida). Ou {"after": id, "dt": s}.
 ## Estágios: alarme · descer · elevador · corredor · despedida.
 ## Atos rampam a intensidade de i[0] a i[1] em "len" s (ou de x0 a x1 pela posição). Janelas
 ## sorteiam efeitos (seed) enquanto o ato vale. Durante falas o teto é 0,3.
@@ -36,6 +37,7 @@ var _manual := -1.0
 var _clock := 0.0
 var _stage_start := {}
 var _act_start := {}
+var _pending: Array = []
 
 
 static func load_file(path: String) -> Dictionary:
@@ -99,6 +101,8 @@ func reset() -> void:
 	_stage_start.clear()
 	_act_start.clear()
 	_clock = 0.0
+	_pending = timeline.get("events", []).duplicate()
+	_pending.reverse()
 	_next_window.clear()
 	act = {}
 	act_index = -1
@@ -151,15 +155,14 @@ func step(dt: float) -> void:
 		var iv: Array = a.get("i", [0.0, 0.0])
 		if _manual < 0.0 and not bool(a.get("hold", false)) and not manager.hold_intensity:
 			manager.set_intensity(lerpf(float(iv[0]), float(iv[1]), clampf(prog, 0.0, 1.0)), 0.3)
-	# eventos
-	for ev in timeline.get("events", []):
-		var id := String(ev.get("id", ""))
-		var key: String = id if id != "" else str(ev.at) + String(ev.do)
-		if _fired.has(key):
-			continue
+	# eventos (só os que ainda não dispararam)
+	for k in range(_pending.size() - 1, -1, -1):
+		var ev: Dictionary = _pending[k]
 		if _hit(ev.at, x):
-			_fired[key] = true
+			var id := String(ev.get("id", ""))
+			_fired[id if id != "" else str(k)] = true
 			_fired_at[id] = manager.clock
+			_pending.remove_at(k)
 			_run(ev)
 	# janelas aleatórias do ato (o soco segura tudo)
 	for w in ([] if manager.hold_intensity else timeline.get("windows", [])):
@@ -201,6 +204,8 @@ func _enter_act(k: int) -> void:
 func _hit(at: Dictionary, x: float) -> bool:
 	if at.has("after"):
 		var src := String(at.after)
+		if at.has("stage") and String(at.stage) != _stage:
+			return false
 		return _fired_at.has(src) and manager.clock - float(_fired_at[src]) >= float(at.get("dt", 0.0))
 	var since := _stage_t
 	var here := true
@@ -210,7 +215,7 @@ func _hit(at: Dictionary, x: float) -> bool:
 			return false
 		here = sname == _stage
 		var si := ORDER.find(sname)
-		if not here and not (si >= 0 and ORDER.find(_stage) == si + 1):
+		if not here and (bool(at.get("strict", false)) or not (si >= 0 and ORDER.find(_stage) == si + 1)):
 			return false
 		since = _clock - float(_stage_start[sname])
 	if at.has("act"):

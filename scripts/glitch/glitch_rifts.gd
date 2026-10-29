@@ -36,6 +36,7 @@ var _rng := RandomNumberGenerator.new()
 var _mat: ShaderMaterial
 var _white: ImageTexture
 var _loaded := false
+var _had := false
 
 
 func _ready() -> void:
@@ -306,7 +307,11 @@ func tick(dt: float) -> void:
 		if _scars[i].t > _scars[i].life:
 			_scars.remove_at(i)
 	_mat.set_shader_parameter("g_time", manager.clock)
-	_redraw()
+	# só redesenha com algo na tela (e uma vez depois, para limpar)
+	var has := not (rifts.is_empty() and _sparks.is_empty() and _sucked.is_empty() and _scars.is_empty())
+	if has or _had:
+		_redraw()
+	_had = has
 
 
 func _redraw() -> void:

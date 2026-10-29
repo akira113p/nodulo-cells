@@ -80,22 +80,21 @@ float lum(vec3 c) {
 
 vec3 stylize(int r, vec3 c, vec2 uv, vec2 px) {
 	if (r == 1) {
-		// soturno (Dead Cells): posteriza, dessatura, frio, brasa nas luzes, vinheta
+		// soturno (bioma do Dead Cells): sombras petróleo, luzes em brasa, posterizado, vinheta funda
 		float l = lum(c);
-		c = floor(c * 6.0) / 6.0;
-		c = mix(vec3(l), c, 0.65);
-		c *= vec3(0.85, 0.95, 1.08);
-		c += vec3(0.9, 0.35, 0.1) * smoothstep(0.72, 1.0, l) * 0.4;
+		c = floor(c * 5.0) / 5.0;
+		c = mix(vec3(l), c, 0.5);
+		c = mix(vec3(0.02, 0.16, 0.2) * (0.4 + l), vec3(1.0, 0.55, 0.2) * (0.3 + l), smoothstep(0.25, 0.75, l)) * 0.6 + c * 0.55;
 		float v = length(uv - 0.5);
-		return c * (1.0 - 0.9 * v * v);
+		return c * (1.0 - 1.4 * v * v);
 	} else if (r == 2) {
 		// flash2d (Smash Flash): 3 bandas, saturado, contorno preto
 		float e = 0.0;
 		float l0 = lum(texture(screen_tex, uv).rgb);
 		e += abs(lum(texture(screen_tex, uv + vec2(px.x, 0.0)).rgb) - l0);
 		e += abs(lum(texture(screen_tex, uv + vec2(0.0, px.y)).rgb) - l0);
-		vec3 q = floor(c * 3.0 + 0.5) / 3.0;
-		q = mix(vec3(dot(q, vec3(0.333))), q, 1.45);
+		vec3 q = floor(c * 4.0 + 0.5) / 4.0;
+		q = mix(vec3(dot(q, vec3(0.333))), q, 1.25) * 0.92;
 		return mix(q, vec3(0.02), smoothstep(0.1, 0.25, e));
 	} else if (r == 3) {
 		// alien: matiz +140°, luminância meio invertida, borda neon nas sombras
@@ -111,6 +110,18 @@ vec3 stylize(int r, vec3 c, vec2 uv, vec2 px) {
 		vec2 g = fract(uv * vec2(aspect, 1.0) * 18.0);
 		float line = step(g.x, 0.04) + step(g.y, 0.04);
 		return mix(vec3(0.01), vec3(1.0, 0.0, 1.0), clamp(line, 0.0, 1.0) * 0.6) + c * 0.08;
+	} else if (r == 6) {
+		// minecraft: blocos de 6 px, saturado, um verde de grama
+		vec2 cell = floor(uv / (px * 6.0)) * (px * 6.0) + px * 3.0;
+		vec3 b = texture(screen_tex, cell).rgb;
+		b = floor(b * 6.0 + 0.5) / 6.0;
+		return mix(vec3(lum(b)), b, 1.3) * vec3(0.95, 1.08, 0.9);
+	} else if (r == 7) {
+		// gta: tarde quente de filme, grão e vinheta
+		float l = lum(c);
+		vec3 warm = vec3(l * 1.12, l * 0.95, l * 0.72) + vec3(0.06, 0.03, 0.0);
+		float v = length(uv - 0.5);
+		return mix(c, warm, 0.75) * (1.0 - 1.1 * v * v) + (hash12(uv * 731.0 + g_time) - 0.5) * 0.06;
 	} else if (r == 5) {
 		// dev: cinza com bordas verdes
 		float l0 = lum(texture(screen_tex, uv).rgb);

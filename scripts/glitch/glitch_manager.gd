@@ -16,6 +16,12 @@ const Post := preload("res://scripts/glitch/glitch_post.gd")
 const DebugPanel := preload("res://scripts/glitch/glitch_debug.gd")
 const Rifts := preload("res://scripts/glitch/glitch_rifts.gd")
 const Punch := preload("res://scripts/glitch/glitch_punch.gd")
+const UiScript := preload("res://scripts/glitch/glitch_ui.gd")
+const SpritesScript := preload("res://scripts/glitch/glitch_sprites.gd")
+const WorldScript := preload("res://scripts/glitch/glitch_world.gd")
+const AudioScript := preload("res://scripts/glitch/glitch_audio.gd")
+const MixScript := preload("res://scripts/glitch/glitch_mix.gd")
+const SkyfallScript := preload("res://scripts/glitch/glitch_skyfall.gd")
 const TIMELINE := "res://assets/glitch/timeline.json"
 
 signal effect_started(fx: Dictionary)
@@ -47,12 +53,24 @@ var director: Node
 var post: CanvasLayer
 var rifts: CanvasLayer
 var punch: Node
+var ui: CanvasLayer
+var sprites: Node2D
+var world: CanvasLayer
+var audio: Node
+var mix: CanvasLayer
+var skyfall: Node2D
 var debug: Node
 var debug_enabled := OS.is_debug_build()
 var stages_ended := ["", "corte", "epilogo", "fim"]
 ## o soco segura a intensidade (o diretor não mexe nem sorteia) e silencia flashes depois do impacto
 var hold_intensity := false
 var flash_quiet_until := -1.0
+## escritos pelos sistemas, lidos pelos outros: velocidade do áudio (câmera lenta), física da zona
+## de realidade em que o jogador está e a cor dela no sprite
+var audio_speed := 1.0
+var zone_gravity := 1.0
+var zone_jump := 1.0
+var reality_tint := Color(1, 1, 1, 0)
 
 var _target := 0.0
 var _ramp := 0.5
@@ -60,9 +78,14 @@ var _rng := RandomNumberGenerator.new()
 var _pool: Array[Dictionary] = []
 var _last_fired := {}
 var _budget := 0
-var _last_usec := 0
 var _ready_core := false
 var _cam_restore := {}
+var _index := {}
+var _index_dirty := true
+var _prof := {}
+var _prof_ms := 0.0
+var _prof_n := 0
+var _prof_stage := ""
 var _gravity_base := -1.0
 
 
@@ -178,6 +201,7 @@ func request(id: String, o: Dictionary = {}) -> Dictionary:
 	_budget += int(d.cost)
 	_last_fired[id] = clock
 	active.append(fx)
+	_index_dirty = true
 	_log("fx %s dur=%.2f %s" % [id, fx.dur, _fmt(fx.p)])
 	effect_started.emit(fx)
 	if String(d.sfx) != "" and not bool(o.get("mute", false)) and defs.has(String(d.sfx)):
@@ -201,20 +225,25 @@ func count_of(id: String) -> int:
 
 ## Amplitude (envelope × modo) mais forte entre as instâncias ativas de um efeito.
 func amp(id: String) -> float:
-	var best := 0.0
-	for fx in active:
-		if fx.id == id:
-			best = maxf(best, float(fx.amp))
-	return best
+	var fx: Dictionary = _strong().get(id, {})
+	return float(fx.amp) if not fx.is_empty() else 0.0
 
 
 ## A instância ativa mais forte de um efeito ({} se nenhuma).
 func inst(id: String) -> Dictionary:
-	var best: Dictionary = {}
-	for fx in active:
-		if fx.id == id and (best.is_empty() or float(fx.amp) > float(best.amp)):
-			best = fx
-	return best
+	return _strong().get(id, {})
+
+
+## Índice id → instância mais forte, refeito só quando a lista ou os envelopes mudam.
+func _strong() -> Dictionary:
+	if _index_dirty:
+		_index.clear()
+		for fx in active:
+			var cur: Dictionary = _index.get(fx.id, {})
+			if cur.is_empty() or float(fx.amp) > float(cur.amp):
+				_index[fx.id] = fx
+		_index_dirty = false
+	return _index
 
 
 func param(id: String, key: String, default = 0.0):
@@ -248,6 +277,7 @@ func step(dt: float) -> void:
 		fx.amp = a
 		if fx.t >= dur:
 			_release(k)
+	_index_dirty = true
 
 
 func log_lines() -> String:
@@ -311,6 +341,7 @@ func _acquire() -> Dictionary:
 func _release(k: int) -> void:
 	var fx: Dictionary = active[k]
 	active.remove_at(k)
+	_index_dirty = true
 	_budget = maxi(0, _budget - int(fx.def.cost))
 	fx.alive = false
 	effect_ended.emit(fx)
@@ -353,15 +384,34 @@ func bind(p_game: Node, p_scene: Node) -> void:
 	director.state_source = _scene_state
 	director.action.connect(_on_action)
 	add_child(director)
+	# ordem de atualização: quem escreve no pós vem antes dele; o pós lê tudo no fim
+	post = Post.new()
+	post.name = "Pos"
+	world = WorldScript.new()
+	world.name = "Mundo"
+	_add_system(world)
+	mix = MixScript.new()
+	mix.name = "Mistura"
+	_add_system(mix)
 	rifts = Rifts.new()
 	rifts.name = "Rasgos"
 	_add_system(rifts)
-	post = Post.new()
-	post.name = "Pos"
-	_add_system(post)
 	punch = Punch.new()
 	punch.name = "Soco"
 	_add_system(punch)
+	skyfall = SkyfallScript.new()
+	skyfall.name = "Chuva"
+	_add_system(skyfall)
+	sprites = SpritesScript.new()
+	sprites.name = "Sprites"
+	_add_system(sprites)
+	ui = UiScript.new()
+	ui.name = "Interface"
+	_add_system(ui)
+	audio = AudioScript.new()
+	audio.name = "Audio"
+	_add_system(audio)
+	_add_system(post)
 	if debug_enabled:
 		debug = DebugPanel.new()
 		debug.name = "Debug"
@@ -402,6 +452,10 @@ func start() -> void:
 	cap = 1.0
 	hold_intensity = false
 	flash_quiet_until = -1.0
+	audio_speed = 1.0
+	zone_gravity = 1.0
+	zone_jump = 1.0
+	reality_tint = Color(1, 1, 1, 0)
 	cam.reset()
 	director.reset()
 	director.presets = director.timeline.get("presets", {})
@@ -472,10 +526,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _process(_delta: float) -> void:
-	var now := Time.get_ticks_usec()
-	var dt := 0.0 if _last_usec == 0 else clampf((now - _last_usec) / 1000000.0, 0.0, 0.1)
-	_last_usec = now
+func _process(delta: float) -> void:
+	# glitchTime: o delta sem o time scale (o visual segue vivo no hitstop e na câmera lenta) e
+	# sem relógio de parede (com fps fixo, como no --write-movie, a cena é a mesma toda vez)
+	var dt := clampf(delta / maxf(Engine.time_scale, 0.0001), 0.0, 0.1)
 	if scene == null or game == null:
 		return
 	var phase := String(scene.phase)
@@ -487,6 +541,7 @@ func _process(_delta: float) -> void:
 		if debug != null:
 			debug.tick(dt)
 		return
+	var t0 := Time.get_ticks_usec()
 	quality.sample(dt)
 	director.step(dt)
 	step(dt)
@@ -495,7 +550,22 @@ func _process(_delta: float) -> void:
 	Engine.time_scale = cam.time_scale
 	_apply_camera()
 	for sys in systems:
+		var ts := Time.get_ticks_usec()
 		sys.tick(dt)
+		_prof[sys.name] = float(_prof.get(sys.name, 0.0)) + (Time.get_ticks_usec() - ts) / 1000.0
+	_prof_ms += (Time.get_ticks_usec() - t0) / 1000.0
+	_prof_n += 1
+	var st := String(director.stage())
+	if st != _prof_stage:
+		if _prof_n > 1 and _prof_stage != "":
+			var parts := PackedStringArray()
+			for k in _prof:
+				parts.append("%s=%.2f" % [k, _prof[k] / _prof_n])
+			log_event("perf %s cpu_glitch=%.2fms/quadro [%s]" % [_prof_stage, _prof_ms / _prof_n, ", ".join(parts)])
+		_prof_stage = st
+		_prof_ms = 0.0
+		_prof_n = 0
+		_prof.clear()
 
 
 func _apply_camera() -> void:
@@ -542,6 +612,18 @@ func corrupt_text(s: String) -> String:
 		else:
 			out += ch
 	return out
+
+
+const SPEAKERS := ["Colecionador", "Mestre Forja", "Buddy", "Estagiário", "Ganondorf", "Magikarp", "TI"]
+
+
+## Nome de quem fala trocado enquanto speaker_swap vale (o texto da fala não muda).
+func speaker_text(s: String) -> String:
+	if amp("speaker_swap") <= 0.0 or s == "":
+		return s
+	var k := int(inst("speaker_swap").seed) % SPEAKERS.size()
+	var other: String = SPEAKERS[k]
+	return other if other != s else SPEAKERS[(k + 1) % SPEAKERS.size()]
 
 
 ## A despedida espera enquanto o soco acontece (no máximo alguns segundos).
