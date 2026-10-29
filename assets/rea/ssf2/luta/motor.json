@@ -1,0 +1,162 @@
+{
+ "altura": 360,
+ "ataque_padrao": {
+  "absorb_damage": 0,
+  "allowTurboInterrupt": true,
+  "atk_id": 0,
+  "attackBoxName": null,
+  "attackRatio": 1,
+  "aura": false,
+  "burn": false,
+  "bypassEnemies": false,
+  "bypassGrabbed": false,
+  "bypassHeavyArmor": false,
+  "bypassItems": false,
+  "bypassLaunchResistance": false,
+  "bypassNonGrabbed": false,
+  "bypassNonLatched": false,
+  "bypassProjectiles": false,
+  "bypassShield": false,
+  "bypassSuperArmor": false,
+  "camShake": 0,
+  "canDI": true,
+  "charge_damageMultiplier": 1,
+  "charge_kbMultiplier": 1,
+  "chargedPriority": -1,
+  "chargetime": 0,
+  "chargetime_max": 0,
+  "damage": 0,
+  "darkness": false,
+  "direction": 0,
+  "disableHurtFallOff": false,
+  "disableHurtSound": false,
+  "disableLastHitUpdate": false,
+  "dizzy": 0,
+  "dizzySelf": 0,
+  "effectSound": null,
+  "effect_id": null,
+  "egg": false,
+  "forceTumbleFall": false,
+  "frame": null,
+  "freeze": 0,
+  "hasEffect": true,
+  "hitLag": -1,
+  "hitStun": -1,
+  "hitStunProjectile": 0,
+  "hurtSelf": false,
+  "hurtSelfShield": false,
+  "id": 0,
+  "ignoreChargeDamage": false,
+  "ignoreKnockbackStackingTimer": false,
+  "isAirAttack": false,
+  "isForward": true,
+  "isThrow": false,
+  "kbConstant": 100,
+  "metadata": null,
+  "meteorBounce": true,
+  "meteorSFX": "ssb4_meteor",
+  "onlyAffectsAir": false,
+  "onlyAffectsFall": false,
+  "onlyAffectsGround": false,
+  "otherPlayerID": 0,
+  "paralysis": -1,
+  "pitfall": 0,
+  "poison": 0,
+  "poisonInterval": 15,
+  "poisonLength": 300,
+  "power": 0,
+  "priority": 0,
+  "rebound": true,
+  "reversableAngle": true,
+  "reverse_character": false,
+  "reverse_item": false,
+  "reverse_projectile": false,
+  "sdiDistance": 1,
+  "selfHitStun": -1,
+  "shieldDamage": -1,
+  "shieldSound": "shieldhit",
+  "shieldStunMultiplier": 1,
+  "shock": false,
+  "sizeStatus": 0,
+  "sleep": 0,
+  "stackKnockback": true,
+  "staleMultiplier": 1.05,
+  "stun": 0,
+  "stunSelf": 0,
+  "team_id": -1,
+  "weightKB": 0,
+  "xloc": 0,
+  "yloc": 0
+ },
+ "fila_stale": [
+  0.1,
+  0.09,
+  0.08,
+  0.07,
+  0.06,
+  0.05,
+  0.04,
+  0.03,
+  0.02
+ ],
+ "fontes": {
+  "AttackDamage.<init>": {
+   "bytes": 667,
+   "sha256": "efa86ecca4b3e0daa2ff34f7c4e5b3ef7230d508901e8a60773056dc8a22772c"
+  },
+  "Character.<init>": {
+   "bytes": 5051,
+   "sha256": "920e9bae2e050e84272d7fb380cea6921990a5b55d07f3035c3b048e9eaf9bda"
+  },
+  "Character.queueMove": {
+   "bytes": 106,
+   "sha256": "37128a585665c10c88795d2c48834384192e20d22be7269c6a88e2e3df4a1f94"
+  },
+  "Character.totalMoveDecay": {
+   "bytes": 198,
+   "sha256": "c053a46bc7f9f577a55d2b05ea688ae9be1a5de2a34ca02584533af93eb37dbd"
+  },
+  "Main.<cinit>": {
+   "bytes": 240,
+   "sha256": "1b1df234885c36d0e99f50315d48af1daaee703c055f098b1b0a0cc5e48b9360"
+  },
+  "Utils.<cinit>": {
+   "bytes": 206,
+   "sha256": "28eb4e47d849ee5ef2c4adc194fe54c89537583a5f5b80c9942fac339e9b21d3"
+  },
+  "Utils.calculateCamShake": {
+   "bytes": 92,
+   "sha256": "e49824e5a28e7432dadf973e61da1b93bcff24efb25d74c912cb47c6da4e3335"
+  },
+  "Utils.calculateChargeDamage": {
+   "bytes": 151,
+   "sha256": "d6ff1e9915f37e52923375cbde3b764c1317bad484070e0a26dd5147c7aa260d"
+  },
+  "Utils.calculateHitStun": {
+   "bytes": 154,
+   "sha256": "9451fea4a90d630ec93902e9f62262710b73400fdbfdb74bb68379a0504463b8"
+  },
+  "Utils.calculateHitlag": {
+   "bytes": 136,
+   "sha256": "52f717d44b31439640ceaf6fbd04870f1cd36a52ae28fdcede2478ba8627aed0"
+  },
+  "Utils.calculateKnockback": {
+   "bytes": 296,
+   "sha256": "9c589789b110bb6e2e3bafc0893a28a1412fae91c96ab30ed641c03c4666f4d2"
+  },
+  "Utils.calculateSelfHitStun": {
+   "bytes": 61,
+   "sha256": "096cdaebacd3b3e70b281c888079a8846da5c925ea88141d138e998b268f0aff"
+  },
+  "Utils.calculateVelocity": {
+   "bytes": 49,
+   "sha256": "902ddeba876797cad2a5e3b0df1f588024ba78784fbdc48fe9f927db50bc67a6"
+  }
+ },
+ "framerate": 30,
+ "largura": 640,
+ "personagem": {},
+ "stale_novo": 1.05,
+ "velocity_scale": 3.488,
+ "weight2_base": 0.051
+}
