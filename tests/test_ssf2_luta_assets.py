@@ -106,5 +106,94 @@ class Palco(unittest.TestCase):
 		self.assertTrue((ROOT / "docs" / "rea" / "ssf2_luta_desk_evidence.json").exists())
 
 
+ROTULOS = ["stand", "entrance", "revival", "win", "lose", "walk", "run", "skid", "jump", "jump_midair", "fall", "helpless",
+	"land", "heavyland", "crouch", "crouch_attack", "a", "a_forward", "a_forward_tilt", "a_forwardsmash", "a_up_tilt",
+	"a_up", "a_down", "a_air", "a_air_up", "a_air_forward", "a_air_backward", "a_air_down", "b", "b_air", "b_up",
+	"b_up_air", "b_forward", "b_forward_air", "b_down", "b_down_air", "grab", "throw_up", "throw_forward",
+	"throw_down", "throw_back", "defend", "dodgeroll", "sidestep", "airdodge", "hurt", "flying", "falling", "crash",
+	"roll", "getup_attack", "dizzy", "stunned", "hang", "climbup", "rollup", "ledge_attack", "tech_ground", "tech_roll",
+	"taunt", "starko", "screenko", "edgelean"]
+
+
+def quadros_com_atk(anim: dict) -> list:
+	return [i for i, c in enumerate(anim["caixas"]) if c.get("atk")]
+
+
+class Chefes(unittest.TestCase):
+	def setUp(self):
+		self.l = {i: carregar("%s/lutador.json" % i) for i in ("meta_knight", "ganondorf")}
+
+	def test_rotulos_e_grades(self):
+		from PIL import Image
+		for i, d in self.l.items():
+			for r in ROTULOS:
+				self.assertIn(r, d["animacoes"], "%s sem %s" % (i, r))
+				a = d["animacoes"][r]
+				self.assertEqual(len(a["indices"]), a["quadros"])
+				self.assertEqual(len(a["caixas"]), a["quadros"])
+				self.assertLess(max(a["indices"]), a["unicos"])
+				with Image.open(LUTA / a["tira"]) as im:
+					self.assertEqual(im.width, min(a["unicos"], a["colunas"]) * a["w"], "%s %s" % (i, r))
+					self.assertEqual(im.height, -(-a["unicos"] // a["colunas"]) * a["h"], "%s %s" % (i, r))
+					self.assertLessEqual(max(im.size), 16384)
+				self.assertEqual(a["px_por_unidade"], 2.0)
+
+	def test_caixas_de_dano_no_stand(self):
+		for i, d in self.l.items():
+			for c in d["animacoes"]["stand"]["caixas"]:
+				self.assertGreaterEqual(len(c["hurt"]), 1, i)
+
+	def test_quadros_de_acerto(self):
+		mk, gd = self.l["meta_knight"]["animacoes"], self.l["ganondorf"]["animacoes"]
+		self.assertEqual(quadros_com_atk(mk["b"]), [6, 8, 10, 12, 14, 16, 41, 64, 66, 68, 70, 72, 74, 91])
+		self.assertEqual(quadros_com_atk(mk["a_forwardsmash"]), [48])
+		self.assertEqual(quadros_com_atk(gd["b"]), [32, 33])
+		self.assertEqual(quadros_com_atk(gd["a"]), [2, 3, 4, 5])
+
+	def test_stats(self):
+		self.assertEqual(self.l["meta_knight"]["stats"]["max_jump"], 5)
+		self.assertEqual(self.l["ganondorf"]["stats"]["max_jump"], 1)
+
+	def test_sons(self):
+		for i, d in self.l.items():
+			citados = set()
+			for nome, atk in d["ataques"].items():
+				for k, v in atk.items():
+					if k.endswith("_id") and ("Sound" in k or "Voice" in k) and isinstance(v, str):
+						citados.add(v)
+				for caixa in (atk.get("attackBoxes") or {}).values():
+					if isinstance(caixa.get("effectSound"), str):
+						citados.add(caixa["effectSound"])
+			for v in (d["stats"].get("sounds") or {}).values():
+				if isinstance(v, str):
+					citados.add(v)
+			ausentes = set(d.get("sons_ausentes", []))
+			for som in sorted(citados):
+				if som in ausentes:  # citado pelo jogo, mas não existe em nenhum DAT (o exportador varre o .tar)
+					continue
+				self.assertIn(som, d["sons"], "%s: som %s" % (i, som))
+				self.assertTrue((LUTA / d["sons"][som]).exists(), d["sons"][som])
+			if ausentes:
+				# o motor só carrega os sons do próprio SWF e do banco comum: os ausentes não podem estar em nenhum dos dois
+				import sys
+				import tarfile
+				sys.path.insert(0, str(ROOT / "tools" / "ssf2"))
+				import extract_ssf2 as X
+				import swf as S
+				dat = {"meta_knight": "DAT162", "ganondorf": "DAT230"}[i]
+				with tarfile.open(X.TAR_DEFAULT) as tar:
+					for nome_dat in (dat, "DAT141"):
+						w = S.SWF(S.ssf_to_swf(X.read_member(tar, "./data/data/%s.ssf" % nome_dat)))
+						for som in ausentes:
+							cid = w.symbols.get(som)
+							self.assertFalse(cid is not None and w.kind(cid) == "sound", "%s existe em %s" % (som, nome_dat))
+
+	def test_evidencia(self):
+		ev = json.loads(EVIDENCIAS.read_text(encoding="utf-8"))
+		for i in ("meta_knight", "ganondorf"):
+			self.assertTrue(ev.get(i))
+			self.assertTrue((ROOT / "docs" / "rea" / ("ssf2_luta_%s_evidence.json" % i)).exists())
+
+
 if __name__ == "__main__":
 	unittest.main()
