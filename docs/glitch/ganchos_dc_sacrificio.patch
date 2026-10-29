@@ -1,0 +1,80 @@
+--- a/scripts/world/dc_sacrificio.gd
++++ b/scripts/world/dc_sacrificio.gd
+@@ -18,6 +18,7 @@
+ signal request_3d(frame: Image, break_uv: Vector2)
+ 
+ const DcAssetsRef := preload("res://scripts/world/dc_assets.gd")
++const GlitchManagerScript := preload("res://scripts/glitch/glitch_manager.gd")
+ const AUDIO := "res://assets/audio/sacrificio/"
+ ## quem fala -> [família de voz do Dead Cells, quantidade, tom]
+ const VOICE := {
+@@ -106,6 +107,8 @@
+ var _bd_on := false
+ var _bd_frame := 0
+ var _flicker_prev := false
++## os glitches da cena (scripts/glitch): a realidade se corrompendo junto com o banco
++var glitch: Node
+ 
+ 
+ func _ready() -> void:
+@@ -137,6 +140,14 @@
+ 			w.loop_begin = 0
+ 			w.loop_end = int(w.get_length() * w.mix_rate)
+ 			_alarm_player.stream = w
++	glitch = GlitchManagerScript.new()
++	glitch.name = "Glitch"
++	add_child(glitch)
++	glitch.bind(game, self)
++
++
++func _glitch_on() -> bool:
++	return glitch != null and glitch.on()
+ 
+ 
+ func _layer(layer_name: String, z: int, additive: bool, drawer: Callable) -> Node2D:
+@@ -573,7 +584,7 @@
+ 			_forja_spoken = true
+ 			_say("Mestre Forja", "Os backups caíram junto! O Núcleo está corrompendo o banco inteiro!", 3.6)
+ 			_beats.append([t + 3.9, func(): _say("Mestre Forja", "Vinte anos de Nódulo lá dentro... e daqui de fora eu não seguro.", 3.6)])
+-		if px > BUDDY_X - 175.0 and not game.dialogue_active:
++		if px > BUDDY_X - 175.0 and not game.dialogue_active and not (_glitch_on() and glitch.blocks_farewell()):
+ 			_start_farewell()
+ 	# fala some depois do tempo dela
+ 	if line != "" and t > _line_until:
+@@ -652,12 +663,19 @@
+ 	var d := blackout * (0.92 if blackout > 0.45 else 0.92 * blackout / 0.45)
+ 	if blackout > 0.05 and blackout < 0.6:
+ 		# as luzes de emergência voltam piscando
+-		d *= 0.6 + 0.4 * float(int(t * 23.0) % 3 != 0)
++		d *= 0.6 + 0.4 * _flick(7.7, int(t * 23.0) % 3 != 0)
+ 	if _dip > 0.0:
+-		d = maxf(d, 0.55 * float(int(t * 31.0) % 2 == 0) + 0.25)
++		d = maxf(d, 0.55 * _flick(15.5, int(t * 31.0) % 2 == 0) + 0.25)
+ 	return clampf(d, 0.0, 0.95)
+ 
+ 
++## Pisca das luzes: com os glitches ligados passa pelo SafetyGovernor (no máximo 3 por segundo).
++func _flick(hz: float, original: bool) -> float:
++	if _glitch_on():
++		return float(glitch.safety.flicker_on(t, hz))
++	return float(original)
++
++
+ func _ramp(p: AudioStreamPlayer, goal: float, dt: float, speed: float) -> void:
+ 	if p.stream == null:
+ 		return
+@@ -933,10 +951,11 @@
+ 		var who := speaker.to_upper()
+ 		var ww := font.get_string_size(who, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+ 		c.draw_string(font, Vector2((vp.x - ww) * 0.5, vp.y - 106.0), who, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(GOLD, 0.9 * line_alpha))
+-		var tw := font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
++		var shown: String = glitch.corrupt_text(line) if _glitch_on() else line
++		var tw := font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+ 		var base := Vector2((vp.x - tw) * 0.5, vp.y - 80.0)
+-		c.draw_string(font, base + Vector2(1.5, 1.5), line, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0, 0, 0, 0.8 * line_alpha))
+-		c.draw_string(font, base, line, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.96, 0.96, 0.92, line_alpha))
++		c.draw_string(font, base + Vector2(1.5, 1.5), shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0, 0, 0, 0.8 * line_alpha))
++		c.draw_string(font, base, shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.96, 0.96, 0.92, line_alpha))
+ 	# o aviso de pular some quando o Núcleo chama (o quadro da quebra vira os cacos)
+ 	if locks_player() and phase != "corte" and phase != "fim" and not (phase == "despedida" and t > CALL_T):
+ 		var font := ThemeDB.fallback_font

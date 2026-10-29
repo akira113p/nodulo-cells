@@ -1,0 +1,9 @@
+marco,trecho,fps_avg,fps_p1,pior_ms,ms_pos,particulas_pico,heap_mb,tier_max,nota
+baseline,alarme,59.9,51.4,87.0,0,0,,0,cena original (UHD 620 1280x720 vsync)
+baseline,corredor,51.4,31.1,34.3,0,0,,0,corredor já abaixo de 60 sem glitch
+baseline,despedida,55.1,35.6,82.9,0,0,,0,
+baseline,total,55.9,32.0,138.8,0,0,,0,
+M1,alarme,59.7,55.4,88.9,,0,,0,pós ligado só com efeito de tela
+M1,corredor,45.5,28.9,50.5,,0,,3,scanlines de 40 s mantinham o pós ligado; QualityScaler antigo (18 ms) subia com travadas
+M1,despedida,50.2,38.2,78.7,,0,,3,
+M1,total,53.4,30.7,134.3,,0,,3,

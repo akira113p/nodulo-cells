@@ -1,0 +1,46 @@
+{
+ "micro_flicker": [
+  {"fx": "rgb_split", "dur": 0.12, "p": {"amount": 1.0}},
+  {"fx": "data_chirps", "dur": 0.04}
+ ],
+ "bug_small": [
+  {"fx": "h_tear", "dur": 0.15, "p": {"amp": 0.03, "bands": 24}},
+  {"fx": "static_burst", "dur": 0.08}
+ ],
+ "bug_medium": [
+  {"fx": "block_corrupt", "dur": 0.4, "p": {"prob": 0.15, "size": 32}},
+  {"fx": "rgb_split", "dur": 0.4, "p": {"amount": 4}},
+  {"fx": "stutter_repeat", "dur": 0.2}
+ ],
+ "tv_morrendo": [
+  {"fx": "scanlines_crt", "dur": 2.0},
+  {"fx": "vhs_tracking", "dur": 1.6},
+  {"fx": "static_noise", "dur": 2.0, "p": {"alpha": 0.18}}
+ ],
+ "corrupcao_digital": [
+  {"fx": "block_corrupt", "dur": 0.6, "p": {"prob": 0.2, "size": 24}},
+  {"fx": "rgb_split", "dur": 0.6, "p": {"amount": 5}},
+  {"fx": "stutter_repeat", "dur": 0.25}
+ ],
+ "vazamento_de_realidade": [
+  {"fx": "lut_swap", "dur": 3.0, "p": {"reality": 1}},
+  {"fx": "reality_stems", "dur": 3.0},
+  {"fx": "wave_warp", "dur": 1.5, "p": {"amp": 0.004}}
+ ],
+ "soluco_gravitacional": [
+  {"fx": "gravity_flip", "dur": 0.5},
+  {"fx": "filter_sweep", "dur": 0.6},
+  {"fx": "pitch_wobble", "dur": 0.6}
+ ],
+ "memoria_falhando": [
+  {"fx": "ghost_trails", "dur": 1.2, "p": {"k": 0.8}},
+  {"fx": "sprite_ghost", "dur": 1.0},
+  {"fx": "text_corrupt", "dur": 0.3, "p": {"prob": 0.25}}
+ ],
+ "ruptura": [
+  {"fx": "h_tear", "dur": 0.5, "p": {"amp": 0.12, "bands": 48}},
+  {"fx": "rgb_split", "dur": 0.6, "p": {"amount": 12, "mode": 1}},
+  {"fx": "radial_zoom_blur", "dur": 0.5, "p": {"strength": 0.05}},
+  {"fx": "bloom_pulse", "dur": 0.4, "p": {"intensity": 1.4}}
+ ]
+}
