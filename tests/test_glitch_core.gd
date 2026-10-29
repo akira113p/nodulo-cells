@@ -13,12 +13,11 @@ var failures := 0
 
 
 func _initialize() -> void:
-	_math()
-	_safety()
-	_quality()
-	_defs()
-	_manager()
-	_director()
+	# cada seção devolve true no fim: um erro de script no meio aborta a seção e conta como falha
+	for secao in ["_math", "_safety", "_quality", "_defs", "_manager", "_director"]:
+		if call(secao) != true:
+			failures += 1
+			push_error("FALHOU: seção %s não terminou (erro de script?)" % secao)
 	if failures > 0:
 		push_error("GLITCH_CORE falhou: %d" % failures)
 		quit(1)
@@ -37,7 +36,7 @@ func near(a: float, b: float, eps := 0.001) -> bool:
 	return absf(a - b) <= eps
 
 
-func _math() -> void:
+func _math() -> bool:
 	expect(near(GMath.envelope(0.0, 1.0, 0.1, 0.2), 0.0), "envelope começa em 0")
 	expect(near(GMath.envelope(1.0, 1.0, 0.1, 0.2), 0.0), "envelope termina em 0")
 	expect(near(GMath.envelope(0.5, 1.0, 0.1, 0.2), 1.0), "envelope cheio no meio")
@@ -88,9 +87,10 @@ func _math() -> void:
 	expect(near(l0.rgb_split, 0.0) and near(l1.rgb_split, 10.0), "escada: rgb_split 0→10 px")
 	expect(l1.h_tear_prob > l0.h_tear_prob and near(l1.event_rate, 3.0), "escada sobe com i")
 	expect(near(GMath.pow2_nearest(20.0), 16.0) and near(GMath.pow2_nearest(40.0), 32.0), "pixelate em potências de 2")
+	return true
 
 
-func _safety() -> void:
+func _safety() -> bool:
 	var s := Safety.new()
 	expect(s.allow_flashes(1, 0.0) and s.allow_flashes(1, 0.2) and s.allow_flashes(1, 0.4), "três flashes no mesmo segundo")
 	expect(not s.allow_flashes(1, 0.6), "o 4º flash dentro de 1 s é recusado")
@@ -107,9 +107,10 @@ func _safety() -> void:
 	expect(near(s.clamp_rotation(1.0), deg_to_rad(4.0)), "rotação ≤ 4°")
 	expect(s.flicker_on(0.0, 3.0) != s.flicker_on(0.17, 3.0), "pisca governado alterna em 3 Hz")
 	expect(s.flicker_hz(15.5) <= 3.0, "pisca de 15 Hz vira ≤ 3 Hz")
+	return true
 
 
-func _quality() -> void:
+func _quality() -> bool:
 	var q := Quality.new()
 	for i in 60:
 		q.sample(0.016)
@@ -126,15 +127,17 @@ func _quality() -> void:
 	for i in 700:
 		q.sample(0.010)
 	expect(q.level == 0, "abaixo de 14 ms por 5 s desce")
+	return true
 
 
-func _defs() -> void:
+func _defs() -> bool:
 	expect(Defs.validate(Defs.DEFS).is_empty(), "catálogo válido: %s" % str(Defs.validate(Defs.DEFS)))
 	var ruim := {"x": {"kind": "screen"}}
 	expect(not Defs.validate(ruim).is_empty(), "definição incompleta é recusada no carregamento")
 	for id in ["rgb_split", "h_tear", "scanlines_crt", "pixelate", "block_corrupt", "static_noise", "wave_warp",
 			"dead_pixels", "frame_hold", "bloom_pulse", "lut_swap", "color_invert_swap"]:
 		expect(Defs.DEFS.has(id), "efeito de tela P0 %s no catálogo" % id)
+	return true
 
 
 func _novo_manager(seed := 1337) -> Node:
@@ -144,7 +147,7 @@ func _novo_manager(seed := 1337) -> Node:
 	return m
 
 
-func _manager() -> void:
+func _manager() -> bool:
 	var m := _novo_manager()
 	m.set_intensity(0.0, 0.0)
 	expect(m.request("h_tear").is_empty(), "abaixo da intensidade mínima é recusado")
@@ -204,6 +207,7 @@ func _manager() -> void:
 	expect(p1 != p3, "seed diferente, parâmetros diferentes")
 	m.free()
 	m2.free()
+	return true
 
 
 func _parametros(seed: int) -> Array:
@@ -219,7 +223,7 @@ func _parametros(seed: int) -> Array:
 	return out
 
 
-func _director() -> void:
+func _director() -> bool:
 	var erro := Director.parse({"acts": [], "events": [{"at": {"phase": "alarme", "t": 1.0}, "do": "request", "fx": "nao_existe"}]})
 	expect(erro.has("error") and String(erro.error).contains("nao_existe"), "timeline com efeito desconhecido falha no carregamento")
 	var tl := Director.load_file("res://assets/glitch/timeline.json")
@@ -239,9 +243,55 @@ func _director() -> void:
 	expect(m4.log_lines().contains("ev x"), "evento do estágio anterior dispara no seguinte")
 	d4.free()
 	m4.free()
+	# gatilhos por tempo de ato, "all" (E) e "t_max" (rede de segurança); soco pendente
+	var m5 := _novo_manager()
+	var d5: Node = Director.new()
+	d5.manager = m5
+	d5.timeline = Director.parse({"acts": [{"id": "A4", "at": {"stage": "corredor"}, "i": [0.6, 0.9], "len": 5.0}],
+		"events": [{"id": "e", "at": {"act": "A4", "t": 1.0}, "do": "request", "fx": "rgb_split"},
+			{"id": "s", "at": {"act": "A4", "t": 2.0, "x": 1450.0, "all": true, "t_max": 4.0}, "do": "punch"}]})
+	var st5 := {"stage": "descer", "x": 0.0}
+	d5.state_source = func() -> Dictionary: return st5
+	var pend_antes := false
+	var quando := -1.0
+	for i in 80:
+		if i == 10:
+			st5.stage = "corredor"
+		d5.step(0.1)
+		m5.step(0.1)
+		if i == 5:
+			pend_antes = d5.punch_pending()
+		if quando < 0.0 and m5.log_lines().contains("ev s punch"):
+			quando = i * 0.1
+	expect(not pend_antes, "sem ato começado não há soco pendente")
+	expect(m5.log_lines().contains("ev e request"), "evento por tempo de ato dispara")
+	expect(quando > 4.9 and quando < 5.3, "sem chegar no x, o t_max dispara o soco (%.1f s)" % quando)
+	expect(not d5.punch_pending(), "depois de disparar o soco não está mais pendente")
+	d5.free()
+	m5.free()
+	var m6 := _novo_manager()
+	var d6: Node = Director.new()
+	d6.manager = m6
+	d6.timeline = d5.timeline if false else Director.parse({"acts": [{"id": "A4", "at": {"stage": "corredor"}, "i": [0.6, 0.9], "len": 5.0}],
+		"events": [{"id": "s", "at": {"act": "A4", "t": 2.0, "x": 1450.0, "all": true, "t_max": 4.0}, "do": "punch"}]})
+	var st6 := {"stage": "corredor", "x": 1500.0}
+	d6.state_source = func() -> Dictionary: return st6
+	var pend := false
+	for i in 18:
+		d6.step(0.1)
+		m6.step(0.1)
+		pend = pend or d6.punch_pending()
+	expect(pend and not m6.log_lines().contains("ev s punch"), "com x mas sem o tempo mínimo, o soco espera (e segura a despedida)")
+	for i in 5:
+		d6.step(0.1)
+		m6.step(0.1)
+	expect(m6.log_lines().contains("ev s punch"), "x e tempo mínimo juntos disparam o soco")
+	d6.free()
+	m6.free()
 	var h1 := _rodar_diretor(1337)
 	var h2 := _rodar_diretor(1337)
 	expect(h1 == h2 and h1 != 0, "mesma seed, mesmo log de eventos")
+	return true
 
 
 func _rodar_diretor(seed: int) -> int:

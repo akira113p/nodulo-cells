@@ -1,75 +1,773 @@
 {
- "meta": {"seed": 1337, "versao": 2, "nota": "Atos ancorados nas fases do final (dc_sacrificio). t = s desde o começo do estágio; x = posição do jogador; com t e x dispara o que vier primeiro."},
+ "meta": {
+  "seed": 1337,
+  "versao": 2,
+  "nota": "Atos ancorados nas fases do final (dc_sacrificio). Portões: stage (estágio) e act (tempo desde o começo do ato). Condições t/x disparam a primeira que valer, ou todas com all; t_max dispara de qualquer jeito."
+ },
  "acts": [
-  {"id": "A0", "nome": "Tudo normal demais", "at": {"stage": "alarme"}, "i": [0.0, 0.04], "len": 5.0},
-  {"id": "A1", "nome": "Hmm.", "at": {"stage": "alarme", "t": 5.0}, "i": [0.04, 0.15], "len": 16.0},
-  {"id": "A2", "nome": "Bugzinhos", "at": {"stage": "descer"}, "i": [0.15, 0.35], "len": 12.0},
-  {"id": "A3", "nome": "Realidades vazando", "at": {"stage": "elevador"}, "i": [0.35, 0.6], "len": 14.0, "x0": 170.0, "x1": 880.0},
-  {"id": "A4", "nome": "Caos", "at": {"stage": "corredor", "x": 900.0, "t": 18.0}, "i": [0.6, 0.9], "len": 10.0, "x0": 900.0, "x1": 1300.0},
-  {"id": "A4b", "nome": "Respiro antes do soco", "at": {"after": "c_soco", "dt": 0.0}, "i": [0.3, 0.3], "len": 1.0, "hold": true},
-  {"id": "A5", "nome": "O SOCO", "at": {"after": "c_soco", "dt": 2.4}, "i": [1.0, 1.0], "len": 1.0, "hold": true},
-  {"id": "A6", "nome": "Estabilizando", "at": {"after": "c_soco", "dt": 7.6}, "i": [0.45, 0.15], "len": 5.0},
-  {"id": "A7", "nome": "Despedida", "at": {"stage": "despedida"}, "i": [0.1, 0.08], "len": 4.0}
+  {
+   "id": "A0",
+   "nome": "Tudo normal demais",
+   "at": {
+    "stage": "alarme"
+   },
+   "i": [
+    0.0,
+    0.04
+   ],
+   "len": 5.0
+  },
+  {
+   "id": "A1",
+   "nome": "Hmm.",
+   "at": {
+    "stage": "alarme",
+    "t": 5.0
+   },
+   "i": [
+    0.04,
+    0.15
+   ],
+   "len": 16.0
+  },
+  {
+   "id": "A2",
+   "nome": "Bugzinhos",
+   "at": {
+    "stage": "descer"
+   },
+   "i": [
+    0.15,
+    0.35
+   ],
+   "len": 12.0
+  },
+  {
+   "id": "A3",
+   "nome": "Realidades vazando",
+   "at": {
+    "stage": "elevador"
+   },
+   "i": [
+    0.35,
+    0.6
+   ],
+   "len": 9.0
+  },
+  {
+   "id": "A4",
+   "nome": "Caos",
+   "at": {
+    "act": "A3",
+    "stage": "corredor",
+    "t": 9.5,
+    "x": 1100.0
+   },
+   "i": [
+    0.6,
+    0.9
+   ],
+   "len": 5.0
+  },
+  {
+   "id": "A4b",
+   "nome": "Respiro antes do soco",
+   "at": {
+    "after": "c_soco",
+    "dt": 0.0
+   },
+   "i": [
+    0.3,
+    0.3
+   ],
+   "len": 1.0,
+   "hold": true
+  },
+  {
+   "id": "A5",
+   "nome": "O SOCO",
+   "at": {
+    "after": "c_soco",
+    "dt": 2.4
+   },
+   "i": [
+    1.0,
+    1.0
+   ],
+   "len": 1.0,
+   "hold": true
+  },
+  {
+   "id": "A6",
+   "nome": "Estabilizando",
+   "at": {
+    "after": "c_soco",
+    "dt": 7.6
+   },
+   "i": [
+    0.45,
+    0.15
+   ],
+   "len": 5.0
+  },
+  {
+   "id": "A7",
+   "nome": "Despedida",
+   "at": {
+    "stage": "despedida"
+   },
+   "i": [
+    0.1,
+    0.08
+   ],
+   "len": 4.0
+  }
  ],
  "events": [
-  {"id": "a_pixel", "at": {"stage": "alarme", "t": 2.0}, "do": "request", "fx": "dead_pixels", "p": {"count": 1}},
-  {"id": "a_quadro", "at": {"stage": "alarme", "t": 3.2}, "do": "request", "fx": "sprite_frame_glitch", "dur": 0.05, "data": {"alvo": "npc"}},
-  {"id": "a_texto", "at": {"stage": "alarme", "t": 5.9}, "do": "request", "fx": "text_corrupt", "dur": 0.35, "p": {"prob": 0.06}},
-  {"id": "a_chirp", "at": {"stage": "alarme", "t": 7.2}, "do": "request", "fx": "data_chirps", "dur": 0.05},
-  {"id": "a_rgb", "at": {"stage": "alarme", "t": 9.0}, "do": "request", "fx": "rgb_split", "dur": 0.3, "p": {"amount": 1.0, "jitter": 0.0, "mode": 0}},
-  {"id": "a_crt", "at": {"stage": "alarme", "t": 9.4}, "do": "request", "fx": "scanlines_crt", "dur": 16.0, "p": {"scan": 0.12, "curve": 0.0, "vig": 0.15}},
-  {"id": "a_luz", "at": {"stage": "alarme", "t": 11.0}, "do": "request", "fx": "light_flicker", "dur": 0.7, "p": {"depth": 0.18, "hz": 2.8}},
-  {"id": "a_hud", "at": {"stage": "alarme", "t": 12.6}, "do": "hud", "label": "BANCO DE DADOS", "v": 97},
-  {"id": "a_fps", "at": {"stage": "alarme", "t": 14.8}, "do": "gag", "text": "F-fps-1", "kind": "fps", "dur": 1.2},
-  {"id": "a_hud2", "at": {"stage": "alarme", "t": 19.0}, "do": "hud", "label": "BANCO DE DADOS", "v": 93},
-
-  {"id": "d_rasgo_tela", "at": {"stage": "descer", "t": 0.8}, "do": "preset", "preset": "bug_small"},
-  {"id": "d_hud", "at": {"stage": "descer", "t": 1.2}, "do": "hud", "label": "BANCO DE DADOS", "v": 88},
-  {"id": "d_textura", "at": {"stage": "descer", "t": 2.4}, "do": "request", "fx": "missing_texture", "dur": 0.45, "data": {"alvo": "decor"}},
-  {"id": "d_tiles", "at": {"stage": "descer", "t": 3.8}, "do": "request", "fx": "tile_corrupt", "dur": 1.6, "p": {"radius": 3}},
-  {"id": "d_fantasma", "at": {"stage": "descer", "t": 5.2}, "do": "request", "fx": "sprite_ghost", "dur": 0.6, "p": {"copies": 3, "delay": 0.07}},
-  {"id": "d_janela", "at": {"stage": "descer", "t": 6.4}, "do": "gag", "text": "F-01", "kind": "window", "dur": 2.0},
-  {"id": "d_item", "at": {"stage": "descer", "t": 8.0}, "do": "rain", "pattern": "single"},
-  {"id": "d_micro_rasgo", "at": {"stage": "descer", "t": 9.6}, "do": "rift", "type": "slash", "size": 0.05, "life": 0.9, "inner": "soturno"},
-  {"id": "d_isto", "at": {"stage": "descer", "t": 11.5}, "do": "gag", "text": "F-16", "kind": "toast", "dur": 2.2},
-
-  {"id": "e_hud", "at": {"stage": "elevador", "t": 0.1}, "do": "hud", "label": "BANCO DE DADOS", "v": 74},
-  {"id": "e_tv", "at": {"stage": "elevador", "t": 0.2}, "do": "preset", "preset": "tv_morrendo"},
-  {"id": "e_fenda", "at": {"stage": "elevador", "t": 0.5}, "do": "rift", "type": "scanline_gap", "size": 0.3, "life": 1.6, "inner": "gta"},
-
-  {"id": "c_hud", "at": {"stage": "corredor", "t": 1.8}, "do": "hud", "label": "BANCO DE DADOS", "v": 61},
-  {"id": "c_mistura1", "at": {"stage": "corredor", "x": 320.0, "t": 3.0}, "do": "mix", "shape": "split_v", "width": 0.14, "realities": ["soturno"], "dur": 5.0},
-  {"id": "c_aviso_grav", "at": {"stage": "corredor", "x": 480.0, "t": 5.5}, "do": "gag", "text": "F-02", "kind": "window", "dur": 2.2},
-  {"id": "c_gravidade", "at": {"after": "c_aviso_grav", "dt": 0.6}, "do": "preset", "preset": "soluco_gravitacional"},
-  {"id": "c_chuva", "at": {"stage": "corredor", "x": 560.0, "t": 7.0}, "do": "rain", "pattern": "shower", "rate": 0.8, "dur": 6.0},
-  {"id": "c_rasgo1", "at": {"stage": "corredor", "x": 620.0, "t": 8.0}, "do": "rift", "type": "crack", "size": 0.12, "life": 3.5, "inner": "minecraft", "spit": 2},
-  {"id": "c_datamosh", "at": {"stage": "corredor", "x": 690.0, "t": 9.5}, "do": "request", "fx": "datamosh", "dur": 1.0},
-  {"id": "c_clones", "at": {"after": "c_datamosh", "dt": 1.4}, "do": "request", "fx": "clone_npc", "dur": 2.0, "p": {"count": 2}},
-
-  {"id": "c_hud2", "at": {"stage": "corredor", "x": 900.0, "t": 18.0}, "do": "hud", "label": "BANCO DE DADOS", "v": 40},
-  {"id": "c_rasgos", "at": {"stage": "corredor", "x": 940.0, "t": 19.0}, "do": "rift", "type": "portal_irregular", "size": 0.2, "life": 5.0, "inner": "ssf2", "spit": 3},
-  {"id": "c_rasgo_peq", "at": {"after": "c_rasgos", "dt": 0.5}, "do": "rift", "type": "slash", "size": 0.08, "life": 3.0, "inner": "gta"},
-  {"id": "c_mistura2", "at": {"stage": "corredor", "x": 1000.0, "t": 21.0}, "do": "mix", "shape": "voronoi", "patches": 3, "realities": ["soturno", "flash2d", "alien"], "dur": 6.0},
-  {"id": "c_avalanche", "at": {"stage": "corredor", "x": 1060.0, "t": 23.0}, "do": "rain", "pattern": "avalanche"},
-  {"id": "c_flip", "at": {"after": "c_avalanche", "dt": 0.9}, "do": "request", "fx": "gravity_flip", "dur": 1.0},
-  {"id": "c_bsod", "at": {"stage": "corredor", "x": 1140.0, "t": 25.0}, "do": "request", "fx": "fake_bsod", "dur": 0.8},
-  {"id": "c_debug", "at": {"after": "c_bsod", "dt": 0.9}, "do": "request", "fx": "debug_leak", "dur": 2.6},
-  {"id": "c_parede", "at": {"stage": "corredor", "x": 1180.0, "t": 26.0}, "do": "hud", "label": "QUARTA PAREDE", "v": 87, "seq": [61, 34], "gag": "F-31"},
-  {"id": "c_pico", "at": {"stage": "corredor", "x": 1230.0, "t": 27.0}, "do": "preset", "preset": "corrupcao_digital"},
-  {"id": "c_pico2", "at": {"after": "c_pico", "dt": 0.4}, "do": "rift", "type": "crack", "size": 0.1, "life": 2.0, "inner": "soturno"},
-  {"id": "c_soco", "at": {"stage": "corredor", "x": 1320.0, "t": 30.0}, "do": "punch"},
-  {"id": "c_hud_soco", "at": {"after": "c_soco", "dt": 3.6}, "do": "hud", "label": "QUARTA PAREDE", "v": 12, "gag": "F-23"},
-  {"id": "c_restaurada", "at": {"after": "c_soco", "dt": 9.0}, "do": "gag", "text": "F-26", "kind": "toast", "dur": 2.6},
-  {"id": "c_ultimo_item", "at": {"after": "c_soco", "dt": 9.4}, "do": "rain", "pattern": "single"},
-  {"id": "c_hud_fim", "at": {"after": "c_soco", "dt": 11.0}, "do": "hud", "label": "BANCO DE DADOS", "v": 7},
-
-  {"id": "f_falha1", "at": {"stage": "despedida", "t": 18.25}, "do": "request", "fx": "rgb_split", "dur": 0.08, "p": {"amount": 3.0, "mode": 1}},
-  {"id": "f_falha2", "at": {"stage": "despedida", "t": 19.36}, "do": "request", "fx": "rgb_split", "dur": 0.12, "p": {"amount": 4.0, "mode": 1}}
+  {
+   "id": "a_pixel",
+   "at": {
+    "stage": "alarme",
+    "t": 2.0
+   },
+   "do": "request",
+   "fx": "dead_pixels",
+   "p": {
+    "count": 1
+   }
+  },
+  {
+   "id": "a_quadro",
+   "at": {
+    "stage": "alarme",
+    "t": 3.2
+   },
+   "do": "request",
+   "fx": "sprite_frame_glitch",
+   "dur": 0.05,
+   "data": {
+    "alvo": "npc"
+   }
+  },
+  {
+   "id": "a_texto",
+   "at": {
+    "stage": "alarme",
+    "t": 5.9
+   },
+   "do": "request",
+   "fx": "text_corrupt",
+   "dur": 0.35,
+   "p": {
+    "prob": 0.06
+   }
+  },
+  {
+   "id": "a_chirp",
+   "at": {
+    "stage": "alarme",
+    "t": 7.2
+   },
+   "do": "request",
+   "fx": "data_chirps",
+   "dur": 0.05
+  },
+  {
+   "id": "a_rgb",
+   "at": {
+    "stage": "alarme",
+    "t": 9.0
+   },
+   "do": "request",
+   "fx": "rgb_split",
+   "dur": 0.3,
+   "p": {
+    "amount": 1.0,
+    "jitter": 0.0,
+    "mode": 0
+   }
+  },
+  {
+   "id": "a_crt",
+   "at": {
+    "stage": "alarme",
+    "t": 9.4
+   },
+   "do": "request",
+   "fx": "scanlines_crt",
+   "dur": 16.0,
+   "p": {
+    "scan": 0.12,
+    "curve": 0.0,
+    "vig": 0.15
+   }
+  },
+  {
+   "id": "a_luz",
+   "at": {
+    "stage": "alarme",
+    "t": 11.0
+   },
+   "do": "request",
+   "fx": "light_flicker",
+   "dur": 0.7,
+   "p": {
+    "depth": 0.18,
+    "hz": 2.8
+   }
+  },
+  {
+   "id": "a_hud",
+   "at": {
+    "stage": "alarme",
+    "t": 12.6
+   },
+   "do": "hud",
+   "label": "BANCO DE DADOS",
+   "v": 97
+  },
+  {
+   "id": "a_fps",
+   "at": {
+    "stage": "alarme",
+    "t": 14.8
+   },
+   "do": "gag",
+   "text": "F-fps-1",
+   "kind": "fps",
+   "dur": 1.2
+  },
+  {
+   "id": "a_hud2",
+   "at": {
+    "stage": "alarme",
+    "t": 19.0
+   },
+   "do": "hud",
+   "label": "BANCO DE DADOS",
+   "v": 93
+  },
+  {
+   "id": "d_rasgo_tela",
+   "at": {
+    "stage": "descer",
+    "t": 0.8
+   },
+   "do": "preset",
+   "preset": "bug_small"
+  },
+  {
+   "id": "d_hud",
+   "at": {
+    "stage": "descer",
+    "t": 1.2
+   },
+   "do": "hud",
+   "label": "BANCO DE DADOS",
+   "v": 88
+  },
+  {
+   "id": "d_textura",
+   "at": {
+    "stage": "descer",
+    "t": 2.4
+   },
+   "do": "request",
+   "fx": "missing_texture",
+   "dur": 0.45,
+   "data": {
+    "alvo": "decor"
+   }
+  },
+  {
+   "id": "d_tiles",
+   "at": {
+    "stage": "descer",
+    "t": 3.8
+   },
+   "do": "request",
+   "fx": "tile_corrupt",
+   "dur": 1.6,
+   "p": {
+    "radius": 3
+   }
+  },
+  {
+   "id": "d_fantasma",
+   "at": {
+    "stage": "descer",
+    "t": 5.2
+   },
+   "do": "request",
+   "fx": "sprite_ghost",
+   "dur": 0.6,
+   "p": {
+    "copies": 3,
+    "delay": 0.07
+   }
+  },
+  {
+   "id": "d_janela",
+   "at": {
+    "stage": "descer",
+    "t": 6.4
+   },
+   "do": "gag",
+   "text": "F-01",
+   "kind": "window",
+   "dur": 2.0
+  },
+  {
+   "id": "d_item",
+   "at": {
+    "stage": "descer",
+    "t": 8.0
+   },
+   "do": "rain",
+   "pattern": "single"
+  },
+  {
+   "id": "d_micro_rasgo",
+   "at": {
+    "stage": "descer",
+    "t": 9.6
+   },
+   "do": "rift",
+   "type": "slash",
+   "size": 0.05,
+   "life": 0.9,
+   "inner": "soturno"
+  },
+  {
+   "id": "d_isto",
+   "at": {
+    "stage": "descer",
+    "t": 11.5
+   },
+   "do": "gag",
+   "text": "F-16",
+   "kind": "toast",
+   "dur": 2.2
+  },
+  {
+   "id": "e_hud",
+   "at": {
+    "stage": "elevador",
+    "t": 0.1
+   },
+   "do": "hud",
+   "label": "BANCO DE DADOS",
+   "v": 74
+  },
+  {
+   "id": "e_tv",
+   "at": {
+    "stage": "elevador",
+    "t": 0.2
+   },
+   "do": "preset",
+   "preset": "tv_morrendo"
+  },
+  {
+   "id": "e_fenda",
+   "at": {
+    "stage": "elevador",
+    "t": 0.5
+   },
+   "do": "rift",
+   "type": "scanline_gap",
+   "size": 0.3,
+   "life": 1.6,
+   "inner": "gta"
+  },
+  {
+   "id": "c_hud",
+   "at": {
+    "act": "A3",
+    "t": 4.0
+   },
+   "do": "hud",
+   "label": "BANCO DE DADOS",
+   "v": 61
+  },
+  {
+   "id": "c_mistura1",
+   "at": {
+    "act": "A3",
+    "t": 4.6
+   },
+   "do": "mix",
+   "shape": "split_v",
+   "width": 0.14,
+   "realities": [
+    "soturno"
+   ],
+   "dur": 5.0
+  },
+  {
+   "id": "c_aviso_grav",
+   "at": {
+    "act": "A3",
+    "t": 5.8
+   },
+   "do": "gag",
+   "text": "F-02",
+   "kind": "window",
+   "dur": 2.2
+  },
+  {
+   "id": "c_gravidade",
+   "at": {
+    "after": "c_aviso_grav",
+    "dt": 0.6
+   },
+   "do": "preset",
+   "preset": "soluco_gravitacional"
+  },
+  {
+   "id": "c_chuva",
+   "at": {
+    "act": "A3",
+    "t": 6.6
+   },
+   "do": "rain",
+   "pattern": "shower",
+   "rate": 0.8,
+   "dur": 6.0
+  },
+  {
+   "id": "c_rasgo1",
+   "at": {
+    "act": "A3",
+    "t": 7.2
+   },
+   "do": "rift",
+   "type": "crack",
+   "size": 0.12,
+   "life": 3.5,
+   "inner": "minecraft",
+   "spit": 2
+  },
+  {
+   "id": "c_datamosh",
+   "at": {
+    "act": "A3",
+    "t": 8.2
+   },
+   "do": "request",
+   "fx": "datamosh",
+   "dur": 1.0
+  },
+  {
+   "id": "c_clones",
+   "at": {
+    "after": "c_datamosh",
+    "dt": 1.0
+   },
+   "do": "request",
+   "fx": "clone_npc",
+   "dur": 2.0,
+   "p": {
+    "count": 2
+   }
+  },
+  {
+   "id": "c_hud2",
+   "at": {
+    "act": "A4",
+    "t": 0.0
+   },
+   "do": "hud",
+   "label": "BANCO DE DADOS",
+   "v": 40
+  },
+  {
+   "id": "c_rasgos",
+   "at": {
+    "act": "A4",
+    "t": 0.3
+   },
+   "do": "rift",
+   "type": "portal_irregular",
+   "size": 0.2,
+   "life": 5.0,
+   "inner": "ssf2",
+   "spit": 3
+  },
+  {
+   "id": "c_rasgo_peq",
+   "at": {
+    "after": "c_rasgos",
+    "dt": 0.5
+   },
+   "do": "rift",
+   "type": "slash",
+   "size": 0.08,
+   "life": 3.0,
+   "inner": "gta"
+  },
+  {
+   "id": "c_mistura2",
+   "at": {
+    "act": "A4",
+    "t": 1.0
+   },
+   "do": "mix",
+   "shape": "voronoi",
+   "patches": 3,
+   "realities": [
+    "soturno",
+    "flash2d",
+    "alien"
+   ],
+   "dur": 6.0
+  },
+  {
+   "id": "c_avalanche",
+   "at": {
+    "act": "A4",
+    "t": 1.8
+   },
+   "do": "rain",
+   "pattern": "avalanche"
+  },
+  {
+   "id": "c_flip",
+   "at": {
+    "after": "c_avalanche",
+    "dt": 0.9
+   },
+   "do": "request",
+   "fx": "gravity_flip",
+   "dur": 1.0
+  },
+  {
+   "id": "c_bsod",
+   "at": {
+    "act": "A4",
+    "t": 3.0
+   },
+   "do": "request",
+   "fx": "fake_bsod",
+   "dur": 0.8
+  },
+  {
+   "id": "c_debug",
+   "at": {
+    "after": "c_bsod",
+    "dt": 0.9
+   },
+   "do": "request",
+   "fx": "debug_leak",
+   "dur": 2.6
+  },
+  {
+   "id": "c_parede",
+   "at": {
+    "act": "A4",
+    "t": 3.6
+   },
+   "do": "hud",
+   "label": "QUARTA PAREDE",
+   "v": 87,
+   "seq": [
+    61,
+    34
+   ],
+   "gag": "F-31"
+  },
+  {
+   "id": "c_pico",
+   "at": {
+    "act": "A4",
+    "t": 4.4
+   },
+   "do": "preset",
+   "preset": "corrupcao_digital"
+  },
+  {
+   "id": "c_pico2",
+   "at": {
+    "after": "c_pico",
+    "dt": 0.4
+   },
+   "do": "rift",
+   "type": "crack",
+   "size": 0.1,
+   "life": 2.0,
+   "inner": "soturno"
+  },
+  {
+   "id": "c_soco",
+   "at": {
+    "act": "A4",
+    "t": 3.6,
+    "x": 1450.0,
+    "all": true,
+    "t_max": 5.4
+   },
+   "do": "punch"
+  },
+  {
+   "id": "c_hud_soco",
+   "at": {
+    "after": "c_soco",
+    "dt": 5.9
+   },
+   "do": "hud",
+   "label": "QUARTA PAREDE",
+   "v": 12,
+   "gag": "F-23"
+  },
+  {
+   "id": "c_restaurada",
+   "at": {
+    "after": "c_soco",
+    "dt": 9.0
+   },
+   "do": "gag",
+   "text": "F-26",
+   "kind": "toast",
+   "dur": 2.6
+  },
+  {
+   "id": "c_ultimo_item",
+   "at": {
+    "after": "c_soco",
+    "dt": 9.4
+   },
+   "do": "rain",
+   "pattern": "single"
+  },
+  {
+   "id": "c_hud_fim",
+   "at": {
+    "after": "c_soco",
+    "dt": 11.0
+   },
+   "do": "hud",
+   "label": "BANCO DE DADOS",
+   "v": 7
+  },
+  {
+   "id": "f_falha1",
+   "at": {
+    "stage": "despedida",
+    "t": 18.25
+   },
+   "do": "request",
+   "fx": "rgb_split",
+   "dur": 0.08,
+   "p": {
+    "amount": 3.0,
+    "mode": 1
+   }
+  },
+  {
+   "id": "f_falha2",
+   "at": {
+    "stage": "despedida",
+    "t": 19.36
+   },
+   "do": "request",
+   "fx": "rgb_split",
+   "dur": 0.12,
+   "p": {
+    "amount": 4.0,
+    "mode": 1
+   }
+  }
  ],
  "windows": [
-  {"act": "A1", "every": [4.0, 7.0], "pick": ["rgb_split", "static_burst", "hud_shake_offset", "data_chirps"], "weights": [2, 2, 1, 2]},
-  {"act": "A2", "every": [2.5, 5.0], "pick": ["h_tear", "rgb_split", "missing_texture", "sprite_ghost", "camera_hitch"], "weights": [3, 3, 2, 1, 1]},
-  {"act": "A3", "every": [1.4, 3.2], "pick": ["block_corrupt", "color_invert_swap", "tile_corrupt", "wave_warp", "light_flicker", "pixelate"], "weights": [3, 2, 2, 2, 1, 2]},
-  {"act": "A4", "every": [0.7, 1.8], "pick": ["vhs_tracking", "pixelate", "mirror_fold", "ghost_trails", "prop_morph", "h_tear", "block_corrupt", "t_pose_stretch"], "weights": [2, 2, 1, 2, 2, 3, 3, 1]}
+  {
+   "act": "A1",
+   "every": [
+    4.0,
+    7.0
+   ],
+   "pick": [
+    "rgb_split",
+    "static_burst",
+    "hud_shake_offset",
+    "data_chirps"
+   ],
+   "weights": [
+    2,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "act": "A2",
+   "every": [
+    2.5,
+    5.0
+   ],
+   "pick": [
+    "h_tear",
+    "rgb_split",
+    "missing_texture",
+    "sprite_ghost",
+    "camera_hitch"
+   ],
+   "weights": [
+    3,
+    3,
+    2,
+    1,
+    1
+   ]
+  },
+  {
+   "act": "A3",
+   "every": [
+    1.4,
+    3.2
+   ],
+   "pick": [
+    "block_corrupt",
+    "color_invert_swap",
+    "tile_corrupt",
+    "wave_warp",
+    "light_flicker",
+    "pixelate"
+   ],
+   "weights": [
+    3,
+    2,
+    2,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "act": "A4",
+   "every": [
+    0.7,
+    1.8
+   ],
+   "pick": [
+    "vhs_tracking",
+    "pixelate",
+    "mirror_fold",
+    "ghost_trails",
+    "prop_morph",
+    "h_tear",
+    "block_corrupt",
+    "t_pose_stretch"
+   ],
+   "weights": [
+    2,
+    2,
+    1,
+    2,
+    2,
+    3,
+    3,
+    1
+   ]
+  }
  ]
 }

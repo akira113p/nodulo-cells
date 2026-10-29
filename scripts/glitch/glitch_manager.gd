@@ -14,6 +14,8 @@ const CameraJuice := preload("res://scripts/glitch/glitch_camera.gd")
 const Director := preload("res://scripts/glitch/glitch_director.gd")
 const Post := preload("res://scripts/glitch/glitch_post.gd")
 const DebugPanel := preload("res://scripts/glitch/glitch_debug.gd")
+const Rifts := preload("res://scripts/glitch/glitch_rifts.gd")
+const Punch := preload("res://scripts/glitch/glitch_punch.gd")
 const TIMELINE := "res://assets/glitch/timeline.json"
 
 signal effect_started(fx: Dictionary)
@@ -43,9 +45,14 @@ var events: Array[String] = []
 var systems: Array[Node] = []
 var director: Node
 var post: CanvasLayer
+var rifts: CanvasLayer
+var punch: Node
 var debug: Node
 var debug_enabled := OS.is_debug_build()
 var stages_ended := ["", "corte", "epilogo", "fim"]
+## o soco segura a intensidade (o diretor não mexe nem sorteia) e silencia flashes depois do impacto
+var hold_intensity := false
+var flash_quiet_until := -1.0
 
 var _target := 0.0
 var _ramp := 0.5
@@ -151,6 +158,8 @@ func request(id: String, o: Dictionary = {}) -> Dictionary:
 			return {}
 		if _budget + int(d.cost) > BUDGET_MAX:
 			return {}
+	if int(d.flashes) > 0 and clock < flash_quiet_until:
+		return {}
 	if not safety.allow_flashes(int(d.flashes), clock):
 		return {}
 	var fx := _acquire()
@@ -344,9 +353,15 @@ func bind(p_game: Node, p_scene: Node) -> void:
 	director.state_source = _scene_state
 	director.action.connect(_on_action)
 	add_child(director)
+	rifts = Rifts.new()
+	rifts.name = "Rasgos"
+	_add_system(rifts)
 	post = Post.new()
 	post.name = "Pos"
 	_add_system(post)
+	punch = Punch.new()
+	punch.name = "Soco"
+	_add_system(punch)
 	if debug_enabled:
 		debug = DebugPanel.new()
 		debug.name = "Debug"
@@ -385,6 +400,8 @@ func start() -> void:
 	intensity = 0.0
 	_target = 0.0
 	cap = 1.0
+	hold_intensity = false
+	flash_quiet_until = -1.0
 	cam.reset()
 	director.reset()
 	director.presets = director.timeline.get("presets", {})
@@ -407,6 +424,8 @@ func stop() -> void:
 	for k in range(active.size() - 1, -1, -1):
 		_release(k)
 	Engine.time_scale = 1.0
+	AudioServer.playback_speed_scale = 1.0
+	hold_intensity = false
 	cam.reset()
 	if game != null and game.camera != null and _cam_restore.has("ignore_rotation"):
 		game.camera.ignore_rotation = _cam_restore.ignore_rotation
@@ -460,7 +479,7 @@ func _process(_delta: float) -> void:
 	if scene == null or game == null:
 		return
 	var phase := String(scene.phase)
-	if enabled and not running and phase == "alarme":
+	if enabled and not running and phase in ["alarme", "descer", "corredor"]:
 		start()
 	elif running and phase in stages_ended:
 		stop()
@@ -527,6 +546,8 @@ func corrupt_text(s: String) -> String:
 
 ## A despedida espera enquanto o soco acontece (no máximo alguns segundos).
 func blocks_farewell() -> bool:
+	if director != null and director.punch_pending():
+		return true
 	for sys in systems:
 		if sys.has_method("blocks_farewell") and sys.blocks_farewell():
 			return true

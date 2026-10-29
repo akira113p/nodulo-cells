@@ -162,6 +162,27 @@ class ReaSsf2Test(unittest.TestCase):
 	def test_meta_knight_has_shuttle_loop_and_cape_damage(self):
 		self.assertTrue({9, 11} <= self._damages("meta_knight"))
 
+	def test_warlock_punch_is_the_real_clip(self):
+		meta = json.loads((self.rea.OUT / "soco" / "ganondorf_b.json").read_text())
+		self.assertEqual(meta["clipe"], "b")
+		self.assertGreaterEqual(meta["frames"], 40)
+		f = meta["fases"]
+		self.assertLess(f["windup"][1], f["hold"])
+		self.assertLess(f["hold"], meta["frames"] - 1)
+		self.assertTrue(0 <= meta["punho"][0] <= meta["w"] and 0 <= meta["punho"][1] <= meta["h"])
+		self.assertEqual(meta["ataque"]["attackBoxes"]["attackBox"]["damage"], 32)
+		with Image.open(self.rea.OUT / "soco" / "ganondorf_b_strip.png") as strip:
+			self.assertEqual(strip.size, (meta["w"] * meta["frames"], meta["h"]))
+
+	def test_warlock_punch_sounds_have_audio(self):
+		for nome in self.rea.SOCO["sons"]:
+			self.assertGreater(ffprobe_duration(self.rea.OUT / "soco" / f"{nome}.ogg"), 0.05, nome)
+
+	def test_punch_files_are_in_provenance(self):
+		prov = json.loads((self.rea.OUT / "REA_PROVENIENCIA.json").read_text())
+		for rel in ("soco/ganondorf_b_strip.png", "soco/ganondorf_b.json", "soco/effect_darkhit_strip.png"):
+			self.assertIn(rel, prov["arquivos"])
+
 	def test_stats_have_weight(self):
 		for chefe in ("meta_knight", "ganondorf"):
 			stats = json.loads((self.rea.OUT / "chefes" / f"{chefe}.json").read_text())["stats"]

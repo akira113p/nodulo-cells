@@ -1,109 +1,172 @@
 {"e":"cena começa seed=1337 reduzido=false","t":0.0}
 {"e":"estagio alarme","t":0.0}
 {"e":"ato A0 Tudo normal demais","t":0.0}
-{"e":"ev a_pixel request","t":2.097}
-{"e":"fx dead_pixels dur=9999.00 count=1.000","t":2.097}
-{"e":"ev a_quadro request","t":3.296}
-{"e":"fx sprite_frame_glitch dur=0.05 frames=1.282","t":3.296}
-{"e":"ato A1 Hmm.","t":5.095}
-{"e":"ev a_texto request","t":5.997}
-{"e":"fx text_corrupt dur=0.35 prob=0.060","t":5.997}
-{"e":"fx data_chirps dur=0.02 db=-29.589","t":5.997}
-{"e":"ev a_chirp request","t":7.295}
-{"e":"fx data_chirps dur=0.05 db=-29.099","t":7.295}
-{"e":"ev a_rgb request","t":9.094}
-{"e":"fx rgb_split dur=0.30 amount=1.000 jitter=0.000 mode=0.000","t":9.094}
-{"e":"fx data_chirps dur=0.04 db=-28.829","t":9.094}
-{"e":"ev a_crt request","t":9.495}
-{"e":"fx scanlines_crt dur=40.00 curve=0.000 scan=0.120 vig=0.150","t":9.495}
-{"e":"fx rgb_split dur=0.66 amount=1.000 jitter=0.054 mode=0.043","t":10.393}
-{"e":"fx data_chirps dur=0.04 db=-27.210","t":10.393}
-{"e":"ev a_luz request","t":11.096}
-{"e":"fx light_flicker dur=0.70 depth=0.180 hz=2.800","t":11.096}
-{"e":"ev a_hud hud","t":12.69}
-{"e":"ev a_fps gag","t":14.894}
-{"e":"fx data_chirps dur=0.03 db=-29.008","t":15.554}
-{"e":"ev a_hud2 hud","t":19.086}
-{"e":"fx rgb_split dur=0.61 amount=1.000 jitter=0.006 mode=0.164","t":19.804}
-{"e":"fx data_chirps dur=0.04 db=-28.221","t":19.804}
-{"e":"estagio descer","t":21.506}
-{"e":"ato A2 Bugzinhos","t":21.506}
-{"e":"ev d_rasgo_tela preset","t":22.322}
-{"e":"fx h_tear dur=0.15 amp=0.030 bands=24.000 prob=0.050 rate=7.748","t":22.322}
-{"e":"fx static_burst dur=0.06 db=-28.854","t":22.322}
-{"e":"fx static_burst dur=0.08 db=-29.836","t":22.322}
-{"e":"ev d_hud hud","t":22.708}
-{"e":"estagio elevador","t":23.823}
-{"e":"ato A3 Realidades vazando","t":23.823}
-{"e":"ev d_textura request","t":23.91}
-{"e":"fx missing_texture dur=0.45 ","t":23.91}
-{"e":"fx data_chirps dur=0.04 db=-26.998","t":23.91}
-{"e":"ev e_hud hud","t":23.926}
-{"e":"ev e_tv preset","t":24.024}
-{"e":"fx vhs_tracking dur=1.60 band=0.043 jitter=0.384 speed=0.135","t":24.024}
-{"e":"fx static_burst dur=0.09 db=-28.050","t":24.024}
-{"e":"fx static_noise dur=2.00 alpha=0.180","t":24.024}
-{"e":"fx static_burst dur=0.18 db=-27.329","t":24.024}
-{"e":"ev e_fenda rift","t":24.328}
-{"e":"ev d_tiles request","t":25.318}
-{"e":"fx tile_corrupt dur=1.60 radius=3.000","t":25.318}
-{"e":"fx static_burst dur=0.14 db=-28.097","t":25.318}
-{"e":"estagio corredor","t":25.372}
-{"e":"fx block_corrupt dur=0.35 prob=0.050 size=21.336 swap=0.256","t":26.744}
-{"e":"fx static_burst dur=0.19 db=-27.619","t":26.744}
-{"e":"ev c_hud hud","t":27.203}
-{"e":"tier 1","t":27.395}
-{"e":"ev c_mistura1 mix","t":27.564}
-{"e":"ev c_aviso_grav gag","t":28.1}
-{"e":"ev c_chuva rain","t":28.406}
-{"e":"ev c_rasgo1 rift","t":28.61}
-{"e":"ev c_gravidade preset","t":28.703}
-{"e":"fx gravity_flip dur=0.50 scale=-0.939","t":28.703}
-{"e":"fx filter_sweep dur=0.61 to_hz=593.098","t":28.703}
-{"e":"fx pitch_wobble dur=0.60 semitones=3.492","t":28.703}
-{"e":"ev c_datamosh request","t":28.835}
-{"e":"tier 2","t":29.416}
-{"e":"ato A4 Caos","t":29.57}
-{"e":"ev c_hud2 hud","t":29.57}
-{"e":"ev c_rasgos rift","t":29.711}
-{"e":"ev c_mistura2 mix","t":29.898}
-{"e":"ev c_avalanche rain","t":30.111}
-{"e":"ev c_rasgo_peq rift","t":30.22}
-{"e":"ev c_clones request","t":30.239}
-{"e":"fx clone_npc dur=2.00 count=2.000","t":30.239}
-{"e":"fx data_chirps dur=0.04 db=-29.117","t":30.239}
-{"e":"fx vhs_tracking dur=2.17 band=0.034 jitter=0.404 speed=0.119","t":30.285}
-{"e":"fx static_burst dur=0.07 db=-25.484","t":30.285}
-{"e":"ev c_bsod request","t":30.388}
-{"e":"fx fake_bsod dur=0.80 ","t":30.388}
-{"e":"fx ui_error_beeps dur=0.30 ","t":30.388}
-{"e":"ev c_parede hud","t":30.524}
-{"e":"ev c_pico preset","t":30.692}
-{"e":"fx block_corrupt dur=0.60 prob=0.200 size=24.000 swap=0.325","t":30.692}
-{"e":"fx static_burst dur=0.05 db=-27.089","t":30.692}
-{"e":"fx rgb_split dur=0.60 amount=5.000 jitter=0.207 mode=0.547","t":30.692}
-{"e":"fx data_chirps dur=0.05 db=-28.722","t":30.692}
-{"e":"fx stutter_repeat dur=0.25 ms=68.158","t":30.692}
-{"e":"ev c_flip request","t":31.02}
-{"e":"fx gravity_flip dur=1.00 scale=-0.965","t":31.02}
-{"e":"fx filter_sweep dur=1.22 to_hz=392.691","t":31.02}
-{"e":"ev c_soco punch","t":31.02}
-{"e":"ato A4b Respiro antes do soco","t":31.041}
-{"e":"ev c_pico2 rift","t":31.104}
-{"e":"ev c_debug request","t":31.31}
-{"e":"fx debug_leak dur=2.60 ","t":31.31}
-{"e":"tier 3","t":31.441}
-{"e":"ato A5 O SOCO","t":33.421}
-{"e":"estagio despedida","t":33.888}
-{"e":"ato A7 Despedida","t":33.888}
-{"e":"ev c_hud_soco hud","t":34.637}
-{"e":"ev c_restaurada gag","t":40.027}
-{"e":"ev c_ultimo_item rain","t":40.433}
-{"e":"ev c_hud_fim hud","t":42.034}
-{"e":"ev f_falha1 request","t":52.152}
-{"e":"fx rgb_split dur=0.08 amount=3.000 jitter=0.026 mode=1.000","t":52.152}
-{"e":"fx data_chirps dur=0.04 db=-29.363","t":52.152}
-{"e":"ev f_falha2 request","t":53.251}
-{"e":"fx rgb_split dur=0.12 amount=4.000 jitter=0.151 mode=1.000","t":53.251}
-{"e":"fx data_chirps dur=0.04 db=-28.936","t":53.251}
-{"e":"cena termina","t":53.8}
+{"e":"ev a_pixel request","t":2.072}
+{"e":"fx dead_pixels dur=9999.00 count=1.000","t":2.072}
+{"e":"tier 1","t":2.485}
+{"e":"ev a_quadro request","t":3.243}
+{"e":"fx sprite_frame_glitch dur=0.05 frames=1.282","t":3.243}
+{"e":"tier 2","t":4.946}
+{"e":"ato A1 Hmm.","t":5.063}
+{"e":"ev a_texto request","t":5.981}
+{"e":"fx text_corrupt dur=0.35 prob=0.060","t":5.981}
+{"e":"fx data_chirps dur=0.02 db=-29.588","t":5.981}
+{"e":"ev a_chirp request","t":7.279}
+{"e":"fx data_chirps dur=0.05 db=-29.098","t":7.279}
+{"e":"tier 3","t":7.469}
+{"e":"ev a_rgb request","t":9.054}
+{"e":"fx rgb_split dur=0.30 amount=1.000 jitter=0.000 mode=0.000","t":9.054}
+{"e":"fx data_chirps dur=0.04 db=-28.828","t":9.054}
+{"e":"ev a_crt request","t":9.469}
+{"e":"fx scanlines_crt dur=16.00 curve=0.000 scan=0.120 vig=0.150","t":9.469}
+{"e":"fx rgb_split dur=0.66 amount=1.000 jitter=0.054 mode=0.043","t":10.386}
+{"e":"fx data_chirps dur=0.04 db=-27.206","t":10.386}
+{"e":"ev a_luz request","t":11.049}
+{"e":"fx light_flicker dur=0.70 depth=0.180 hz=2.800","t":11.049}
+{"e":"ev a_hud hud","t":12.648}
+{"e":"ev a_fps gag","t":14.849}
+{"e":"fx data_chirps dur=0.03 db=-29.006","t":15.58}
+{"e":"ev a_hud2 hud","t":19.046}
+{"e":"fx rgb_split dur=0.61 amount=1.000 jitter=0.006 mode=0.164","t":19.846}
+{"e":"fx data_chirps dur=0.04 db=-28.217","t":19.846}
+{"e":"fx data_chirps dur=0.03 db=-28.098","t":26.776}
+{"e":"fx rgb_split dur=0.32 amount=1.000 jitter=0.113 mode=0.079","t":32.773}
+{"e":"fx data_chirps dur=0.03 db=-29.810","t":32.773}
+{"e":"fx data_chirps dur=0.03 db=-27.234","t":39.773}
+{"e":"estagio descer","t":42.367}
+{"e":"ato A2 Bugzinhos","t":42.367}
+{"e":"ev d_rasgo_tela preset","t":43.176}
+{"e":"fx h_tear dur=0.15 amp=0.030 bands=24.000 prob=0.050 rate=9.147","t":43.176}
+{"e":"fx static_burst dur=0.10 db=-29.554","t":43.176}
+{"e":"fx static_burst dur=0.08 db=-27.838","t":43.176}
+{"e":"ev d_hud hud","t":43.59}
+{"e":"ev d_textura request","t":44.837}
+{"e":"fx missing_texture dur=0.45 ","t":44.837}
+{"e":"fx data_chirps dur=0.05 db=-28.078","t":44.837}
+{"e":"fx rgb_split dur=0.77 amount=1.000 jitter=0.151 mode=0.438","t":45.17}
+{"e":"fx data_chirps dur=0.05 db=-26.401","t":45.17}
+{"e":"ev d_tiles request","t":46.236}
+{"e":"fx tile_corrupt dur=1.60 radius=3.000","t":46.236}
+{"e":"fx static_burst dur=0.16 db=-28.462","t":46.236}
+{"e":"estagio elevador","t":47.103}
+{"e":"ato A3 Realidades vazando","t":47.103}
+{"e":"ev e_hud hud","t":47.241}
+{"e":"ev e_tv preset","t":47.314}
+{"e":"fx scanlines_crt dur=2.00 curve=0.015 scan=0.134 vig=0.213","t":47.314}
+{"e":"fx static_noise dur=2.00 alpha=0.180","t":47.314}
+{"e":"fx static_burst dur=0.06 db=-24.709","t":47.314}
+{"e":"ev d_fantasma request","t":47.583}
+{"e":"fx sprite_ghost dur=0.60 copies=3.000 delay=0.070","t":47.583}
+{"e":"fx data_chirps dur=0.02 db=-28.315","t":47.583}
+{"e":"ev e_fenda rift","t":47.645}
+{"e":"rasgo scanline_gap gta 0.30","t":47.645}
+{"e":"fx reverse_snip dur=0.24 ","t":47.645}
+{"e":"fx sub_impact dur=0.78 soft=1.000","t":48.505}
+{"e":"fx static_burst dur=0.08 db=-23.170","t":48.505}
+{"e":"ev d_janela gag","t":48.773}
+{"e":"fx data_chirps dur=0.05 db=-28.587","t":48.978}
+{"e":"fx filter_sweep dur=0.40 to_hz=4000.000","t":48.978}
+{"e":"fx tile_corrupt dur=0.81 radius=5.406","t":50.238}
+{"e":"fx static_burst dur=0.13 db=-26.467","t":50.238}
+{"e":"estagio corredor","t":50.292}
+{"e":"ev c_hud hud","t":52.101}
+{"e":"fx pixelate dur=0.51 block=5.170 local=0.113","t":52.183}
+{"e":"fx data_chirps dur=0.04 db=-27.042","t":52.183}
+{"e":"ev c_mistura1 mix","t":53.365}
+{"e":"fx wave_warp dur=1.62 amp=0.004 freq=10.998","t":54.643}
+{"e":"ev c_aviso_grav gag","t":55.848}
+{"e":"fx pixelate dur=1.02 block=16.096 local=0.331","t":56.384}
+{"e":"fx data_chirps dur=0.04 db=-27.116","t":56.384}
+{"e":"ev c_gravidade preset","t":56.463}
+{"e":"fx gravity_flip dur=0.50 scale=-0.975","t":56.463}
+{"e":"fx filter_sweep dur=1.05 to_hz=399.875","t":56.463}
+{"e":"fx pitch_wobble dur=0.60 semitones=1.642","t":56.463}
+{"e":"ev c_chuva rain","t":56.528}
+{"e":"ev c_rasgo1 rift","t":56.935}
+{"e":"rasgo crack minecraft 0.12","t":56.935}
+{"e":"fx reverse_snip dur=0.30 ","t":56.935}
+{"e":"fx sub_impact dur=0.77 soft=1.000","t":57.393}
+{"e":"fx static_burst dur=0.08 db=-26.566","t":57.393}
+{"e":"ev c_datamosh request","t":57.393}
+{"e":"ev c_clones request","t":58.799}
+{"e":"fx clone_npc dur=2.00 count=2.000","t":58.799}
+{"e":"fx data_chirps dur=0.04 db=-27.365","t":58.799}
+{"e":"ato A4 Caos","t":58.962}
+{"e":"ev c_hud2 hud","t":58.962}
+{"e":"ev c_rasgos rift","t":59.242}
+{"e":"rasgo portal_irregular ssf2 0.20","t":59.242}
+{"e":"fx reverse_snip dur=0.17 ","t":59.242}
+{"e":"ev c_mistura2 mix","t":59.678}
+{"e":"ev c_rasgo_peq rift","t":59.747}
+{"e":"rasgo slash gta 0.08","t":59.747}
+{"e":"fx reverse_snip dur=0.25 ","t":59.747}
+{"e":"fx sub_impact dur=0.63 soft=1.000","t":59.911}
+{"e":"fx static_burst dur=0.08 db=-26.556","t":59.911}
+{"e":"fx sub_impact dur=0.94 soft=1.000","t":60.129}
+{"e":"fx static_burst dur=0.08 db=-24.849","t":60.129}
+{"e":"fx data_chirps dur=0.03 db=-26.214","t":60.129}
+{"e":"fx filter_sweep dur=0.40 to_hz=4000.000","t":60.129}
+{"e":"ev c_avalanche rain","t":60.21}
+{"e":"fx h_tear dur=0.28 amp=0.012 bands=13.533 prob=0.070 rate=6.443","t":60.41}
+{"e":"fx static_burst dur=0.11 db=-25.037","t":60.41}
+{"e":"ev c_bsod request","t":60.77}
+{"e":"fx fake_bsod dur=0.80 ","t":60.77}
+{"e":"fx ui_error_beeps dur=0.30 ","t":60.77}
+{"e":"ev c_parede hud","t":61.056}
+{"e":"ev c_flip request","t":61.125}
+{"e":"fx gravity_flip dur=1.00 scale=-0.956","t":61.125}
+{"e":"fx filter_sweep dur=0.86 to_hz=534.785","t":61.125}
+{"e":"ev c_pico preset","t":61.413}
+{"e":"fx block_corrupt dur=0.60 prob=0.200 size=24.000 swap=0.147","t":61.413}
+{"e":"fx static_burst dur=0.05 db=-29.577","t":61.413}
+{"e":"fx rgb_split dur=0.60 amount=5.000 jitter=0.052 mode=0.321","t":61.413}
+{"e":"fx data_chirps dur=0.03 db=-24.841","t":61.413}
+{"e":"fx stutter_repeat dur=0.25 ms=58.397","t":61.413}
+{"e":"ev c_debug request","t":61.744}
+{"e":"fx debug_leak dur=2.60 ","t":61.744}
+{"e":"ev c_pico2 rift","t":61.831}
+{"e":"rasgo crack soturno 0.10","t":61.831}
+{"e":"fx reverse_snip dur=0.18 ","t":61.831}
+{"e":"fx prop_morph dur=0.59 ","t":62.061}
+{"e":"fx data_chirps dur=0.04 db=-24.817","t":62.061}
+{"e":"ev c_soco punch","t":62.137}
+{"e":"soco começa P=(896,324)","t":62.137}
+{"e":"fx filter_sweep dur=2.60 to_hz=500.000","t":62.208}
+{"e":"B1 respiro","t":62.208}
+{"e":"ato A4b Respiro antes do soco","t":62.208}
+{"e":"fx sub_impact dur=0.67 soft=1.000","t":62.308}
+{"e":"fx static_burst dur=0.08 db=-27.711","t":62.308}
+{"e":"fx data_chirps dur=0.04 db=-29.512","t":62.308}
+{"e":"fx data_chirps dur=0.03 db=-29.091","t":62.308}
+{"e":"rasgo slash flash2d 0.04","t":62.752}
+{"e":"fx reverse_snip dur=0.18 ","t":62.752}
+{"e":"fx sub_impact dur=0.88 soft=1.000","t":62.752}
+{"e":"fx sub_impact dur=0.67 soft=1.000","t":63.088}
+{"e":"fx static_burst dur=0.08 db=-27.120","t":63.088}
+{"e":"fx hud_shake_offset dur=0.40 px=4.000","t":63.682}
+{"e":"fx dropout dur=0.12 ","t":64.294}
+{"e":"fx flash_hit dur=0.05 alpha=0.500 radius=0.180","t":64.583}
+{"e":"fx sub_impact dur=0.93 ","t":64.583}
+{"e":"fx glass_shatter dur=0.72 ","t":64.583}
+{"e":"fx static_burst dur=0.14 db=-26.821","t":64.583}
+{"e":"B7 impacto erro_do_punho=0.0px","t":64.583}
+{"e":"ato A5 O SOCO","t":64.583}
+{"e":"fx static_burst dur=0.20 db=-28.885","t":65.167}
+{"e":"fx bitcrush dur=1.20 drive=0.600","t":65.167}
+{"e":"ev c_hud_soco hud","t":65.778}
+{"e":"fx filter_sweep dur=0.80 to_hz=18000.000","t":66.366}
+{"e":"fx data_chirps dur=0.03 db=-24.834","t":66.366}
+{"e":"fx data_chirps dur=0.02 db=-27.653","t":66.454}
+{"e":"estagio despedida","t":69.434}
+{"e":"ato A7 Despedida","t":69.434}
+{"e":"B18 fim do soco","t":69.573}
+{"e":"ev c_restaurada gag","t":71.179}
+{"e":"ev c_ultimo_item rain","t":71.577}
+{"e":"ev c_hud_fim hud","t":73.174}
+{"e":"ev f_falha1 request","t":87.736}
+{"e":"fx rgb_split dur=0.08 amount=3.000 jitter=0.055 mode=1.000","t":87.736}
+{"e":"fx data_chirps dur=0.04 db=-27.930","t":87.736}
+{"e":"ev f_falha2 request","t":88.833}
+{"e":"fx rgb_split dur=0.12 amount=4.000 jitter=0.073 mode=1.000","t":88.833}
+{"e":"fx data_chirps dur=0.04 db=-29.108","t":88.833}
+{"e":"cena termina","t":110.934}

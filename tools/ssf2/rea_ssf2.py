@@ -54,6 +54,12 @@ EFEITOS = ["effect_hit1", "effect_hit2", "effect_hit3", "effect_hit4", "effect_h
 SONS = ["narrator_ready", "narrator_go", "narrator_game", "narrator_winner", "crowd_cheer", "crowd_gasp_m",
 	"ssb_hit1", "ssb_hit2", "ssb_hit3", "sw_brawl_hit_S", "sw_brawl_hit_M", "sw_brawl_hit_H", "brawl_punch_s",
 	"brawl_punch_m", "brawl_punch_l", "brawl_kick_m", "brawl_swing_m", "brawl_dodge", "shieldhit", "starkosound"]
+# o soco na quarta parede (cena dos glitches): o "Warlock Punch" do Ganondorf, o golpe especial
+# neutro ("b" no clipe do personagem; 0-50 é o golpe de frente, 51+ é a versão virada), com os sons
+# do próprio golpe (carga, impacto e voz), a risada e a faísca escura do impacto
+SOCO = {"recurso": "ganondorf", "simbolo": "ganondorf", "figurino": "ganondorf", "clipe": "b", "quadros": (0, "reversed"),
+	"sons": ["ganondorf_nspec1", "ganondorf_nspec2", "ganondorf_nspecvc1", "ganondorf_nspecvc2", "ganondorf_heh"],
+	"efeito": "effect_darkhit"}
 # a fonte dos campos de texto da partida (o "P1" vermelho é um DefineEditText com ela)
 FONTE_HUD = "Nimbus Sans T Black Condensed"
 CHARS_HUD = "0123456789%PABCDEFGHIJKLMNOQRSTUVWXYZ!.-: "
@@ -204,6 +210,64 @@ def _salvar_tira(frames: list, rel_base: str, fps: float, arquivos: dict) -> Non
 	arquivos[rel_base + ".json"] = _sha256_file(meta)
 
 
+def fases_do_soco(frames: list, origem_x: int) -> dict:
+	"""Fases do golpe pelos próprios quadros: o braço mais esticado à frente da origem é o pico."""
+	alcance = []
+	for im in frames:
+		bb = im.getbbox()
+		alcance.append((bb[2] - origem_x) if bb else 0)
+	pico = max(range(len(frames)), key=lambda i: (alcance[i], -i))
+	# o golpe começa onde o braço para de voltar: anda para trás do pico enquanto o alcance cai
+	ini = pico
+	while ini > 0 and alcance[ini - 1] < alcance[ini]:
+		ini -= 1
+	return {"windup": [0, ini], "strike": [ini, pico], "hold": pico, "recover": [pico + 1, len(frames) - 1],
+		"alcance": alcance}
+
+
+def punho(frame: Image.Image) -> list:
+	"""Centroide dos ~12% de pixels opacos mais à frente (direita) no quadro do pico."""
+	alpha = frame.getchannel("A")
+	w, h = frame.size
+	px = alpha.load()
+	pts = [(x, y) for y in range(h) for x in range(w) if px[x, y] > 128]
+	if not pts:
+		return [w // 2, h // 2]
+	xs = sorted(p[0] for p in pts)
+	corte = xs[int(len(xs) * 0.88)]
+	frente = [p for p in pts if p[0] >= corte]
+	return [round(sum(p[0] for p in frente) / len(frente)), round(sum(p[1] for p in frente) / len(frente))]
+
+
+def exportar_soco(tar, arquivos: dict, fontes: dict) -> None:
+	w, fontes[SOCO["recurso"]] = carregar(tar, SOCO["recurso"])
+	_, figurinos = X.costume_data(tar, X.engine_manifest(tar))
+	looks = figurinos[SOCO["figurino"]]
+	paleta = looks[next(i for i, c in enumerate(looks) if c.get("base"))]["paletteSwap"]
+	main = w.symbols[SOCO["simbolo"]]
+	st = X.stance_of(w, main, "stand")
+	escala = (st.matrix[0] ** 2 + st.matrix[1] ** 2) ** 0.5
+	frames, fps, (a, b) = X.render_anim(w, main, (SOCO["clipe"],) + SOCO["quadros"], paleta, escala)
+	box = X.union_bbox(frames)
+	tira, fw, fh = X.strip(frames, box)
+	_salvar(tira, "soco/ganondorf_b_strip.png", arquivos)
+	fases = fases_do_soco(frames, X.ORIGIN[0])
+	ataque = dados_de_golpe(w)["ataques"][SOCO["clipe"]]
+	meta = {"clipe": SOCO["clipe"], "quadros_no_clipe": [a, b - 1], "frames": len(frames), "w": fw, "h": fh, "fps": fps,
+		"origem": [X.ORIGIN[0] - box[0], X.ORIGIN[1] - box[1]], "fases": fases,
+		"punho": punho(frames[fases["hold"]].crop(box)), "ataque": ataque,
+		"sons": {"carga": "ganondorf_nspec1", "impacto": "ganondorf_nspec2", "voz1": "ganondorf_nspecvc1",
+			"voz2": "ganondorf_nspecvc2", "risada": "ganondorf_heh"}}
+	path = OUT / "soco/ganondorf_b.json"
+	path.write_text(json.dumps(meta, indent=1, ensure_ascii=False) + "\n")
+	arquivos["soco/ganondorf_b.json"] = _sha256_file(path)
+	for nome in SOCO["sons"]:
+		rel = "soco/%s.ogg" % nome
+		exportar_som(w, nome, OUT / rel)
+		arquivos[rel] = _sha256_file(OUT / rel)
+	_salvar_tira(renderizar_simbolo(w, SOCO["efeito"]), "soco/" + SOCO["efeito"], FPS, arquivos)
+
+
 def main() -> None:
 	arquivos, fontes = {}, {}
 	with abrir_tar() as tar:
@@ -236,6 +300,7 @@ def main() -> None:
 			(OUT / "chefes").mkdir(parents=True, exist_ok=True)
 			(OUT / rel).write_text(json.dumps(dados_de_golpe(w), indent=1, ensure_ascii=False) + "\n")
 			arquivos[rel] = _sha256_file(OUT / rel)
+		exportar_soco(tar, arquivos, fontes)
 		w, fontes["fundos"] = carregar(tar, "fundos")
 		for rel in exportar_fundos(w):
 			arquivos[rel] = _sha256_file(OUT / rel)

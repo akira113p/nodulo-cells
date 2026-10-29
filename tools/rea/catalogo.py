@@ -59,6 +59,12 @@ def montar() -> dict:
 		"efeitos": _strips("efeitos", ssf2),
 		"sons": {Path(c).stem: c for c in do_ssf2("sons/", ".ogg")},
 		"fonte_hud": do_ssf2("fonte_hud/", ".fnt")[0],
+		"soco": {
+			"tira": _res("ssf2", "soco/ganondorf_b_strip.png", ssf2),
+			"meta": _res("ssf2", "soco/ganondorf_b.json", ssf2),
+			"efeito": _strips("soco", ssf2)["effect_darkhit"],
+			"sons": {Path(c).stem: c for c in do_ssf2("soco/", ".ogg")},
+		},
 		"mundos": {
 			"minecraft": [_res("minecraft", r, mc) for r in PANORAMAS],
 			"gta": [_res("gta", r, gta) for r in TELAS_GTA],

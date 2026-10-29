@@ -134,6 +134,24 @@
   "res://assets/rea/ssf2/pokemon/snorlax.png",
   "res://assets/rea/ssf2/pokemon/venusaur.png"
  ],
+ "soco": {
+  "efeito": {
+   "fps": 30,
+   "frames": 10,
+   "h": 85,
+   "strip": "res://assets/rea/ssf2/soco/effect_darkhit_strip.png",
+   "w": 89
+  },
+  "meta": "res://assets/rea/ssf2/soco/ganondorf_b.json",
+  "sons": {
+   "ganondorf_heh": "res://assets/rea/ssf2/soco/ganondorf_heh.ogg",
+   "ganondorf_nspec1": "res://assets/rea/ssf2/soco/ganondorf_nspec1.ogg",
+   "ganondorf_nspec2": "res://assets/rea/ssf2/soco/ganondorf_nspec2.ogg",
+   "ganondorf_nspecvc1": "res://assets/rea/ssf2/soco/ganondorf_nspecvc1.ogg",
+   "ganondorf_nspecvc2": "res://assets/rea/ssf2/soco/ganondorf_nspecvc2.ogg"
+  },
+  "tira": "res://assets/rea/ssf2/soco/ganondorf_b_strip.png"
+ },
  "sons": {
   "brawl_dodge": "res://assets/rea/ssf2/sons/brawl_dodge.ogg",
   "brawl_kick_m": "res://assets/rea/ssf2/sons/brawl_kick_m.ogg",

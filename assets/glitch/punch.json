@@ -1,0 +1,39 @@
+{
+ "id": "punch_fourth_wall",
+ "nota": "Tempos em ms relativos ao impacto (T0). O gatilho do roteiro acontece em B1 (T0 - 2400).",
+ "personagem": {
+  "universo": "flash2d",
+  "opcao": "A — clipe de ataque real do próprio SSF2, extraído pelo pipeline REA (tools/ssf2/rea_ssf2.py, SOCO)",
+  "clipe": "Ganondorf 'b' (Warlock Punch), quadros 0-50 do clipe, 30 fps",
+  "meta": "res://assets/rea/ssf2/soco/ganondorf_b.json",
+  "tira": "res://assets/rea/ssf2/soco/ganondorf_b_strip.png",
+  "efeito": "res://assets/rea/ssf2/soco/effect_darkhit_strip.png",
+  "efeito_meta": "res://assets/rea/ssf2/soco/effect_darkhit.json",
+  "sons": {
+   "carga": "res://assets/rea/ssf2/soco/ganondorf_nspec1.ogg",
+   "impacto": "res://assets/rea/ssf2/soco/ganondorf_nspec2.ogg",
+   "voz1": "res://assets/rea/ssf2/soco/ganondorf_nspecvc1.ogg",
+   "voz2": "res://assets/rea/ssf2/soco/ganondorf_nspecvc2.ogg",
+   "risada": "res://assets/rea/ssf2/soco/ganondorf_heh.ogg",
+   "vidro": "res://assets/audio/gta_cameo/cj_vidro.wav",
+   "ruptura": "res://assets/audio/sacrificio/ruptura.wav",
+   "torcida": "res://assets/rea/ssf2/sons/crowd_gasp_m.ogg"
+  },
+  "fonte_porcentagem": "res://assets/rea/ssf2/fonte_hud/nimbus_black_cond_48.fnt"
+ },
+ "escala": {"aproxima": [0.5, 1.6], "golpe": [1.6, 4.0], "segura": [4.0, 4.25], "volta": [4.0, 3.0], "puxa": [3.0, 0.3]},
+ "rasgo": {"inicio": 0.04, "aproxima": 0.16, "golpe": 0.3, "largura": 0.55, "pulso_hz": 1.5, "mundo": "flash2d"},
+ "ruptura": {"raio_altura": 0.16, "rachaduras_largura": [0.35, 0.6], "cacos": [24, 48], "cacos_reduzido": 12},
+ "seguranca": {"flashes": 1, "flash_alpha": 0.5, "flash_raio": 0.18, "silencio_ms": 600},
+ "beats": {
+  "B1": -2400, "B2": -1800, "B3": -1300, "B4": -900, "B5": -600, "B6": -250, "B7": 0,
+  "B8": 40, "B9": 110, "B10": 300, "B11": 450, "B12": 560, "B13": 900, "B14": 1300,
+  "B15": 1800, "B16": 2600, "B17": 3500, "B18": 5000
+ },
+ "camera": {"zoom_respiro": 1.03, "zoom_golpe": 1.06, "dutch_aproxima": 1.5, "dutch_impacto": 4.0,
+  "trauma": [0.9, 0.5], "zoom_punch": [0.12, 8.0, 18.0], "hitstop_ms": 100, "slowmo": [450, 600]},
+ "particulas": {"faiscas": 180, "poeira": 400},
+ "shockwave": {"v": 2.2, "w0": 0.06, "s0": 0.05, "chroma": 0.01},
+ "explosao": {"rgb": [14.0, 2.0], "blocos": 0.5, "tau": 0.6},
+ "textos": {"balao": "F-27", "porcentagem_dano": 32}
+}

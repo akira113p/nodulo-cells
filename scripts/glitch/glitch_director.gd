@@ -1,8 +1,10 @@
 extends Node
 ## Roteiro dos glitches (assets/glitch/timeline.json), ancorado nas fases do final.
-## Gatilho de um ato/evento ("at"): {"stage": nome, "t": s desde o começo do estágio, "x": x mínimo
-## do jogador, "x_max": x máximo} — com t e x juntos dispara o que vier primeiro — ou
-## {"after": id, "dt": s}. Estágios: alarme · descer · elevador · corredor · despedida.
+## Gatilho de um ato/evento ("at"): portões "stage" (estágio atual, ou o seguinte) e/ou "act" (ato
+## já começado; o tempo passa a contar do começo do ato); condições "t" (s), "x" (x mínimo do
+## jogador), "x_max" — dispara a primeira que valer, ou todas juntas com "all": true; "t_max" é a
+## rede de segurança (dispara de qualquer jeito). Ou {"after": id, "dt": s}.
+## Estágios: alarme · descer · elevador · corredor · despedida.
 ## Atos rampam a intensidade de i[0] a i[1] em "len" s (ou de x0 a x1 pela posição). Janelas
 ## sorteiam efeitos (seed) enquanto o ato vale. Durante falas o teto é 0,3.
 
@@ -33,6 +35,7 @@ var _rng: RandomNumberGenerator
 var _manual := -1.0
 var _clock := 0.0
 var _stage_start := {}
+var _act_start := {}
 
 
 static func load_file(path: String) -> Dictionary:
@@ -94,6 +97,7 @@ func reset() -> void:
 	_fired.clear()
 	_fired_at.clear()
 	_stage_start.clear()
+	_act_start.clear()
 	_clock = 0.0
 	_next_window.clear()
 	act = {}
@@ -123,6 +127,11 @@ func step(dt: float) -> void:
 		_stage_t = 0.0
 		if not _stage_start.has(stage):
 			_stage_start[stage] = _clock
+			# começou no meio (atalho de teste): os estágios anteriores contam como já começados
+			var si := ORDER.find(stage)
+			for k in range(maxi(si, 0)):
+				if not _stage_start.has(ORDER[k]):
+					_stage_start[ORDER[k]] = _clock
 		manager.log_event("estagio %s" % stage)
 	else:
 		_stage_t += dt
@@ -140,7 +149,7 @@ func step(dt: float) -> void:
 		if a.has("x0") and a.has("x1"):
 			prog = maxf(prog, inverse_lerp(float(a.x0), float(a.x1), x))
 		var iv: Array = a.get("i", [0.0, 0.0])
-		if _manual < 0.0 and not bool(a.get("hold", false)):
+		if _manual < 0.0 and not bool(a.get("hold", false)) and not manager.hold_intensity:
 			manager.set_intensity(lerpf(float(iv[0]), float(iv[1]), clampf(prog, 0.0, 1.0)), 0.3)
 	# eventos
 	for ev in timeline.get("events", []):
@@ -152,8 +161,8 @@ func step(dt: float) -> void:
 			_fired[key] = true
 			_fired_at[id] = manager.clock
 			_run(ev)
-	# janelas aleatórias do ato
-	for w in timeline.get("windows", []):
+	# janelas aleatórias do ato (o soco segura tudo)
+	for w in ([] if manager.hold_intensity else timeline.get("windows", [])):
 		if String(w.get("act", "")) != String(act.get("id", "")):
 			continue
 		var wk := String(w.act)
@@ -184,6 +193,7 @@ func _enter_act(k: int) -> void:
 	act_index = k
 	act = timeline.acts[k]
 	_act_t = 0.0
+	_act_start[String(act.id)] = _clock
 	manager.log_event("ato %s %s" % [act.id, act.get("nome", "")])
 	act_changed.emit(act)
 
@@ -203,12 +213,38 @@ func _hit(at: Dictionary, x: float) -> bool:
 		if not here and not (si >= 0 and ORDER.find(_stage) == si + 1):
 			return false
 		since = _clock - float(_stage_start[sname])
-	var by_t := at.has("t") and since >= float(at.t)
-	var by_x := here and at.has("x") and x >= float(at.x)
-	var by_xmax := here and at.has("x_max") and x <= float(at.x_max)
-	if not at.has("t") and not at.has("x") and not at.has("x_max"):
+	if at.has("act"):
+		var aname := String(at.act)
+		if not _act_start.has(aname):
+			return false
+		since = _clock - float(_act_start[aname])
+	if at.has("t_max") and since >= float(at.t_max):
 		return true
-	return by_t or by_x or by_xmax
+	var conds := []
+	if at.has("t"):
+		conds.append(since >= float(at.t))
+	if at.has("x"):
+		conds.append(here and x >= float(at.x))
+	if at.has("x_max"):
+		conds.append(here and x <= float(at.x_max))
+	if conds.is_empty():
+		return true
+	if bool(at.get("all", false)):
+		return not conds.has(false)
+	return conds.has(true)
+
+
+## Há um soco no roteiro cujo portão já abriu e que ainda não aconteceu (a despedida espera).
+func punch_pending() -> bool:
+	for ev in timeline.get("events", []):
+		if String(ev.get("do", "")) != "punch" or _fired.has(String(ev.get("id", ""))):
+			continue
+		var at: Dictionary = ev.at
+		if at.has("act") and _act_start.has(String(at.act)):
+			return true
+		if at.has("stage") and _stage_start.has(String(at.stage)):
+			return true
+	return false
 
 
 func _run(ev: Dictionary) -> void:

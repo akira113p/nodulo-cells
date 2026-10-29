@@ -1,0 +1,119 @@
+{
+ "clipe": "b",
+ "quadros_no_clipe": [
+  0,
+  50
+ ],
+ "frames": 51,
+ "w": 255,
+ "h": 156,
+ "fps": 30.0,
+ "origem": [
+  125,
+  119
+ ],
+ "fases": {
+  "windup": [
+   0,
+   30
+  ],
+  "strike": [
+   30,
+   35
+  ],
+  "hold": 35,
+  "recover": [
+   36,
+   50
+  ],
+  "alcance": [
+   29,
+   29,
+   27,
+   27,
+   32,
+   38,
+   45,
+   50,
+   55,
+   58,
+   63,
+   69,
+   61,
+   51,
+   47,
+   50,
+   46,
+   49,
+   24,
+   26,
+   27,
+   41,
+   35,
+   18,
+   18,
+   18,
+   18,
+   18,
+   18,
+   18,
+   17,
+   37,
+   72,
+   91,
+   111,
+   130,
+   116,
+   101,
+   65,
+   62,
+   63,
+   64,
+   73,
+   50,
+   44,
+   44,
+   44,
+   36,
+   36,
+   36,
+   36
+  ]
+ },
+ "punho": [
+  224,
+  79
+ ],
+ "ataque": {
+  "canFallOff": false,
+  "chargeInAir": false,
+  "canUseInAir": true,
+  "allowFastFall": false,
+  "attackVoice1_id": "falcon_",
+  "attackVoice2_id": "pawnch",
+  "attackSound1_id": "fPunchCharge",
+  "attackSound2_id": "fPunchSwing",
+  "attackSound3_id": "fPunchImpact",
+  "attackBoxes": {
+   "attackBox": {
+    "damage": 32,
+    "camShake": 20,
+    "hitStun": 10,
+    "selfHitStun": 10,
+    "effect_id": "effect_darkhit",
+    "direction": 50,
+    "power": 120,
+    "kbConstant": 46,
+    "darkness": true,
+    "effectSound": "brawl_bomb_l"
+   }
+  }
+ },
+ "sons": {
+  "carga": "ganondorf_nspec1",
+  "impacto": "ganondorf_nspec2",
+  "voz1": "ganondorf_nspecvc1",
+  "voz2": "ganondorf_nspecvc2",
+  "risada": "ganondorf_heh"
+ }
+}

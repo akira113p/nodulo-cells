@@ -29,6 +29,10 @@ func _initialize() -> void:
 	for caminho in dados.sons.values():
 		_ogg(caminho)
 	_fonte(dados.fonte_hud)
+	_png(dados.soco.tira)
+	_png(dados.soco.efeito.strip)
+	for caminho in dados.soco.sons.values():
+		_ogg(caminho)
 	for grupo in dados.mundos.values():
 		for caminho in grupo:
 			_png(caminho)
