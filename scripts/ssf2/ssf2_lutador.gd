@@ -183,6 +183,12 @@ var _tech_ready := false
 var _can_tech := true
 var _tech_let_go := true
 
+# KO e renascer (Task 10): Character.killCharacter / loseLife / m_checkRevival
+var visivel := true
+var _ponto_renascer := Vector2.ZERO
+var _respawn_t := 0
+var _revival_t := 0
+
 # scripts: createTimer / addEventListener (Task 9)
 var _timers_script: Array = []  # {"nome", "intervalo", "restante", "conta", "pausa"}
 var _ouvintes := {}  # tipo do evento → [nomes]
@@ -302,6 +308,10 @@ func _chao_perto(x: float, y: float) -> Dictionary:
 func passo(entrada: Dictionary) -> void:
 	eventos.clear()
 	pos_antes = pos
+	if cs == DEAD or cs == REVIVAL:
+		_passo_fora_da_luta(entrada)
+		_atualizar_publicos()
+		return
 	_preperform()
 	_ler_controles(entrada)
 	_rodar_timers()
@@ -494,6 +504,10 @@ func _m_control_frames() -> void:
 			_tocar("flying" if _tem_rotulo("flying") else "hurt")
 		CRASH_LAND, CRASH_GETUP:
 			_tocar("crash")
+		REVIVAL:
+			_tocar("revival" if _tem_rotulo("revival") else "stand")
+		DEAD:
+			_tocar("fall")
 		SHIELDING, SHIELD_DROP:
 			_tocar("defend")
 		DIZZY:
@@ -3060,3 +3074,73 @@ func golpe_de_arremesso() -> Array:
 			g["isThrow"] = true
 			return [{"rect": Rect2(pos, Vector2.ONE), "caixa": String(cfg.get("caixa", "attackBox")), "dados": g}]
 	return []
+
+
+
+# --- KO e renascer: Character.killCharacter / loseLife / m_checkRevival ---------------------------------------
+
+## Character.killCharacter + loseLife: some, perde uma vida e (se ainda tem) renasce em `ponto` depois do
+## m_respawnDelay.
+func ko(ponto: Vector2) -> void:
+	if agarrando != null:
+		soltar_agarrado(false)
+	if agarrado_por != null and agarrado_por.agarrando == self:
+		agarrado_por.agarrando = null
+	agarrado_por = null
+	vidas -= 1
+	vel = Vector2.ZERO
+	vel_kb = Vector2.ZERO
+	hitlag = 0
+	hitstun = 0
+	_congelado = false
+	golpe_atual = ""
+	_atk = {}
+	visivel = false
+	_ponto_renascer = ponto
+	_respawn_t = 0
+	_som_do_personagem("dead")
+	_set_state(DEAD)
+	_atualizar_publicos()
+
+
+func _passo_fora_da_luta(entrada: Dictionary) -> void:
+	if cs == DEAD:
+		if vidas <= 0:
+			return
+		_respawn_t += 1
+		if _respawn_t >= _timer("m_respawnDelay")[1]:
+			_renascer()
+		return
+	# REVIVAL: na plataforma de renascer até apertar alguma tecla (ou o tempo do m_revivalTimer acabar)
+	_ler_controles(entrada)
+	_revival_t += 1
+	_preperform()
+	var apertou := false
+	for k in ["LEFT", "RIGHT", "UP", "DOWN", "JUMP", "BUTTON1", "BUTTON2", "SHIELD", "GRAB"]:
+		apertou = apertou or bool(_held[k])
+	if (apertou and _revival_t > 2) or _revival_t >= 120:
+		invencivel = _timer("m_revivalInvincibility")[1]
+		no_chao = false
+		_set_state(JUMP_FALLING)
+
+
+func _renascer() -> void:  # Character.reset + REVIVAL no ponto de renascer do palco
+	pos = _ponto_renascer
+	pos_antes = pos
+	dano = 0.0
+	escudo_hp = 100.0
+	fila_stale = SSF2Motor.fila_nova()
+	_jump_count = 0
+	visivel = true
+	_revival_t = 0
+	invencivel = 9999
+	no_chao = false
+	face = 1 if _ponto_renascer.x < 640.0 else -1
+	_set_state(REVIVAL)
+	eventos.append({"t": "renasce", "lutador": indice})
+
+
+## Entrada da partida (no pronto): o lutador toca a "entrance" (o estagiário cai do alto até o chão).
+func entrar() -> void:
+	_set_state(ENTRANCE)
+	_tocar("entrance", true)

@@ -20,7 +20,7 @@ func _initialize() -> void:
 func _run() -> void:
 	for secao in ["_jab_do_ganondorf", "_stale", "_uma_vez_por_golpe", "_smash_carregado", "_atraso_de_comando",
 			"_eventos", "_cancelamento", "_escudo", "_escudo_quebra", "_prioridade_escudo", "_esquivas", "_agarrao",
-			"_levantar", "_borda_acoes"]:
+			"_levantar", "_borda_acoes", "_fases", "_ko_e_renascer", "_fim_da_partida", "_empate_vai_para_o_estagiario"]:
 		if call(secao) != true:
 			expect(false, "seção %s não terminou (erro de script?)" % secao)
 	if falhas > 0:
@@ -405,4 +405,93 @@ func _borda_acoes() -> bool:
 		if not h.caixas_ataque().is_empty():
 			teve_caixa = true
 	expect(teve_caixa, "o ledge_attack tem caixa de golpe")
+	return true
+
+
+# --- Task 10: partida completa — KO, renascer, vidas e fases ------------------------------------------------
+
+func _fases() -> bool:
+	var p = Partida.new(Dados.palco(), ["estagiario", "meta_knight"], 2)
+	expect(p.fase == "pronto", "partida nova começa no pronto (%s)" % p.fase)
+	var x0: float = p.lutadores[0].pos.x
+	var fases := []
+	var sons := {}
+	for i in 160:
+		p.passo([_e({"x": 1}), _e()])
+		for ev in p.eventos:
+			if String(ev.t) == "fase":
+				fases.append(String(ev.fase))
+			if String(ev.t) == "som":
+				sons[String(ev.id)] = true
+		if p.fase == "pronto":
+			expect(absf(p.lutadores[0].pos.x - x0) < 0.01, "no pronto as entradas são ignoradas")
+	expect(fases.has("vai") and fases.has("luta"), "fases vai e luta nos eventos (%s)" % str(fases))
+	expect(fases.find("vai") < fases.find("luta"), "vai antes de luta")
+	for s in ["narrator_countdown3", "narrator_countdown2", "narrator_countdown1", "narrator_go"]:
+		expect(sons.has(s), "narrador: %s" % s)
+	expect(p.lutadores[0].pos.x > x0 + 5.0, "na luta as entradas valem")
+	return true
+
+
+func _ko_e_renascer() -> bool:
+	var p = _partida("meta_knight", 300.0)
+	var e = p.lutadores[0]
+	p.forcar_ko(0)
+	var ko := {}
+	var renasceu := false
+	for i in 200:
+		p.passo([_e(), _e()])
+		for ev in p.eventos:
+			if String(ev.t) == "ko" and int(ev.lutador) == 0:
+				ko = ev
+			if String(ev.t) == "renasce" and int(ev.lutador) == 0:
+				renasceu = true
+		if renasceu:
+			break
+	expect(not ko.is_empty() and String(ko.get("lado", "")) != "", "evento ko com lado (%s)" % str(ko))
+	expect(e.vidas == 1, "perdeu uma vida (%d)" % e.vidas)
+	expect(renasceu, "renasce")
+	expect(e.pos.distance_to(Dados.palco().renascer["p1"]) < 0.5, "renasce no ponto do palco (%s)" % str(e.pos))
+	expect(e.invencivel > 0, "renasce invencível")
+	return true
+
+
+func _fim_da_partida() -> bool:
+	var p = _partida("meta_knight", 300.0)
+	var fases := []
+	for vez in 2:
+		p.forcar_ko(1)
+		for i in 240:
+			p.passo([_e(), _e()])
+			for ev in p.eventos:
+				if String(ev.t) == "fase":
+					fases.append(String(ev.fase))
+			if p.fase != "luta" or (vez == 0 and p.lutadores[1].estado == "parado" and p.lutadores[1].vidas == 1):
+				break
+	for i in 200:
+		p.passo([_e(), _e()])
+		for ev in p.eventos:
+			if String(ev.t) == "fase":
+				fases.append(String(ev.fase))
+		if p.fase == "fim":
+			break
+	expect(fases.has("game"), "segundo KO do chefe: GAME (%s)" % str(fases))
+	expect(p.fase == "fim", "depois do GAME, fim (%s)" % p.fase)
+	expect(p.vencedor == 0, "o estagiário vence (%d)" % p.vencedor)
+	return true
+
+
+func _empate_vai_para_o_estagiario() -> bool:
+	# Review Focus 4: os dois saem na última vida no mesmo passo
+	var p = _partida("ganondorf", 300.0)
+	p.lutadores[0].vidas = 1
+	p.lutadores[1].vidas = 1
+	p.forcar_ko(0)
+	p.forcar_ko(1)
+	for i in 200:
+		p.passo([_e(), _e()])
+		if p.fase == "fim":
+			break
+	expect(p.fase == "fim", "a partida acaba (%s)" % p.fase)
+	expect(p.vencedor == 0, "empate vai para o estagiário (%d)" % p.vencedor)
 	return true

@@ -15,6 +15,9 @@ var fase := "pronto"
 var eventos: Array = []
 var acertos: Array = []  # por vítima: {rótulo do golpe: quantas vezes acertou}
 var projeteis: Array = []  # {"dono", "pos", "vel", "dados", "vida", "face", "stale", "golpe", "id", "quiques"}
+var vencedor := -1
+var _fase_t := 0
+var _duracao := {}  # fase → passos (do clipe countdownTimer do DAT67: 3-2-1, GO e GAME)
 var _uid_projetil := 0
 
 
@@ -25,16 +28,26 @@ func _init(p: RefCounted, ids: Array, vidas: int = 2) -> void:
 		l.vidas = vidas
 		var chave := "p%d" % (i + 1)
 		var e: Vector2 = p.entradas.get(chave, Vector2(400.0 + 200.0 * i, 300.0))
+		if i == 0:
+			e.y -= 150.0  # o estagiário cai do alto até a entrada p1
 		l.posicionar(e)
+		l.entrar()
 		lutadores.append(l)
 		acertos.append({})
+	var misc: Dictionary = SSF2Dados.comum().get("misc", {})
+	_duracao = {"pronto": int((misc.get("contagem", {}) as Dictionary).get("quadros", 90)),
+		"vai": int((misc.get("vai", {}) as Dictionary).get("quadros", 20)),
+		"game": int((misc.get("game", {}) as Dictionary).get("quadros", 64))}
+	eventos.append({"t": "fase", "fase": "pronto"})
 
 
 func passo(entradas: Array) -> void:
 	eventos.clear()
 	tick += 1
+	_narrador()
+	var vale := fase == "vai" or fase == "luta"
 	for i in lutadores.size():
-		var e: Dictionary = entradas[i] if i < entradas.size() and entradas[i] is Dictionary else SSF2Dados.entrada_vazia()
+		var e: Dictionary = entradas[i] if vale and i < entradas.size() and entradas[i] is Dictionary else SSF2Dados.entrada_vazia()
 		lutadores[i].passo(e)
 	_segurar_agarrados()
 	_agarroes()
@@ -42,8 +55,89 @@ func passo(entradas: Array) -> void:
 	_acertos()
 	_novos_projeteis()
 	_mover_projeteis()
+	if vale:
+		_kos()
 	for l in lutadores:
 		eventos.append_array(l.eventos)
+	_avancar_fase()
+
+
+## Só para testes: põe o lutador fora do limite de KO de baixo.
+func forcar_ko(i: int) -> void:
+	var l = lutadores[i]
+	l.posicionar(Vector2(l.pos.x, palco.limite_ko.end.y + 50.0))
+
+
+# o narrador do countdownTimer: 3, 2, 1 a cada terço do pronto e GO no vai; GAME no fim
+func _narrador() -> void:
+	if fase != "pronto":
+		return
+	var terco := int(_duracao["pronto"] / 3)
+	if _fase_t == 0:
+		eventos.append({"t": "som", "id": "narrator_countdown3"})
+	elif _fase_t == terco:
+		eventos.append({"t": "som", "id": "narrator_countdown2"})
+	elif _fase_t == 2 * terco:
+		eventos.append({"t": "som", "id": "narrator_countdown1"})
+
+
+func _mudar_fase(nova: String) -> void:
+	fase = nova
+	_fase_t = 0
+	eventos.append({"t": "fase", "fase": nova})
+	match nova:
+		"vai":
+			eventos.append({"t": "som", "id": "narrator_go"})
+			for l in lutadores:
+				if l.cs == SSF2Lutador.ENTRANCE:
+					l.posicionar(l.pos)
+		"game":
+			eventos.append({"t": "som", "id": "narrator_game"})
+		"fim":
+			eventos.append({"t": "som", "id": "narrator_winner"})
+
+
+func _avancar_fase() -> void:
+	_fase_t += 1
+	match fase:
+		"pronto":
+			if _fase_t >= int(_duracao["pronto"]):
+				_mudar_fase("vai")
+		"vai":
+			if _fase_t >= int(_duracao["vai"]):
+				_mudar_fase("luta")
+		"game":
+			if _fase_t >= int(_duracao["game"]):
+				_mudar_fase("fim")
+
+
+# Character.m_checkDeath: fora do limite de KO dos lados ou de baixo morre; por cima só quem foi lançado (KO
+# estrela); dois saindo no mesmo passo na última vida → vence o estagiário
+func _kos() -> void:
+	for l in lutadores:
+		if l.cs in [SSF2Lutador.DEAD, SSF2Lutador.REVIVAL, SSF2Lutador.STAR_KO, SSF2Lutador.SCREEN_KO]:
+			continue
+		var lado: String = palco.fora_do_ko(l.pos)
+		if lado == "":
+			continue
+		if lado == "cima" and not (l.cs in [SSF2Lutador.FLYING, SSF2Lutador.TUMBLE_FALL, SSF2Lutador.INJURED]):
+			continue
+		var onde: Vector2 = l.pos
+		eventos.append({"t": "ko", "lutador": l.indice, "lado": lado})
+		eventos.append({"t": "som", "id": "starkosound" if lado == "cima" else "deathExplosion"})
+		eventos.append({"t": "efeito", "id": "deathMC_p%d" % (l.indice + 1), "pos": onde.clamp(palco.limite_camera.position,
+			palco.limite_camera.end), "face": 1, "escala": 1.0, "lado": lado, "lutador": l.indice})
+		eventos.append({"t": "tremor", "forca": 10})
+		l.ko(palco.renascer.get("p%d" % (l.indice + 1), palco.entradas.get("p%d" % (l.indice + 1), onde)))
+	if fase != "luta":
+		return
+	var vivos := []
+	for l in lutadores:
+		if l.vidas > 0:
+			vivos.append(l.indice)
+	if vivos.size() <= 1:
+		vencedor = int(vivos[0]) if vivos.size() == 1 else 0
+		_mudar_fase("game")
 
 
 # SSF2API.fireProjectile: os pedidos de projétil dos lutadores entram no palco
