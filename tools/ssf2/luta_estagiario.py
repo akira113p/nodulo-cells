@@ -11,7 +11,8 @@ a mesma coisa (MAPA), e a caneca do arremesso usa a bola de fogo dele. A escala 
 
 As caixas são medidas dos próprios quadros: o corpo (pixels opacos) vira duas caixas de dano; a caixa de
 acerto é a parte além do núcleo do corpo (o `stand`) na direção do golpe, nos quadros em que essa
-extensão chega a 60% da máxima.
+extensão chega a 60% da máxima. A "mão" (com que o SSF2 agarra a borda) é a caixa "hand" do Mario no
+mesmo rótulo, quadro a quadro na mesma proporção do tempo.
 
 Prova de que não entra arma, escudo nem outra roupa: estagiario/indices.json conta, por rótulo, os
 pixels com índice de material fora dos usados pelas tiras idle/walk/run da skin (tem que dar 0).
@@ -29,8 +30,10 @@ from PIL import Image, ImageDraw
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
 sys.path.insert(0, str(AQUI.parent))
+import avm2 as A  # noqa: E402
 import build_intern_skin as B  # noqa: E402
 import extract_ssf2 as X  # noqa: E402
+import luta_lutadores as LL  # noqa: E402
 import rea_ssf2 as RS  # noqa: E402
 import swf as S  # noqa: E402
 
@@ -129,11 +132,34 @@ GOLPES = {
 GOLPES_AR = {"b_forward": "b_forward_air", "b_up": "b_up_air", "b_down": "b_down_air"}
 
 
-def mario(tar) -> dict:
-	w = S.SWF(S.ssf_to_swf(X.read_member(tar, "./data/data/%s.ssf" % MARIO_DAT)))
+def mario_swf(tar) -> S.SWF:
+	return S.SWF(S.ssf_to_swf(X.read_member(tar, "./data/data/%s.ssf" % MARIO_DAT)))
+
+
+def mario(w: S.SWF) -> dict:
 	dados = RS.dados_de_golpe(w)
 	dados["projeteis"] = RS._executar(w, ".getProjectileStats")
 	return dados
+
+
+def linha_do_mario(w: S.SWF, abcs: list, rotulo: str):
+	"""Quadros, sub-rótulos e scripts de quadro do mesmo rótulo do Mario (ou None se ele não tem): o
+	motor usa essa linha do tempo para a lógica dos estados de movimento do estagiário."""
+	try:
+		linha = LL.linha_do_tempo(w, abcs, w.symbols["mario"], rotulo)
+	except SystemExit:
+		return None
+	st = X.stance_of(w, w.symbols["mario"], rotulo)
+	return dict(linha, quadros=len(w.sprite(st.char).frames))
+
+
+def maos_do_mario(w: S.SWF, rotulo: str, n: int) -> list:
+	"""A caixa "hand" do Mario no mesmo rótulo, quadro a quadro na mesma proporção do tempo (None onde não há)."""
+	try:
+		cx = LL.caixas_da_stance(w, w.symbols["mario"], rotulo)
+	except SystemExit:  # stance_of sai assim quando o Mario não tem o rótulo (ex.: a2, a3): sem mão
+		return [None] * n
+	return [cx[min(len(cx) - 1, i * len(cx) // n)].get("mao") for i in range(n)]
 
 
 def quadros(pak, partes, espelhar: bool) -> tuple:
@@ -289,7 +315,9 @@ def contato(dados: dict) -> None:
 def main() -> None:
 	pak = B.Pak()
 	with tarfile.open(X.TAR_DEFAULT) as tar:
-		fonte = mario(tar)
+		w_mario = mario_swf(tar)
+	fonte = mario(w_mario)
+	abcs_mario = [A.ABC(p) for p in A.doabc_payloads(w_mario)]
 	PASTA.mkdir(parents=True, exist_ok=True)
 	(PASTA / "mario_fonte.json").write_text(json.dumps(fonte, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 	base = materiais(pak, [k for a in BASE_SKIN for k in pak.keys({"idle": "idle", "walk": "walk", "run": "run"}[a])])
@@ -302,9 +330,15 @@ def main() -> None:
 		imgs, ties, chaves = quadros(pak, partes, espelhar)
 		meta = grade(imgs, PASTA / ("%s.png" % rotulo))
 		atk = caixas_de_ataque(imgs, nucleo, direcao, k)
+		caixas = [{"hurt": caixa_corpo(im, k), "atk": a} for im, a in zip(imgs, atk)]
+		for c, mao in zip(caixas, maos_do_mario(w_mario, rotulo, len(imgs))):
+			if mao:
+				c["mao"] = mao
 		meta.update({"tira": "estagiario/%s.png" % rotulo, "fps": fps, "laco": laco, "origem": list(ORIGEM),
-			"px_por_unidade": round(k, 4), "tie": ties,
-			"caixas": [{"hurt": caixa_corpo(im, k), "atk": a} for im, a in zip(imgs, atk)]})
+			"px_por_unidade": round(k, 4), "tie": ties, "caixas": caixas})
+		linha = linha_do_mario(w_mario, abcs_mario, rotulo)
+		if linha:
+			meta["linha_mario"] = linha
 		anims[rotulo] = meta
 		fora[rotulo] = sum(1 for kk in chaves for r, _row in pak.maps(kk)[0].values() if r not in base)
 		print("  %s: %d quadros (%d únicos), %d ativos" % (rotulo, meta["quadros"], meta["unicos"],

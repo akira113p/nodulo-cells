@@ -26,6 +26,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import extract_ssf2 as X  # noqa: E402
+import luta_lutadores as LL  # noqa: E402
 import rea_ssf2 as RS  # noqa: E402
 import render as R  # noqa: E402
 import swf as S  # noqa: E402
@@ -120,6 +121,8 @@ def sons_do_estagiario() -> list:
 		for caixa in ((p.get("attack_idle") or {}).get("attackBoxes") or {}).values():
 			if isinstance(caixa.get("effectSound"), str):
 				out.add(caixa["effectSound"])
+	# e os que os scripts da linha do tempo do Mario tocam (passos, pulo, pouso…)
+	out |= LL.sons_dos_scripts(d["animacoes"], "linha_mario")
 	return sorted(out)
 
 

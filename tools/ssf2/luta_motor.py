@@ -47,6 +47,25 @@ PORTADOS = {
 	"AttackDamage.<init>": "valores-padrão de cada caixa de golpe",
 }
 
+# literais que o movimento (scripts/ssf2/ssf2_lutador.gd) usa: nome -> (método onde o literal é empurrado, valor);
+# construir() confere cada um na desmontagem do método
+LITERAIS_PORTADOS = {
+	"toque_duplo_janela": ("Character.checkDoubleTap", 6),  # m_speedTimer < 6; m_lastCrouchTimer > 6
+	"freio_minimo": ("InteractiveSprite.decel", 0.5),  # |m_xSpeed| < 0,5 vira 0
+	"passo_grande_a_partir": ("Character.m_attemptToMove", 10),  # |dx| ou |dy| ≥ 10 anda em sub-passos
+	"passos_grandes": ("Character.m_attemptToMove", 5),  # quantos sub-passos
+	"parede_x": ("Character.m_attemptToMove", 11),  # teste de parede a ±11 do centro…
+	"parede_y": ("Character.m_attemptToMove", 35),  # …e 35 acima do pé
+	"borda_espera": ("Character.m_charJump", 4),  # m_ledgeHangTimer.CurrentTime > 4 para sair da borda
+	"borda_distancia_max": ("Character.attachToLedge", 500),  # longe disso solta a borda
+	"pulo_ar_sem_direcao": ("Character.initMidairJump", 0.3),  # sem direção, m_xSpeed × 0,3
+	"pulo_subida_max": ("Character.initGroundJump", 40),  # sobe no máximo 40 px para sair do chão
+	"derrapada_virar_ate": ("Character.m_charRun", 2),  # m_skidTimer < 2 ainda vira
+	"agachar_da_arrancada_apos": ("Character.m_charCrouch", 4),  # DASH só agacha depois de 4 quadros
+}
+# os stats que um personagem não define (getOwnStats) ficam com o padrão destas classes
+PADROES = ("InteractiveSpriteStats.<init>", "CharacterData.<init>")
+
 LITERAIS = {"pushbyte", "pushshort", "pushint", "pushuint", "pushdouble", "pushtrue", "pushfalse", "pushnull",
 	"pushstring", "pushnan", "pushundefined"}
 NEUTROS = {"convert_d", "convert_i", "convert_u", "convert_b", "coerce_a", "coerce_s", "coerce_d", "coerce_i"}
@@ -148,6 +167,46 @@ def literal_retornado(nome: str) -> list:
 	return out
 
 
+def timers(nome: str = "Character.<init>") -> dict:
+	"""m_<timer> -> quadros de cada `new FrameTimer(n)` do método (n literal ou produto de literais)."""
+	out, pilha = {}, []
+	for linha in desmontar(nome):
+		op, arg = _op(linha)
+		if op in LITERAIS:
+			pilha.append(_valor(op, arg))
+		elif op in NEUTROS or op in ("getlocal_0", "findpropstrict", "findproperty"):
+			continue
+		elif op == "multiply" and len(pilha) >= 2 and all(isinstance(v, (int, float)) for v in pilha[-2:]):
+			b, a = pilha.pop(), pilha.pop()
+			pilha.append(a * b)
+		elif op == "constructprop" and arg.split()[0] == "FrameTimer" and pilha and isinstance(pilha[-1], (int, float)):
+			pilha = [("FrameTimer", pilha[-1])]
+		elif op in ("initproperty", "setproperty") and pilha and isinstance(pilha[-1], tuple):
+			out[arg] = pilha[-1][1]
+			pilha = []
+		else:
+			pilha = []
+	return out
+
+
+def literal_no_metodo(nome: str, valor) -> bool:
+	return any(_op(l)[0] in LITERAIS and _valor(*_op(l)) == valor for l in desmontar(nome))
+
+
+def personagem() -> dict:
+	padrao = {}
+	for nome in PADROES:
+		for k, v in atribuicoes(nome).items():
+			if k.startswith("m_") and isinstance(v, (int, float, str, bool)) and v == v:  # v == v tira o NaN
+				padrao[k[2:]] = v
+	lits = {}
+	for chave, (metodo_nome, valor) in LITERAIS_PORTADOS.items():
+		if not literal_no_metodo(metodo_nome, valor):
+			raise ValueError("%s: literal %r não está em %s" % (chave, valor, metodo_nome))
+		lits[chave] = {"metodo": metodo_nome, "valor": valor}
+	return {"timers": timers(), "estatisticas_padrao": padrao, "literais": lits}
+
+
 def fonte(nome: str) -> dict:
 	_, code = metodo(nome)
 	return {"bytes": len(code), "sha256": hashlib.sha256(code).hexdigest()}
@@ -173,8 +232,8 @@ def construir() -> dict:
 		"fila_stale": vals,
 		"stale_novo": novo[0],
 		"ataque_padrao": padrao,
-		"personagem": {},
-		"fontes": {n: fonte(n) for n in PORTADOS},
+		"personagem": personagem(),
+		"fontes": {n: fonte(n) for n in list(PORTADOS) + sorted({m for m, _ in LITERAIS_PORTADOS.values()} | set(PADROES))},
 	}
 
 
@@ -208,9 +267,6 @@ def escrever_desmontagem(pasta: Path) -> None:
 
 def main() -> None:
 	motor = construir()
-	if OUT.exists():
-		anterior = json.loads(OUT.read_text(encoding="utf-8"))
-		motor["personagem"] = anterior.get("personagem", {})
 	OUT.parent.mkdir(parents=True, exist_ok=True)
 	OUT.write_text(json.dumps(motor, indent=1, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
 	escrever_doc(motor)

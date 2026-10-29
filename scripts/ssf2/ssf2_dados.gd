@@ -1,0 +1,49 @@
+extends RefCounted
+## Dados das lutas do SSF2 (assets/rea/ssf2/luta/, gerados por tools/ssf2/luta_*.py a partir do .tar):
+## lutadores, palco Desk, motor, efeitos/sons comuns e a entrada vazia de um passo. Cada arquivo é lido
+## uma vez só (cache estático): as lutas criam lutadores de novo a cada tentativa sem reler o disco.
+
+const SSF2Palco := preload("res://scripts/ssf2/ssf2_palco.gd")
+const SSF2Motor := preload("res://scripts/ssf2/ssf2_motor.gd")
+const RAIZ := "res://assets/rea/ssf2/luta/"
+
+static var _lutadores := {}
+static var _palco: RefCounted = null
+static var _comum := {}
+
+
+static func _json(caminho: String) -> Dictionary:
+	var d = JSON.parse_string(FileAccess.get_file_as_string(caminho))
+	if not (d is Dictionary):
+		push_error("SSF2: JSON inválido: " + caminho)
+		return {}
+	return d
+
+
+static func lutador(id: String) -> Dictionary:
+	if not _lutadores.has(id):
+		_lutadores[id] = _json(RAIZ + id + "/lutador.json")
+	return _lutadores[id]
+
+
+static func palco() -> RefCounted:
+	if _palco == null:
+		_palco = SSF2Palco.carregar(RAIZ + "palco_desk.json")
+	return _palco
+
+
+static func motor() -> Dictionary:
+	return SSF2Motor.dados()
+
+
+static func comum() -> Dictionary:
+	if _comum.is_empty():
+		_comum = _json(RAIZ + "comum/comum.json")
+	return _comum
+
+
+## Entrada de um passo com tudo solto (contrato do plano: x/y −1, 0 ou 1; *_toque e *_p só no passo em que
+## a tecla foi apertada).
+static func entrada_vazia() -> Dictionary:
+	return {"x": 0, "y": 0, "x_toque": false, "y_toque": false, "pulo": false, "pulo_p": false, "ataque_p": false,
+		"especial_p": false, "escudo": false, "escudo_p": false, "agarrar_p": false, "smash": false}

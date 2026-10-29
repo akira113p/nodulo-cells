@@ -45,6 +45,31 @@ class Motor(unittest.TestCase):
 			self.assertRegex(self.m["fontes"][nome]["sha256"], r"^[0-9a-f]{64}$")
 			self.assertGreater(self.m["fontes"][nome]["bytes"], 0)
 
+	def test_personagem(self):
+		# timers do Character.<init> (new FrameTimer(n)), em quadros
+		t = self.m["personagem"]["timers"]
+		esperado = {"m_ledgeDelay": 15, "m_ledgeHangTimer": 120, "m_multiJumpDelay": 2, "m_jumpSpeedMidairDelay": 1,
+			"m_turnTimer": 5, "m_fallthroughTimer": 30, "m_jumpStartup": 0, "m_midAirJumpConstantTime": 0}
+		for k, v in esperado.items():
+			self.assertEqual(t[k], v, k)
+		# o que um personagem não define vem do CharacterData.<init> / InteractiveSpriteStats.<init>
+		pd = self.m["personagem"]["estatisticas_padrao"]
+		esperado = {"knee_x_offset": 11, "knee_y_offset": -25, "accel_rate_air": 0.7, "decel_rate_air": -0.15,
+			"max_jump": 1, "crouchWalkSpeed": 0, "midAirHover": 0, "groundToAirMultiplier": 1, "accel_start_dash": -1}
+		for k, v in esperado.items():
+			self.assertEqual(pd[k], v, k)
+		# literais lidos dentro dos métodos portados, cada um com o método de onde saiu
+		lit = self.m["personagem"]["literais"]
+		for nome in ("toque_duplo_janela", "freio_minimo", "passo_grande_a_partir", "passos_grandes", "parede_x",
+				"parede_y", "borda_espera", "borda_distancia_max", "pulo_ar_sem_direcao", "pulo_subida_max",
+				"derrapada_virar_ate", "agachar_da_arrancada_apos"):
+			self.assertIn(nome, lit)
+			self.assertIn(".", lit[nome]["metodo"])
+			self.assertIsInstance(lit[nome]["valor"], (int, float))
+		self.assertEqual(lit["toque_duplo_janela"]["valor"], 6)
+		self.assertEqual(lit["freio_minimo"]["valor"], 0.5)
+		self.assertEqual(lit["pulo_ar_sem_direcao"]["valor"], 0.3)
+
 	def test_evidencia(self):
 		ev = json.loads(EVIDENCIAS.read_text(encoding="utf-8"))
 		self.assertTrue(ev.get("motor"))
@@ -92,9 +117,28 @@ class Palco(unittest.TestCase):
 		self.assertGreaterEqual(tipos.count("solido"), 1)
 		self.assertGreaterEqual(tipos.count("plataforma"), 3)
 
+	def test_espessura_das_plataformas(self):
+		# o SSF2 testa a plataforma por ponto no shape: a espessura sai da máscara da própria peça
+		for s in self.p["superficies"]:
+			if s["tipo"] == "plataforma":
+				self.assertGreater(s["espessura"], 1.0, s["peca"])
+				self.assertLess(s["espessura"], 40.0, s["peca"])
+		p34 = [s for s in self.p["superficies"] if s["peca"] == "platform_34"]
+		for s in p34:
+			self.assertAlmostEqual(s["espessura"], 12.0, delta=0.6)
+		# cada instância de peça é uma plataforma: as 5 prateleiras da estante são uma só, as 2 platform_34 não
+		self.assertEqual(len({s["instancia"] for s in p34}), 2)
+		self.assertEqual(len({s["instancia"] for s in self.p["superficies"] if s["peca"] == "platform_27"}), 1)
+
 	def test_borda(self):
 		self.assertEqual(len(self.p["bordas"]), 1)
 		self.assertEqual(self.p["bordas"][0]["lado"], -1)
+		# o retângulo do ledge_mc_left (o SSF2 testa a "mão" do lutador contra ele)
+		x, y, w, h = self.p["bordas"][0]["caixa"]
+		self.assertGreater(w, 0)
+		self.assertGreater(h, 0)
+		bx, by = self.p["bordas"][0]["pos"]
+		self.assertTrue(x - 1 <= bx <= x + w + 1 and y - 1 <= by <= y + h + 1)
 
 	def test_camadas(self):
 		self.assertGreaterEqual(len(self.p["camadas"]), 3)
@@ -114,6 +158,18 @@ ROTULOS = ["stand", "entrance", "revival", "win", "lose", "walk", "run", "skid",
 	"throw_down", "throw_back", "defend", "dodgeroll", "sidestep", "airdodge", "hurt", "flying", "falling", "crash",
 	"roll", "getup_attack", "dizzy", "stunned", "hang", "climbup", "rollup", "ledge_attack", "tech_ground", "tech_roll",
 	"taunt", "starko", "screenko", "edgelean"]
+
+
+def sons_dos_scripts(animacoes: dict, chave: str = None) -> set:
+	"""Sons tocados pelos scripts de quadro (playSound com nome literal)."""
+	out = set()
+	for a in animacoes.values():
+		linha = a.get(chave, a) if chave else a
+		for cmds in (linha or {}).get("scripts", {}).values():
+			for c in cmds:
+				if c[0] == "playSound" and len(c) > 1 and isinstance(c[1], str):
+					out.add(c[1])
+	return out
 
 
 def quadros_com_atk(anim: dict) -> list:
@@ -151,6 +207,31 @@ class Chefes(unittest.TestCase):
 		self.assertEqual(quadros_com_atk(gd["b"]), [32, 33])
 		self.assertEqual(quadros_com_atk(gd["a"]), [2, 3, 4, 5])
 
+	def test_maos(self):
+		# a caixa "hand" de cada quadro (o SSF2 agarra a borda com ela)
+		for i, d in self.l.items():
+			for r in ("jump", "fall"):
+				maos = [c["mao"] for c in d["animacoes"][r]["caixas"] if c.get("mao")]
+				self.assertTrue(maos, "%s %s sem mão" % (i, r))
+				for m in maos:
+					self.assertEqual(len(m), 4)
+					self.assertGreater(m[2], 0)
+
+	def test_linha_do_tempo(self):
+		# sub-rótulos e scripts de quadro de cada stance (o motor decide estados por eles)
+		mk = self.l["meta_knight"]["animacoes"]
+		self.assertEqual(mk["fall"]["rotulos"], {"capeLoop": 1, "wingsLoop": 14})
+		self.assertEqual(mk["fall"]["scripts"]["13"], [["stancePlayFrame", "capeLoop"]])
+		self.assertEqual(mk["land"]["scripts"]["3"], [["endAttack"]])
+		for i, d in self.l.items():
+			for r, a in d["animacoes"].items():
+				self.assertIn("rotulos", a, "%s %s" % (i, r))
+				for q, cmds in a["scripts"].items():
+					self.assertLess(int(q), a["quadros"], "%s %s" % (i, r))
+					for c in cmds:
+						if c[0] == "stancePlayFrame" and isinstance(c[1], str):
+							self.assertIn(c[1], a["rotulos"], "%s %s quadro %s" % (i, r, q))
+
 	def test_stats(self):
 		self.assertEqual(self.l["meta_knight"]["stats"]["max_jump"], 5)
 		self.assertEqual(self.l["ganondorf"]["stats"]["max_jump"], 1)
@@ -168,6 +249,7 @@ class Chefes(unittest.TestCase):
 			for v in (d["stats"].get("sounds") or {}).values():
 				if isinstance(v, str):
 					citados.add(v)
+			citados |= sons_dos_scripts(d["animacoes"])  # passos, pouso, pulo, arrancada…
 			ausentes = set(d.get("sons_ausentes", []))
 			for som in sorted(citados):
 				if som in ausentes:  # citado pelo jogo, mas não existe em nenhum DAT (o exportador varre o .tar)
@@ -242,6 +324,21 @@ class Estagiario(unittest.TestCase):
 			for c in self.d["animacoes"][r]["caixas"]:
 				self.assertGreaterEqual(len(c["hurt"]), 1, r)
 
+	def test_maos_do_mario(self):
+		# o estagiário agarra a borda com a caixa "hand" do Mario no mesmo rótulo (números do Mario)
+		for r in ("jump", "fall"):
+			maos = [c["mao"] for c in self.d["animacoes"][r]["caixas"] if c.get("mao")]
+			self.assertTrue(maos, r)
+			self.assertEqual(len(maos[0]), 4)
+
+	def test_linha_do_mario(self):
+		# a lógica dos estados de movimento do estagiário segue a linha do tempo do Mario no mesmo rótulo
+		run = self.d["animacoes"]["run"]["linha_mario"]
+		self.assertEqual(run["quadros"], 31)
+		self.assertEqual(run["rotulos"], {"run": 0, "dash": 15, "turn": 21})
+		self.assertEqual(run["scripts"]["20"], [["stancePlayFrame", "run"]])
+		self.assertEqual(self.d["animacoes"]["land"]["linha_mario"]["scripts"]["2"], [["endAttack"]])
+
 	def test_so_a_roupa_social(self):
 		ind = carregar("estagiario/indices.json")
 		for r, fora in ind["fora_da_skin"].items():
@@ -304,6 +401,13 @@ class Extras(unittest.TestCase):
 			if isinstance(som, str):
 				# os do próprio Mario ficam de fora (o estagiário usa os números, não a voz nem os efeitos dele)
 				self.assertTrue(som in self.c["sons"] or (som in self.c["sons_omitidos"] and som.startswith("mario_")), som)
+
+	def test_sons_dos_scripts_do_estagiario(self):
+		# os scripts da linha do tempo do Mario tocam sons; os do banco comum entram, os do Mario ficam de fora
+		e = carregar("estagiario/lutador.json")
+		for som in sons_dos_scripts(e["animacoes"], "linha_mario"):
+			self.assertTrue(som in self.c["sons"] or som in self.c["sons_omitidos"], som)
+		self.assertIn("grab_swing4", self.c["sons"])  # do banco comum (DAT141); jump_common é do SWF do Mario
 
 	def test_musicas(self):
 		import subprocess

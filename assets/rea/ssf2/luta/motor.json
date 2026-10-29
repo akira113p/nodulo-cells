@@ -108,6 +108,38 @@
    "bytes": 5051,
    "sha256": "920e9bae2e050e84272d7fb380cea6921990a5b55d07f3035c3b048e9eaf9bda"
   },
+  "Character.attachToLedge": {
+   "bytes": 332,
+   "sha256": "05933bf0a6e56b0d2825f48b1962fb6848bd077da1cfe730098e322367a67efa"
+  },
+  "Character.checkDoubleTap": {
+   "bytes": 1242,
+   "sha256": "2c4cb744025aa840aa9a1a21600de855cba5e5eef73237749f1c256862858b00"
+  },
+  "Character.initGroundJump": {
+   "bytes": 1619,
+   "sha256": "6fc1484609e7ee985e8253b1c8cbc22e2c4eb5fbced690a3917065e7752f27c5"
+  },
+  "Character.initMidairJump": {
+   "bytes": 1024,
+   "sha256": "e82657f1f9df714d1b8fc857598eeddc500a01d7b3a0ccefd3b7278f2028458b"
+  },
+  "Character.m_attemptToMove": {
+   "bytes": 3476,
+   "sha256": "5132495a4a29fb9242f730e3ac013af600c3c1d084ede5ddd12ca7879dddc55c"
+  },
+  "Character.m_charCrouch": {
+   "bytes": 956,
+   "sha256": "61df39e1e7c8db5a7268ea2a279c1417fac8ec250c3a76e71b3d837c2926aac2"
+  },
+  "Character.m_charJump": {
+   "bytes": 1329,
+   "sha256": "a15319cb087e91bb490966a98d8bd03873476f9ff096668a3f98881d33fd1635"
+  },
+  "Character.m_charRun": {
+   "bytes": 7701,
+   "sha256": "228760596a61c8088070345fbd1955fdae7491266739402cf44c9abcfe0cd6c9"
+  },
   "Character.queueMove": {
    "bytes": 106,
    "sha256": "37128a585665c10c88795d2c48834384192e20d22be7269c6a88e2e3df4a1f94"
@@ -115,6 +147,18 @@
   "Character.totalMoveDecay": {
    "bytes": 198,
    "sha256": "c053a46bc7f9f577a55d2b05ea688ae9be1a5de2a34ca02584533af93eb37dbd"
+  },
+  "CharacterData.<init>": {
+   "bytes": 874,
+   "sha256": "693a3efc1209c7860137e5c25c98a692e2f462e869deec4ab651ddf4abfb89c0"
+  },
+  "InteractiveSprite.decel": {
+   "bytes": 625,
+   "sha256": "9ddf30bb57f7217b483a1cc68f0970929e6a282f1d63afa08027a9242a627578"
+  },
+  "InteractiveSpriteStats.<init>": {
+   "bytes": 149,
+   "sha256": "6c6b5ba639b0efabf6817fb3d42183b5add18517195bbf052b7b5f15f789de9c"
   },
   "Main.<cinit>": {
    "bytes": 240,
@@ -155,7 +199,219 @@
  },
  "framerate": 30,
  "largura": 640,
- "personagem": {},
+ "personagem": {
+  "estatisticas_padrao": {
+   "accel_rate": 0,
+   "accel_rate_air": 0.7,
+   "accel_start": 0,
+   "accel_start_dash": -1,
+   "airDodgeSpeed": 6.5,
+   "attackRatio": 1,
+   "bypassCollisionTesting": false,
+   "cam_height": 150,
+   "cam_width": 150,
+   "cam_x_offset": 25,
+   "cam_y_offset": 50,
+   "canBarrel": true,
+   "canBeGrabbed": true,
+   "canDodge": true,
+   "canGrabLedges": true,
+   "canHoldItems": true,
+   "canReceiveDamage": true,
+   "canReceiveHits": true,
+   "canReceiveKnockback": true,
+   "canShield": true,
+   "canStarKO": true,
+   "canTaunt": true,
+   "canThrow": true,
+   "canUseItems": true,
+   "canUseSpecials": true,
+   "climb_roll_delay": 0,
+   "crouchWalkSpeed": 0,
+   "customShield": false,
+   "customShieldStartup": 0,
+   "damageIncrease": 0,
+   "damageIncreaseInterval": 30,
+   "damageRatio": 1,
+   "decel_rate": 0,
+   "decel_rate_air": -0.15,
+   "dodgeDecel": 0,
+   "dodgeSpeed": 7,
+   "dodgeStartup": 0,
+   "fastFallSpeed": 0,
+   "finalSmashMeter": false,
+   "forceTransformTime": 0,
+   "fs_magnet": false,
+   "fs_time_limit": 0,
+   "getup_roll_delay": 0,
+   "ghost": false,
+   "glideSpeed": 0,
+   "grabDamage": 0,
+   "gravity": 0,
+   "groundToAirMultiplier": 1,
+   "heavyArmor": 0,
+   "height": 0,
+   "holdJump": false,
+   "hurtByOwner": false,
+   "hurtByTeam": false,
+   "hurtFrames": 1,
+   "itemScaleRatio": 0,
+   "jumpSpeed": 0,
+   "jumpSpeedMidair": 0,
+   "jumpStartup": 0,
+   "knee_x_offset": 11,
+   "knee_y_offset": -25,
+   "launchResistance": 0,
+   "maxShieldSize": 1.4,
+   "max_jump": 1,
+   "max_jumpSpeed": 0,
+   "max_projectile": 10,
+   "max_xSpeed": 0,
+   "max_ySpeed": 0,
+   "midAirHover": 0,
+   "midAirJumpConstant": 0,
+   "midAirJumpConstantAccel": 0,
+   "midAirJumpConstantDelay": 0,
+   "midAirTurn": false,
+   "minShieldSize": 0.5,
+   "norm_xSpeed": 0,
+   "player_id": -1,
+   "reflection": true,
+   "roll_decay": 0.65,
+   "roll_decay_ice": 0.93,
+   "roll_speed": 0,
+   "shadow": true,
+   "shieldBreakKBConstant": 100,
+   "shieldBreakPower": 14,
+   "shieldBreakWeightKB": 40,
+   "shieldType": "shield-1",
+   "shield_scale": 1,
+   "shield_x_offset": 0,
+   "shield_y_offset": 0,
+   "shortHopSpeed": 0,
+   "smashTossMultiplier": 1.2,
+   "special_type": 0,
+   "stamina": 0,
+   "startDamage": 0,
+   "statusEffectImmunity": false,
+   "surviveDeathBounds": false,
+   "tech_roll_delay": 0,
+   "tetherGrab": false,
+   "tiltTossMultiplier": 1,
+   "unlimitedFinal": false,
+   "volume_sfx": 1,
+   "volume_vfx": 1,
+   "wallJump": false,
+   "wallStick": 0,
+   "weight1": 100,
+   "width": 0,
+   "windArmor": 0
+  },
+  "literais": {
+   "agachar_da_arrancada_apos": {
+    "metodo": "Character.m_charCrouch",
+    "valor": 4
+   },
+   "borda_distancia_max": {
+    "metodo": "Character.attachToLedge",
+    "valor": 500
+   },
+   "borda_espera": {
+    "metodo": "Character.m_charJump",
+    "valor": 4
+   },
+   "derrapada_virar_ate": {
+    "metodo": "Character.m_charRun",
+    "valor": 2
+   },
+   "freio_minimo": {
+    "metodo": "InteractiveSprite.decel",
+    "valor": 0.5
+   },
+   "parede_x": {
+    "metodo": "Character.m_attemptToMove",
+    "valor": 11
+   },
+   "parede_y": {
+    "metodo": "Character.m_attemptToMove",
+    "valor": 35
+   },
+   "passo_grande_a_partir": {
+    "metodo": "Character.m_attemptToMove",
+    "valor": 10
+   },
+   "passos_grandes": {
+    "metodo": "Character.m_attemptToMove",
+    "valor": 5
+   },
+   "pulo_ar_sem_direcao": {
+    "metodo": "Character.initMidairJump",
+    "valor": 0.3
+   },
+   "pulo_subida_max": {
+    "metodo": "Character.initGroundJump",
+    "valor": 40
+   },
+   "toque_duplo_janela": {
+    "metodo": "Character.checkDoubleTap",
+    "valor": 6
+   }
+  },
+  "timers": {
+   "m_auraSmokeTimer": 75,
+   "m_burnSmokeTimer": 75,
+   "m_comboTimer": 1,
+   "m_crashTimer": 13,
+   "m_damageIncreaseInterval": 30,
+   "m_darknessSmokeTimer": 75,
+   "m_dustTimer": 1,
+   "m_fallTiltTimer": 15,
+   "m_fallthroughTimer": 30,
+   "m_forceTransformTime": 0,
+   "m_getUpTimer": 110,
+   "m_hitLagCancelTimer": 9,
+   "m_hitLagLandDelay": 15,
+   "m_hitLagStunTimer": 12,
+   "m_injureFlashTimer": 3,
+   "m_invisiblePulseTimer": 10,
+   "m_invisibleTimer": 1,
+   "m_jabResetTimer": 30,
+   "m_jumpEffectTimer": 6,
+   "m_jumpSpeedMidairDelay": 1,
+   "m_jumpStartup": 0,
+   "m_justTechedTimer": 3,
+   "m_ledgeDelay": 15,
+   "m_ledgeHangTimer": 120,
+   "m_midAirHoverTime": 0,
+   "m_midAirJumpConstantDelay": 0,
+   "m_midAirJumpConstantTime": 0,
+   "m_multiJumpDelay": 2,
+   "m_offscreenDamageTimer": 30,
+   "m_poisonIncreaseInterval": 15,
+   "m_poisonIncreaseTime": 300,
+   "m_poisonTintTimer": 12,
+   "m_respawnDelay": 30,
+   "m_revivalInvincibility": 75,
+   "m_ricochetCount": 5,
+   "m_ricochetTimer": 3,
+   "m_ricochetX": 2,
+   "m_ricochetY": 2,
+   "m_shieldDelayTimer": 1,
+   "m_shieldDropLag": 7,
+   "m_shockEffectTimer": 10,
+   "m_sizeStatusTimer": 300,
+   "m_specialTurnTimer": 3,
+   "m_starKOTimer": 90,
+   "m_starmanInvincibilityTimer": 300,
+   "m_stunCancelTimer": 10,
+   "m_techDelay": 10,
+   "m_techTimer": 10,
+   "m_turnTimer": 5,
+   "m_wallClingDelay": 10,
+   "m_wallStickTime": 0,
+   "m_warioWareIconTimer": 20
+  }
+ },
  "stale_novo": 1.05,
  "velocity_scale": 3.488,
  "weight2_base": 0.051

@@ -1179,7 +1179,45 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {
+     "loop": 0,
+     "wait1": 33,
+     "uncrouch": 64
+    },
+    "scripts": {
+     "0": [
+      [
+       "set",
+       "rand",
+       0
+      ]
+     ],
+     "32": [
+      [
+       "clip.gotoAndStop",
+       "loop"
+      ]
+     ],
+     "63": [
+      [
+       "clip.gotoAndStop",
+       "loop"
+      ]
+     ],
+     "67": [
+      [
+       "gotoAndStop",
+       "loop"
+      ]
+     ]
+    },
+    "ramos": {
+     "0": 5
+    },
+    "quadros": 68
+   }
   },
   "walk": {
    "quadros": 29,
@@ -1867,7 +1905,42 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {},
+    "scripts": {
+     "0": [
+      [
+       "setGlobalVariable",
+       "canStartRise",
+       true
+      ],
+      [
+       "setGlobalVariable",
+       "jab",
+       false
+      ],
+      [
+       "setGlobalVariable",
+       "jab2",
+       false
+      ]
+     ],
+     "4": [
+      [
+       "playSound",
+       "mario_footstep"
+      ]
+     ],
+     "14": [
+      [
+       "playSound",
+       "mario_footstep2"
+      ]
+     ]
+    },
+    "quadros": 20
+   }
   },
   "run": {
    "quadros": 20,
@@ -2348,7 +2421,119 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {
+     "run": 0,
+     "dash": 15,
+     "turn": 21
+    },
+    "scripts": {
+     "0": [
+      [
+       "setGlobalVariable",
+       "canStartRise",
+       true
+      ],
+      [
+       "setGlobalVariable",
+       "jab",
+       false
+      ],
+      [
+       "setGlobalVariable",
+       "jab2",
+       false
+      ]
+     ],
+     "3": [
+      [
+       "playSound",
+       "mario_footstep"
+      ]
+     ],
+     "10": [
+      [
+       "playSound",
+       "mario_footstep2"
+      ]
+     ],
+     "14": [
+      [
+       "stancePlayFrame",
+       "run"
+      ]
+     ],
+     "15": [
+      [
+       "setGlobalVariable",
+       "canStartRise",
+       true
+      ],
+      [
+       "setGlobalVariable",
+       "jab",
+       false
+      ],
+      [
+       "setGlobalVariable",
+       "jab2",
+       false
+      ],
+      [
+       "playSound",
+       "mario_runstart"
+      ]
+     ],
+     "20": [
+      [
+       "stancePlayFrame",
+       "run"
+      ]
+     ],
+     "21": [
+      [
+       "setGlobalVariable",
+       "canStartRise",
+       true
+      ],
+      [
+       "setGlobalVariable",
+       "jab",
+       false
+      ],
+      [
+       "setGlobalVariable",
+       "jab2",
+       false
+      ]
+     ],
+     "25": [
+      [
+       "attachEffect",
+       "global_dust_light_rv",
+       {
+        "x": [
+         "call",
+         "flipX",
+         20
+        ]
+       }
+      ],
+      [
+       "playSound",
+       "mario_runstop"
+      ]
+     ],
+     "30": [
+      [
+       "stancePlayFrame",
+       "run"
+      ]
+     ]
+    },
+    "quadros": 31
+   }
   },
   "skid": {
    "quadros": 4,
@@ -2461,7 +2646,37 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {},
+    "scripts": {
+     "0": [
+      [
+       "playSound",
+       "mario_runstop"
+      ]
+     ],
+     "2": [
+      [
+       "attachEffect",
+       "global_dust_light_rv",
+       {
+        "x": [
+         "call",
+         "flipX",
+         20
+        ]
+       }
+      ]
+     ],
+     "6": [
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "quadros": 7
+   }
   },
   "jump": {
    "quadros": 6,
@@ -2567,7 +2782,13 @@
        21.79
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -24.2,
+      -55.91,
+      55.0,
+      19.25
+     ]
     },
     {
      "hurt": [
@@ -2584,7 +2805,13 @@
        21.79
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -24.2,
+      -55.91,
+      55.0,
+      19.25
+     ]
     },
     {
      "hurt": [
@@ -2618,9 +2845,57 @@
        20.98
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -24.2,
+      -55.91,
+      55.0,
+      19.25
+     ]
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {
+     "jump": 2,
+     "backflip": 28
+    },
+    "scripts": {
+     "0": [
+      [
+       "set",
+       "xframe",
+       "midair"
+      ],
+      [
+       "playSound",
+       "mario_jumpsfx"
+      ],
+      [
+       "playSound",
+       "jump_common"
+      ],
+      [
+       "setGlobalVariable",
+       "canStartRise",
+       true
+      ]
+     ],
+     "27": [
+      [
+       "endAttack"
+      ]
+     ],
+     "50": [
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "ramos": {
+     "0": 1
+    },
+    "quadros": 51
+   }
   },
   "jump_midair": {
    "quadros": 10,
@@ -2716,7 +2991,13 @@
        17.75
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -21.71,
+      -41.01,
+      43.69,
+      18.22
+     ]
     },
     {
      "hurt": [
@@ -2733,7 +3014,13 @@
        12.11
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -21.71,
+      -41.01,
+      43.69,
+      18.22
+     ]
     },
     {
      "hurt": [
@@ -2750,7 +3037,13 @@
        11.3
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -21.71,
+      -41.01,
+      43.69,
+      18.22
+     ]
     },
     {
      "hurt": [
@@ -2767,7 +3060,13 @@
        13.72
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -21.71,
+      -41.01,
+      43.69,
+      18.22
+     ]
     },
     {
      "hurt": [
@@ -2784,7 +3083,13 @@
        15.33
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -21.71,
+      -41.01,
+      43.69,
+      18.22
+     ]
     },
     {
      "hurt": [
@@ -2801,7 +3106,13 @@
        18.56
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -21.71,
+      -41.01,
+      43.69,
+      18.22
+     ]
     },
     {
      "hurt": [
@@ -2818,7 +3129,13 @@
        19.37
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -21.71,
+      -41.01,
+      43.69,
+      18.22
+     ]
     },
     {
      "hurt": [
@@ -2835,7 +3152,13 @@
        19.37
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -21.71,
+      -41.01,
+      43.69,
+      18.22
+     ]
     },
     {
      "hurt": [
@@ -2852,7 +3175,13 @@
        11.3
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -21.71,
+      -41.01,
+      43.69,
+      18.22
+     ]
     },
     {
      "hurt": [
@@ -2869,9 +3198,76 @@
        17.75
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -21.71,
+      -41.01,
+      43.69,
+      18.22
+     ]
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {
+     "backflip": 21
+    },
+    "scripts": {
+     "0": [
+      [
+       "set",
+       "rand",
+       0
+      ],
+      [
+       "set",
+       "done",
+       false
+      ],
+      [
+       "playSound",
+       "mario_jump2sfx"
+      ]
+     ],
+     "20": [
+      [
+       "endAttack"
+      ]
+     ],
+     "25": [
+      [
+       "playSound",
+       "mario_backjump"
+      ]
+     ],
+     "29": [
+      [
+       "playSound",
+       "mario_backjump"
+      ]
+     ],
+     "33": [
+      [
+       "playSound",
+       "mario_backjump"
+      ]
+     ],
+     "37": [
+      [
+       "playSound",
+       "mario_backjump"
+      ]
+     ],
+     "48": [
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "ramos": {
+     "0": 10
+    },
+    "quadros": 49
+   }
   },
   "fall": {
    "quadros": 5,
@@ -2937,7 +3333,13 @@
        22.6
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -14.28,
+      -49.84,
+      43.69,
+      20.97
+     ]
     },
     {
      "hurt": [
@@ -2954,7 +3356,13 @@
        22.6
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -14.28,
+      -49.84,
+      43.69,
+      20.97
+     ]
     },
     {
      "hurt": [
@@ -2971,7 +3379,13 @@
        22.6
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -14.28,
+      -49.84,
+      43.69,
+      20.97
+     ]
     },
     {
      "hurt": [
@@ -2988,7 +3402,13 @@
        21.79
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -14.28,
+      -49.84,
+      43.69,
+      20.97
+     ]
     },
     {
      "hurt": [
@@ -3005,9 +3425,35 @@
        21.79
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -14.28,
+      -49.84,
+      43.69,
+      20.97
+     ]
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {
+     "again": 1
+    },
+    "scripts": {
+     "0": [
+      [
+       "stancePlayFrame",
+       "again"
+      ]
+     ],
+     "13": [
+      [
+       "stancePlayFrame",
+       "again"
+      ]
+     ]
+    },
+    "quadros": 14
+   }
   },
   "land": {
    "quadros": 2,
@@ -3074,7 +3520,36 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {
+     "dodgeland": 3
+    },
+    "scripts": {
+     "0": [
+      [
+       "playSound",
+       "mario_landLight"
+      ],
+      [
+       "setGlobalVariable",
+       "canStartRise",
+       true
+      ]
+     ],
+     "2": [
+      [
+       "endAttack"
+      ]
+     ],
+     "7": [
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "quadros": 8
+   }
   },
   "heavyland": {
    "quadros": 5,
@@ -3210,7 +3685,29 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {},
+    "scripts": {
+     "0": [
+      [
+       "playSound",
+       "mario_heavyLand"
+      ],
+      [
+       "setGlobalVariable",
+       "canStartRise",
+       true
+      ]
+     ],
+     "15": [
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "quadros": 16
+   }
   },
   "crouch": {
    "quadros": 6,
@@ -3369,7 +3866,31 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {
+     "loop": 3
+    },
+    "scripts": {
+     "3": [
+      [
+       "setGlobalVariable",
+       "crouchdown",
+       true
+      ]
+     ],
+     "4": [
+      [
+       "gotoAndStop",
+       "loop"
+      ]
+     ]
+    },
+    "ramos": {
+     "0": 3
+    },
+    "quadros": 5
+   }
   },
   "defend": {
    "quadros": 7,
@@ -3551,7 +4072,30 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {
+     "pause": 2,
+     "shielddrop": 4
+    },
+    "scripts": {
+     "3": [
+      [
+       "stancePlayFrame",
+       "pause"
+      ]
+     ],
+     "9": [
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "ramos": {
+     "0": 6
+    },
+    "quadros": 10
+   }
   },
   "helpless": {
    "quadros": 5,
@@ -3617,7 +4161,13 @@
        22.6
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -32.56,
+      -49.81,
+      62.98,
+      20.59
+     ]
     },
     {
      "hurt": [
@@ -3634,7 +4184,13 @@
        22.6
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -32.56,
+      -49.81,
+      62.98,
+      20.59
+     ]
     },
     {
      "hurt": [
@@ -3651,7 +4207,13 @@
        22.6
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -32.56,
+      -49.81,
+      62.98,
+      20.59
+     ]
     },
     {
      "hurt": [
@@ -3668,7 +4230,13 @@
        21.79
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -32.56,
+      -49.81,
+      62.98,
+      20.59
+     ]
     },
     {
      "hurt": [
@@ -3685,9 +4253,29 @@
        21.79
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -32.56,
+      -49.81,
+      62.98,
+      20.59
+     ]
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {
+     "again": 1
+    },
+    "scripts": {
+     "2": [
+      [
+       "stancePlayFrame",
+       "again"
+      ]
+     ]
+    },
+    "quadros": 3
+   }
   },
   "edgelean": {
    "quadros": 46,
@@ -4766,7 +5354,24 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {
+     "loop": 2
+    },
+    "scripts": {
+     "42": [
+      [
+       "stancePlayFrame",
+       "loop"
+      ]
+     ]
+    },
+    "ramos": {
+     "1": 2
+    },
+    "quadros": 43
+   }
   },
   "a": {
    "quadros": 11,
@@ -5061,7 +5666,347 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {
+     "begin": 1,
+     "hit2": 8,
+     "hit3": 18
+    },
+    "scripts": {
+     "0": [
+      [
+       "createTimer",
+       1,
+       39,
+       [
+        "get",
+        "updateControls"
+       ],
+       false
+      ],
+      [
+       "continueCombo"
+      ],
+      [
+       "set",
+       "pressed1",
+       false
+      ],
+      [
+       "set",
+       "pressed2",
+       false
+      ]
+     ],
+     "1": [
+      [
+       "attachEffect",
+       "global_dust_blast",
+       {
+        "x": [
+         "call",
+         "flipX",
+         43
+        ],
+        "y": -18,
+        "parentLock": true
+       }
+      ],
+      [
+       "attachEffect",
+       "global_dust_light",
+       {
+        "x": [
+         "call",
+         "flipX",
+         -8
+        ]
+       }
+      ],
+      [
+       "playSound",
+       "brawl_swing_s"
+      ],
+      [
+       "clearEffectsOnStateChange"
+      ]
+     ],
+     "2": [
+      [
+       "setGlobalVariable",
+       "jab",
+       true
+      ],
+      [
+       "setGlobalVariable",
+       "jab2",
+       false
+      ]
+     ],
+     "3": [
+      [
+       "set",
+       "pressed1",
+       false
+      ],
+      [
+       "checkControls"
+      ]
+     ],
+     "4": [
+      [
+       "createTimer",
+       1,
+       6,
+       [
+        "get",
+        "checkControls"
+       ],
+       false
+      ]
+     ],
+     "5": [
+      [
+       "createTimer",
+       1,
+       5,
+       [
+        "get",
+        "checkForGoToJab2"
+       ],
+       false
+      ]
+     ],
+     "7": [
+      [
+       "endAttack"
+      ]
+     ],
+     "8": [
+      [
+       "updateAttackBoxStats",
+       1,
+       [
+        "get",
+        "newStats"
+       ]
+      ],
+      [
+       "refreshAttackID"
+      ],
+      [
+       "setGlobalVariable",
+       "jab",
+       false
+      ],
+      [
+       "setGlobalVariable",
+       "jab2",
+       true
+      ],
+      [
+       "setGlobalVariable",
+       "lastUsedJab",
+       [
+        "call",
+        "getElapsedFrames"
+       ]
+      ],
+      [
+       "destroyTimer",
+       [
+        "get",
+        "checkControls"
+       ]
+      ],
+      [
+       "destroyTimer",
+       [
+        "get",
+        "checkForGoToJab2"
+       ]
+      ]
+     ],
+     "11": [
+      [
+       "playSound",
+       "brawl_swing_m"
+      ],
+      [
+       "attachEffect",
+       "global_dust_blast",
+       {
+        "x": [
+         "call",
+         "flipX",
+         43
+        ],
+        "y": -15,
+        "parentLock": true
+       }
+      ],
+      [
+       "attachEffect",
+       "global_dust_light",
+       {
+        "x": [
+         "call",
+         "flipX",
+         -8
+        ]
+       }
+      ]
+     ],
+     "12": [
+      [
+       "set",
+       "pressed1",
+       false
+      ],
+      [
+       "checkControls"
+      ]
+     ],
+     "13": [
+      [
+       "createTimer",
+       1,
+       6,
+       [
+        "get",
+        "checkControls"
+       ],
+       false
+      ]
+     ],
+     "14": [
+      [
+       "createTimer",
+       1,
+       6,
+       [
+        "get",
+        "checkForGoToJab3"
+       ],
+       false
+      ]
+     ],
+     "17": [
+      [
+       "endAttack"
+      ]
+     ],
+     "18": [
+      [
+       "setGlobalVariable",
+       "jab",
+       false
+      ],
+      [
+       "setGlobalVariable",
+       "jab2",
+       false
+      ],
+      [
+       "updateAttackBoxStats",
+       1,
+       [
+        "get",
+        "newStats"
+       ]
+      ],
+      [
+       "updateAttackBoxStats",
+       2,
+       [
+        "get",
+        "newStats"
+       ]
+      ],
+      [
+       "setGlobalVariable",
+       "lastUsedJab",
+       [
+        "call",
+        "getElapsedFrames"
+       ]
+      ],
+      [
+       "refreshAttackID"
+      ],
+      [
+       "destroyTimer",
+       [
+        "get",
+        "checkControls"
+       ]
+      ],
+      [
+       "destroyTimer",
+       [
+        "get",
+        "checkForGoToJab3"
+       ]
+      ]
+     ],
+     "20": [
+      [
+       "updateAttackBoxStats",
+       1,
+       {
+        "effectSound": "brawl_kick_m"
+       }
+      ],
+      [
+       "updateAttackBoxStats",
+       2,
+       {
+        "effectSound": "brawl_kick_m"
+       }
+      ],
+      [
+       "attachEffect",
+       "global_dust_heavy",
+       {
+        "x": [
+         "call",
+         "flipX",
+         5
+        ],
+        "y": 1,
+        "scaleX": -0.5,
+        "scaleY": -0.5
+       }
+      ],
+      [
+       "playSound",
+       "brawl_swing_l"
+      ],
+      [
+       "setXSpeed",
+       7,
+       false
+      ]
+     ],
+     "26": [
+      [
+       "playSound",
+       "mario_landLight"
+      ]
+     ],
+     "29": [
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "ramos": {
+     "0": 4,
+     "20": 12
+    },
+    "quadros": 30
+   }
   },
   "a2": {
    "quadros": 8,
@@ -6218,7 +7163,42 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {},
+    "scripts": {
+     "2": [
+      [
+       "playSound",
+       "brawl_swing_m"
+      ],
+      [
+       "attachEffect",
+       "global_dust_heavy",
+       {
+        "x": [
+         "call",
+         "flipX",
+         10
+        ],
+        "y": 1,
+        "scaleX": -0.5,
+        "scaleY": -0.5
+       }
+      ]
+     ],
+     "13": [
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "ramos": {
+     "0": 3,
+     "1": 12
+    },
+    "quadros": 14
+   }
   },
   "a_up_tilt": {
    "quadros": 7,
@@ -6421,7 +7401,53 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {},
+    "scripts": {
+     "1": [
+      [
+       "clearEffectsOnStateChange"
+      ]
+     ],
+     "2": [
+      [
+       "playSound",
+       "brawl_swing_l"
+      ],
+      [
+       "attachEffect",
+       "global_dust_heavy",
+       {
+        "x": [
+         "call",
+         "flipX",
+         5
+        ],
+        "y": 1,
+        "scaleX": -0.5,
+        "scaleY": -0.5
+       }
+      ]
+     ],
+     "12": [
+      [
+       "playSound",
+       "mario_lightLand"
+      ]
+     ],
+     "13": [
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "ramos": {
+     "0": 3,
+     "2": 12
+    },
+    "quadros": 14
+   }
   },
   "crouch_attack": {
    "quadros": 6,
@@ -6608,7 +7634,42 @@
       ]
      }
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {},
+    "scripts": {
+     "2": [
+      [
+       "playSound",
+       "brawl_swing_m"
+      ],
+      [
+       "attachEffect",
+       "global_dust_heavy",
+       {
+        "x": [
+         "call",
+         "flipX",
+         5
+        ],
+        "y": 1,
+        "scaleX": -0.5,
+        "scaleY": -0.5
+       }
+      ]
+     ],
+     "15": [
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "ramos": {
+     "0": 3,
+     "2": 12
+    },
+    "quadros": 16
+   }
   },
   "a_forward": {
    "quadros": 23,
@@ -7186,7 +8247,59 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {},
+    "scripts": {
+     "2": [
+      [
+       "attachEffect",
+       "global_dust_heavy",
+       {
+        "x": [
+         "call",
+         "flipX",
+         5
+        ],
+        "y": 1,
+        "scaleX": -0.5,
+        "scaleY": -0.5
+       }
+      ],
+      [
+       "playSound",
+       "brawl_swing_m"
+      ],
+      [
+       "playSound",
+       "mario_lightLand"
+      ]
+     ],
+     "4": [
+      [
+       "updateAttackBoxStats",
+       1,
+       {
+        "direction": 45,
+        "damage": 7,
+        "power": 55,
+        "kbConstant": 30,
+        "effectSound": "brawl_kick_m"
+       }
+      ]
+     ],
+     "19": [
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "ramos": {
+     "0": 3,
+     "2": 12
+    },
+    "quadros": 20
+   }
   },
   "a_forwardsmash": {
    "quadros": 35,
@@ -8040,7 +9153,93 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {
+     "charging": 2,
+     "attack": 43
+    },
+    "scripts": {
+     "2": [
+      [
+       "set",
+       "xframe",
+       "charging"
+      ],
+      [
+       "createTimer",
+       4,
+       -1,
+       [
+        "get",
+        "effects"
+       ]
+      ]
+     ],
+     "42": [
+      [
+       "stancePlayFrame",
+       "charging"
+      ]
+     ],
+     "43": [
+      [
+       "set",
+       "xframe",
+       "attack"
+      ],
+      [
+       "destroyTimer",
+       [
+        "get",
+        "effects"
+       ]
+      ]
+     ],
+     "47": [
+      [
+       "attachEffect",
+       "global_dust_heavy",
+       {
+        "x": [
+         "call",
+         "flipX",
+         5
+        ],
+        "y": 1,
+        "scaleX": -0.5,
+        "scaleY": -0.5
+       }
+      ],
+      [
+       "attachEffect",
+       "effect_explosion",
+       {
+        "x": [
+         "call",
+         "flipX",
+         48
+        ],
+        "y": -25
+       }
+      ],
+      [
+       "playSound",
+       "mario_Fsmash_sfx"
+      ],
+      [
+       "playVoiceSound",
+       1
+      ]
+     ],
+     "64": [
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "quadros": 65
+   }
   },
   "a_up": {
    "quadros": 10,
@@ -8305,7 +9504,94 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {
+     "charging": 4,
+     "attack": 45
+    },
+    "scripts": {
+     "4": [
+      [
+       "set",
+       "xframe",
+       "charging"
+      ],
+      [
+       "createTimer",
+       4,
+       -1,
+       [
+        "get",
+        "effects"
+       ]
+      ]
+     ],
+     "44": [
+      [
+       "stancePlayFrame",
+       "charging"
+      ]
+     ],
+     "45": [
+      [
+       "set",
+       "xframe",
+       "attack"
+      ],
+      [
+       "destroyTimer",
+       [
+        "get",
+        "effects"
+       ]
+      ],
+      [
+       "attachEffect",
+       "global_dust_heavy",
+       {
+        "x": [
+         "call",
+         "flipX",
+         5
+        ],
+        "y": 1,
+        "scaleX": -0.5,
+        "scaleY": -0.5
+       }
+      ],
+      [
+       "clearEffectsOnStateChange"
+      ],
+      [
+       "playVoiceSound",
+       1
+      ]
+     ],
+     "46": [
+      [
+       "playSound",
+       "brawl_swing_l"
+      ],
+      [
+       "playSound",
+       "mario_kickswing"
+      ]
+     ],
+     "48": [
+      [
+       "playSound",
+       "mario_lightLand"
+      ]
+     ],
+     "65": [
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "quadros": 66
+   }
   },
   "a_down": {
    "quadros": 18,
@@ -8810,7 +10096,122 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {
+     "charging": 2,
+     "attack": 42
+    },
+    "scripts": {
+     "2": [
+      [
+       "set",
+       "xframe",
+       "charging"
+      ],
+      [
+       "createTimer",
+       4,
+       -1,
+       [
+        "get",
+        "effects"
+       ]
+      ]
+     ],
+     "41": [
+      [
+       "stancePlayFrame",
+       "charging"
+      ]
+     ],
+     "42": [
+      [
+       "set",
+       "xframe",
+       "attack"
+      ],
+      [
+       "destroyTimer",
+       [
+        "get",
+        "effects"
+       ]
+      ],
+      [
+       "attachEffect",
+       "global_dust_heavy",
+       {
+        "x": [
+         "call",
+         "flipX",
+         10
+        ],
+        "y": 1,
+        "scaleX": -0.5,
+        "scaleY": -0.5
+       }
+      ],
+      [
+       "attachEffect",
+       "global_dust_swirl"
+      ],
+      [
+       "playVoiceSound",
+       1
+      ]
+     ],
+     "43": [
+      [
+       "playSound",
+       "brawl_swing_l"
+      ],
+      [
+       "playSound",
+       "mario_kickswing"
+      ]
+     ],
+     "46": [
+      [
+       "updateAttackBoxStats",
+       1,
+       {
+        "damage": 10,
+        "power": 35,
+        "kbConstant": 75
+       }
+      ],
+      [
+       "attachEffect",
+       "global_dust_heavy_rv",
+       {
+        "x": [
+         "call",
+         "flipX",
+         -5
+        ],
+        "y": 1,
+        "scaleX": -0.5,
+        "scaleY": -0.5
+       }
+      ],
+      [
+       "playSound",
+       "brawl_swing_s"
+      ],
+      [
+       "playSound",
+       "mario_kickswing"
+      ]
+     ],
+     "64": [
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "quadros": 65
+   }
   },
   "a_air": {
    "quadros": 22,
@@ -9379,7 +10780,89 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {
+     "continue": 21
+    },
+    "scripts": {
+     "0": [
+      [
+       "setLandingLag",
+       false
+      ]
+     ],
+     "1": [
+      [
+       "clearEffectsOnStateChange"
+      ]
+     ],
+     "2": [
+      [
+       "setLandingLag",
+       true
+      ],
+      [
+       "playSound",
+       "brawl_swing_s"
+      ],
+      [
+       "attachEffect",
+       "global_dust_blast",
+       {
+        "x": [
+         "call",
+         "flipX",
+         25
+        ],
+        "y": -15,
+        "parentLock": true
+       }
+      ]
+     ],
+     "4": [
+      [
+       "updateAttackBoxStats",
+       1,
+       {
+        "direction": 55,
+        "damage": 8,
+        "power": 13,
+        "hitStun": 2,
+        "selfHitStun": 1,
+        "effect_id": "effect_hit2",
+        "effectSound": "brawl_kick_s"
+       }
+      ]
+     ],
+     "16": [
+      [
+       "setLandingLag",
+       false
+      ]
+     ],
+     "20": [
+      [
+       "endAttack"
+      ]
+     ],
+     "21": [
+      [
+       "removeAllEffects"
+      ],
+      [
+       "playSound",
+       "mario_landLight"
+      ]
+     ],
+     "25": [
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "quadros": 26
+   }
   },
   "a_air_forward": {
    "quadros": 14,
@@ -9750,7 +11233,98 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {
+     "continue": 30
+    },
+    "scripts": {
+     "1": [
+      [
+       "setLandingLag",
+       true
+      ]
+     ],
+     "7": [
+      [
+       "clearEffectsOnStateChange"
+      ],
+      [
+       "playSound",
+       "brawl_swing_s"
+      ],
+      [
+       "playVoiceSound",
+       1
+      ]
+     ],
+     "9": [
+      [
+       "updateAttackBoxStats",
+       1,
+       {
+        "camShake": 2,
+        "direction": 55,
+        "kbConstant": 100,
+        "reversableAngle": false
+       }
+      ],
+      [
+       "updateAttackBoxStats",
+       2,
+       {
+        "hitLag": -1.1,
+        "camShake": 2,
+        "direction": 55,
+        "power": 20,
+        "kbConstant": 100,
+        "reversableAngle": true
+       }
+      ]
+     ],
+     "24": [
+      [
+       "setLandingLag",
+       false
+      ],
+      [
+       "updateAttackStats",
+       {
+        "allowFullInterrupt": true,
+        "doubleJumpCancelAttack": true
+       }
+      ]
+     ],
+     "29": [
+      [
+       "endAttack"
+      ]
+     ],
+     "30": [
+      [
+       "setGlobalVariable",
+       "canStartRise",
+       true
+      ],
+      [
+       "removeAllEffects"
+      ],
+      [
+       "playSound",
+       "mario_landHeavy"
+      ]
+     ],
+     "37": [
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "ramos": {
+     "0": 3
+    },
+    "quadros": 38
+   }
   },
   "a_air_backward": {
    "quadros": 14,
@@ -10121,7 +11695,86 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {
+     "continue": 23
+    },
+    "scripts": {
+     "2": [
+      [
+       "setLandingLag",
+       true
+      ],
+      [
+       "clearEffectsOnStateChange"
+      ]
+     ],
+     "3": [
+      [
+       "attachEffect",
+       "global_dust_blast",
+       {
+        "x": [
+         "call",
+         "flipX",
+         -48
+        ],
+        "y": -22,
+        "parentLock": true
+       }
+      ],
+      [
+       "playSound",
+       "brawl_swing_s"
+      ]
+     ],
+     "5": [
+      [
+       "updateAttackBoxStats",
+       1,
+       {
+        "damage": 9,
+        "hitStun": 3,
+        "selfHitStun": 1,
+        "power": 7,
+        "kbConstant": 90,
+        "effect_id": "effect_hit1"
+       }
+      ]
+     ],
+     "9": [
+      [
+       "setLandingLag",
+       true
+      ]
+     ],
+     "14": [
+      [
+       "endAttack"
+      ]
+     ],
+     "23": [
+      [
+       "removeAllEffects"
+      ],
+      [
+       "playSound",
+       "mario_landLight"
+      ]
+     ],
+     "28": [
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "ramos": {
+     "0": 3,
+     "3": 12
+    },
+    "quadros": 29
+   }
   },
   "a_air_up": {
    "quadros": 7,
@@ -10324,7 +11977,58 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {
+     "continue": 16
+    },
+    "scripts": {
+     "1": [
+      [
+       "setLandingLag",
+       true
+      ],
+      [
+       "clearEffectsOnStateChange"
+      ]
+     ],
+     "2": [
+      [
+       "playSound",
+       "brawl_swing_s"
+      ]
+     ],
+     "8": [
+      [
+       "setLandingLag",
+       false
+      ]
+     ],
+     "15": [
+      [
+       "endAttack"
+      ]
+     ],
+     "16": [
+      [
+       "removeAllEffects"
+      ],
+      [
+       "playSound",
+       "mario_landLight"
+      ]
+     ],
+     "20": [
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "ramos": {
+     "0": 3
+    },
+    "quadros": 21
+   }
   },
   "a_air_down": {
    "quadros": 5,
@@ -10474,7 +12178,135 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {
+     "continue": 20
+    },
+    "scripts": {
+     "2": [
+      [
+       "setLandingLag",
+       true
+      ]
+     ],
+     "5": [
+      [
+       "playSound",
+       "mario_spin"
+      ],
+      [
+       "attachEffect",
+       "global_dust_spiral",
+       {
+        "x": [
+         "call",
+         "flipX",
+         1
+        ],
+        "y": -13,
+        "scaleX": 1.2,
+        "scaleY": 1.2,
+        "rotation": [
+         "call",
+         "flipX",
+         -30
+        ],
+        "parentLock": true
+       }
+      ]
+     ],
+     "6": [
+      [
+       "refreshAttackID"
+      ]
+     ],
+     "7": [
+      [
+       "playSound",
+       "mario_spin"
+      ]
+     ],
+     "8": [
+      [
+       "refreshAttackID"
+      ]
+     ],
+     "9": [
+      [
+       "playSound",
+       "mario_spin"
+      ]
+     ],
+     "10": [
+      [
+       "refreshAttackID"
+      ]
+     ],
+     "11": [
+      [
+       "playSound",
+       "mario_spin"
+      ]
+     ],
+     "12": [
+      [
+       "refreshAttackID"
+      ]
+     ],
+     "16": [
+      [
+       "setLandingLag",
+       false
+      ]
+     ],
+     "19": [
+      [
+       "endAttack"
+      ]
+     ],
+     "20": [
+      [
+       "updateAttackBoxStats",
+       1,
+       {
+        "weightKB": 40,
+        "damage": 2
+       }
+      ],
+      [
+       "updateAttackStats",
+       {
+        "refreshRate": 50
+       }
+      ],
+      [
+       "refreshAttackID"
+      ],
+      [
+       "setGlobalVariable",
+       "canStartRise",
+       true
+      ],
+      [
+       "removeAllEffects"
+      ],
+      [
+       "playSound",
+       "mario_landLight"
+      ]
+     ],
+     "26": [
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "ramos": {
+     "0": 3
+    },
+    "quadros": 27
+   }
   },
   "b": {
    "quadros": 13,
@@ -10794,7 +12626,39 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {},
+    "scripts": {
+     "0": [
+      [
+       "setGlobalVariable",
+       "MarioNSpecFrame",
+       0
+      ]
+     ],
+     "17": [
+      [
+       "setAttackEnabled",
+       false,
+       "b_air"
+      ],
+      [
+       "setAttackEnabled",
+       false,
+       "b"
+      ],
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "ramos": {
+     "0": 1,
+     "8": 1
+    },
+    "quadros": 18
+   }
   },
   "b_forward": {
    "quadros": 24,
@@ -11362,7 +13226,13 @@
        17.75
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -23.67,
+      -48.98,
+      65.39,
+      31.41
+     ]
     },
     {
      "hurt": [
@@ -11379,9 +13249,95 @@
        20.18
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -23.67,
+      -48.98,
+      65.39,
+      31.41
+     ]
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {},
+    "scripts": {
+     "0": [
+      [
+       "set",
+       "gliding",
+       false
+      ],
+      [
+       "setGlobalVariable",
+       "MarioSSpecFrame",
+       0
+      ],
+      [
+       "addEventListener",
+       [
+        "get",
+        "GROUND_LEAVE"
+       ],
+       [
+        "get",
+        "glideAway"
+       ]
+      ],
+      [
+       "addEventListener",
+       [
+        "get",
+        "REVERSE_HIT"
+       ],
+       [
+        "get",
+        "reflected"
+       ]
+      ]
+     ],
+     "2": [
+      [
+       "removeEventListener",
+       [
+        "get",
+        "GROUND_LEAVE"
+       ],
+       [
+        "get",
+        "glideAway"
+       ]
+      ]
+     ],
+     "5": [
+      [
+       "print",
+       "ha ha you dorks failed."
+      ],
+      [
+       "updateAttackBoxStats",
+       1,
+       {
+        "damage": 0,
+        "power": 0,
+        "kbConstant": 0,
+        "hasEffect": false,
+        "reverse_character": false
+       }
+      ]
+     ],
+     "18": [
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "ramos": {
+     "0": 1,
+     "2": 1,
+     "5": 1
+    },
+    "quadros": 19
+   }
   },
   "b_up": {
    "quadros": 19,
@@ -11835,7 +13791,13 @@
        14.53,
        13.72
       ]
-     }
+     },
+     "mao": [
+      -19.84,
+      -56.0,
+      44.73,
+      26.5
+     ]
     },
     {
      "hurt": [
@@ -11859,7 +13821,13 @@
        12.91,
        13.72
       ]
-     }
+     },
+     "mao": [
+      -19.31,
+      -50.67,
+      44.22,
+      26.5
+     ]
     },
     {
      "hurt": [
@@ -11883,7 +13851,13 @@
        12.91,
        13.72
       ]
-     }
+     },
+     "mao": [
+      -17.95,
+      -49.11,
+      42.94,
+      27.45
+     ]
     },
     {
      "hurt": [
@@ -11907,9 +13881,201 @@
        13.72,
        13.72
       ]
-     }
+     },
+     "mao": [
+      -17.95,
+      -49.11,
+      42.94,
+      27.45
+     ]
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {},
+    "scripts": {
+     "0": [
+      [
+       "set",
+       "speed",
+       25
+      ],
+      [
+       "set",
+       "angleAlt",
+       5.5
+      ]
+     ],
+     "1": [
+      [
+       "setIntangibility",
+       true
+      ]
+     ],
+     "3": [
+      [
+       "setIntangibility",
+       false
+      ],
+      [
+       "updateAttackBoxStats",
+       1,
+       {
+        "damage": 1
+       }
+      ],
+      [
+       "refreshAttackID"
+      ],
+      [
+       "playSound",
+       "mario_uspec"
+      ],
+      [
+       "attachEffect",
+       "global_dust_heavy",
+       {
+        "x": [
+         "call",
+         "flipX",
+         5
+        ],
+        "y": 1,
+        "scaleX": -0.5,
+        "scaleY": -0.5
+       }
+      ],
+      [
+       "updateAttackBoxStats",
+       1,
+       {
+        "direction": [
+         "get",
+         "angle"
+        ]
+       }
+      ],
+      [
+       "createTimer",
+       1,
+       -1,
+       [
+        "get",
+        "moveIt"
+       ],
+       {
+        "pauseHitstun": true
+       }
+      ],
+      [
+       "addEventListener",
+       [
+        "get",
+        "GROUND_TOUCH"
+       ],
+       [
+        "get",
+        "toHeavyLand"
+       ]
+      ]
+     ],
+     "4": [
+      [
+       "refreshAttackID"
+      ]
+     ],
+     "5": [
+      [
+       "refreshAttackID"
+      ]
+     ],
+     "6": [
+      [
+       "refreshAttackID"
+      ]
+     ],
+     "7": [
+      [
+       "refreshAttackID"
+      ]
+     ],
+     "8": [
+      [
+       "refreshAttackID"
+      ]
+     ],
+     "9": [
+      [
+       "destroyTimer",
+       [
+        "get",
+        "moveIt"
+       ]
+      ],
+      [
+       "refreshAttackID"
+      ]
+     ],
+     "10": [
+      [
+       "refreshAttackID"
+      ]
+     ],
+     "11": [
+      [
+       "updateAttackBoxStats",
+       1,
+       {
+        "power": 70,
+        "kbConstant": 100,
+        "direction": 60,
+        "damage": 3,
+        "weightKB": 0,
+        "effectSound": "mario_uspecCoin2"
+       }
+      ],
+      [
+       "refreshAttackID"
+      ],
+      [
+       "updateAttackStats",
+       {
+        "air_ease": 0
+       }
+      ],
+      [
+       "setYSpeed",
+       0
+      ],
+      [
+       "setXSpeed",
+       0
+      ]
+     ],
+     "15": [
+      [
+       "updateAttackStats",
+       {
+        "allowControl": true,
+        "air_ease": -1,
+        "xSpeedDecay": 0,
+        "xSpeedDecayAir": 0
+       }
+      ]
+     ],
+     "21": [
+      [
+       "toHelpless"
+      ]
+     ]
+    },
+    "ramos": {
+     "0": 6,
+     "1": 6,
+     "2": 6,
+     "3": 7
+    },
+    "quadros": 22
+   }
   },
   "b_down": {
    "quadros": 17,
@@ -12405,7 +14571,229 @@
       ]
      }
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {},
+    "scripts": {
+     "0": [
+      [
+       "set",
+       "riseAmt",
+       -6
+      ],
+      [
+       "set",
+       "riseAmtMax",
+       -12
+      ],
+      [
+       "set",
+       "riseAmtIncr",
+       -2
+      ],
+      [
+       "set",
+       "pressed1",
+       false
+      ],
+      [
+       "set",
+       "pressed2",
+       false
+      ]
+     ],
+     "2": [
+      [
+       "playSound",
+       "mario_dspec"
+      ],
+      [
+       "refreshAttackID"
+      ],
+      [
+       "updateAttackStats",
+       {
+        "air_ease": -1
+       }
+      ],
+      [
+       "attachEffect",
+       "global_dust_spin",
+       {
+        "y": -28,
+        "scaleX": 0.55,
+        "parentLock": true
+       }
+      ],
+      [
+       "createTimer",
+       1,
+       0,
+       [
+        "get",
+        "rise"
+       ]
+      ]
+     ],
+     "4": [
+      [
+       "refreshAttackID"
+      ],
+      [
+       "playSound",
+       "mario_dspec"
+      ]
+     ],
+     "5": [
+      [
+       "refreshAttackID"
+      ],
+      [
+       "playSound",
+       "mario_dspec2"
+      ]
+     ],
+     "7": [
+      [
+       "playSound",
+       "mario_dspec2"
+      ]
+     ],
+     "8": [
+      [
+       "playSound",
+       "mario_dspec3"
+      ],
+      [
+       "refreshAttackID"
+      ]
+     ],
+     "10": [
+      [
+       "refreshAttackID"
+      ],
+      [
+       "playSound",
+       "mario_dspec3"
+      ],
+      [
+       "attachEffect",
+       "global_dust_spin",
+       {
+        "y": -28,
+        "scaleX": 0.55,
+        "parentLock": true
+       }
+      ]
+     ],
+     "11": [
+      [
+       "refreshAttackID"
+      ],
+      [
+       "playSound",
+       "mario_dspec4"
+      ]
+     ],
+     "13": [
+      [
+       "refreshAttackID"
+      ],
+      [
+       "playSound",
+       "mario_dspec4"
+      ]
+     ],
+     "14": [
+      [
+       "playSound",
+       "mario_dspec5"
+      ],
+      [
+       "refreshAttackID"
+      ]
+     ],
+     "16": [
+      [
+       "refreshAttackID"
+      ],
+      [
+       "destroyTimer",
+       [
+        "get",
+        "rise"
+       ]
+      ]
+     ],
+     "18": [
+      [
+       "refreshAttackID"
+      ],
+      [
+       "attachEffect",
+       "global_dust_swirl"
+      ]
+     ],
+     "19": [
+      [
+       "playVoiceSound",
+       1
+      ]
+     ],
+     "20": [
+      [
+       "updateAttackBoxStats",
+       1,
+       {
+        "damage": 5,
+        "direction": 65,
+        "power": 75,
+        "kbConstant": 100,
+        "weightKB": 0
+       }
+      ],
+      [
+       "refreshAttackID"
+      ]
+     ],
+     "21": [
+      [
+       "playSound",
+       "mario_dspec6"
+      ]
+     ],
+     "22": [
+      [
+       "updateAttackStats",
+       {
+        "air_ease": 0
+       }
+      ]
+     ],
+     "25": [
+      [
+       "updateAttackStats",
+       {
+        "air_ease": -1
+       }
+      ]
+     ],
+     "32": [
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "ramos": {
+     "0": 2,
+     "2": 1,
+     "16": 1,
+     "18": 1,
+     "21": 1,
+     "32": 2
+    },
+    "quadros": 33
+   }
   },
   "grab": {
    "quadros": 6,
@@ -12585,7 +14973,208 @@
       ]
      }
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {
+     "dashgrab": 16,
+     "grabbed": 37,
+     "grabbed2": 38,
+     "attack": 40
+    },
+    "scripts": {
+     "0": [
+      [
+       "set",
+       "xframe",
+       "grab"
+      ],
+      [
+       "setXSpeed",
+       null
+      ]
+     ],
+     "2": [
+      [
+       "playSound",
+       "grab_swing4"
+      ]
+     ],
+     "3": [
+      [
+       "attachEffect",
+       "global_dust_light",
+       {
+        "x": [
+         "call",
+         "flipX",
+         -8
+        ]
+       }
+      ]
+     ],
+     "15": [
+      [
+       "endAttack"
+      ]
+     ],
+     "16": [
+      [
+       "set",
+       "xframe",
+       "grab"
+      ],
+      [
+       "set",
+       "xDecay",
+       0.6
+      ],
+      [
+       "set",
+       "xDecayPivot",
+       0.9
+      ],
+      [
+       "createTimer",
+       1,
+       -1,
+       [
+        "get",
+        "xSpeedDecay"
+       ]
+      ],
+      [
+       "addEventListener",
+       [
+        "get",
+        "CHAR_GRAB"
+       ],
+       null
+      ]
+     ],
+     "20": [
+      [
+       "playSound",
+       "grab_swing6"
+      ]
+     ],
+     "21": [
+      [
+       "attachEffect",
+       "global_dust_heavy",
+       {
+        "x": [
+         "call",
+         "flipX",
+         5
+        ],
+        "y": 1,
+        "scaleX": -0.5,
+        "scaleY": -0.5
+       }
+      ]
+     ],
+     "24": [
+      [
+       "destroyTimer",
+       [
+        "get",
+        "xSpeedDecay"
+       ]
+      ]
+     ],
+     "36": [
+      [
+       "endAttack"
+      ]
+     ],
+     "37": [
+      [
+       "addEffectToList",
+       [
+        "call",
+        "attachEffect",
+        "grabbed_gfx",
+        null
+       ]
+      ],
+      [
+       "clearEffectsOnStateChange"
+      ]
+     ],
+     "38": [
+      [
+       "set",
+       "xframe",
+       "grab"
+      ],
+      [
+       "set",
+       "grab",
+       0
+      ],
+      [
+       "set",
+       "rand",
+       0
+      ],
+      [
+       "stop"
+      ]
+     ],
+     "39": [
+      [
+       "stancePlayFrame",
+       "grabbed2"
+      ]
+     ],
+     "40": [
+      [
+       "set",
+       "xframe",
+       "attack"
+      ]
+     ],
+     "44": [
+      [
+       "updateAttackBoxStats",
+       1,
+       {
+        "effect_id": "effect_lightHit"
+       }
+      ],
+      [
+       "refreshAttackID"
+      ]
+     ],
+     "45": [
+      [
+       "playSound",
+       "mario_kick_l"
+      ],
+      [
+       "attachEffect",
+       "global_dust_light",
+       {
+        "x": [
+         "call",
+         "flipX",
+         -8
+        ]
+       }
+      ]
+     ],
+     "50": [
+      [
+       "stancePlayFrame",
+       "grabbed2"
+      ]
+     ]
+    },
+    "ramos": {
+     "38": 4
+    },
+    "quadros": 51
+   }
   },
   "grab_hold": {
    "quadros": 21,
@@ -14120,7 +16709,96 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {},
+    "scripts": {
+     "1": [
+      [
+       "playSound",
+       "throw_woosh"
+      ],
+      [
+       "forceGrabbedHurtFrame",
+       "spin"
+      ]
+     ],
+     "4": [
+      [
+       "playSound",
+       "throw_woosh"
+      ],
+      [
+       "bringBehind",
+       [
+        "get",
+        "enemy"
+       ]
+      ]
+     ],
+     "6": [
+      [
+       "attachEffect",
+       "global_dust_swirl"
+      ]
+     ],
+     "7": [
+      [
+       "bringInFront",
+       [
+        "get",
+        "enemy"
+       ]
+      ]
+     ],
+     "9": [
+      [
+       "swapDepths",
+       [
+        "get",
+        "enemy"
+       ]
+      ]
+     ],
+     "10": [
+      [
+       "swapDepths",
+       [
+        "get",
+        "enemy"
+       ]
+      ],
+      [
+       "attachEffect",
+       "global_dust_heavy",
+       {
+        "x": [
+         "call",
+         "flipX",
+         5
+        ],
+        "y": 1,
+        "scaleX": -0.5,
+        "scaleY": -0.5
+       }
+      ]
+     ],
+     "14": [
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "ramos": {
+     "0": 6,
+     "1": 1,
+     "4": 1,
+     "6": 1,
+     "7": 13,
+     "9": 1
+    },
+    "quadros": 15
+   }
   },
   "throw_back": {
    "quadros": 14,
@@ -14463,7 +17141,133 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {},
+    "scripts": {
+     "1": [
+      [
+       "playSound",
+       "throw_woosh"
+      ]
+     ],
+     "2": [
+      [
+       "forceGrabbedHurtFrame",
+       "spin"
+      ]
+     ],
+     "4": [
+      [
+       "bringBehind",
+       [
+        "get",
+        "enemy"
+       ]
+      ]
+     ],
+     "6": [
+      [
+       "playSound",
+       "throw_woosh"
+      ]
+     ],
+     "8": [
+      [
+       "attachEffect",
+       "global_dust_swirl"
+      ],
+      [
+       "bringInFront",
+       [
+        "get",
+        "enemy"
+       ]
+      ]
+     ],
+     "14": [
+      [
+       "bringBehind",
+       [
+        "get",
+        "enemy"
+       ]
+      ]
+     ],
+     "16": [
+      [
+       "playSound",
+       "throw_woosh"
+      ]
+     ],
+     "18": [
+      [
+       "attachEffect",
+       "global_dust_swirl"
+      ],
+      [
+       "bringInFront",
+       [
+        "get",
+        "enemy"
+       ]
+      ]
+     ],
+     "24": [
+      [
+       "bringBehind",
+       [
+        "get",
+        "enemy"
+       ]
+      ]
+     ],
+     "26": [
+      [
+       "playVoiceSound",
+       1
+      ],
+      [
+       "attachEffect",
+       "global_dust_heavy_rv",
+       {
+        "x": [
+         "call",
+         "flipX",
+         -5
+        ],
+        "y": 1,
+        "scaleX": -0.5,
+        "scaleY": -0.5
+       }
+      ]
+     ],
+     "32": [
+      [
+       "flip"
+      ],
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "ramos": {
+     "0": 6,
+     "2": 1,
+     "4": 1,
+     "6": 1,
+     "8": 1,
+     "10": 1,
+     "12": 1,
+     "14": 1,
+     "16": 1,
+     "18": 1,
+     "20": 1,
+     "22": 1,
+     "24": 1
+    },
+    "quadros": 33
+   }
   },
   "throw_up": {
    "quadros": 10,
@@ -14714,7 +17518,58 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {},
+    "scripts": {
+     "1": [
+      [
+       "playSound",
+       "throw_woosh"
+      ]
+     ],
+     "12": [
+      [
+       "attachEffect",
+       "global_dust_heavy",
+       {
+        "x": [
+         "call",
+         "flipX",
+         5
+        ],
+        "y": 1,
+        "scaleX": -0.5,
+        "scaleY": -0.5
+       }
+      ],
+      [
+       "attachEffect",
+       "global_dust_heavy_rv",
+       {
+        "x": [
+         "call",
+         "flipX",
+         -5
+        ],
+        "y": 1,
+        "scaleX": -0.5,
+        "scaleY": -0.5
+       }
+      ]
+     ],
+     "21": [
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "ramos": {
+     "0": 3,
+     "12": 12
+    },
+    "quadros": 22
+   }
   },
   "throw_down": {
    "quadros": 17,
@@ -15126,7 +17981,44 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {},
+    "scripts": {
+     "1": [
+      [
+       "playSound",
+       "throw_woosh"
+      ]
+     ],
+     "9": [
+      [
+       "playSound",
+       "throw_woosh"
+      ]
+     ],
+     "10": [
+      [
+       "attachEffect",
+       "global_dust_cloud",
+       {
+        "scaleX": -0.75,
+        "scaleY": -0.75
+       }
+      ]
+     ],
+     "20": [
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "ramos": {
+     "0": 6,
+     "10": 12
+    },
+    "quadros": 21
+   }
   },
   "dodgeroll": {
    "quadros": 31,
@@ -15860,7 +18752,30 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {},
+    "scripts": {
+     "2": [
+      [
+       "setIntangibility",
+       true
+      ]
+     ],
+     "8": [
+      [
+       "setIntangibility",
+       false
+      ]
+     ],
+     "15": [
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "quadros": 16
+   }
   },
   "sidestep": {
    "quadros": 8,
@@ -16065,7 +18980,38 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {},
+    "scripts": {
+     "1": [
+      [
+       "setIntangibility",
+       true
+      ],
+      [
+       "attachEffect",
+       "global_dust_cloud",
+       {
+        "scaleX": 0.8,
+        "scaleY": 0.8
+       }
+      ]
+     ],
+     "8": [
+      [
+       "setIntangibility",
+       false
+      ]
+     ],
+     "13": [
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "quadros": 14
+   }
   },
   "airdodge": {
    "quadros": 15,
@@ -16431,7 +19377,41 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {},
+    "scripts": {
+     "2": [
+      [
+       "setIntangibility",
+       true
+      ],
+      [
+       "addEventListener",
+       [
+        "get",
+        "GROUND_TOUCH"
+       ],
+       [
+        "get",
+        "dodgeLand"
+       ]
+      ]
+     ],
+     "14": [
+      [
+       "setIntangibility",
+       false
+      ]
+     ],
+     "24": [
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "quadros": 25
+   }
   },
   "hurt": {
    "quadros": 6,
@@ -16590,7 +19570,256 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {
+     "hurt1": 0,
+     "done1": 8,
+     "hurt2": 10,
+     "done2": 18,
+     "hurt3": 20,
+     "done3": 28,
+     "downed": 30,
+     "shock": 40,
+     "ball": 50,
+     "faint": 60,
+     "faintDone": 68,
+     "spin": 70
+    },
+    "scripts": {
+     "0": [
+      [
+       "set",
+       "xframe",
+       "hurt1"
+      ]
+     ],
+     "8": [
+      [
+       "set",
+       "xframe",
+       "done1"
+      ],
+      [
+       "stop"
+      ]
+     ],
+     "9": [
+      [
+       "stancePlayFrame",
+       "done1"
+      ]
+     ],
+     "10": [
+      [
+       "set",
+       "xframe",
+       "hurt2"
+      ],
+      [
+       "setGlobalVariable",
+       "canStartRise",
+       true
+      ],
+      [
+       "setGlobalVariable",
+       "jab",
+       false
+      ],
+      [
+       "setGlobalVariable",
+       "jab2",
+       false
+      ]
+     ],
+     "18": [
+      [
+       "set",
+       "xframe",
+       "done1"
+      ],
+      [
+       "stop"
+      ]
+     ],
+     "19": [
+      [
+       "stancePlayFrame",
+       "done2"
+      ]
+     ],
+     "20": [
+      [
+       "set",
+       "xframe",
+       "hurt3"
+      ],
+      [
+       "setGlobalVariable",
+       "canStartRise",
+       true
+      ],
+      [
+       "setGlobalVariable",
+       "jab",
+       false
+      ],
+      [
+       "setGlobalVariable",
+       "jab2",
+       false
+      ]
+     ],
+     "28": [
+      [
+       "set",
+       "xframe",
+       "done1"
+      ],
+      [
+       "stop"
+      ]
+     ],
+     "29": [
+      [
+       "stancePlayFrame",
+       "done3"
+      ]
+     ],
+     "30": [
+      [
+       "set",
+       "xframe",
+       "downed"
+      ]
+     ],
+     "38": [
+      [
+       "set",
+       "xframe",
+       "downed"
+      ],
+      [
+       "stop"
+      ]
+     ],
+     "39": [
+      [
+       "stancePlayFrame",
+       "downed"
+      ]
+     ],
+     "40": [
+      [
+       "set",
+       "xframe",
+       "shock"
+      ],
+      [
+       "stop"
+      ]
+     ],
+     "49": [
+      [
+       "stancePlayFrame",
+       "shock"
+      ]
+     ],
+     "50": [
+      [
+       "setAttackEnabled",
+       true,
+       "b_up"
+      ],
+      [
+       "setAttackEnabled",
+       true,
+       "b_up_air"
+      ],
+      [
+       "setGlobalVariable",
+       "jab",
+       0
+      ]
+     ],
+     "58": [
+      [
+       "set",
+       "xframe",
+       "ball"
+      ],
+      [
+       "stop"
+      ]
+     ],
+     "59": [
+      [
+       "stancePlayFrame",
+       "ball"
+      ]
+     ],
+     "60": [
+      [
+       "set",
+       "xframe",
+       "faint"
+      ]
+     ],
+     "66": [
+      [
+       "attachEffect",
+       "effect_land"
+      ],
+      [
+       "playSound",
+       "mario_landLight"
+      ]
+     ],
+     "68": [
+      [
+       "set",
+       "xframe",
+       "faintDone"
+      ],
+      [
+       "stop"
+      ]
+     ],
+     "69": [
+      [
+       "stancePlayFrame",
+       "faintDone"
+      ]
+     ],
+     "70": [
+      [
+       "set",
+       "xframe",
+       "spin"
+      ]
+     ],
+     "78": [
+      [
+       "set",
+       "xframe",
+       "spin"
+      ],
+      [
+       "stop"
+      ]
+     ],
+     "79": [
+      [
+       "stancePlayFrame",
+       "spin"
+      ]
+     ]
+    },
+    "ramos": {
+     "0": 3
+    },
+    "quadros": 80
+   }
   },
   "flying": {
    "quadros": 15,
@@ -16956,7 +20185,15 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {},
+    "scripts": {},
+    "ramos": {
+     "0": 3
+    },
+    "quadros": 8
+   }
   },
   "falling": {
    "quadros": 5,
@@ -17022,7 +20259,13 @@
        22.6
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -12.65,
+      -38.59,
+      44.03,
+      28.65
+     ]
     },
     {
      "hurt": [
@@ -17039,7 +20282,13 @@
        22.6
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -12.65,
+      -38.59,
+      44.03,
+      28.65
+     ]
     },
     {
      "hurt": [
@@ -17056,7 +20305,13 @@
        22.6
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -12.65,
+      -38.59,
+      44.03,
+      28.65
+     ]
     },
     {
      "hurt": [
@@ -17073,7 +20328,13 @@
        21.79
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -12.65,
+      -38.59,
+      44.03,
+      28.65
+     ]
     },
     {
      "hurt": [
@@ -17090,9 +20351,23 @@
        21.79
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -12.65,
+      -38.59,
+      44.03,
+      28.65
+     ]
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {},
+    "scripts": {},
+    "ramos": {
+     "0": 3
+    },
+    "quadros": 20
+   }
   },
   "crash": {
    "quadros": 8,
@@ -17297,7 +20572,73 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {
+     "bounce": 0,
+     "dead": 13,
+     "getup": 15,
+     "done": 30,
+     "standloop": 31,
+     "die": 36,
+     "collapse": 40
+    },
+    "scripts": {
+     "12": [
+      [
+       "attachEffect",
+       "effect_land"
+      ]
+     ],
+     "13": [
+      [
+       "stop"
+      ],
+      [
+       "set",
+       "ready",
+       true
+      ]
+     ],
+     "14": [
+      [
+       "stancePlayFrame",
+       "dead"
+      ]
+     ],
+     "30": [
+      [
+       "endAttack"
+      ]
+     ],
+     "46": [
+      [
+       "attachEffect",
+       "effect_land"
+      ],
+      [
+       "playSound",
+       "mario_landLight"
+      ]
+     ],
+     "49": [
+      [
+       "gotoAndStop",
+       "dead"
+      ]
+     ]
+    },
+    "ramos": {
+     "0": 3,
+     "12": 3,
+     "15": 1,
+     "25": 1,
+     "35": 1,
+     "36": 1,
+     "49": 1
+    },
+    "quadros": 50
+   }
   },
   "getup": {
    "quadros": 9,
@@ -18030,7 +21371,48 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {},
+    "scripts": {
+     "0": [
+      [
+       "setIntangibility",
+       true
+      ]
+     ],
+     "3": [
+      [
+       "attachEffect",
+       "global_dust_swirl"
+      ]
+     ],
+     "7": [
+      [
+       "playSound",
+       "brawl_swing_l"
+      ]
+     ],
+     "11": [
+      [
+       "playSound",
+       "brawl_swing_l"
+      ]
+     ],
+     "13": [
+      [
+       "setIntangibility",
+       false
+      ]
+     ],
+     "24": [
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "quadros": 25
+   }
   },
   "dizzy": {
    "quadros": 6,
@@ -18189,7 +21571,24 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {
+     "loop": 1
+    },
+    "scripts": {
+     "37": [
+      [
+       "clip.gotoAndStop",
+       "loop"
+      ]
+     ]
+    },
+    "ramos": {
+     "0": 3
+    },
+    "quadros": 38
+   }
   },
   "hang": {
    "quadros": 25,
@@ -18785,7 +22184,44 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {
+     "loop": 3
+    },
+    "scripts": {
+     "0": [
+      [
+       "setGlobalVariable",
+       "canStartRise",
+       true
+      ]
+     ],
+     "1": [
+      [
+       "attachEffect",
+       "ledgeGrab_gfx",
+       {
+        "x": [
+         "call",
+         "flipX",
+         0
+        ],
+        "y": 0,
+        "scaleX": -0.4,
+        "scaleY": -0.4
+       }
+      ]
+     ],
+     "6": [
+      [
+       "stancePlayFrame",
+       "loop"
+      ]
+     ]
+    },
+    "quadros": 7
+   }
   },
   "climbup": {
    "quadros": 6,
@@ -18944,7 +22380,46 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {},
+    "scripts": {
+     "3": [
+      [
+       "playSound",
+       "mario_runstart"
+      ]
+     ],
+     "6": [
+      [
+       "setXSpeed",
+       6,
+       false
+      ]
+     ],
+     "8": [
+      [
+       "playSound",
+       "mario_landLight"
+      ]
+     ],
+     "15": [
+      [
+       "setIntangibility",
+       false
+      ]
+     ],
+     "16": [
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "ramos": {
+     "0": 3
+    },
+    "quadros": 17
+   }
   },
   "rollup": {
    "quadros": 15,
@@ -19310,7 +22785,45 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {},
+    "scripts": {
+     "3": [
+      [
+       "playSound",
+       "mario_runstart"
+      ]
+     ],
+     "18": [
+      [
+       "setIntangibility",
+       false
+      ]
+     ],
+     "19": [
+      [
+       "playSound",
+       "mario_footstep"
+      ]
+     ],
+     "23": [
+      [
+       "playSound",
+       "mario_footstep2"
+      ]
+     ],
+     "24": [
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "ramos": {
+     "0": 6
+    },
+    "quadros": 25
+   }
   },
   "ledge_attack": {
    "quadros": 17,
@@ -19736,7 +23249,51 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {},
+    "scripts": {
+     "3": [
+      [
+       "playSound",
+       "mario_runstart"
+      ]
+     ],
+     "9": [
+      [
+       "playSound",
+       "brawl_swing_l"
+      ],
+      [
+       "setXSpeed",
+       8.5,
+       false
+      ]
+     ],
+     "10": [
+      [
+       "attachEffect",
+       "global_dust_light"
+      ]
+     ],
+     "12": [
+      [
+       "setIntangibility",
+       false
+      ]
+     ],
+     "24": [
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "ramos": {
+     "0": 3,
+     "10": 12
+    },
+    "quadros": 25
+   }
   },
   "taunt": {
    "quadros": 21,
@@ -20240,7 +23797,82 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {
+     "taunt_side": 0,
+     "taunt_neutral": 42,
+     "taunt_updown": 115
+    },
+    "scripts": {
+     "1": [
+      [
+       "playSound",
+       "mario_tauntSide",
+       true
+      ],
+      [
+       "attachEffect",
+       "global_dust_swirl",
+       {
+        "x": [
+         "call",
+         "flipX",
+         5
+        ]
+       }
+      ]
+     ],
+     "41": [
+      [
+       "endAttack"
+      ]
+     ],
+     "46": [
+      [
+       "playSound",
+       "mario_grow1"
+      ]
+     ],
+     "94": [
+      [
+       "playSound",
+       "mario_grow2"
+      ]
+     ],
+     "114": [
+      [
+       "endAttack"
+      ]
+     ],
+     "115": [
+      [
+       "playSound",
+       "MarioDTauntSpin"
+      ]
+     ],
+     "143": [
+      [
+       "attachEffect",
+       "global_dust_cloud",
+       {
+        "scaleX": -0.5,
+        "scaleY": -0.5
+       }
+      ],
+      [
+       "playSound",
+       "mario_heavyLand"
+      ]
+     ],
+     "160": [
+      [
+       "endAttack"
+      ]
+     ]
+    },
+    "quadros": 161
+   }
   },
   "win": {
    "quadros": 33,
@@ -21020,7 +24652,45 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {
+     "start": 30,
+     "loop": 100
+    },
+    "scripts": {
+     "39": [
+      [
+       "playSound",
+       "mario_win2",
+       true
+      ]
+     ],
+     "81": [
+      [
+       "playSound",
+       "mario_win2_pt2",
+       true
+      ]
+     ],
+     "86": [
+      [
+       "stopSound",
+       [
+        "get",
+        "fire"
+       ]
+      ]
+     ],
+     "197": [
+      [
+       "clip.gotoAndPlay",
+       "loop"
+      ]
+     ]
+    },
+    "quadros": 198
+   }
   },
   "lose": {
    "quadros": 38,
@@ -21915,7 +25585,12 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {},
+    "scripts": {},
+    "quadros": 78
+   }
   },
   "entrance": {
    "quadros": 7,
@@ -22097,7 +25772,68 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {
+     "regular": 1,
+     "metal": 47
+    },
+    "scripts": {
+     "0": [
+      [
+       "setGlobalVariable",
+       "canStartRise",
+       true
+      ],
+      [
+       "stancePlayFrame",
+       "regular"
+      ]
+     ],
+     "9": [
+      [
+       "playSound",
+       "letsago",
+       true
+      ],
+      [
+       "playSound",
+       "mario_jumpsfx"
+      ]
+     ],
+     "30": [
+      [
+       "playSound",
+       "mario_landHeavy"
+      ]
+     ],
+     "64": [
+      [
+       "attachEffect",
+       "global_dust_swirl"
+      ],
+      [
+       "attachEffect",
+       "ground_bounce"
+      ],
+      [
+       "attachEffect",
+       "global_dust_cloud"
+      ],
+      [
+       "playSound",
+       "metal_land_l"
+      ]
+     ],
+     "78": [
+      [
+       "playSound",
+       "metal_land_m"
+      ]
+     ]
+    },
+    "quadros": 93
+   }
   },
   "revival": {
    "quadros": 7,
@@ -22279,7 +26015,24 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {},
+    "scripts": {
+     "0": [
+      [
+       "setGlobalVariable",
+       "canStartRise",
+       true
+      ],
+      [
+       "setIntangibility",
+       false
+      ]
+     ]
+    },
+    "quadros": 150
+   }
   },
   "starko": {
    "quadros": 15,
@@ -22645,7 +26398,12 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {},
+    "scripts": {},
+    "quadros": 90
+   }
   },
   "screenko": {
    "quadros": 15,
@@ -23011,7 +26769,12 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "linha_mario": {
+    "rotulos": {},
+    "scripts": {},
+    "quadros": 59
+   }
   }
  },
  "golpes": {

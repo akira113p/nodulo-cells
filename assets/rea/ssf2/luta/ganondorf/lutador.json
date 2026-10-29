@@ -4481,7 +4481,44 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {
+    "loop": 1,
+    "resume": 10,
+    "wait": 53,
+    "uncrouch": 110
+   },
+   "scripts": {
+    "0": [
+     [
+      "set",
+      "repeats",
+      0
+     ]
+    ],
+    "52": [
+     [
+      "gotoAndStop",
+      "loop"
+     ]
+    ],
+    "109": [
+     [
+      "gotoAndStop",
+      "resume"
+     ]
+    ],
+    "112": [
+     [
+      "gotoAndStop",
+      "loop"
+     ]
+    ]
+   },
+   "ramos": {
+    "0": 1,
+    "1": 1
+   }
   },
   "entrance": {
    "quadros": 46,
@@ -4730,7 +4767,37 @@
      "hurt": [],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {},
+   "scripts": {
+    "1": [
+     [
+      "playSound",
+      "ganondorf_entrancesfx"
+     ]
+    ],
+    "26": [
+     [
+      "playSound",
+      "ganondorf_step1"
+     ]
+    ],
+    "36": [
+     [
+      "playSound",
+      "ganondorf_step2"
+     ]
+    ],
+    "45": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "26": 1,
+    "36": 1
+   }
   },
   "revival": {
    "quadros": 150,
@@ -5499,7 +5566,9 @@
      "hurt": [],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {},
+   "scripts": {}
   },
   "win": {
    "quadros": 141,
@@ -6223,7 +6292,43 @@
      "hurt": [],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {
+    "start": 30,
+    "loop": 135
+   },
+   "scripts": {
+    "30": [
+     [
+      "playSound",
+      "ganondorf_win1",
+      true
+     ]
+    ],
+    "107": [
+     [
+      "playSound",
+      "ganondorf_swing_m"
+     ]
+    ],
+    "133": [
+     [
+      "playSound",
+      "ganondorf_swing_s"
+     ],
+     [
+      "playSound",
+      "ganondorf_heh",
+      true
+     ]
+    ],
+    "140": [
+     [
+      "gotoAndStop",
+      "loop"
+     ]
+    ]
+   }
   },
   "lose": {
    "quadros": 35,
@@ -6417,7 +6522,9 @@
      "hurt": [],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {},
+   "scripts": {}
   },
   "walk": {
    "quadros": 24,
@@ -7162,7 +7269,26 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {},
+   "scripts": {
+    "7": [
+     [
+      "playSound",
+      "ganondorf_step1"
+     ]
+    ],
+    "19": [
+     [
+      "playSound",
+      "ganondorf_step2"
+     ]
+    ]
+   },
+   "ramos": {
+    "7": 1,
+    "19": 1
+   }
   },
   "run": {
    "quadros": 38,
@@ -8399,7 +8525,67 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {
+    "dash": 0,
+    "run": 12,
+    "turn": 30
+   },
+   "scripts": {
+    "1": [
+     [
+      "playSound",
+      "ganondorf_dash"
+     ]
+    ],
+    "9": [
+     [
+      "playSound",
+      "ganondorf_step1"
+     ]
+    ],
+    "11": [
+     [
+      "stancePlayFrame",
+      "run"
+     ]
+    ],
+    "19": [
+     [
+      "playSound",
+      "ganondorf_step2"
+     ]
+    ],
+    "28": [
+     [
+      "playSound",
+      "ganondorf_step1"
+     ]
+    ],
+    "29": [
+     [
+      "stancePlayFrame",
+      "run"
+     ]
+    ],
+    "30": [
+     [
+      "playSound",
+      "ganondorf_skid"
+     ]
+    ],
+    "37": [
+     [
+      "stancePlayFrame",
+      "run"
+     ]
+    ]
+   },
+   "ramos": {
+    "9": 1,
+    "19": 1,
+    "28": 1
+   }
   },
   "skid": {
    "quadros": 9,
@@ -8736,7 +8922,24 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {},
+   "scripts": {
+    "0": [
+     [
+      "playSound",
+      "ganondorf_skid"
+     ]
+    ],
+    "8": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "0": 2
+   }
   },
   "jump": {
    "quadros": 16,
@@ -8967,7 +9170,13 @@
        15.01
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -9002,7 +9211,13 @@
        15.01
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -9037,7 +9252,13 @@
        16.01
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -9072,7 +9293,13 @@
        16.01
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -9107,7 +9334,13 @@
        24.04
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -9142,7 +9375,13 @@
        24.04
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -9177,7 +9416,13 @@
        15.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -9212,7 +9457,13 @@
        15.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -9247,7 +9498,13 @@
        14.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -9282,7 +9539,13 @@
        14.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -9317,9 +9580,51 @@
        14.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     }
-   ]
+   ],
+   "rotulos": {
+    "jump": 2
+   },
+   "scripts": {
+    "0": [
+     [
+      "set",
+      "done",
+      false
+     ],
+     [
+      "setGlobalVariable",
+      "canStartRise",
+      true
+     ]
+    ],
+    "2": [
+     [
+      "playSound",
+      "ganondorf_jump1"
+     ],
+     [
+      "playSound",
+      "ganondorf_jump",
+      true
+     ]
+    ],
+    "15": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "0": 1
+   }
   },
   "jump_midair": {
    "quadros": 19,
@@ -9384,7 +9689,13 @@
        16.03
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.04,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -9413,7 +9724,13 @@
        16.03
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.04,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -9442,7 +9759,13 @@
        13.91
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.04,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -9471,7 +9794,13 @@
        8.01
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.04,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -9500,7 +9829,13 @@
        18.03
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.04,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -9523,7 +9858,13 @@
        6.42
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.04,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -9546,7 +9887,13 @@
        25.47
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.04,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -9569,7 +9916,13 @@
        24.97
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.04,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -9598,7 +9951,13 @@
        13.03
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.04,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -9627,7 +9986,13 @@
        12.43
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.04,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -9656,7 +10021,13 @@
        13.03
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.04,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -9685,7 +10056,13 @@
        13.03
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.04,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -9714,7 +10091,13 @@
        16.69
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.04,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -9743,7 +10126,13 @@
        16.69
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.04,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -9778,7 +10167,13 @@
        7.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.04,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -9813,7 +10208,13 @@
        7.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.04,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -9848,7 +10249,13 @@
        13.01
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.04,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -9883,7 +10290,13 @@
        13.01
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.04,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -9918,9 +10331,37 @@
        13.01
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.04,
+      69.92,
+      27.99
+     ]
     }
-   ]
+   ],
+   "rotulos": {},
+   "scripts": {
+    "0": [
+     [
+      "set",
+      "done",
+      false
+     ],
+     [
+      "playSound",
+      "ganondorf_jump2"
+     ]
+    ],
+    "18": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "0": 6
+   }
   },
   "fall": {
    "quadros": 16,
@@ -9988,7 +10429,13 @@
        14.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -10023,7 +10470,13 @@
        14.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -10058,7 +10511,13 @@
        14.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -10093,7 +10552,13 @@
        14.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -10128,7 +10593,13 @@
        14.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -10163,7 +10634,13 @@
        14.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -10198,7 +10675,13 @@
        14.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -10233,7 +10716,13 @@
        14.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -10268,7 +10757,13 @@
        14.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -10303,7 +10798,13 @@
        14.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -10338,7 +10839,13 @@
        14.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -10373,7 +10880,13 @@
        14.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -10408,7 +10921,13 @@
        14.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -10443,7 +10962,13 @@
        14.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -10478,7 +11003,13 @@
        14.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -10513,9 +11044,33 @@
        14.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     }
-   ]
+   ],
+   "rotulos": {
+    "loop": 2,
+    "bair": 11
+   },
+   "scripts": {
+    "10": [
+     [
+      "stancePlayFrame",
+      "loop"
+     ]
+    ],
+    "15": [
+     [
+      "stancePlayFrame",
+      "loop"
+     ]
+    ]
+   }
   },
   "helpless": {
    "quadros": 17,
@@ -10584,7 +11139,13 @@
        14.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -10619,7 +11180,13 @@
        14.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -10654,7 +11221,13 @@
        14.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -10689,7 +11262,13 @@
        14.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -10724,7 +11303,13 @@
        14.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -10759,7 +11344,13 @@
        14.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -10794,7 +11385,13 @@
        14.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -10829,7 +11426,13 @@
        14.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -10864,7 +11467,13 @@
        14.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -10899,7 +11508,13 @@
        14.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -10928,7 +11543,13 @@
        25.1
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -10957,7 +11578,13 @@
        25.1
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -10986,7 +11613,13 @@
        25.1
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -11015,7 +11648,13 @@
        25.1
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -11044,7 +11683,13 @@
        25.1
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -11073,7 +11718,13 @@
        25.1
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     },
     {
      "hurt": [
@@ -11102,9 +11753,42 @@
        25.1
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.51,
+      -68.24,
+      69.92,
+      27.99
+     ]
     }
-   ]
+   ],
+   "rotulos": {
+    "reg": 1,
+    "up": 10
+   },
+   "scripts": {
+    "0": [
+     [
+      "stancePlayFrame",
+      "reg"
+     ]
+    ],
+    "9": [
+     [
+      "stancePlayFrame",
+      "reg"
+     ]
+    ],
+    "16": [
+     [
+      "stancePlayFrame",
+      "up"
+     ]
+    ]
+   },
+   "ramos": {
+    "0": 1
+   }
   },
   "land": {
    "quadros": 11,
@@ -11483,7 +12167,25 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {
+    "dodgeland": 4
+   },
+   "scripts": {
+    "3": [
+     [
+      "endAttack"
+     ]
+    ],
+    "10": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "0": 3
+   }
   },
   "heavyland": {
    "quadros": 11,
@@ -11856,7 +12558,18 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {},
+   "scripts": {
+    "10": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "0": 3
+   }
   },
   "crouch": {
    "quadros": 5,
@@ -12031,7 +12744,28 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {
+    "loop": 3
+   },
+   "scripts": {
+    "3": [
+     [
+      "setGlobalVariable",
+      "crouchdown",
+      true
+     ]
+    ],
+    "4": [
+     [
+      "gotoAndStop",
+      "loop"
+     ]
+    ]
+   },
+   "ramos": {
+    "0": 3
+   }
   },
   "crouch_attack": {
    "quadros": 17,
@@ -12616,7 +13350,53 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {},
+   "scripts": {
+    "4": [
+     [
+      "playAttackSound",
+      1
+     ],
+     [
+      "attachEffect",
+      "global_dust_blast",
+      {
+       "scaleX": 0.8,
+       "scaleY": 0.8,
+       "x": [
+        "call",
+        "flipX",
+        62
+       ],
+       "y": -14,
+       "parentLock": true
+      }
+     ],
+     [
+      "attachEffect",
+      "global_dust_heavy",
+      {
+       "scaleX": 0.8,
+       "scaleY": 0.4,
+       "x": [
+        "call",
+        "flipX",
+        60
+       ]
+      }
+     ]
+    ],
+    "16": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "0": 3,
+    "4": 12
+   }
   },
   "a": {
    "quadros": 15,
@@ -13179,7 +13959,32 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {},
+   "scripts": {
+    "2": [
+     [
+      "attachEffect",
+      "global_dust_heavy",
+      {
+       "scaleX": 0.35,
+       "scaleY": 0.35
+      }
+     ],
+     [
+      "playAttackSound",
+      1
+     ]
+    ],
+    "14": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "0": 3
+   }
   },
   "a_forward": {
    "quadros": 22,
@@ -13983,7 +14788,93 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {},
+   "scripts": {
+    "1": [
+     [
+      "createTimer",
+      1,
+      6,
+      [
+       "get",
+       "move"
+      ]
+     ],
+     [
+      "attachEffect",
+      "global_dust_heavy",
+      {
+       "x": [
+        "call",
+        "flipX",
+        35
+       ],
+       "scaleY": 0.5,
+       "scaleX": 0.8
+      }
+     ],
+     [
+      "playSound",
+      "ganondorf_jump1"
+     ]
+    ],
+    "6": [
+     [
+      "playAttackSound",
+      1
+     ]
+    ],
+    "7": [
+     [
+      "playAttackSound",
+      2
+     ],
+     [
+      "attachEffect",
+      "global_dust_blast",
+      {
+       "x": [
+        "call",
+        "flipX",
+        60
+       ],
+       "y": -32,
+       "parentLock": true
+      }
+     ]
+    ],
+    "9": [
+     [
+      "updateAttackBoxStats",
+      1,
+      {
+       "damage": 10
+      }
+     ]
+    ],
+    "15": [
+     [
+      "playSound",
+      "ganondorf_step1"
+     ]
+    ],
+    "19": [
+     [
+      "playSound",
+      "ganondorf_step2"
+     ]
+    ],
+    "21": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "0": 3,
+    "2": 12
+   }
   },
   "a_forward_tilt": {
    "quadros": 21,
@@ -14772,7 +15663,58 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {},
+   "scripts": {
+    "5": [
+     [
+      "playSound",
+      "ganondorf_ftilt",
+      true
+     ],
+     [
+      "playAttackSound",
+      1
+     ],
+     [
+      "attachEffect",
+      "global_dust_heavy",
+      {
+       "scaleX": 0.5,
+       "scaleY": 0.5
+      }
+     ],
+     [
+      "attachEffect",
+      "global_dust_blast",
+      {
+       "scaleX": 0.85,
+       "scaleY": 0.85,
+       "x": [
+        "call",
+        "flipX",
+        50.5
+       ],
+       "y": -34,
+       "parentLock": true
+      }
+     ]
+    ],
+    "15": [
+     [
+      "playSound",
+      "ganondorf_step1"
+     ]
+    ],
+    "20": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "0": 3
+   }
   },
   "a_forwardsmash": {
    "quadros": 79,
@@ -17314,7 +18256,116 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {
+    "charging": 8,
+    "attack": 49
+   },
+   "scripts": {
+    "5": [
+     [
+      "attachEffect",
+      "global_dust_swirl"
+     ]
+    ],
+    "8": [
+     [
+      "set",
+      "xframe",
+      "charging"
+     ],
+     [
+      "createTimer",
+      4,
+      -1,
+      [
+       "get",
+       "effects"
+      ]
+     ]
+    ],
+    "48": [
+     [
+      "stancePlayFrame",
+      "charging"
+     ]
+    ],
+    "49": [
+     [
+      "set",
+      "xframe",
+      "attack"
+     ],
+     [
+      "destroyTimer",
+      [
+       "get",
+       "effects"
+      ]
+     ],
+     [
+      "playSound",
+      "ganondorf_fsmash"
+     ]
+    ],
+    "52": [
+     [
+      "attachEffect",
+      "global_dust_heavy"
+     ],
+     [
+      "playSound",
+      "ganondorf_swing_l"
+     ]
+    ],
+    "55": [
+     [
+      "playSound",
+      "ganondorf_smash1",
+      true
+     ]
+    ],
+    "57": [
+     [
+      "playSound",
+      "ganondorf_swordslam"
+     ],
+     [
+      "attachEffect",
+      "ground_bounce",
+      {
+       "x": [
+        "call",
+        "flipX",
+        80
+       ]
+      }
+     ],
+     [
+      "attachEffect",
+      "global_dust_cloud",
+      {
+       "x": [
+        "call",
+        "flipX",
+        80
+       ],
+       "scaleX": 0.8,
+       "scaleY": 0.6
+      }
+     ]
+    ],
+    "78": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "0": 1,
+    "8": 1,
+    "49": 1
+   }
   },
   "a_up_tilt": {
    "quadros": 74,
@@ -20049,7 +21100,473 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {
+    "quick": 55
+   },
+   "scripts": {
+    "0": [
+     [
+      "set",
+      "release",
+      false
+     ]
+    ],
+    "4": [
+     [
+      "playSound",
+      "ganondorf_swing_s"
+     ]
+    ],
+    "6": [
+     [
+      "playSound",
+      "ganondorf_utiltCharge"
+     ],
+     [
+      "attachEffect",
+      "global_dust_heavy",
+      {
+       "x": [
+        "call",
+        "flipX",
+        null
+       ],
+       "scaleX": null,
+       "scaleY": null
+      }
+     ]
+    ],
+    "9": [
+     [
+      "attachEffect",
+      "global_dust_heavy",
+      {
+       "x": [
+        "call",
+        "flipX",
+        null
+       ],
+       "scaleX": null,
+       "scaleY": null
+      }
+     ]
+    ],
+    "12": [
+     [
+      "attachEffect",
+      "global_dust_heavy",
+      {
+       "x": [
+        "call",
+        "flipX",
+        null
+       ],
+       "scaleX": null,
+       "scaleY": null
+      }
+     ]
+    ],
+    "15": [
+     [
+      "attachEffect",
+      "global_dust_heavy",
+      {
+       "x": [
+        "call",
+        "flipX",
+        null
+       ],
+       "scaleX": null,
+       "scaleY": null
+      }
+     ]
+    ],
+    "18": [
+     [
+      "attachEffect",
+      "global_dust_heavy",
+      {
+       "x": [
+        "call",
+        "flipX",
+        null
+       ],
+       "scaleX": null,
+       "scaleY": null
+      }
+     ]
+    ],
+    "21": [
+     [
+      "attachEffect",
+      "global_dust_heavy",
+      {
+       "x": [
+        "call",
+        "flipX",
+        null
+       ],
+       "scaleX": null,
+       "scaleY": null
+      }
+     ]
+    ],
+    "23": [
+     [
+      "refreshAttackID"
+     ],
+     [
+      "updateAttackStats",
+      {
+       "refreshRate": 999
+      }
+     ],
+     [
+      "updateAttackBoxStats",
+      1,
+      {
+       "damage": 25,
+       "power": 60,
+       "kbConstant": 68,
+       "direction": 40,
+       "hitStun": 15,
+       "selfHitStun": 6,
+       "camShake": 20,
+       "hasEffect": true,
+       "effectSound": "brawl_fire_l",
+       "effect_id": "effect_firehit_heavy",
+       "shieldDamage": 200,
+       "burn": true
+      }
+     ],
+     [
+      "updateAttackBoxStats",
+      2,
+      {
+       "damage": 25,
+       "power": 60,
+       "kbConstant": 80,
+       "direction": 70,
+       "hitStun": 15,
+       "selfHitStun": 6,
+       "camShake": 20,
+       "hasEffect": true,
+       "effectSound": "brawl_fire_l",
+       "effect_id": "effect_firehit_heavy",
+       "shieldDamage": 200,
+       "burn": true
+      }
+     ],
+     [
+      "updateAttackBoxStats",
+      3,
+      {
+       "damage": 25,
+       "power": 60,
+       "kbConstant": 80,
+       "direction": 70,
+       "hitStun": 15,
+       "selfHitStun": 6,
+       "camShake": 20,
+       "hasEffect": true,
+       "effectSound": "brawl_fire_l",
+       "effect_id": "effect_firehit_heavy",
+       "shieldDamage": 200,
+       "burn": true
+      }
+     ],
+     [
+      "playSound",
+      "ganondorf_smash3",
+      true
+     ],
+     [
+      "playAttackSound",
+      1
+     ]
+    ],
+    "25": [
+     [
+      "shift",
+      2
+     ]
+    ],
+    "26": [
+     [
+      "playAttackSound",
+      2
+     ],
+     [
+      "playAttackSound",
+      5
+     ],
+     [
+      "shift",
+      4
+     ],
+     [
+      "shift",
+      4
+     ],
+     [
+      "shift",
+      4
+     ],
+     [
+      "shift",
+      4
+     ]
+    ],
+    "27": [
+     [
+      "updateAttackBoxStats",
+      2,
+      {
+       "damage": 18,
+       "power": 45,
+       "kbConstant": 80,
+       "direction": 70,
+       "hitStun": 12,
+       "selfHitStun": 5,
+       "camShake": 17,
+       "hasEffect": true,
+       "effectSound": "brawl_fire_l",
+       "effect_id": "effect_firehit_heavy",
+       "shieldDamage": 200
+      }
+     ],
+     [
+      "updateAttackBoxStats",
+      3,
+      {
+       "damage": 18,
+       "power": 45,
+       "kbConstant": 80,
+       "direction": 70,
+       "hitStun": 12,
+       "selfHitStun": 5,
+       "camShake": 17,
+       "hasEffect": true,
+       "effectSound": "brawl_fire_l",
+       "effect_id": "effect_firehit_heavy",
+       "shieldDamage": 200
+      }
+     ]
+    ],
+    "28": [
+     [
+      "updateAttackBoxStats",
+      1,
+      {
+       "damage": 13,
+       "power": 20,
+       "kbConstant": 80,
+       "direction": 70,
+       "hitStun": 8,
+       "selfHitStun": 4,
+       "camShake": 12,
+       "hasEffect": true,
+       "effectSound": "brawl_fire_l",
+       "effect_id": "effect_firehit_heavy",
+       "shieldDamage": 40
+      }
+     ]
+    ],
+    "42": [
+     [
+      "shift",
+      -2
+     ]
+    ],
+    "45": [
+     [
+      "shift",
+      -5
+     ],
+     [
+      "shift",
+      -5
+     ],
+     [
+      "shift",
+      -5
+     ],
+     [
+      "shift",
+      -4
+     ],
+     [
+      "shift",
+      -4
+     ]
+    ],
+    "47": [
+     [
+      "endAttack"
+     ]
+    ],
+    "55": [
+     [
+      "updateAttackStats",
+      {
+       "refreshRate": 999
+      }
+     ],
+     [
+      "updateAttackBoxStats",
+      1,
+      {
+       "damage": 16,
+       "power": 50,
+       "kbConstant": 80,
+       "direction": 50,
+       "hitStun": 5,
+       "selfHitStun": 4,
+       "hasEffect": true,
+       "effectSound": "brawl_kick_m",
+       "effect_id": "effect_hit1"
+      }
+     ],
+     [
+      "updateAttackBoxStats",
+      2,
+      {
+       "damage": 16,
+       "power": 50,
+       "kbConstant": 80,
+       "direction": 50,
+       "hitStun": 5,
+       "selfHitStun": 4,
+       "hasEffect": true,
+       "effectSound": "brawl_kick_m",
+       "effect_id": "effect_hit1"
+      }
+     ]
+    ],
+    "56": [
+     [
+      "playAttackSound",
+      3
+     ],
+     [
+      "attachEffect",
+      "global_dust_heavy",
+      {
+       "x": [
+        "call",
+        "flipX",
+        10
+       ],
+       "scaleX": 0.75,
+       "scaleY": 0.75
+      }
+     ]
+    ],
+    "57": [
+     [
+      "shift",
+      2
+     ],
+     [
+      "updateAttackBoxStats",
+      2,
+      {
+       "direction": 270,
+       "power": 40,
+       "kbConstant": 60
+      }
+     ]
+    ],
+    "58": [
+     [
+      "updateAttackBoxStats",
+      1,
+      {
+       "direction": 270,
+       "power": 40,
+       "kbConstant": 60
+      }
+     ],
+     [
+      "playAttackSound",
+      6
+     ],
+     [
+      "shift",
+      4
+     ],
+     [
+      "shift",
+      4
+     ],
+     [
+      "shift",
+      4
+     ],
+     [
+      "shift",
+      4
+     ],
+     [
+      "attachEffect",
+      "global_dust_cloud",
+      {
+       "x": [
+        "call",
+        "flipX",
+        28
+       ],
+       "scaleX": 0.5,
+       "scaleY": 0.5
+      }
+     ]
+    ],
+    "59": [
+     [
+      "playAttackSound",
+      4
+     ]
+    ],
+    "69": [
+     [
+      "shift",
+      -2
+     ]
+    ],
+    "71": [
+     [
+      "shift",
+      -5
+     ],
+     [
+      "shift",
+      -5
+     ],
+     [
+      "shift",
+      -5
+     ],
+     [
+      "shift",
+      -4
+     ],
+     [
+      "shift",
+      -4
+     ]
+    ],
+    "73": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "0": 3,
+    "6": 1,
+    "56": 12
+   }
   },
   "a_up": {
    "quadros": 77,
@@ -22689,7 +24206,114 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {
+    "charging": 6,
+    "attack": 47
+   },
+   "scripts": {
+    "6": [
+     [
+      "set",
+      "xframe",
+      "charging"
+     ],
+     [
+      "createTimer",
+      4,
+      -1,
+      [
+       "get",
+       "effects"
+      ]
+     ]
+    ],
+    "46": [
+     [
+      "stancePlayFrame",
+      "charging"
+     ]
+    ],
+    "47": [
+     [
+      "set",
+      "xframe",
+      "attack"
+     ],
+     [
+      "destroyTimer",
+      [
+       "get",
+       "effects"
+      ]
+     ]
+    ],
+    "51": [
+     [
+      "playSound",
+      "ganondorf_smash2",
+      true
+     ],
+     [
+      "playSound",
+      "ganondorf_usmash"
+     ],
+     [
+      "attachEffect",
+      "global_dust_heavy"
+     ]
+    ],
+    "52": [
+     [
+      "playSound",
+      "ganondorf_swing_l"
+     ],
+     [
+      "attachEffect",
+      "global_dust_swirl"
+     ]
+    ],
+    "56": [
+     [
+      "playSound",
+      "ganondorf_swordslam"
+     ],
+     [
+      "attachEffect",
+      "ground_bounce",
+      {
+       "x": [
+        "call",
+        "flipX",
+        -50
+       ]
+      }
+     ],
+     [
+      "attachEffect",
+      "global_dust_cloud",
+      {
+       "x": [
+        "call",
+        "flipX",
+        -50
+       ],
+       "scaleX": 0.8,
+       "scaleY": 0.6
+      }
+     ]
+    ],
+    "76": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "0": 1,
+    "6": 1,
+    "47": 1
+   }
   },
   "a_down": {
    "quadros": 71,
@@ -24890,7 +26514,150 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {
+    "charging": 2,
+    "attack": 43
+   },
+   "scripts": {
+    "2": [
+     [
+      "set",
+      "xframe",
+      "charging"
+     ],
+     [
+      "createTimer",
+      4,
+      -1,
+      [
+       "get",
+       "effects"
+      ]
+     ]
+    ],
+    "42": [
+     [
+      "stancePlayFrame",
+      "charging"
+     ]
+    ],
+    "43": [
+     [
+      "set",
+      "xframe",
+      "attack"
+     ],
+     [
+      "destroyTimer",
+      [
+       "get",
+       "effects"
+      ]
+     ]
+    ],
+    "46": [
+     [
+      "attachEffect",
+      "global_dust_heavy",
+      {
+       "x": [
+        "call",
+        "flipX",
+        60
+       ],
+       "scaleY": 0.75
+      }
+     ],
+     [
+      "playSound",
+      "ganondorf_dsmash1"
+     ],
+     [
+      "attachEffect",
+      "global_dust_swirl",
+      {
+       "scaleX": 1.3
+      }
+     ]
+    ],
+    "47": [
+     [
+      "playSound",
+      "ganondorf_swing_m"
+     ],
+     [
+      "attachEffect",
+      "global_dust_blast",
+      {
+       "x": [
+        "call",
+        "flipX",
+        81
+       ],
+       "y": -7
+      }
+     ]
+    ],
+    "55": [
+     [
+      "playSound",
+      "ganondorf_smash3",
+      true
+     ],
+     [
+      "stopAutolinkAngle"
+     ],
+     [
+      "updateAttackBoxStats",
+      1,
+      {
+       "hitLag": -1,
+       "damage": 15,
+       "camShake": 12,
+       "direction": 145,
+       "hitStun": 9,
+       "selfHitStun": 3,
+       "onlyAffectsAir": false,
+       "power": 60,
+       "kbConstant": 80,
+       "stackKnockback": true,
+       "effectSound": "ganondorf_swordhit_l",
+       "effect_id": "effect_swordSlash"
+      }
+     ],
+     [
+      "refreshAttackID"
+     ],
+     [
+      "attachEffect",
+      "global_dust_swirl",
+      {
+       "scaleX": 1.3
+      }
+     ]
+    ],
+    "56": [
+     [
+      "playSound",
+      "ganondorf_dsmash2"
+     ],
+     [
+      "playSound",
+      "ganondorf_swing_l"
+     ]
+    ],
+    "70": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "0": 1,
+    "2": 1,
+    "43": 1
+   }
   },
   "a_air": {
    "quadros": 21,
@@ -25615,7 +27382,81 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {
+    "continue": 16
+   },
+   "scripts": {
+    "0": [
+     [
+      "setLandingLag",
+      false
+     ],
+     [
+      "updateAttackBoxStats",
+      1,
+      {
+       "power": 30,
+       "kbConstant": 90,
+       "weightKB": 0,
+       "direction": 55,
+       "hitStun": 5,
+       "selfHitStun": 2,
+       "damage": 12,
+       "hitLag": -1.1
+      }
+     ],
+     [
+      "addEventListener",
+      [
+       "get",
+       "REVERSE_HIT"
+      ],
+      [
+       "get",
+       "reflected"
+      ]
+     ]
+    ],
+    "2": [
+     [
+      "setLandingLag",
+      true
+     ]
+    ],
+    "3": [
+     [
+      "playSound",
+      "ganondorf_dash"
+     ],
+     [
+      "playSound",
+      "ganondorf_swing_m"
+     ]
+    ],
+    "12": [
+     [
+      "setLandingLag",
+      false
+     ]
+    ],
+    "15": [
+     [
+      "endAttack",
+      "fall",
+      "bair"
+     ]
+    ],
+    "20": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "3": 12,
+    "16": 3
+   }
   },
   "a_air_up": {
    "quadros": 23,
@@ -26559,7 +28400,117 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {
+    "continue": 17
+   },
+   "scripts": {
+    "0": [
+     [
+      "setLandingLag",
+      false
+     ]
+    ],
+    "2": [
+     [
+      "setLandingLag",
+      true
+     ]
+    ],
+    "3": [
+     [
+      "playAttackSound",
+      1
+     ]
+    ],
+    "6": [
+     [
+      "updateAttackBoxStats",
+      1,
+      {
+       "damage": 12,
+       "direction": 150,
+       "reversableAngle": false,
+       "power": 30,
+       "kbConstant": 80
+      }
+     ],
+     [
+      "updateAttackBoxStats",
+      2,
+      {
+       "damage": 12,
+       "direction": 150,
+       "reversableAngle": false,
+       "power": 30,
+       "kbConstant": 80
+      }
+     ],
+     [
+      "updateAttackBoxStats",
+      3,
+      {
+       "damage": 10,
+       "direction": 150,
+       "reversableAngle": false,
+       "power": 30,
+       "kbConstant": 80
+      }
+     ]
+    ],
+    "8": [
+     [
+      "updateAttackBoxStats",
+      1,
+      {
+       "damage": 8,
+       "direction": 180,
+       "power": 20,
+       "kbConstant": 70
+      }
+     ],
+     [
+      "updateAttackBoxStats",
+      2,
+      {
+       "damage": 8,
+       "direction": 180,
+       "power": 20,
+       "kbConstant": 70
+      }
+     ],
+     [
+      "updateAttackBoxStats",
+      3,
+      {
+       "damage": 6,
+       "direction": 180,
+       "power": 20,
+       "kbConstant": 70
+      }
+     ]
+    ],
+    "12": [
+     [
+      "setLandingLag",
+      false
+     ]
+    ],
+    "16": [
+     [
+      "endAttack"
+     ]
+    ],
+    "22": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "3": 12,
+    "17": 3
+   }
   },
   "a_air_forward": {
    "quadros": 30,
@@ -27620,7 +29571,50 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {
+    "continue": 23
+   },
+   "scripts": {
+    "0": [
+     [
+      "setLandingLag",
+      false
+     ]
+    ],
+    "6": [
+     [
+      "setLandingLag",
+      true
+     ]
+    ],
+    "8": [
+     [
+      "playAttackSound",
+      1
+     ]
+    ],
+    "16": [
+     [
+      "setLandingLag",
+      false
+     ]
+    ],
+    "22": [
+     [
+      "endAttack"
+     ]
+    ],
+    "29": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "6": 12,
+    "23": 3
+   }
   },
   "a_air_backward": {
    "quadros": 26,
@@ -28566,7 +30560,56 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {
+    "continue": 20
+   },
+   "scripts": {
+    "0": [
+     [
+      "setLandingLag",
+      false
+     ]
+    ],
+    "3": [
+     [
+      "setLandingLag",
+      true
+     ]
+    ],
+    "5": [
+     [
+      "playAttackSound",
+      1
+     ],
+     [
+      "playSound",
+      "ganondorf_explosion"
+     ]
+    ],
+    "11": [
+     [
+      "setLandingLag",
+      false
+     ]
+    ],
+    "19": [
+     [
+      "endAttack",
+      "fall",
+      "bair"
+     ]
+    ],
+    "25": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "5": 12,
+    "20": 3
+   }
   },
   "a_air_down": {
    "quadros": 32,
@@ -29679,7 +31722,61 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {
+    "continue": 22
+   },
+   "scripts": {
+    "0": [
+     [
+      "setLandingLag",
+      false
+     ]
+    ],
+    "7": [
+     [
+      "setLandingLag",
+      true
+     ]
+    ],
+    "8": [
+     [
+      "playAttackSound",
+      1
+     ],
+     [
+      "attachEffect",
+      "global_dust_blast",
+      {
+       "scaleX": 1.25,
+       "scaleY": 1.25,
+       "behind": true,
+       "y": 14,
+       "parentLock": true
+      }
+     ]
+    ],
+    "14": [
+     [
+      "setLandingLag",
+      false
+     ]
+    ],
+    "21": [
+     [
+      "endAttack"
+     ]
+    ],
+    "31": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "8": 12,
+    "22": 3
+   }
   },
   "b": {
    "quadros": 61,
@@ -31884,7 +33981,149 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {
+    "continue": 6,
+    "reversed": 51
+   },
+   "scripts": {
+    "0": [
+     [
+      "set",
+      "reversed",
+      false
+     ],
+     [
+      "playSound",
+      "ganondorf_nspec1"
+     ],
+     [
+      "addEventListener",
+      [
+       "get",
+       "GROUND_TOUCH"
+      ],
+      [
+       "get",
+       "land"
+      ]
+     ],
+     [
+      "addEventListener",
+      [
+       "get",
+       "GROUND_LEAVE"
+      ],
+      [
+       "get",
+       "unland"
+      ]
+     ]
+    ],
+    "5": [
+     [
+      "updateAttackStats",
+      {
+       "superArmor": true
+      }
+     ]
+    ],
+    "6": [
+     [
+      "playSound",
+      "ganondorf_nspecvc1",
+      true
+     ]
+    ],
+    "31": [
+     [
+      "setXSpeed",
+      10,
+      false
+     ]
+    ],
+    "32": [
+     [
+      "updateAttackStats",
+      {
+       "superArmor": false
+      }
+     ],
+     [
+      "setXSpeed",
+      24,
+      false
+     ],
+     [
+      "playSound",
+      "ganondorf_nspec2"
+     ],
+     [
+      "updateAttackStats",
+      {
+       "air_ease": 0
+      }
+     ],
+     [
+      "playSound",
+      "ganondorf_nspecvc2",
+      true
+     ]
+    ],
+    "33": [
+     [
+      "setXSpeed",
+      0
+     ]
+    ],
+    "38": [
+     [
+      "updateAttackStats",
+      {
+       "air_ease": -1
+      }
+     ]
+    ],
+    "50": [
+     [
+      "endAttack"
+     ]
+    ],
+    "55": [
+     [
+      "flip"
+     ]
+    ],
+    "60": [
+     [
+      "set",
+      "reversed",
+      true
+     ],
+     [
+      "updateAttackBoxStats",
+      1,
+      [
+       "get",
+       "airReverseStats"
+      ]
+     ],
+     [
+      "updateAttackStats",
+      {
+       "superArmor": true
+      }
+     ],
+     [
+      "stancePlayFrame",
+      "continue"
+     ]
+    ]
+   },
+   "ramos": {
+    "5": 4,
+    "60": 1
+   }
   },
   "b_air": {
    "quadros": 61,
@@ -34089,7 +36328,149 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {
+    "continue": 6,
+    "reversed": 51
+   },
+   "scripts": {
+    "0": [
+     [
+      "set",
+      "reversed",
+      false
+     ],
+     [
+      "playSound",
+      "ganondorf_nspec1"
+     ],
+     [
+      "addEventListener",
+      [
+       "get",
+       "GROUND_TOUCH"
+      ],
+      [
+       "get",
+       "land"
+      ]
+     ],
+     [
+      "addEventListener",
+      [
+       "get",
+       "GROUND_LEAVE"
+      ],
+      [
+       "get",
+       "unland"
+      ]
+     ]
+    ],
+    "5": [
+     [
+      "updateAttackStats",
+      {
+       "superArmor": true
+      }
+     ]
+    ],
+    "6": [
+     [
+      "playSound",
+      "ganondorf_nspecvc1",
+      true
+     ]
+    ],
+    "31": [
+     [
+      "setXSpeed",
+      10,
+      false
+     ]
+    ],
+    "32": [
+     [
+      "updateAttackStats",
+      {
+       "superArmor": false
+      }
+     ],
+     [
+      "setXSpeed",
+      24,
+      false
+     ],
+     [
+      "playSound",
+      "ganondorf_nspec2"
+     ],
+     [
+      "updateAttackStats",
+      {
+       "air_ease": 0
+      }
+     ],
+     [
+      "playSound",
+      "ganondorf_nspecvc2",
+      true
+     ]
+    ],
+    "33": [
+     [
+      "setXSpeed",
+      0
+     ]
+    ],
+    "38": [
+     [
+      "updateAttackStats",
+      {
+       "air_ease": -1
+      }
+     ]
+    ],
+    "50": [
+     [
+      "endAttack"
+     ]
+    ],
+    "55": [
+     [
+      "flip"
+     ]
+    ],
+    "60": [
+     [
+      "set",
+      "reversed",
+      true
+     ],
+     [
+      "updateAttackBoxStats",
+      1,
+      [
+       "get",
+       "airReverseStats"
+      ]
+     ],
+     [
+      "updateAttackStats",
+      {
+       "superArmor": true
+      }
+     ],
+     [
+      "stancePlayFrame",
+      "continue"
+     ]
+    ]
+   },
+   "ramos": {
+    "5": 4,
+    "60": 1
+   }
   },
   "b_up": {
    "quadros": 53,
@@ -34803,7 +37184,13 @@
        19.45
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -21.9,
+      -90.35,
+      58.31,
+      18.89
+     ]
     },
     {
      "hurt": [
@@ -34838,7 +37225,13 @@
        19.45
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -21.9,
+      -90.35,
+      58.31,
+      18.89
+     ]
     },
     {
      "hurt": [
@@ -34873,7 +37266,13 @@
        14.91
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -13.9,
+      -78.8,
+      54.9,
+      18.89
+     ]
     },
     {
      "hurt": [
@@ -34908,7 +37307,13 @@
        14.91
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -13.9,
+      -78.8,
+      54.9,
+      18.89
+     ]
     },
     {
      "hurt": [
@@ -34943,7 +37348,13 @@
        7.14
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -13.9,
+      -78.8,
+      54.9,
+      18.89
+     ]
     },
     {
      "hurt": [
@@ -34978,7 +37389,13 @@
        7.14
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -13.9,
+      -78.8,
+      54.9,
+      18.89
+     ]
     },
     {
      "hurt": [
@@ -35013,7 +37430,13 @@
        14.74
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -13.9,
+      -78.8,
+      54.9,
+      18.89
+     ]
     },
     {
      "hurt": [
@@ -35048,7 +37471,13 @@
        14.74
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -18.55,
+      -71.82,
+      54.9,
+      24.53
+     ]
     },
     {
      "hurt": [
@@ -35077,7 +37506,13 @@
        25.1
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -18.55,
+      -71.82,
+      54.9,
+      24.53
+     ]
     },
     {
      "hurt": [
@@ -35106,7 +37541,13 @@
        25.1
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -18.55,
+      -71.82,
+      54.9,
+      24.53
+     ]
     },
     {
      "hurt": [
@@ -35135,7 +37576,13 @@
        25.1
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -18.55,
+      -71.82,
+      54.9,
+      24.53
+     ]
     },
     {
      "hurt": [
@@ -35164,7 +37611,13 @@
        25.1
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -18.55,
+      -71.82,
+      54.9,
+      24.53
+     ]
     },
     {
      "hurt": [
@@ -35924,7 +38377,277 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {
+    "grabbed": 29
+   },
+   "scripts": {
+    "0": [
+     [
+      "set",
+      "horiz",
+      7
+     ],
+     [
+      "set",
+      "continuePlaying",
+      false
+     ],
+     [
+      "setXSpeed",
+      null
+     ],
+     [
+      "setYSpeed",
+      null
+     ],
+     [
+      "addEventListener",
+      [
+       "get",
+       "CHAR_GRAB"
+      ],
+      [
+       "get",
+       "playGrabSound"
+      ]
+     ]
+    ],
+    "4": [
+     [
+      "createTimer",
+      1,
+      0,
+      [
+       "get",
+       "alterHoriz"
+      ]
+     ]
+    ],
+    "5": [
+     [
+      "attachEffect",
+      "global_sparkle",
+      {
+       "x": [
+        "call",
+        "flipX",
+        18
+       ],
+       "y": -5
+      }
+     ]
+    ],
+    "8": [
+     [
+      "playAttackSound",
+      2
+     ]
+    ],
+    "9": [
+     [
+      "setXSpeed",
+      [
+       "get",
+       "horiz"
+      ],
+      false
+     ],
+     [
+      "setYSpeed",
+      -23
+     ],
+     [
+      "createTimer",
+      1,
+      3,
+      [
+       "get",
+       "afterImage"
+      ]
+     ],
+     [
+      "destroyTimer",
+      [
+       "get",
+       "alterHoriz"
+      ]
+     ],
+     [
+      "unnattachFromGround"
+     ]
+    ],
+    "10": [
+     [
+      "updateAttackStats",
+      {
+       "allowControl": true,
+       "air_ease": 2
+      }
+     ]
+    ],
+    "11": [
+     [
+      "createTimer",
+      2,
+      3,
+      [
+       "get",
+       "afterImage"
+      ]
+     ],
+     [
+      "updateAttackStats",
+      {
+       "xSpeedCap": 7
+      }
+     ]
+    ],
+    "16": [
+     [
+      "createTimer",
+      3,
+      2,
+      [
+       "get",
+       "afterImage"
+      ]
+     ]
+    ],
+    "17": [
+     [
+      "addEventListener",
+      [
+       "get",
+       "GROUND_TOUCH"
+      ],
+      [
+       "get",
+       "toHeavyLand"
+      ]
+     ]
+    ],
+    "20": [
+     [
+      "updateAttackStats",
+      {
+       "air_ease": -1
+      }
+     ]
+    ],
+    "21": [
+     [
+      "updateAttackStats",
+      {
+       "xSpeedDecayAir": -1.65
+      }
+     ]
+    ],
+    "28": [
+     [
+      "setGlobalVariable",
+      "usedUpB",
+      true
+     ],
+     [
+      "toHelpless"
+     ]
+    ],
+    "29": [
+     [
+      "updateAttackStats",
+      {
+       "allowControl": false
+      }
+     ],
+     [
+      "removeEventListener",
+      [
+       "get",
+       "GROUND_TOUCH"
+      ],
+      [
+       "get",
+       "toHeavyLand"
+      ]
+     ],
+     [
+      "destroyTimer",
+      [
+       "get",
+       "afterImage"
+      ]
+     ]
+    ],
+    "31": [
+     [
+      "playSound",
+      "ganondorf_swing_smash2"
+     ]
+    ],
+    "38": [
+     [
+      "updateAttackBoxStats",
+      1,
+      [
+       "get",
+       "throwHitbox"
+      ]
+     ],
+     [
+      "refreshAttackID"
+     ]
+    ],
+    "39": [
+     [
+      "setYSpeed",
+      -18
+     ],
+     [
+      "releaseOpponent"
+     ],
+     [
+      "playVoiceSound",
+      1
+     ],
+     [
+      "updateAttackStats",
+      {
+       "refreshRate": 30,
+       "air_ease": -1
+      }
+     ],
+     [
+      "playSound",
+      "ganondorf_utiltExplode"
+     ]
+    ],
+    "45": [
+     [
+      "addEventListener",
+      [
+       "get",
+       "GROUND_TOUCH"
+      ],
+      [
+       "get",
+       "toHeavyLand"
+      ]
+     ]
+    ],
+    "52": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "16": 1,
+    "17": 1,
+    "28": 1,
+    "39": 1,
+    "45": 1
+   }
   },
   "b_up_air": {
    "quadros": 53,
@@ -36638,7 +39361,13 @@
        19.45
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -21.9,
+      -90.35,
+      58.31,
+      18.89
+     ]
     },
     {
      "hurt": [
@@ -36673,7 +39402,13 @@
        19.45
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -21.9,
+      -90.35,
+      58.31,
+      18.89
+     ]
     },
     {
      "hurt": [
@@ -36708,7 +39443,13 @@
        14.91
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -13.9,
+      -78.8,
+      54.9,
+      18.89
+     ]
     },
     {
      "hurt": [
@@ -36743,7 +39484,13 @@
        14.91
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -13.9,
+      -78.8,
+      54.9,
+      18.89
+     ]
     },
     {
      "hurt": [
@@ -36778,7 +39525,13 @@
        7.14
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -13.9,
+      -78.8,
+      54.9,
+      18.89
+     ]
     },
     {
      "hurt": [
@@ -36813,7 +39566,13 @@
        7.14
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -13.9,
+      -78.8,
+      54.9,
+      18.89
+     ]
     },
     {
      "hurt": [
@@ -36848,7 +39607,13 @@
        14.74
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -13.9,
+      -78.8,
+      54.9,
+      18.89
+     ]
     },
     {
      "hurt": [
@@ -36883,7 +39648,13 @@
        14.74
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -18.55,
+      -71.82,
+      54.9,
+      24.53
+     ]
     },
     {
      "hurt": [
@@ -36912,7 +39683,13 @@
        25.1
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -18.55,
+      -71.82,
+      54.9,
+      24.53
+     ]
     },
     {
      "hurt": [
@@ -36941,7 +39718,13 @@
        25.1
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -18.55,
+      -71.82,
+      54.9,
+      24.53
+     ]
     },
     {
      "hurt": [
@@ -36970,7 +39753,13 @@
        25.1
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -18.55,
+      -71.82,
+      54.9,
+      24.53
+     ]
     },
     {
      "hurt": [
@@ -36999,7 +39788,13 @@
        25.1
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -18.55,
+      -71.82,
+      54.9,
+      24.53
+     ]
     },
     {
      "hurt": [
@@ -37759,7 +40554,277 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {
+    "grabbed": 29
+   },
+   "scripts": {
+    "0": [
+     [
+      "set",
+      "horiz",
+      7
+     ],
+     [
+      "set",
+      "continuePlaying",
+      false
+     ],
+     [
+      "setXSpeed",
+      null
+     ],
+     [
+      "setYSpeed",
+      null
+     ],
+     [
+      "addEventListener",
+      [
+       "get",
+       "CHAR_GRAB"
+      ],
+      [
+       "get",
+       "playGrabSound"
+      ]
+     ]
+    ],
+    "4": [
+     [
+      "createTimer",
+      1,
+      0,
+      [
+       "get",
+       "alterHoriz"
+      ]
+     ]
+    ],
+    "5": [
+     [
+      "attachEffect",
+      "global_sparkle",
+      {
+       "x": [
+        "call",
+        "flipX",
+        18
+       ],
+       "y": -5
+      }
+     ]
+    ],
+    "8": [
+     [
+      "playAttackSound",
+      2
+     ]
+    ],
+    "9": [
+     [
+      "setXSpeed",
+      [
+       "get",
+       "horiz"
+      ],
+      false
+     ],
+     [
+      "setYSpeed",
+      -23
+     ],
+     [
+      "createTimer",
+      1,
+      3,
+      [
+       "get",
+       "afterImage"
+      ]
+     ],
+     [
+      "destroyTimer",
+      [
+       "get",
+       "alterHoriz"
+      ]
+     ],
+     [
+      "unnattachFromGround"
+     ]
+    ],
+    "10": [
+     [
+      "updateAttackStats",
+      {
+       "allowControl": true,
+       "air_ease": 2
+      }
+     ]
+    ],
+    "11": [
+     [
+      "createTimer",
+      2,
+      3,
+      [
+       "get",
+       "afterImage"
+      ]
+     ],
+     [
+      "updateAttackStats",
+      {
+       "xSpeedCap": 7
+      }
+     ]
+    ],
+    "16": [
+     [
+      "createTimer",
+      3,
+      2,
+      [
+       "get",
+       "afterImage"
+      ]
+     ]
+    ],
+    "17": [
+     [
+      "addEventListener",
+      [
+       "get",
+       "GROUND_TOUCH"
+      ],
+      [
+       "get",
+       "toHeavyLand"
+      ]
+     ]
+    ],
+    "20": [
+     [
+      "updateAttackStats",
+      {
+       "air_ease": -1
+      }
+     ]
+    ],
+    "21": [
+     [
+      "updateAttackStats",
+      {
+       "xSpeedDecayAir": -1.65
+      }
+     ]
+    ],
+    "28": [
+     [
+      "setGlobalVariable",
+      "usedUpB",
+      true
+     ],
+     [
+      "toHelpless"
+     ]
+    ],
+    "29": [
+     [
+      "updateAttackStats",
+      {
+       "allowControl": false
+      }
+     ],
+     [
+      "removeEventListener",
+      [
+       "get",
+       "GROUND_TOUCH"
+      ],
+      [
+       "get",
+       "toHeavyLand"
+      ]
+     ],
+     [
+      "destroyTimer",
+      [
+       "get",
+       "afterImage"
+      ]
+     ]
+    ],
+    "31": [
+     [
+      "playSound",
+      "ganondorf_swing_smash2"
+     ]
+    ],
+    "38": [
+     [
+      "updateAttackBoxStats",
+      1,
+      [
+       "get",
+       "throwHitbox"
+      ]
+     ],
+     [
+      "refreshAttackID"
+     ]
+    ],
+    "39": [
+     [
+      "setYSpeed",
+      -18
+     ],
+     [
+      "releaseOpponent"
+     ],
+     [
+      "playVoiceSound",
+      1
+     ],
+     [
+      "updateAttackStats",
+      {
+       "refreshRate": 30,
+       "air_ease": -1
+      }
+     ],
+     [
+      "playSound",
+      "ganondorf_utiltExplode"
+     ]
+    ],
+    "45": [
+     [
+      "addEventListener",
+      [
+       "get",
+       "GROUND_TOUCH"
+      ],
+      [
+       "get",
+       "toHeavyLand"
+      ]
+     ]
+    ],
+    "52": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "16": 1,
+    "17": 1,
+    "28": 1,
+    "39": 1,
+    "45": 1
+   }
   },
   "b_forward": {
    "quadros": 56,
@@ -39717,7 +42782,143 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {
+    "grab": 30
+   },
+   "scripts": {
+    "0": [
+     [
+      "set",
+      "speed",
+      16
+     ],
+     [
+      "setGlobalVariable",
+      "sspeccancel",
+      false
+     ]
+    ],
+    "1": [
+     [
+      "setXSpeed",
+      0
+     ]
+    ],
+    "7": [
+     [
+      "attachEffect",
+      "global_dust_heavy",
+      {
+       "x": [
+        "call",
+        "flipX",
+        18
+       ]
+      }
+     ],
+     [
+      "createTimer",
+      1,
+      9,
+      [
+       "get",
+       "move"
+      ]
+     ],
+     [
+      "addEventListener",
+      [
+       "get",
+       "CHAR_GRAB"
+      ],
+      [
+       "get",
+       "gotoGrab"
+      ]
+     ]
+    ],
+    "9": [
+     [
+      "playAttackSound",
+      2
+     ]
+    ],
+    "29": [
+     [
+      "endAttack"
+     ]
+    ],
+    "30": [
+     [
+      "playAttackSound",
+      3
+     ],
+     [
+      "addEffectToList",
+      [
+       "call",
+       "attachEffect",
+       "cmd_grabbed_gfx",
+       null
+      ]
+     ],
+     [
+      "clearEffectsOnStateChange"
+     ]
+    ],
+    "31": [
+     [
+      "setXSpeed",
+      null
+     ]
+    ],
+    "32": [
+     [
+      "setXSpeed",
+      0
+     ],
+     [
+      "updateAttackStats",
+      {
+       "superArmor": true
+      }
+     ]
+    ],
+    "39": [
+     [
+      "playSound",
+      "ganondorf_heh",
+      true
+     ]
+    ],
+    "45": [
+     [
+      "playAttackSound",
+      4
+     ]
+    ],
+    "48": [
+     [
+      "updateAttackStats",
+      {
+       "superArmor": false
+      }
+     ]
+    ],
+    "55": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "0": 1,
+    "17": 1,
+    "19": 1,
+    "21": 1,
+    "22": 1
+   }
   },
   "b_forward_air": {
    "quadros": 70,
@@ -40189,7 +43390,13 @@
        23.04
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      19.19,
+      -51.62,
+      37.03,
+      37.04
+     ]
     },
     {
      "hurt": [
@@ -40224,7 +43431,13 @@
        23.04
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      19.19,
+      -51.62,
+      37.03,
+      37.04
+     ]
     },
     {
      "hurt": [
@@ -40259,7 +43472,13 @@
        23.04
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      19.19,
+      -51.62,
+      37.03,
+      37.04
+     ]
     },
     {
      "hurt": [
@@ -40294,7 +43513,13 @@
        23.04
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      19.19,
+      -51.62,
+      37.03,
+      37.04
+     ]
     },
     {
      "hurt": [
@@ -40329,7 +43554,13 @@
        23.04
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      19.19,
+      -51.62,
+      37.03,
+      37.04
+     ]
     },
     {
      "hurt": [
@@ -40364,7 +43595,13 @@
        23.04
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      19.19,
+      -51.62,
+      37.03,
+      37.04
+     ]
     },
     {
      "hurt": [
@@ -40393,7 +43630,13 @@
        10.04
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      17.38,
+      -51.72,
+      53.04,
+      37.04
+     ]
     },
     {
      "hurt": [
@@ -40422,7 +43665,13 @@
        10.04
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      17.38,
+      -51.72,
+      53.04,
+      37.04
+     ]
     },
     {
      "hurt": [
@@ -40457,7 +43706,13 @@
        7.05
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.23,
+      -68.41,
+      70.05,
+      28.03
+     ]
     },
     {
      "hurt": [
@@ -40492,7 +43747,13 @@
        7.05
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.23,
+      -68.41,
+      70.05,
+      28.03
+     ]
     },
     {
      "hurt": [
@@ -40521,7 +43782,13 @@
        11.0
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.23,
+      -68.41,
+      70.05,
+      28.03
+     ]
     },
     {
      "hurt": [
@@ -40550,7 +43817,13 @@
        11.0
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.23,
+      -68.41,
+      70.05,
+      28.03
+     ]
     },
     {
      "hurt": [
@@ -40585,7 +43858,13 @@
        6.0
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.23,
+      -68.41,
+      70.05,
+      28.03
+     ]
     },
     {
      "hurt": [
@@ -40620,7 +43899,13 @@
        6.0
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.23,
+      -68.41,
+      70.05,
+      28.03
+     ]
     },
     {
      "hurt": [
@@ -40655,7 +43940,13 @@
        19.0
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.23,
+      -68.41,
+      70.05,
+      28.03
+     ]
     },
     {
      "hurt": [
@@ -40690,7 +43981,13 @@
        19.0
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.23,
+      -68.41,
+      70.05,
+      28.03
+     ]
     },
     {
      "hurt": [
@@ -40725,7 +44022,13 @@
        10.01
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.23,
+      -68.41,
+      70.05,
+      28.03
+     ]
     },
     {
      "hurt": [
@@ -40760,7 +44063,13 @@
        10.01
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.23,
+      -68.41,
+      70.05,
+      28.03
+     ]
     },
     {
      "hurt": [
@@ -40795,7 +44104,13 @@
        10.01
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -30.23,
+      -68.41,
+      70.05,
+      28.03
+     ]
     },
     {
      "hurt": [
@@ -42113,7 +45428,193 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {
+    "grab": 29,
+    "grabLoop": 32,
+    "fallLoop": 46,
+    "land": 56
+   },
+   "scripts": {
+    "0": [
+     [
+      "set",
+      "speed",
+      18
+     ],
+     [
+      "playAttackSound",
+      1
+     ]
+    ],
+    "6": [
+     [
+      "attachEffect",
+      "global_dust_heavy",
+      {
+       "x": [
+        "call",
+        "flipX",
+        18
+       ]
+      }
+     ]
+    ],
+    "8": [
+     [
+      "playAttackSound",
+      2
+     ],
+     [
+      "createTimer",
+      1,
+      8,
+      [
+       "get",
+       "move"
+      ]
+     ],
+     [
+      "addEventListener",
+      [
+       "get",
+       "CHAR_GRAB"
+      ],
+      [
+       "get",
+       "gotoGrab"
+      ]
+     ]
+    ],
+    "17": [
+     [
+      "addEventListener",
+      [
+       "get",
+       "GROUND_TOUCH"
+      ],
+      [
+       "get",
+       "toLand"
+      ]
+     ],
+     [
+      "updateAttackStats",
+      {
+       "air_ease": -1
+      }
+     ]
+    ],
+    "28": [
+     [
+      "toHelpless"
+     ]
+    ],
+    "29": [
+     [
+      "playAttackSound",
+      3
+     ],
+     [
+      "addEffectToList",
+      [
+       "call",
+       "attachEffect",
+       "cmd_grabbed_gfx",
+       null
+      ]
+     ],
+     [
+      "clearEffectsOnStateChange"
+     ]
+    ],
+    "41": [
+     [
+      "updateAttackStats",
+      {
+       "air_ease": -1
+      }
+     ],
+     [
+      "setYSpeed",
+      2
+     ]
+    ],
+    "42": [
+     [
+      "setYSpeed",
+      4
+     ]
+    ],
+    "43": [
+     [
+      "setYSpeed",
+      6
+     ]
+    ],
+    "44": [
+     [
+      "setYSpeed",
+      12
+     ]
+    ],
+    "45": [
+     [
+      "setYSpeed",
+      18
+     ],
+     [
+      "set",
+      "speed",
+      24
+     ]
+    ],
+    "46": [
+     [
+      "setYSpeed",
+      [
+       "get",
+       "speed"
+      ]
+     ]
+    ],
+    "55": [
+     [
+      "stancePlayFrame",
+      "fallLoop"
+     ]
+    ],
+    "56": [
+     [
+      "playSound",
+      "ganondorf_hland"
+     ],
+     [
+      "updateAttackStats",
+      {
+       "allowControl": false,
+       "canFallOff": false
+      }
+     ],
+     [
+      "setXSpeed",
+      null
+     ],
+     [
+      "playAttackSound",
+      4
+     ]
+    ],
+    "69": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "16": 1,
+    "40": 1
+   }
   },
   "b_down": {
    "quadros": 64,
@@ -44301,7 +47802,373 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {
+    "airFinish": 26,
+    "afterHit": 34,
+    "continue": 50
+   },
+   "scripts": {
+    "0": [
+     [
+      "set",
+      "hasHit",
+      false
+     ],
+     [
+      "set",
+      "multiplier",
+      1
+     ]
+    ],
+    "3": [
+     [
+      "setXSpeed",
+      8,
+      false
+     ],
+     [
+      "setYSpeed",
+      -17
+     ],
+     [
+      "attachEffect",
+      "global_dust_cloud"
+     ]
+    ],
+    "4": [
+     [
+      "setYSpeed",
+      -15
+     ],
+     [
+      "playSound",
+      "ganondorf_jump1"
+     ]
+    ],
+    "5": [
+     [
+      "setYSpeed",
+      -13
+     ]
+    ],
+    "6": [
+     [
+      "setXSpeed",
+      6.5,
+      false
+     ],
+     [
+      "setYSpeed",
+      -11
+     ]
+    ],
+    "7": [
+     [
+      "setXSpeed",
+      5.5,
+      false
+     ],
+     [
+      "setYSpeed",
+      -9
+     ]
+    ],
+    "8": [
+     [
+      "setXSpeed",
+      4.5,
+      false
+     ]
+    ],
+    "10": [
+     [
+      "updateAttackStats",
+      {
+       "air_ease": 0
+      }
+     ],
+     [
+      "setXSpeed",
+      5,
+      false
+     ]
+    ],
+    "11": [
+     [
+      "playAttackSound",
+      1
+     ],
+     [
+      "playVoiceSound",
+      1
+     ],
+     [
+      "createTimer",
+      1,
+      9,
+      [
+       "get",
+       "physics"
+      ]
+     ],
+     [
+      "addEventListener",
+      [
+       "get",
+       "GROUND_TOUCH"
+      ],
+      [
+       "get",
+       "toFrame"
+      ]
+     ],
+     [
+      "addEventListener",
+      [
+       "get",
+       "HIT_WALL"
+      ],
+      [
+       "get",
+       "crash"
+      ]
+     ]
+    ],
+    "13": [
+     [
+      "updateAttackBoxStats",
+      1,
+      {
+       "damage": 10
+      }
+     ],
+     [
+      "updateAttackBoxStats",
+      2,
+      {
+       "damage": 10
+      }
+     ]
+    ],
+    "22": [
+     [
+      "removeEventListener",
+      [
+       "get",
+       "HIT_WALL"
+      ],
+      [
+       "get",
+       "crash"
+      ]
+     ]
+    ],
+    "24": [
+     [
+      "removeEventListener",
+      [
+       "get",
+       "GROUND_TOUCH"
+      ],
+      [
+       "get",
+       "toFrame"
+      ]
+     ],
+     [
+      "addEventListener",
+      [
+       "get",
+       "GROUND_TOUCH"
+      ],
+      [
+       "get",
+       "toHeavyLand"
+      ]
+     ]
+    ],
+    "26": [
+     [
+      "updateAttackStats",
+      {
+       "air_ease": -1,
+       "allowControl": true
+      }
+     ]
+    ],
+    "28": [
+     [
+      "updateAttackStats",
+      {
+       "air_ease": -1
+      }
+     ]
+    ],
+    "33": [
+     [
+      "endAttack"
+     ]
+    ],
+    "34": [
+     [
+      "set",
+      "hasHit",
+      true
+     ],
+     [
+      "resetMovement"
+     ],
+     [
+      "setXSpeed",
+      -8,
+      false
+     ],
+     [
+      "setYSpeed",
+      -14
+     ],
+     [
+      "destroyTimer",
+      [
+       "get",
+       "physics"
+      ]
+     ],
+     [
+      "removeEventListener",
+      [
+       "get",
+       "GROUND_TOUCH"
+      ],
+      [
+       "get",
+       "toFrame"
+      ]
+     ],
+     [
+      "addEventListener",
+      [
+       "get",
+       "GROUND_TOUCH"
+      ],
+      [
+       "get",
+       "toHeavyLand"
+      ]
+     ],
+     [
+      "updateAttackStats",
+      {
+       "air_ease": -1
+      }
+     ],
+     [
+      "playSound",
+      "ganondorf_utiltCrash"
+     ]
+    ],
+    "43": [
+     [
+      "updateAttackStats",
+      {
+       "allowControl": true
+      }
+     ]
+    ],
+    "49": [
+     [
+      "endAttack"
+     ]
+    ],
+    "50": [
+     [
+      "destroyTimer",
+      [
+       "get",
+       "physics"
+      ]
+     ],
+     [
+      "updateAttackStats",
+      {
+       "air_ease": -1,
+       "canFallOff": true,
+       "cancelWhenAirborne": true
+      }
+     ],
+     [
+      "attachEffect",
+      "global_dust_heavy",
+      {
+       "x": [
+        "call",
+        "flipX",
+        15
+       ],
+       "scaleX": 0.7,
+       "scaleY": 0.7
+      }
+     ],
+     [
+      "attachEffect",
+      "ground_bounce",
+      {
+       "x": [
+        "call",
+        "flipX",
+        25
+       ],
+       "scaleX": 0.7,
+       "scaleY": 0.7
+      }
+     ],
+     [
+      "setXSpeed",
+      null
+     ],
+     [
+      "setYSpeed",
+      0
+     ],
+     [
+      "playSound",
+      "ganondorf_hland"
+     ],
+     [
+      "playSound",
+      "ganondorf_utiltCrash"
+     ],
+     [
+      "removeEventListener",
+      [
+       "get",
+       "HIT_WALL"
+      ],
+      [
+       "get",
+       "crash"
+      ]
+     ]
+    ],
+    "56": [
+     [
+      "updateAttackStats",
+      {
+       "canFallOff": true,
+       "cancelWhenAirborne": true
+      }
+     ]
+    ],
+    "63": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "11": 2
+   }
   },
   "b_down_air": {
    "quadros": 47,
@@ -45979,7 +49846,179 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {
+    "continue": 31
+   },
+   "scripts": {
+    "0": [
+     [
+      "set",
+      "hasHit",
+      false
+     ],
+     [
+      "set",
+      "multiplier",
+      1.3
+     ],
+     [
+      "addEventListener",
+      [
+       "get",
+       "GROUND_TOUCH"
+      ],
+      [
+       "get",
+       "toFrame"
+      ]
+     ]
+    ],
+    "1": [
+     [
+      "setXSpeed",
+      0
+     ],
+     [
+      "setYSpeed",
+      -8
+     ]
+    ],
+    "7": [
+     [
+      "updateAttackStats",
+      {
+       "air_ease": -1
+      }
+     ],
+     [
+      "playAttackSound",
+      1
+     ],
+     [
+      "playVoiceSound",
+      1
+     ]
+    ],
+    "8": [
+     [
+      "createTimer",
+      1,
+      7,
+      [
+       "get",
+       "physics"
+      ]
+     ]
+    ],
+    "19": [
+     [
+      "resetJumps"
+     ]
+    ],
+    "22": [
+     [
+      "removeEventListener",
+      [
+       "get",
+       "GROUND_TOUCH"
+      ],
+      [
+       "get",
+       "toFrame"
+      ]
+     ],
+     [
+      "removeEventListener",
+      [
+       "get",
+       "GROUND_TOUCH"
+      ],
+      [
+       "get",
+       "resetMovement"
+      ]
+     ],
+     [
+      "addEventListener",
+      [
+       "get",
+       "GROUND_TOUCH"
+      ],
+      [
+       "get",
+       "toHeavyLand"
+      ]
+     ]
+    ],
+    "30": [
+     [
+      "endAttack"
+     ]
+    ],
+    "31": [
+     [
+      "destroyTimer",
+      [
+       "get",
+       "physics"
+      ]
+     ],
+     [
+      "updateAttackBoxStats",
+      1,
+      {
+       "damage": 8,
+       "direction": 50,
+       "power": 80,
+       "kbConstant": 35,
+       "onlyAffectsGround": true,
+       "reversableAngle": true,
+       "burn": false,
+       "effect_id": "effect_heavyHit"
+      }
+     ],
+     [
+      "refreshAttackID"
+     ],
+     [
+      "setYSpeed",
+      0
+     ],
+     [
+      "updateAttackStats",
+      {
+       "canFallOff": true,
+       "cancelWhenAirborne": true
+      }
+     ],
+     [
+      "playSound",
+      "ganondorf_hland"
+     ],
+     [
+      "playSound",
+      "ganondorf_bigland"
+     ],
+     [
+      "attachEffect",
+      "ground_bounce"
+     ],
+     [
+      "attachEffect",
+      "global_dust_cloud"
+     ]
+    ],
+    "46": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "0": 1,
+    "31": 1
+   }
   },
   "grab": {
    "quadros": 54,
@@ -47925,7 +51964,194 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {
+    "dashgrab": 16,
+    "grabbed": 37,
+    "grabbed2": 38,
+    "attack": 40
+   },
+   "scripts": {
+    "0": [
+     [
+      "set",
+      "xframe",
+      "grab"
+     ],
+     [
+      "setXSpeed",
+      null
+     ]
+    ],
+    "2": [
+     [
+      "playSound",
+      "grab_swing5"
+     ]
+    ],
+    "3": [
+     [
+      "attachEffect",
+      "global_dust_light",
+      {
+       "x": [
+        "call",
+        "flipX",
+        -10
+       ]
+      }
+     ]
+    ],
+    "15": [
+     [
+      "endAttack"
+     ]
+    ],
+    "16": [
+     [
+      "set",
+      "xframe",
+      "grab"
+     ],
+     [
+      "set",
+      "xDecay",
+      0.4
+     ],
+     [
+      "set",
+      "xDecayPivot",
+      0.8
+     ],
+     [
+      "createTimer",
+      1,
+      -1,
+      [
+       "get",
+       "xSpeedDecay"
+      ]
+     ],
+     [
+      "addEventListener",
+      [
+       "get",
+       "CHAR_GRAB"
+      ],
+      null
+     ]
+    ],
+    "20": [
+     [
+      "playSound",
+      "grab_swing6"
+     ]
+    ],
+    "21": [
+     [
+      "attachEffect",
+      "global_dust_heavy",
+      {
+       "x": [
+        "call",
+        "flipX",
+        5
+       ],
+       "y": 3,
+       "scaleX": -0.5,
+       "scaleY": -0.5
+      }
+     ]
+    ],
+    "25": [
+     [
+      "destroyTimer",
+      [
+       "get",
+       "xSpeedDecay"
+      ]
+     ]
+    ],
+    "36": [
+     [
+      "endAttack"
+     ]
+    ],
+    "37": [
+     [
+      "addEffectToList",
+      [
+       "call",
+       "attachEffect",
+       "grabbed_gfx",
+       null
+      ]
+     ],
+     [
+      "clearEffectsOnStateChange"
+     ]
+    ],
+    "38": [
+     [
+      "set",
+      "xframe",
+      "grab"
+     ],
+     [
+      "stop"
+     ],
+     [
+      "set",
+      "rand",
+      0
+     ]
+    ],
+    "39": [
+     [
+      "gotoAndStop",
+      "grabbed2"
+     ]
+    ],
+    "40": [
+     [
+      "set",
+      "xframe",
+      "attack"
+     ],
+     [
+      "updateAttackBoxStats",
+      1,
+      {
+       "effect_id": "effect_hit3"
+      }
+     ],
+     [
+      "refreshAttackID"
+     ]
+    ],
+    "42": [
+     [
+      "attachEffect",
+      "global_dust_light",
+      {
+       "x": [
+        "call",
+        "flipX",
+        -7
+       ]
+      }
+     ]
+    ],
+    "53": [
+     [
+      "gotoAndStop",
+      "grabbed2"
+     ]
+    ]
+   },
+   "ramos": {
+    "38": 2
+   }
   },
   "throw_up": {
    "quadros": 28,
@@ -48979,7 +53205,88 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {},
+   "scripts": {
+    "0": [
+     [
+      "swapDepthsWithGrabbedOpponent",
+      false
+     ]
+    ],
+    "5": [
+     [
+      "playSound",
+      "ganon_uthrow_sfx"
+     ]
+    ],
+    "8": [
+     [
+      "attachEffect",
+      "global_dust_swirl",
+      {
+       "x": [
+        "call",
+        "flipX",
+        -5
+       ],
+       "scaleX": 0.8
+      }
+     ]
+    ],
+    "10": [
+     [
+      "playSound",
+      "ganon_kickwind"
+     ]
+    ],
+    "14": [
+     [
+      "attachEffect",
+      "global_dust_cloud",
+      {
+       "x": [
+        "call",
+        "flipX",
+        -3
+       ],
+       "scaleX": 0.65,
+       "scaleY": 0.65
+      }
+     ],
+     [
+      "swapDepthsWithGrabbedOpponent",
+      true
+     ]
+    ],
+    "22": [
+     [
+      "refreshAttackID"
+     ],
+     [
+      "updateAttackBoxStats",
+      2,
+      {
+       "damage": 6,
+       "hasEffect": true,
+       "selfHitStun": 2,
+       "hitStun": 3,
+       "direction": 40,
+       "power": 60,
+       "effect_id": "effect_elechit_heavy",
+       "effectSound": "brawl_zap_l"
+      }
+     ]
+    ],
+    "27": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "14": 12
+   }
   },
   "throw_forward": {
    "quadros": 27,
@@ -49948,7 +54255,64 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {},
+   "scripts": {
+    "2": [
+     [
+      "playSound",
+      "ganon_kickwind"
+     ]
+    ],
+    "6": [
+     [
+      "attachEffect",
+      "global_dust_swirl"
+     ]
+    ],
+    "8": [
+     [
+      "attachEffect",
+      "global_dust_heavy",
+      {
+       "x": [
+        "call",
+        "flipX",
+        30
+       ]
+      }
+     ],
+     [
+      "attachEffect",
+      "global_dust_blast",
+      {
+       "scaleX": 1.3,
+       "scaleY": 1.3,
+       "x": [
+        "call",
+        "flipX",
+        55
+       ],
+       "y": -34,
+       "parentLock": true,
+       "syncHitStun": true
+      }
+     ]
+    ],
+    "26": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "6": 1,
+    "7": 13,
+    "8": 1,
+    "19": 1,
+    "21": 1,
+    "23": 1
+   }
   },
   "throw_down": {
    "quadros": 21,
@@ -50664,7 +55028,50 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {},
+   "scripts": {
+    "0": [
+     [
+      "swapDepthsWithGrabbedOpponent",
+      false
+     ]
+    ],
+    "1": [
+     [
+      "playSound",
+      "ganon_kickwind"
+     ]
+    ],
+    "7": [
+     [
+      "playSound",
+      "ganon_kickwind"
+     ]
+    ],
+    "8": [
+     [
+      "forceGrabbedHurtFrame",
+      "downed"
+     ],
+     [
+      "attachEffect",
+      "global_dust_cloud",
+      {
+       "scaleX": 0.75,
+       "scaleY": 0.75
+      }
+     ]
+    ],
+    "20": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "10": 12
+   }
   },
   "throw_back": {
    "quadros": 29,
@@ -51662,7 +56069,75 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {},
+   "scripts": {
+    "1": [
+     [
+      "playSound",
+      "ganon_kickwind"
+     ]
+    ],
+    "4": [
+     [
+      "playSound",
+      "ganondorf_heh",
+      true
+     ]
+    ],
+    "10": [
+     [
+      "playSound",
+      "ganon_kickwind"
+     ]
+    ],
+    "11": [
+     [
+      "attachEffect",
+      "global_dust_swirl"
+     ]
+    ],
+    "15": [
+     [
+      "attachEffect",
+      "global_dust_cloud",
+      {
+       "x": [
+        "call",
+        "flipX",
+        -45
+       ],
+       "scaleX": 0.7,
+       "scaleY": 0.7
+      }
+     ],
+     [
+      "attachEffect",
+      "ground_bounce",
+      {
+       "x": [
+        "call",
+        "flipX",
+        -45
+       ],
+       "scaleX": 0.8,
+       "scaleY": 0.8
+      }
+     ]
+    ],
+    "28": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "14": 13,
+    "15": 1,
+    "21": 1,
+    "23": 1,
+    "25": 1
+   }
   },
   "defend": {
    "quadros": 10,
@@ -51945,7 +56420,24 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {
+    "loop": 2,
+    "shielddrop": 4
+   },
+   "scripts": {
+    "3": [
+     [
+      "gotoAndStop",
+      "loop"
+     ]
+    ],
+    "9": [
+     [
+      "endAttack"
+     ]
+    ]
+   }
   },
   "dodgeroll": {
    "quadros": 18,
@@ -52492,7 +56984,40 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {},
+   "scripts": {
+    "2": [
+     [
+      "setIntangibility",
+      true
+     ],
+     [
+      "playSound",
+      "ganondorf_jump2"
+     ]
+    ],
+    "10": [
+     [
+      "setIntangibility",
+      false
+     ]
+    ],
+    "16": [
+     [
+      "playSound",
+      "ganondorf_land"
+     ]
+    ],
+    "17": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "16": 1
+   }
   },
   "sidestep": {
    "quadros": 14,
@@ -52847,7 +57372,39 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {},
+   "scripts": {
+    "1": [
+     [
+      "attachEffect",
+      "global_dust_cloud",
+      {
+       "scaleX": 0.8,
+       "scaleY": 0.8
+      }
+     ],
+     [
+      "setIntangibility",
+      true
+     ],
+     [
+      "playSound",
+      "ganondorf_dash"
+     ]
+    ],
+    "8": [
+     [
+      "setIntangibility",
+      false
+     ]
+    ],
+    "13": [
+     [
+      "endAttack"
+     ]
+    ]
+   }
   },
   "airdodge": {
    "quadros": 25,
@@ -53730,7 +58287,44 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {},
+   "scripts": {
+    "2": [
+     [
+      "setIntangibility",
+      true
+     ],
+     [
+      "addEventListener",
+      [
+       "get",
+       "GROUND_TOUCH"
+      ],
+      [
+       "get",
+       "dodgeLand"
+      ]
+     ]
+    ],
+    "3": [
+     [
+      "playSound",
+      "ganondorf_dash"
+     ]
+    ],
+    "14": [
+     [
+      "setIntangibility",
+      false
+     ]
+    ],
+    "24": [
+     [
+      "endAttack"
+     ]
+    ]
+   }
   },
   "hurt": {
    "quadros": 100,
@@ -56653,7 +61247,240 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {
+    "hurt1": 0,
+    "done1": 8,
+    "hurt2": 10,
+    "done2": 18,
+    "hurt3": 20,
+    "done3": 28,
+    "hurt4": 30,
+    "done4": 38,
+    "hurt5": 40,
+    "done5": 48,
+    "downed": 50,
+    "shock": 60,
+    "ball": 70,
+    "faint": 80,
+    "faintDone": 88,
+    "spin": 90
+   },
+   "scripts": {
+    "0": [
+     [
+      "set",
+      "xframe",
+      "hurt1"
+     ]
+    ],
+    "8": [
+     [
+      "set",
+      "xframe",
+      "done1"
+     ],
+     [
+      "stop"
+     ]
+    ],
+    "9": [
+     [
+      "stancePlayFrame",
+      "done1"
+     ]
+    ],
+    "10": [
+     [
+      "set",
+      "xframe",
+      "hurt2"
+     ]
+    ],
+    "18": [
+     [
+      "set",
+      "xframe",
+      "done2"
+     ],
+     [
+      "stop"
+     ]
+    ],
+    "19": [
+     [
+      "stancePlayFrame",
+      "done2"
+     ]
+    ],
+    "20": [
+     [
+      "set",
+      "xframe",
+      "hurt3"
+     ]
+    ],
+    "28": [
+     [
+      "set",
+      "xframe",
+      "done3"
+     ],
+     [
+      "stop"
+     ]
+    ],
+    "29": [
+     [
+      "stancePlayFrame",
+      "done3"
+     ]
+    ],
+    "30": [
+     [
+      "set",
+      "xframe",
+      "hurt4"
+     ]
+    ],
+    "38": [
+     [
+      "set",
+      "xframe",
+      "done4"
+     ],
+     [
+      "stop"
+     ]
+    ],
+    "39": [
+     [
+      "stancePlayFrame",
+      "done4"
+     ]
+    ],
+    "40": [
+     [
+      "set",
+      "xframe",
+      "hurt5"
+     ]
+    ],
+    "48": [
+     [
+      "set",
+      "xframe",
+      "done5"
+     ],
+     [
+      "stop"
+     ]
+    ],
+    "49": [
+     [
+      "stancePlayFrame",
+      "done5"
+     ]
+    ],
+    "50": [
+     [
+      "set",
+      "xframe",
+      "downed"
+     ]
+    ],
+    "59": [
+     [
+      "stancePlayFrame",
+      "downed"
+     ]
+    ],
+    "60": [
+     [
+      "set",
+      "xframe",
+      "shock"
+     ]
+    ],
+    "69": [
+     [
+      "stancePlayFrame",
+      "shock"
+     ]
+    ],
+    "70": [
+     [
+      "set",
+      "xframe",
+      "ball"
+     ]
+    ],
+    "79": [
+     [
+      "stancePlayFrame",
+      "ball"
+     ]
+    ],
+    "80": [
+     [
+      "set",
+      "xframe",
+      "faint"
+     ]
+    ],
+    "86": [
+     [
+      "attachEffect",
+      "effect_land"
+     ],
+     [
+      "playSound",
+      "ganondorf_land"
+     ]
+    ],
+    "88": [
+     [
+      "set",
+      "xframe",
+      "faintDone"
+     ],
+     [
+      "stop"
+     ]
+    ],
+    "89": [
+     [
+      "stancePlayFrame",
+      "faintDone"
+     ]
+    ],
+    "90": [
+     [
+      "set",
+      "xframe",
+      "spin"
+     ]
+    ],
+    "98": [
+     [
+      "set",
+      "xframe",
+      "spin"
+     ],
+     [
+      "stop"
+     ]
+    ],
+    "99": [
+     [
+      "stancePlayFrame",
+      "spin"
+     ]
+    ]
+   },
+   "ramos": {
+    "86": 1
+   }
   },
   "flying": {
    "quadros": 8,
@@ -56954,7 +61781,9 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {},
+   "scripts": {}
   },
   "falling": {
    "quadros": 24,
@@ -57030,7 +61859,13 @@
        12.01
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -40.18,
+      -55.09,
+      87.07,
+      26.99
+     ]
     },
     {
      "hurt": [
@@ -57065,7 +61900,13 @@
        9.4
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -40.18,
+      -55.09,
+      87.07,
+      26.99
+     ]
     },
     {
      "hurt": [
@@ -57100,7 +61941,13 @@
        11.49
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -40.18,
+      -55.09,
+      87.07,
+      26.99
+     ]
     },
     {
      "hurt": [
@@ -57141,7 +61988,13 @@
        11.63
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -40.18,
+      -55.09,
+      87.07,
+      26.99
+     ]
     },
     {
      "hurt": [
@@ -57182,7 +62035,13 @@
        13.55
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -40.18,
+      -55.09,
+      87.07,
+      26.99
+     ]
     },
     {
      "hurt": [
@@ -57223,7 +62082,13 @@
        11.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -40.18,
+      -55.09,
+      87.07,
+      26.99
+     ]
     },
     {
      "hurt": [
@@ -57258,7 +62123,13 @@
        14.03
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -40.18,
+      -55.09,
+      87.07,
+      26.99
+     ]
     },
     {
      "hurt": [
@@ -57293,7 +62164,13 @@
        12.77
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -40.18,
+      -55.09,
+      87.07,
+      26.99
+     ]
     },
     {
      "hurt": [
@@ -57328,7 +62205,13 @@
        10.78
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -40.18,
+      -55.09,
+      87.07,
+      26.99
+     ]
     },
     {
      "hurt": [
@@ -57369,7 +62252,13 @@
        10.86
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -40.18,
+      -55.09,
+      87.07,
+      26.99
+     ]
     },
     {
      "hurt": [
@@ -57410,7 +62299,13 @@
        13.21
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -40.18,
+      -55.09,
+      87.07,
+      26.99
+     ]
     },
     {
      "hurt": [
@@ -57451,7 +62346,13 @@
        16.72
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -40.18,
+      -55.09,
+      87.07,
+      26.99
+     ]
     },
     {
      "hurt": [
@@ -57486,7 +62387,13 @@
        12.01
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -40.18,
+      -55.09,
+      87.07,
+      26.99
+     ]
     },
     {
      "hurt": [
@@ -57521,7 +62428,13 @@
        9.4
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -40.18,
+      -55.09,
+      87.07,
+      26.99
+     ]
     },
     {
      "hurt": [
@@ -57556,7 +62469,13 @@
        11.49
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -40.18,
+      -55.09,
+      87.07,
+      26.99
+     ]
     },
     {
      "hurt": [
@@ -57597,7 +62516,13 @@
        11.63
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -40.18,
+      -55.09,
+      87.07,
+      26.99
+     ]
     },
     {
      "hurt": [
@@ -57638,7 +62563,13 @@
        13.55
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -40.18,
+      -55.09,
+      87.07,
+      26.99
+     ]
     },
     {
      "hurt": [
@@ -57679,7 +62610,13 @@
        11.02
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -40.18,
+      -55.09,
+      87.07,
+      26.99
+     ]
     },
     {
      "hurt": [
@@ -57714,7 +62651,13 @@
        14.03
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -40.18,
+      -55.09,
+      87.07,
+      26.99
+     ]
     },
     {
      "hurt": [
@@ -57749,7 +62692,13 @@
        12.77
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -40.18,
+      -55.09,
+      87.07,
+      26.99
+     ]
     },
     {
      "hurt": [
@@ -57784,7 +62733,13 @@
        10.78
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -40.18,
+      -55.09,
+      87.07,
+      26.99
+     ]
     },
     {
      "hurt": [
@@ -57825,7 +62780,13 @@
        10.86
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -40.18,
+      -55.09,
+      87.07,
+      26.99
+     ]
     },
     {
      "hurt": [
@@ -57866,7 +62827,13 @@
        13.21
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -40.18,
+      -55.09,
+      87.07,
+      26.99
+     ]
     },
     {
      "hurt": [
@@ -57907,9 +62874,17 @@
        16.72
       ]
      ],
-     "atk": {}
+     "atk": {},
+     "mao": [
+      -40.18,
+      -55.09,
+      87.07,
+      26.99
+     ]
     }
-   ]
+   ],
+   "rotulos": {},
+   "scripts": {}
   },
   "crash": {
    "quadros": 50,
@@ -59290,7 +64265,74 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {
+    "bounce": 0,
+    "dead": 13,
+    "getup": 15,
+    "standloop": 31,
+    "die": 36,
+    "collapse": 40
+   },
+   "scripts": {
+    "12": [
+     [
+      "attachEffect",
+      "effect_land"
+     ]
+    ],
+    "13": [
+     [
+      "stop"
+     ],
+     [
+      "set",
+      "ready",
+      true
+     ]
+    ],
+    "14": [
+     [
+      "stancePlayFrame",
+      "dead"
+     ]
+    ],
+    "25": [
+     [
+      "setIntangibility",
+      false
+     ]
+    ],
+    "30": [
+     [
+      "endAttack"
+     ]
+    ],
+    "46": [
+     [
+      "attachEffect",
+      "effect_land"
+     ],
+     [
+      "playSound",
+      "ganondorf_land"
+     ]
+    ],
+    "49": [
+     [
+      "gotoAndStop",
+      "dead"
+     ]
+    ]
+   },
+   "ramos": {
+    "0": 3,
+    "12": 3,
+    "15": 1,
+    "35": 1,
+    "36": 1,
+    "49": 1
+   }
   },
   "roll": {
    "quadros": 18,
@@ -59735,7 +64777,24 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {},
+   "scripts": {
+    "11": [
+     [
+      "setIntangibility",
+      false
+     ]
+    ],
+    "17": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "0": 3
+   }
   },
   "getup_attack": {
    "quadros": 26,
@@ -60502,7 +65561,62 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {},
+   "scripts": {
+    "0": [
+     [
+      "setIntangibility",
+      true
+     ]
+    ],
+    "7": [
+     [
+      "playSound",
+      "ganondorf_swing_s"
+     ],
+     [
+      "attachEffect",
+      "global_dust_swirl"
+     ]
+    ],
+    "11": [
+     [
+      "attachEffect",
+      "global_dust_swirl"
+     ]
+    ],
+    "12": [
+     [
+      "playSound",
+      "ganondorf_swing_m"
+     ],
+     [
+      "attachEffect",
+      "global_dust_swirl"
+     ]
+    ],
+    "13": [
+     [
+      "setIntangibility",
+      false
+     ]
+    ],
+    "21": [
+     [
+      "playSound",
+      "ganondorf_step1"
+     ]
+    ],
+    "25": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "0": 2
+   }
   },
   "dizzy": {
    "quadros": 39,
@@ -61925,7 +67039,38 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {
+    "loop": 1
+   },
+   "scripts": {
+    "0": [
+     [
+      "setGlobalVariable",
+      "jab",
+      false
+     ],
+     [
+      "setGlobalVariable",
+      "jab2",
+      false
+     ],
+     [
+      "playSound",
+      "ganondorf_dizzy",
+      true
+     ]
+    ],
+    "38": [
+     [
+      "clip.gotoAndStop",
+      "loop"
+     ]
+    ]
+   },
+   "ramos": {
+    "0": 1
+   }
   },
   "stunned": {
    "quadros": 39,
@@ -63348,7 +68493,38 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {
+    "loop": 1
+   },
+   "scripts": {
+    "0": [
+     [
+      "setGlobalVariable",
+      "jab",
+      false
+     ],
+     [
+      "setGlobalVariable",
+      "jab2",
+      false
+     ],
+     [
+      "playSound",
+      "ganondorf_dizzy",
+      true
+     ]
+    ],
+    "38": [
+     [
+      "clip.gotoAndStop",
+      "loop"
+     ]
+    ]
+   },
+   "ramos": {
+    "0": 1
+   }
   },
   "hang": {
    "quadros": 48,
@@ -64567,7 +69743,34 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {
+    "loop": 5
+   },
+   "scripts": {
+    "1": [
+     [
+      "attachEffect",
+      "ledgeGrab_gfx",
+      {
+       "x": [
+        "call",
+        "flipX",
+        0
+       ],
+       "y": 0,
+       "scaleX": -0.4,
+       "scaleY": -0.4
+      }
+     ]
+    ],
+    "47": [
+     [
+      "gotoAndStop",
+      "loop"
+     ]
+    ]
+   }
   },
   "climbup": {
    "quadros": 17,
@@ -65006,7 +70209,48 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {},
+   "scripts": {
+    "0": [
+     [
+      "setIntangibility",
+      true
+     ]
+    ],
+    "3": [
+     [
+      "playSound",
+      "ganondorf_jump1"
+     ]
+    ],
+    "9": [
+     [
+      "setXSpeed",
+      7,
+      false
+     ]
+    ],
+    "15": [
+     [
+      "setIntangibility",
+      false
+     ],
+     [
+      "playSound",
+      "ganondorf_step2"
+     ]
+    ],
+    "16": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "0": 2,
+    "15": 1
+   }
   },
   "rollup": {
    "quadros": 25,
@@ -65613,7 +70857,49 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {},
+   "scripts": {
+    "0": [
+     [
+      "setIntangibility",
+      true
+     ]
+    ],
+    "2": [
+     [
+      "playSound",
+      "ganondorf_jump1"
+     ]
+    ],
+    "9": [
+     [
+      "playSound",
+      "ganondorf_dash"
+     ]
+    ],
+    "18": [
+     [
+      "setIntangibility",
+      false
+     ]
+    ],
+    "20": [
+     [
+      "playSound",
+      "ganondorf_step2"
+     ]
+    ],
+    "24": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "0": 2,
+    "20": 1
+   }
   },
   "ledge_attack": {
    "quadros": 25,
@@ -66404,7 +71690,50 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {},
+   "scripts": {
+    "2": [
+     [
+      "playSound",
+      "ganondorf_jump1"
+     ]
+    ],
+    "10": [
+     [
+      "setXSpeed",
+      9,
+      false
+     ]
+    ],
+    "11": [
+     [
+      "playAttackSound",
+      1
+     ]
+    ],
+    "12": [
+     [
+      "setIntangibility",
+      false
+     ]
+    ],
+    "18": [
+     [
+      "playSound",
+      "ganondorf_step2"
+     ]
+    ],
+    "24": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "0": 3,
+    "11": 12
+   }
   },
   "tech_ground": {
    "quadros": 14,
@@ -66831,7 +72160,42 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {},
+   "scripts": {
+    "0": [
+     [
+      "setIntangibility",
+      true
+     ],
+     [
+      "playSound",
+      "ganondorf_passive",
+      true
+     ]
+    ],
+    "9": [
+     [
+      "playSound",
+      "ganondorf_land"
+     ]
+    ],
+    "10": [
+     [
+      "setIntangibility",
+      false
+     ]
+    ],
+    "13": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "0": 2,
+    "9": 1
+   }
   },
   "tech_roll": {
    "quadros": 20,
@@ -67306,7 +72670,35 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {},
+   "scripts": {
+    "0": [
+     [
+      "setIntangibility",
+      true
+     ],
+     [
+      "playSound",
+      "ganondorf_passive",
+      true
+     ]
+    ],
+    "10": [
+     [
+      "setIntangibility",
+      false
+     ]
+    ],
+    "19": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "0": 2
+   }
   },
   "taunt": {
    "quadros": 164,
@@ -72599,7 +77991,186 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {
+    "taunt_neutral": 0,
+    "taunt_side": 51,
+    "taunt_updown": 102
+   },
+   "scripts": {
+    "6": [
+     [
+      "playSound",
+      "ganondorf_spinsfx"
+     ],
+     [
+      "attachEffect",
+      "global_dust_swirl"
+     ],
+     [
+      "attachEffect",
+      "global_dust_cloud",
+      {
+       "scaleX": 0.5,
+       "scaleY": 0.5,
+       "y": 4
+      }
+     ]
+    ],
+    "13": [
+     [
+      "playSound",
+      "ganondorf_spinsfx"
+     ],
+     [
+      "attachEffect",
+      "global_dust_swirl"
+     ],
+     [
+      "attachEffect",
+      "global_dust_cloud",
+      {
+       "scaleX": 0.5,
+       "scaleY": 0.5,
+       "y": 4
+      }
+     ]
+    ],
+    "24": [
+     [
+      "playSound",
+      "ganondorf_taunt1",
+      true
+     ],
+     [
+      "attachEffect",
+      "ground_bounce"
+     ]
+    ],
+    "26": [
+     [
+      "playSound",
+      "ganondorf_bigland"
+     ],
+     [
+      "playSound",
+      "ganondorf_sspec_start"
+     ]
+    ],
+    "48": [
+     [
+      "playSound",
+      "ganondorf_step1"
+     ]
+    ],
+    "50": [
+     [
+      "playSound",
+      "ganondorf_step2"
+     ],
+     [
+      "endAttack"
+     ]
+    ],
+    "62": [
+     [
+      "playSound",
+      "ganondorf_taunt2_sfx"
+     ],
+     [
+      "attachEffect",
+      "global_dust_blast",
+      {
+       "x": [
+        "call",
+        "flipX",
+        5
+       ],
+       "y": -50
+      }
+     ]
+    ],
+    "75": [
+     [
+      "playSound",
+      "ganondorf_taunt2_sfx"
+     ],
+     [
+      "attachEffect",
+      "global_dust_blast",
+      {
+       "x": [
+        "call",
+        "flipX",
+        5
+       ],
+       "y": -50
+      }
+     ]
+    ],
+    "79": [
+     [
+      "playSound",
+      "ganondorf_taunt2",
+      true
+     ]
+    ],
+    "81": [
+     [
+      "attachEffect",
+      "global_dust_light",
+      {
+       "x": [
+        "call",
+        "flipX",
+        -10
+       ],
+       "behind": true
+      }
+     ],
+     [
+      "playSound",
+      "ganondorf_rumble"
+     ]
+    ],
+    "101": [
+     [
+      "endAttack"
+     ]
+    ],
+    "104": [
+     [
+      "playSound",
+      "ganondorf_swordSwing_m"
+     ]
+    ],
+    "114": [
+     [
+      "playSound",
+      "ganondorf_swordSwing_l"
+     ]
+    ],
+    "127": [
+     [
+      "playSound",
+      "ganondorf_swordSwing_l"
+     ]
+    ],
+    "141": [
+     [
+      "playSound",
+      "ganondorf_taunt_stab"
+     ]
+    ],
+    "163": [
+     [
+      "endAttack"
+     ]
+    ]
+   },
+   "ramos": {
+    "102": 1
+   }
   },
   "starko": {
    "quadros": 90,
@@ -73068,7 +78639,9 @@
      "hurt": [],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {},
+   "scripts": {}
   },
   "screenko": {
    "quadros": 60,
@@ -73387,7 +78960,9 @@
      "hurt": [],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {},
+   "scripts": {}
   },
   "edgelean": {
    "quadros": 113,
@@ -76682,7 +82257,44 @@
      ],
      "atk": {}
     }
-   ]
+   ],
+   "rotulos": {
+    "loop": 1,
+    "resume": 10,
+    "wait": 53,
+    "uncrouch": 110
+   },
+   "scripts": {
+    "0": [
+     [
+      "set",
+      "repeats",
+      0
+     ]
+    ],
+    "52": [
+     [
+      "gotoAndStop",
+      "loop"
+     ]
+    ],
+    "109": [
+     [
+      "gotoAndStop",
+      "resume"
+     ]
+    ],
+    "112": [
+     [
+      "gotoAndStop",
+      "loop"
+     ]
+    ]
+   },
+   "ramos": {
+    "0": 1,
+    "1": 1
+   }
   }
  },
  "sons": {
@@ -76700,37 +82312,77 @@
   "fPunchCharge": "ganondorf/sons/fPunchCharge.ogg",
   "fPunchImpact": "ganondorf/sons/fPunchImpact.ogg",
   "fPunchSwing": "ganondorf/sons/fPunchSwing.ogg",
+  "ganon_kickwind": "ganondorf/sons/ganon_kickwind.ogg",
+  "ganon_uthrow_sfx": "ganondorf/sons/ganon_uthrow_sfx.ogg",
   "ganondorf_attackvc1": "ganondorf/sons/ganondorf_attackvc1.ogg",
   "ganondorf_attackvc2": "ganondorf/sons/ganondorf_attackvc2.ogg",
   "ganondorf_attackvc3": "ganondorf/sons/ganondorf_attackvc3.ogg",
   "ganondorf_attackvc4": "ganondorf/sons/ganondorf_attackvc4.ogg",
+  "ganondorf_bigland": "ganondorf/sons/ganondorf_bigland.ogg",
+  "ganondorf_dash": "ganondorf/sons/ganondorf_dash.ogg",
   "ganondorf_die1": "ganondorf/sons/ganondorf_die1.ogg",
   "ganondorf_die2": "ganondorf/sons/ganondorf_die2.ogg",
+  "ganondorf_dizzy": "ganondorf/sons/ganondorf_dizzy.ogg",
+  "ganondorf_dsmash1": "ganondorf/sons/ganondorf_dsmash1.ogg",
+  "ganondorf_dsmash2": "ganondorf/sons/ganondorf_dsmash2.ogg",
   "ganondorf_dspec": "ganondorf/sons/ganondorf_dspec.ogg",
   "ganondorf_dspec_sfx": "ganondorf/sons/ganondorf_dspec_sfx.ogg",
+  "ganondorf_entrancesfx": "ganondorf/sons/ganondorf_entrancesfx.ogg",
   "ganondorf_explosion": "ganondorf/sons/ganondorf_explosion.ogg",
+  "ganondorf_fsmash": "ganondorf/sons/ganondorf_fsmash.ogg",
+  "ganondorf_ftilt": "ganondorf/sons/ganondorf_ftilt.ogg",
+  "ganondorf_heh": "ganondorf/sons/ganondorf_heh.ogg",
   "ganondorf_hland": "ganondorf/sons/ganondorf_hland.ogg",
   "ganondorf_hurt1": "ganondorf/sons/ganondorf_hurt1.ogg",
   "ganondorf_hurt2": "ganondorf/sons/ganondorf_hurt2.ogg",
   "ganondorf_hurtBad1": "ganondorf/sons/ganondorf_hurtBad1.ogg",
   "ganondorf_hurtBad2": "ganondorf/sons/ganondorf_hurtBad2.ogg",
+  "ganondorf_jump": "ganondorf/sons/ganondorf_jump.ogg",
+  "ganondorf_jump1": "ganondorf/sons/ganondorf_jump1.ogg",
+  "ganondorf_jump2": "ganondorf/sons/ganondorf_jump2.ogg",
+  "ganondorf_land": "ganondorf/sons/ganondorf_land.ogg",
   "ganondorf_ledge": "ganondorf/sons/ganondorf_ledge.ogg",
+  "ganondorf_nspec1": "ganondorf/sons/ganondorf_nspec1.ogg",
+  "ganondorf_nspec2": "ganondorf/sons/ganondorf_nspec2.ogg",
+  "ganondorf_nspecvc1": "ganondorf/sons/ganondorf_nspecvc1.ogg",
+  "ganondorf_nspecvc2": "ganondorf/sons/ganondorf_nspecvc2.ogg",
+  "ganondorf_passive": "ganondorf/sons/ganondorf_passive.ogg",
+  "ganondorf_rumble": "ganondorf/sons/ganondorf_rumble.ogg",
+  "ganondorf_skid": "ganondorf/sons/ganondorf_skid.ogg",
+  "ganondorf_smash1": "ganondorf/sons/ganondorf_smash1.ogg",
   "ganondorf_smash2": "ganondorf/sons/ganondorf_smash2.ogg",
+  "ganondorf_smash3": "ganondorf/sons/ganondorf_smash3.ogg",
+  "ganondorf_spinsfx": "ganondorf/sons/ganondorf_spinsfx.ogg",
   "ganondorf_sspec_attack": "ganondorf/sons/ganondorf_sspec_attack.ogg",
   "ganondorf_sspec_dash": "ganondorf/sons/ganondorf_sspec_dash.ogg",
   "ganondorf_sspec_grab": "ganondorf/sons/ganondorf_sspec_grab.ogg",
   "ganondorf_sspec_start": "ganondorf/sons/ganondorf_sspec_start.ogg",
   "ganondorf_starKO": "ganondorf/sons/ganondorf_starKO.ogg",
+  "ganondorf_step1": "ganondorf/sons/ganondorf_step1.ogg",
+  "ganondorf_step2": "ganondorf/sons/ganondorf_step2.ogg",
   "ganondorf_swing_l": "ganondorf/sons/ganondorf_swing_l.ogg",
   "ganondorf_swing_ll": "ganondorf/sons/ganondorf_swing_ll.ogg",
   "ganondorf_swing_m": "ganondorf/sons/ganondorf_swing_m.ogg",
   "ganondorf_swing_s": "ganondorf/sons/ganondorf_swing_s.ogg",
   "ganondorf_swing_smash2": "ganondorf/sons/ganondorf_swing_smash2.ogg",
+  "ganondorf_swordSwing_l": "ganondorf/sons/ganondorf_swordSwing_l.ogg",
+  "ganondorf_swordSwing_m": "ganondorf/sons/ganondorf_swordSwing_m.ogg",
   "ganondorf_swordhit_l": "ganondorf/sons/ganondorf_swordhit_l.ogg",
+  "ganondorf_swordslam": "ganondorf/sons/ganondorf_swordslam.ogg",
+  "ganondorf_taunt1": "ganondorf/sons/ganondorf_taunt1.ogg",
+  "ganondorf_taunt2": "ganondorf/sons/ganondorf_taunt2.ogg",
+  "ganondorf_taunt2_sfx": "ganondorf/sons/ganondorf_taunt2_sfx.ogg",
+  "ganondorf_taunt_stab": "ganondorf/sons/ganondorf_taunt_stab.ogg",
   "ganondorf_upspecial": "ganondorf/sons/ganondorf_upspecial.ogg",
+  "ganondorf_usmash": "ganondorf/sons/ganondorf_usmash.ogg",
+  "ganondorf_utiltCharge": "ganondorf/sons/ganondorf_utiltCharge.ogg",
   "ganondorf_utiltCrash": "ganondorf/sons/ganondorf_utiltCrash.ogg",
+  "ganondorf_utiltExplode": "ganondorf/sons/ganondorf_utiltExplode.ogg",
   "ganondorf_utiltbang": "ganondorf/sons/ganondorf_utiltbang.ogg",
   "ganondorf_victory": "ganondorf/sons/ganondorf_victory.ogg",
+  "ganondorf_win1": "ganondorf/sons/ganondorf_win1.ogg",
+  "grab_swing5": "ganondorf/sons/grab_swing5.ogg",
+  "grab_swing6": "ganondorf/sons/grab_swing6.ogg",
   "sfx_waterhit_m": "ganondorf/sons/sfx_waterhit_m.ogg"
  },
  "sons_ausentes": [

@@ -10,7 +10,9 @@
     397.25,
     211.35
    ],
-   "peca": "platform_27"
+   "peca": "platform_27",
+   "instancia": 8,
+   "espessura": 12.75
   },
   {
    "tipo": "plataforma",
@@ -22,7 +24,9 @@
     397.25,
     316.1
    ],
-   "peca": "platform_27"
+   "peca": "platform_27",
+   "instancia": 8,
+   "espessura": 12.75
   },
   {
    "tipo": "plataforma",
@@ -34,7 +38,9 @@
     397.25,
     419.1
    ],
-   "peca": "platform_27"
+   "peca": "platform_27",
+   "instancia": 8,
+   "espessura": 12.75
   },
   {
    "tipo": "plataforma",
@@ -46,7 +52,9 @@
     451.5,
     263.35
    ],
-   "peca": "platform_27"
+   "peca": "platform_27",
+   "instancia": 8,
+   "espessura": 12.75
   },
   {
    "tipo": "plataforma",
@@ -58,7 +66,9 @@
     451.5,
     361.1
    ],
-   "peca": "platform_27"
+   "peca": "platform_27",
+   "instancia": 8,
+   "espessura": 12.75
   },
   {
    "tipo": "solido",
@@ -71,6 +81,7 @@
     74.75
    ],
    "peca": "lampSlopeTerrainR_29",
+   "instancia": 10,
    "x_influence": 5.9
   },
   {
@@ -84,6 +95,7 @@
     138.25
    ],
    "peca": "lampSlopeTerrainR_29",
+   "instancia": 10,
    "x_influence": 5.9
   },
   {
@@ -97,6 +109,7 @@
     74.45
    ],
    "peca": "lampSlopeTerrainL_30",
+   "instancia": 11,
    "x_influence": -5.9
   },
   {
@@ -110,6 +123,7 @@
     74.45
    ],
    "peca": "lampSlopeTerrainL_30",
+   "instancia": 11,
    "x_influence": -5.9
   },
   {
@@ -123,6 +137,8 @@
     382.72
    ],
    "peca": "staplerPlatform_32",
+   "instancia": 13,
+   "espessura": 32.5,
    "quique": 25
   },
   {
@@ -135,7 +151,9 @@
     892.25,
     164.55
    ],
-   "peca": "platform_34"
+   "peca": "platform_34",
+   "instancia": 14,
+   "espessura": 12.0
   },
   {
    "tipo": "plataforma",
@@ -147,7 +165,9 @@
     892.25,
     228.55
    ],
-   "peca": "platform_34"
+   "peca": "platform_34",
+   "instancia": 15,
+   "espessura": 12.0
   },
   {
    "tipo": "solido",
@@ -159,7 +179,8 @@
     573.95,
     520.55
    ],
-   "peca": "desk_terrain_35"
+   "peca": "desk_terrain_35",
+   "instancia": 16
   },
   {
    "tipo": "solido",
@@ -171,7 +192,8 @@
     356.45,
     71.55
    ],
-   "peca": "desk_terrain_35"
+   "peca": "desk_terrain_35",
+   "instancia": 16
   },
   {
    "tipo": "solido",
@@ -183,7 +205,8 @@
     483.95,
     71.55
    ],
-   "peca": "desk_terrain_35"
+   "peca": "desk_terrain_35",
+   "instancia": 16
   },
   {
    "tipo": "solido",
@@ -195,7 +218,8 @@
     687.45,
     588.3
    ],
-   "peca": "desk_terrain_35"
+   "peca": "desk_terrain_35",
+   "instancia": 16
   },
   {
    "tipo": "solido",
@@ -207,7 +231,8 @@
     808.95,
     424.05
    ],
-   "peca": "desk_terrain_35"
+   "peca": "desk_terrain_35",
+   "instancia": 16
   },
   {
    "tipo": "solido",
@@ -219,7 +244,8 @@
     840.2,
     383.8
    ],
-   "peca": "desk_terrain_35"
+   "peca": "desk_terrain_35",
+   "instancia": 16
   },
   {
    "tipo": "solido",
@@ -231,7 +257,8 @@
     1403.95,
     424.05
    ],
-   "peca": "desk_terrain_35"
+   "peca": "desk_terrain_35",
+   "instancia": 16
   },
   {
    "tipo": "solido",
@@ -243,7 +270,8 @@
     690.05,
     520.52
    ],
-   "peca": "drawerTerrainGround_41"
+   "peca": "drawerTerrainGround_41",
+   "instancia": 18
   },
   {
    "tipo": "solido",
@@ -255,7 +283,8 @@
     621.65,
     470.7
    ],
-   "peca": "drawerTerrainGround_41"
+   "peca": "drawerTerrainGround_41",
+   "instancia": 19
   },
   {
    "tipo": "solido",
@@ -267,7 +296,8 @@
     689.9,
     424.2
    ],
-   "peca": "drawerTerrainGround_41"
+   "peca": "drawerTerrainGround_41",
+   "instancia": 19
   }
  ],
  "mascara_solida": {
@@ -284,7 +314,13 @@
     298.25,
     520.7
    ],
-   "lado": -1
+   "lado": -1,
+   "caixa": [
+    293.28,
+    515.73,
+    9.94,
+    9.94
+   ]
   }
  ],
  "limite_ko": [

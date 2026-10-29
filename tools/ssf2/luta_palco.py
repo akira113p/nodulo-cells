@@ -146,11 +146,19 @@ def superficies_de(m, x0: float, y0: float) -> list:
 		cols = sorted(comp)
 		if len(cols) < 2:
 			continue
+		# espessura: quantas linhas cheias há logo abaixo da borda de cima (mediana das colunas)
+		alturas = []
+		for c in cols:
+			r = comp[c]
+			while cheio(c, r):
+				r += 1
+			alturas.append(r - comp[c])
+		espessura = sorted(alturas)[len(alturas) // 2] / RES_COLISAO
 		pts = [(x0 + (c + 0.5) / RES_COLISAO, y0 + comp[c] / RES_COLISAO) for c in cols]
 		pts[0] = (x0 + cols[0] / RES_COLISAO, pts[0][1])
 		pts[-1] = (x0 + (cols[-1] + 1) / RES_COLISAO, pts[-1][1])
 		simples = _rdp(pts, TOL)
-		out += [(a, b) for a, b in zip(simples, simples[1:]) if abs(b[0] - a[0]) >= 1.0]
+		out += [(a, b, espessura) for a, b in zip(simples, simples[1:]) if abs(b[0] - a[0]) >= 1.0]
 	return out
 
 
@@ -186,7 +194,7 @@ def colisao(w: S.SWF) -> dict:
 	terreno = next((o, m) for o, m in filhos(w, stage) if o.name == "terrain")
 	superficies, solidos, bordas, entradas, renascer = [], [], [], {}, {}  # solidos: segmentos
 	limites = {}
-	for o, m in filhos(w, terreno[0].char, terreno[1]):
+	for instancia, (o, m) in enumerate(filhos(w, terreno[0].char, terreno[1])):
 		cls = local(w, o.char)
 		pos = (m[4] / 20.0, m[5] / 20.0)
 		if o.name in ("deathBoundary", "camBoundary"):
@@ -198,7 +206,8 @@ def colisao(w: S.SWF) -> dict:
 			elif cls.startswith("p%s_Spawn" % n):
 				renascer["p" + n] = [_r(pos[0]), _r(pos[1])]
 		if cls.startswith("ledge_mc_"):
-			bordas.append({"pos": [_r(pos[0]), _r(pos[1])], "lado": -1 if "left" in cls else 1})
+			bordas.append({"pos": [_r(pos[0]), _r(pos[1])], "lado": -1 if "left" in cls else 1,
+				"caixa": [_r(v) for v in caixa_do(w, o.char, m)]})
 			continue
 		props = tipos.get(cls, {})
 		tipo = props.get("type")
@@ -217,8 +226,11 @@ def colisao(w: S.SWF) -> dict:
 			continue
 		sups = superficies_de(m, mx0, my0)
 		nome_tipo = "solido" if tipo == "terrain" else "plataforma"
-		for a, b in sups:
-			s = {"tipo": nome_tipo, "a": [_r(a[0]), _r(a[1])], "b": [_r(b[0]), _r(b[1])], "peca": cls}
+		for a, b, espessura in sups:
+			s = {"tipo": nome_tipo, "a": [_r(a[0]), _r(a[1])], "b": [_r(b[0]), _r(b[1])], "peca": cls,
+				"instancia": instancia}  # a peça inteira é uma plataforma só (as 5 prateleiras da estante)
+			if nome_tipo == "plataforma":
+				s["espessura"] = _r(espessura)
 			if "x_influence" in props:
 				s["x_influence"] = props["x_influence"]
 			if "bounce_speed" in props:

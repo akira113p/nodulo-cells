@@ -12,6 +12,7 @@ getAttackStats) são os já extraídos em assets/rea/ssf2/chefes/; os sons citad
 próprio SWF ou do DAT141 (áudio comum).
 
     python3 tools/ssf2/luta_lutadores.py [meta_knight|ganondorf]
+    python3 tools/ssf2/luta_lutadores.py --caixas   # só refaz caixas (hurt, atk, mão) e linha do tempo
 """
 import hashlib
 import json
@@ -22,8 +23,10 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import avm2 as A  # noqa: E402
 import extract_ssf2 as X  # noqa: E402
 import luta_palco as LP  # noqa: E402
+import luta_scripts as SC  # noqa: E402
 import rea_ssf2 as RS  # noqa: E402
 import render as R  # noqa: E402
 import swf as S  # noqa: E402
@@ -64,19 +67,55 @@ def _caixa(w: S.SWF, o, matriz) -> list:
 
 
 def caixas_do_quadro(w: S.SWF, dl: dict, matriz) -> dict:
-	hurt, atk = [], {}
+	"""hitBox* → "hurt", attackBox* → "atk" e a "hand" (com que o SSF2 agarra a borda) → "mao"."""
+	hurt, atk, mao = [], {}, None
 	for _, o in sorted(dl.items()):
 		nome = o.name or ""
-		if not (nome.startswith("hitBox") or nome.startswith("attackBox")):
+		if not (nome.startswith("hitBox") or nome.startswith("attackBox") or nome == "hand"):
 			continue
 		r = _caixa(w, o, S.mat_mul(matriz, o.matrix))
 		if r is None:
 			continue
 		if nome.startswith("hitBox"):
 			hurt.append(r)
+		elif nome == "hand":
+			mao = mao or r
 		else:
 			atk[nome] = r
-	return {"hurt": hurt, "atk": atk}
+	out = {"hurt": hurt, "atk": atk}
+	if mao:
+		out["mao"] = mao
+	return out
+
+
+def caixas_da_stance(w: S.SWF, main: int, rotulo: str) -> list:
+	"""Só as caixas de cada quadro do rótulo (sem desenhar)."""
+	st = X.stance_of(w, main, rotulo)
+	dls = R.display_lists(w.sprite(st.char))
+	return [caixas_do_quadro(w, dl, st.matrix) for dl in dls]
+
+
+def linha_do_tempo(w: S.SWF, abcs: list, main: int, rotulo: str) -> dict:
+	"""Sub-rótulos e scripts de quadro da stance do rótulo (tools/ssf2/luta_scripts.py)."""
+	st = X.stance_of(w, main, rotulo)
+	return SC.roteiro(w, abcs, st.char, len(w.sprite(st.char).frames))
+
+
+def atualizar_dados(tar) -> None:
+	"""Refaz só as caixas, a linha do tempo e os sons dos lutador.json já exportados (as imagens não mudam)."""
+	audio = abrir(tar, AUDIO)
+	for ident, (dat, simbolo, _) in LUTADORES.items():
+		caminho = LUTA / ident / "lutador.json"
+		d = json.loads(caminho.read_text(encoding="utf-8"))
+		w = abrir(tar, dat)
+		abcs = [A.ABC(p) for p in A.doabc_payloads(w)]
+		for rotulo, a in d["animacoes"].items():
+			a["caixas"] = caixas_da_stance(w, w.symbols[simbolo], rotulo)
+			a.update(linha_do_tempo(w, abcs, w.symbols[simbolo], rotulo))
+		d["sons"], d["sons_ausentes"] = exportar_sons(ident, sorted(set(sons_citados(d)) | sons_dos_scripts(d["animacoes"])),
+			[w, audio])
+		caminho.write_text(json.dumps(d, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+		print("  caixas e linha do tempo de %s refeitas" % ident)
 
 
 def paleta_padrao(tar, figurino: str) -> dict:
@@ -137,6 +176,18 @@ def sons_citados(dados: dict) -> list:
 	return sorted(citados)
 
 
+def sons_dos_scripts(animacoes: dict, chave: str = None) -> set:
+	"""Sons que os scripts de quadro tocam com nome literal (playSound): passos, pouso, pulo, arrancada…"""
+	out = set()
+	for a in animacoes.values():
+		linha = a.get(chave, a) if chave else a
+		for cmds in (linha or {}).get("scripts", {}).values():
+			for c in cmds:
+				if c[0] == "playSound" and len(c) > 1 and isinstance(c[1], str):
+					out.add(c[1])
+	return out
+
+
 def exportar_sons(ident: str, nomes: list, swfs: list) -> tuple:
 	sons, ausentes = {}, []
 	for nome in nomes:
@@ -157,16 +208,18 @@ def exportar(ident: str, tar, audio: S.SWF) -> dict:
 	main = w.symbols[simbolo]
 	dados = json.loads((CHEFES / ("%s.json" % ident)).read_text(encoding="utf-8"))
 	anims = {}
+	abcs = [A.ABC(p) for p in A.doabc_payloads(w)]
 	for rotulo in ROTULOS:
 		imgs, caixas = renderizar(w, main, rotulo, paleta)
 		meta = grade(imgs, LUTA / ident / ("%s.png" % rotulo))
 		meta.update({"tira": "%s/%s.png" % (ident, rotulo), "fps": 30, "px_por_unidade": PX,
 			"laco": rotulo in LACO, "caixas": caixas})
+		meta.update(linha_do_tempo(w, abcs, main, rotulo))
 		anims[rotulo] = meta
 		print("  %s %s: %d quadros (%d únicos)" % (ident, rotulo, meta["quadros"], meta["unicos"]))
 	# como o motor: só os sons do próprio personagem e do banco comum (DAT141) tocam numa partida; os
 	# citados que não estão em nenhum dos dois (ex.: os do Captain Falcon nos dados do Ganondorf) ficam mudos
-	sons, ausentes = exportar_sons(ident, sons_citados(dados), [w, audio])
+	sons, ausentes = exportar_sons(ident, sorted(set(sons_citados(dados)) | sons_dos_scripts(anims)), [w, audio])
 	out = {"id": ident, "nome": dados["stats"].get("displayName", ident), "stats": dados["stats"],
 		"ataques": dados["ataques"], "animacoes": anims, "sons": sons, "sons_ausentes": ausentes}
 	(LUTA / ident / "lutador.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -207,6 +260,10 @@ def contato(lutadores: dict) -> None:
 
 
 def main() -> None:
+	if "--caixas" in sys.argv[1:]:
+		with tarfile.open(X.TAR_DEFAULT) as tar:
+			atualizar_dados(tar)
+		return
 	alvos = [a for a in sys.argv[1:] if a in LUTADORES] or list(LUTADORES)
 	saida = {}
 	with tarfile.open(X.TAR_DEFAULT) as tar:
