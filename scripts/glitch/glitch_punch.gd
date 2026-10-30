@@ -8,6 +8,7 @@ extends Node
 ## porcentagem de dano do Smash na fonte do próprio jogo, explosão de glitch radial, cicatrizes.
 ## Beats correm em tempo real (glitchTime); cacos, faíscas e poeira em tempo de jogo.
 
+const Regras := preload("res://scripts/glitch/fusao_regras.gd")
 const GMath := preload("res://scripts/glitch/glitch_math.gd")
 const CHAR_SHADER := preload("res://assets/shaders/glitch_punch_char.gdshader")
 const DATA := "res://assets/glitch/punch.json"
@@ -68,6 +69,8 @@ var _wall: CanvasLayer
 var _wall_back: Node2D
 var _char_wall: Node2D
 var _wall_front: Node2D
+## Canvas no instante do soco: as rachaduras do vidro ficam presas ao cenário.
+var _canvas0 := Transform2D.IDENTITY
 
 
 func _ready() -> void:
@@ -155,6 +158,7 @@ func _reset_all() -> void:
 	running = false
 	_where = "none"
 	_cracks.clear()
+	_wall.transform = Transform2D.IDENTITY
 	_shards.clear()
 	_stuck.clear()
 	_sparks.clear()
@@ -206,6 +210,7 @@ func start() -> void:
 	t_ms = _beat("B1")
 	_fired.clear()
 	P = choose_point(_vp, _player_screen())
+	_canvas0 = get_viewport().get_canvas_transform()
 	_rupture = float(cfg.ruptura.raio_altura) * _vp.y
 	var n_cacos: int = int(cfg.ruptura.cacos_reduzido) if manager.reduced else _rng.randi_range(int(cfg.ruptura.cacos[0]), int(cfg.ruptura.cacos[1]))
 	_seeds = GMath.shard_seeds(P, _rupture, n_cacos, _rng)
@@ -322,6 +327,7 @@ func tick(dt: float) -> void:
 	if not running and _shards.is_empty() and _sparks.is_empty() and _cracks.is_empty() and _stuck.is_empty():
 		return
 	var gdt := dt * Engine.time_scale
+	_ancora_parede()
 	if running:
 		t_ms += dt * 1000.0
 		for b in ORDER:
@@ -371,6 +377,11 @@ func tick(dt: float) -> void:
 	_last_sig = sig
 
 
+## A camada do vidro quebrado segue o cenário (câmera, tremor, zoom), não a tela.
+func _ancora_parede() -> void:
+	_wall.transform = Regras.ancora(_canvas0, get_viewport().get_canvas_transform())
+
+
 func _redraw() -> void:
 	_mask.queue_redraw()
 	_char_in.queue_redraw()
@@ -400,7 +411,7 @@ func _b1() -> void:
 
 
 func _b2() -> void:
-	rift = manager.rifts.open({"type": "slash", "size": float(cfg.rasgo.inicio), "hold": true, "pos": P, "anchor": "screen", "width": float(cfg.rasgo.largura),
+	rift = manager.rifts.open({"type": "slash", "size": float(cfg.rasgo.inicio), "hold": true, "pos": P, "anchor": "world", "width": float(cfg.rasgo.largura),
 		"inner": String(cfg.rasgo.mundo), "pulseHz": float(cfg.rasgo.pulso_hz), "ang": -35.0})
 	manager.request("sub_impact", {"scripted": true, "p": {"soft": 1.0}})
 

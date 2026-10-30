@@ -23,6 +23,7 @@ extends Node2D
 
 const GMath := preload("res://scripts/glitch/glitch_math.gd")
 const Punch := preload("res://scripts/glitch/glitch_punch.gd")
+const Regras := preload("res://scripts/glitch/fusao_regras.gd")
 const DcAssetsRef := preload("res://scripts/world/dc_assets.gd")
 const STREAM_SHADER := preload("res://assets/shaders/fusao_streaming.gdshader")
 const CFG := "res://assets/glitch/fusao.json"
@@ -196,6 +197,8 @@ func _reset() -> void:
 	_skids.clear()
 	_sm = {}
 	_ko = {}
+	if _tela_layer != null:
+		_tela_layer.transform = Transform2D.IDENTITY
 	_clock = 0.0
 	for n in _layers.values():
 		(n as CanvasItem).queue_redraw()
@@ -303,6 +306,7 @@ func tick(dt: float) -> void:
 		_tick_smash(gdt)
 	if not _ko.is_empty():
 		_tick_ko(dt)
+	_ancora_tela()
 	_tick_parts(gdt)
 	for k in ["luz", "gente", "carro", "poeira", "vigia", "rua", "rotulos"]:
 		(_layers[k] as CanvasItem).queue_redraw()
@@ -1436,6 +1440,7 @@ func _tick_ko(dt: float) -> void:
 			if t >= 0.42:
 				_ko.estado = "vidro"
 				_ko.t = 0.0
+				_ko.canvas0 = get_viewport().get_canvas_transform()
 				_snd("sw_brawl_hit_S", -2.0, 0.0, 0.7)
 				_snd("crowd_gasp_m", -4.0, 0.0)
 				manager.cam.add_trauma(0.32)
@@ -1469,6 +1474,17 @@ func _tick_ko(dt: float) -> void:
 		"fim":
 			if t > 1.2:
 				_ko = {}
+
+
+## As rachaduras do vidro ficam onde nasceram: a camada da tela acompanha o cenário (câmera,
+## tremor, zoom) enquanto o Kiko gruda, escorrega e cai. No voo e depois do fim, identidade.
+func _ancora_tela() -> void:
+	if _tela_layer == null:
+		return
+	if _ko.is_empty() or not _ko.has("canvas0"):
+		_tela_layer.transform = Transform2D.IDENTITY
+	else:
+		_tela_layer.transform = Regras.ancora(_ko.canvas0, get_viewport().get_canvas_transform())
 
 
 func _draw_tela() -> void:

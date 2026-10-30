@@ -32,7 +32,7 @@ func _run() -> void:
 	f.manager = m
 	m.add_child(f)
 	f.on_start()
-	for sec in [_roteiro, _arquivos.bind(f), _minecraft.bind(f, game), _minerador.bind(f, game), _vigia.bind(f, game),
+	for sec in [_regras, _roteiro, _arquivos.bind(f), _minecraft.bind(f, game), _minerador.bind(f, game), _vigia.bind(f, game),
 			_carro.bind(f, game), _smash.bind(f, game)]:
 		if (await sec.call()) != true:
 			expect(false, "seção não terminou: %s" % str(sec))
@@ -197,6 +197,25 @@ func _carro(f: Node2D, game: Node2D) -> bool:
 	return true
 
 
+func _regras() -> bool:
+	var R = preload("res://scripts/glitch/fusao_regras.gd")
+	var c0 := Transform2D(0.0, Vector2(-300, 0))
+	expect(R.ancora(c0, Transform2D(0.0, Vector2(-500, 12))).origin.is_equal_approx(Vector2(-200, 12)), "âncora segue a câmera")
+	var H := 92.16  # 480² / (2·1250)
+	var T := 0.768  # 2·480 / 1250
+	expect(R.pulo_quadrado(0.0, H, T, 6.0) == 0.0 and R.pulo_quadrado(T, H, T, 6.0) == 0.0, "pulo quadrado começa e termina no chão")
+	expect(absf(R.pulo_quadrado(T * 0.5, H, T, 6.0) - snappedf(H, 6.0)) <= 6.0, "segura no alto na mesma altura do pulo normal")
+	expect(fmod(R.pulo_quadrado(T * 0.2, H, T, 6.0), 6.0) == 0.0, "anda em degraus de 6 px")
+	expect(R.lancamento(0.0, Vector2(1300, 570), Vector2(640, 570), 260.0).is_equal_approx(Vector2(1300, 570)), "voo começa no ponto de impacto")
+	expect(R.lancamento(0.5, Vector2(1300, 570), Vector2(640, 570), 260.0).y < 330.0, "voo sobe ~260 px no meio")
+	expect(R.volume_zona(500, 300, 880, 200) == 1.0 and R.volume_zona(1080, 300, 880, 200) == 0.0, "volume por zona")
+	var b := []
+	for i in 66:
+		b = R.empilha(b, "grama")
+	expect(b.size() == 9 and int(b[0].n) == 64 and int(b[1].n) == 2, "pilha de 64 por espaço")
+	return true
+
+
 func _smash(f: Node2D, game: Node2D) -> bool:
 	game.player.position = Vector2(1300, 570)
 	f.start("smash")
@@ -208,6 +227,11 @@ func _smash(f: Node2D, game: Node2D) -> bool:
 	for i in int(4.5 / DT):
 		f.tick(DT)
 		if not f._ko.is_empty():
+			if String(f._ko.estado) == "vidro" and not estados.has("vidro"):
+				root.canvas_transform = Transform2D(0.0, Vector2(-150, 0))
+				f.tick(DT)
+				expect((f._tela_layer as CanvasLayer).transform.origin.x < -100.0, "rachaduras do screen KO presas ao cenário")
+				root.canvas_transform = Transform2D.IDENTITY
 			estados[String(f._ko.estado)] = true
 	for e in ["voa", "vidro", "escorrega", "cai"]:
 		expect(estados.has(e), "screen KO passa por %s" % e)
