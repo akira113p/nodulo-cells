@@ -174,3 +174,38 @@ quem corre não perder as cenas.
 Personagens: famosos (Steve, Herobrine, Kirby e lutadores de franquias) não são reproduzidos;
 no lugar deles entram personagens originais com o mesmo papel. Peças de cenário, o carro e
 pedestres anônimos vêm dos arquivos dos jogos do autor.
+
+## [2026-10-30] Lutas do SSF2 nos andares 3 e 4: o motor do jogo, não uma imitação
+Contexto: os andares 3 e 4 tinham só o diálogo educativo; o pedido foi a luta do Super Smash Flash 2 de
+verdade, com a REA, sem nada feito de cabeça.
+Escolha: o `Character.PERFORMALL` do `data/run` portado (ordem, estados, fórmulas do `Utils`), os números
+e scripts de quadro dos SWFs do Meta Knight (DAT162) e do Ganondorf (DAT230), o palco Desk (DAT66), o
+placar do DAT55 e a contagem do DAT67; o estagiário com a skin social e os números e a linha do tempo do
+Mario. Tudo extraído por `tools/ssf2/luta_*.py` com proveniência (`REA_PROVENIENCIA.json`). Leia-me em
+`docs/ssf2/LEIAME.md`; as decisões menores estão no ledger da execução, nas mensagens dos commits.
+
+## [2026-10-30] Gavetas abertas no Desk
+Contexto: a colisão das gavetas tinha degraus, mas a arte exportada mostrava as gavetas fechadas.
+Escolha: o `StageData.startGame2` inicializa o inimigo das gavetas antes do `desk.initialize`
+destruí-lo com os perigos desligados, e o `DeskDrawer.initialize` já pôs as gavetas em "open" — esse é
+o estado desenhado.
+
+## [2026-10-30] Câmera, brilho e placar lidos do motor
+- Câmera como a `Vcam.getPositions`: a visibilidade não conta (a Capa Dimensional segue enquadrada) e
+  o ponto do KO fica na câmera pelo `m_respawnDelay`.
+- Invencibilidade e intangibilidade brilham como o `m_checkInvincible`, sem transparência.
+- Placar: cor e número do `InteractiveSprite.setDamage`, pulso `throb` do DAT55, posições do
+  `HudMenu.spaceHealthBoxes` (com dois jogadores os dois placares ficam à esquerda, como no jogo).
+
+## [2026-10-30] Desempenho do passo da luta
+Contexto: o port fiel do `moveSprite`/`attachToGround`/`willFallOffRange` testa o chão centenas de
+vezes por passo; em GDScript o passo custava 2,6 ms com picos de 10–15 ms.
+Escolha: máscara sólida em bytes e superfícies num índice por faixa de x guardado no lutador, com a
+mesma assinatura de 6000 passos antes e depois; texturas e sons pré-carregados no `iniciar()`.
+
+## [2026-10-30] Teclas presas durante a luta; game.gd fora dos commits
+Contexto: J, L e B fazem coisas no escritório (CJ, alarme, Pokémon), o F1 abre o menu admin e o
+`game.gd` tinha mudanças de outras sessões ainda não salvas.
+Escolha: o nó `SSF2Andar` segura as teclas no `_input` (é o último filho do jogo; a cena e o placar,
+filhos dele, leem antes) e no `_unhandled_input`; os ganchos ficam na cópia de trabalho do `game.gd` e em
+`docs/ssf2/ganchos_game.patch`.

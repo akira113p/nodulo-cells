@@ -1,7 +1,7 @@
 extends SceneTree
 ## Grava uma luta do SSF2 e mede o FPS. Precisa de janela (o desenho não roda em --headless):
 ##   godot --path . --script res://tools/ssf2/capturar_luta.gd -- --chefe=meta_knight --cpu-vs-cpu --segundos=60 \
-##       --gravar=/tmp/luta.mp4 [--nivel=5] [--quadros=<pasta>]
+##       --gravar=/tmp/luta.webm [--nivel=5] [--quadros=<pasta>]   (.webm sai em VP9 960×540, o resto em H.264)
 ## Sem --gravar: roda em tempo real e imprime "FPS media/p1/p99" a cada trecho de 10 s (p1 = o FPS do 1% de
 ## quadros mais lentos; p99 = o tempo de quadro, em ms, que 99% não passam).
 ## Com --gravar: avança a luta passo a passo (30/s), salva cada quadro e junta com o ffmpeg.
@@ -94,6 +94,14 @@ func _gravar(cena, hud, segundos: float, arquivo: String) -> void:
 		if cena.partida.fase == "fim" and i > 60 and cena.partida.tick > 0 and _arg("ate-o-fim", "") != "":
 			break
 	var saida := []
-	OS.execute("ffmpeg", ["-y", "-loglevel", "error", "-framerate", "30", "-i", pasta.path_join("%05d.png"), "-c:v", "libx264",
-		"-pix_fmt", "yuv420p", "-crf", "20", arquivo], saida, true)
+	OS.execute("ffmpeg", ["-y", "-loglevel", "error", "-framerate", "30", "-i", pasta.path_join("%05d.png")]
+		+ codec_do_video(arquivo) + [arquivo], saida, true)
 	print("gravado: %s (%d quadros) %s" % [arquivo, n, "".join(saida)])
+
+
+## .webm em VP9 (vídeos que vão para docs/), o resto em H.264.
+static func codec_do_video(arquivo: String) -> Array:
+	if arquivo.ends_with(".webm"):
+		return ["-vf", "scale=960:-2", "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "40", "-row-mt", "1", "-deadline", "good",
+			"-cpu-used", "5", "-pix_fmt", "yuv420p"]
+	return ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20"]
