@@ -216,6 +216,26 @@ def efeitos_citados() -> list:
 	return sorted(citados)
 
 
+def efeitos_dos_scripts() -> dict:
+	"""Efeito → lutadores cujos scripts de quadro o pedem (attachEffect, nos dois caminhos das condições e nas
+	rotinas; no estagiário, também na linha do tempo do Mario)."""
+	out = {}
+	for ident in ("meta_knight", "ganondorf", "estagiario"):
+		d = json.loads((LUTA / ident / "lutador.json").read_text(encoding="utf-8"))
+		for a in d["animacoes"].values():
+			for ln in [a] + ([a["linha_mario"]] if isinstance(a.get("linha_mario"), dict) else []):
+				pilha = list((ln.get("scripts") or {}).values()) + list((ln.get("rotinas") or {}).values())
+				while pilha:
+					for c in pilha.pop():
+						if not isinstance(c, list) or not c:
+							continue
+						if c[0] == "attachEffect" and len(c) > 1 and isinstance(c[1], str):
+							out.setdefault(c[1], set()).add(ident)
+						elif c[0] == "se" and len(c) > 3:
+							pilha += [c[2], c[3]]
+	return out
+
+
 def sons_do_estagiario() -> list:
 	d = json.loads((LUTA / "estagiario" / "lutador.json").read_text(encoding="utf-8"))
 	out = set()
@@ -297,12 +317,22 @@ def main() -> None:
 		"fonte": "res://assets/rea/ssf2/fonte_hud/nimbus_black_cond_48.fnt"}
 	with tarfile.open(X.TAR_DEFAULT) as tar:
 		w75 = abrir(tar, "DAT75")
-		for nome in sorted(set(EFEITOS_GERAIS) | set(efeitos_citados())):
-			if nome not in w75.symbols:
-				# efeito próprio de um personagem (ex.: mario_coin): fica com o efeito padrão de acerto
-				comum.setdefault("efeitos_omitidos", []).append(nome)
+		dos_scripts = efeitos_dos_scripts()
+		proprios = {}  # o SWF de cada chefe, aberto quando um efeito só existe nele (ex.: tele_effect no DAT162)
+		comum["efeitos_omitidos"] = []
+		for nome in sorted(set(EFEITOS_GERAIS) | set(efeitos_citados()) | set(dos_scripts)):
+			w = w75 if nome in w75.symbols else None
+			for ident in sorted(dos_scripts.get(nome, ())):
+				if w is None and ident in LL.LUTADORES:
+					if ident not in proprios:
+						proprios[ident] = abrir(tar, LL.LUTADORES[ident][0])
+					if nome in proprios[ident].symbols:
+						w = proprios[ident]
+			if w is None:
+				# efeito de outro personagem (ex.: mario_coin): o motor também não o acharia numa partida destes dois
+				comum["efeitos_omitidos"].append(nome)
 				continue
-			comum["efeitos"][nome] = grade(renderizar(w75, nome), "comum/efeitos/%s.png" % nome)
+			comum["efeitos"][nome] = grade(renderizar(w, nome), "comum/efeitos/%s.png" % nome)
 			print("  efeito", nome, comum["efeitos"][nome]["quadros"])
 		w67 = abrir(tar, "DAT67")
 		for nome in MISC:

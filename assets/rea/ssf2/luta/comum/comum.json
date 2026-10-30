@@ -104,6 +104,35 @@
    "fps": 30,
    "px_por_unidade": 2.0
   },
+  "effect_explosion": {
+   "tira": "comum/efeitos/effect_explosion.png",
+   "quadros": 13,
+   "w": 131,
+   "h": 134,
+   "colunas": 13,
+   "unicos": 13,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "origem": [
+    69.0,
+    70.0
+   ],
+   "fps": 30,
+   "px_por_unidade": 2.0
+  },
   "effect_fastFall": {
    "tira": "comum/efeitos/effect_fastFall.png",
    "quadros": 10,
@@ -578,6 +607,74 @@
    "fps": 30,
    "px_por_unidade": 2.0
   },
+  "global_dust_blast": {
+   "tira": "comum/efeitos/global_dust_blast.png",
+   "quadros": 7,
+   "w": 152,
+   "h": 132,
+   "colunas": 6,
+   "unicos": 6,
+   "indices": [
+    0,
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "origem": [
+    81.0,
+    69.0
+   ],
+   "fps": 30,
+   "px_por_unidade": 2.0
+  },
+  "global_dust_cloud": {
+   "tira": "comum/efeitos/global_dust_cloud.png",
+   "quadros": 29,
+   "w": 267,
+   "h": 96,
+   "colunas": 12,
+   "unicos": 12,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "origem": [
+    132.0,
+    71.0
+   ],
+   "fps": 30,
+   "px_por_unidade": 2.0
+  },
   "global_dust_heavy": {
    "tira": "comum/efeitos/global_dust_heavy.png",
    "quadros": 12,
@@ -602,6 +699,34 @@
    "origem": [
     320.0,
     159.0
+   ],
+   "fps": 30,
+   "px_por_unidade": 2.0
+  },
+  "global_dust_heavy_rv": {
+   "tira": "comum/efeitos/global_dust_heavy_rv.png",
+   "quadros": 12,
+   "w": 322,
+   "h": 182,
+   "colunas": 9,
+   "unicos": 9,
+   "indices": [
+    0,
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    8,
+    8
+   ],
+   "origem": [
+    3.0,
+    158.0
    ],
    "fps": 30,
    "px_por_unidade": 2.0
@@ -658,6 +783,106 @@
    "fps": 30,
    "px_por_unidade": 2.0
   },
+  "global_dust_light_rv": {
+   "tira": "comum/efeitos/global_dust_light_rv.png",
+   "quadros": 7,
+   "w": 67,
+   "h": 51,
+   "colunas": 5,
+   "unicos": 5,
+   "indices": [
+    0,
+    0,
+    1,
+    2,
+    3,
+    4,
+    4
+   ],
+   "origem": [
+    -6.0,
+    48.0
+   ],
+   "fps": 30,
+   "px_por_unidade": 2.0
+  },
+  "global_dust_spin": {
+   "tira": "comum/efeitos/global_dust_spin.png",
+   "quadros": 7,
+   "w": 283,
+   "h": 62,
+   "colunas": 7,
+   "unicos": 7,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "origem": [
+    141.0,
+    32.0
+   ],
+   "fps": 30,
+   "px_por_unidade": 2.0
+  },
+  "global_dust_spiral": {
+   "tira": "comum/efeitos/global_dust_spiral.png",
+   "quadros": 8,
+   "w": 96,
+   "h": 90,
+   "colunas": 8,
+   "unicos": 8,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "origem": [
+    48.0,
+    49.0
+   ],
+   "fps": 30,
+   "px_por_unidade": 2.0
+  },
+  "global_dust_swirl": {
+   "tira": "comum/efeitos/global_dust_swirl.png",
+   "quadros": 14,
+   "w": 208,
+   "h": 33,
+   "colunas": 12,
+   "unicos": 12,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    11,
+    11
+   ],
+   "origem": [
+    105.0,
+    18.0
+   ],
+   "fps": 30,
+   "px_por_unidade": 2.0
+  },
   "global_smash_spark": {
    "tira": "comum/efeitos/global_smash_spark.png",
    "quadros": 5,
@@ -679,6 +904,126 @@
    "fps": 30,
    "px_por_unidade": 2.0
   },
+  "global_spark": {
+   "tira": "comum/efeitos/global_spark.png",
+   "quadros": 6,
+   "w": 124,
+   "h": 124,
+   "colunas": 3,
+   "unicos": 3,
+   "indices": [
+    0,
+    1,
+    0,
+    2,
+    2,
+    2
+   ],
+   "origem": [
+    62.0,
+    63.0
+   ],
+   "fps": 30,
+   "px_por_unidade": 2.0
+  },
+  "global_sparkle": {
+   "tira": "comum/efeitos/global_sparkle.png",
+   "quadros": 9,
+   "w": 132,
+   "h": 134,
+   "colunas": 5,
+   "unicos": 5,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "origem": [
+    67.0,
+    67.0
+   ],
+   "fps": 30,
+   "px_por_unidade": 2.0
+  },
+  "ground_bounce": {
+   "tira": "comum/efeitos/ground_bounce.png",
+   "quadros": 10,
+   "w": 529,
+   "h": 87,
+   "colunas": 7,
+   "unicos": 9,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    8
+   ],
+   "origem": [
+    271.0,
+    67.0
+   ],
+   "fps": 30,
+   "px_por_unidade": 2.0
+  },
+  "ledgeGrab_gfx": {
+   "tira": "comum/efeitos/ledgeGrab_gfx.png",
+   "quadros": 7,
+   "w": 568,
+   "h": 568,
+   "colunas": 7,
+   "unicos": 7,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "origem": [
+    284.0,
+    284.0
+   ],
+   "fps": 30,
+   "px_por_unidade": 2.0
+  },
+  "reflect_effect": {
+   "tira": "comum/efeitos/reflect_effect.png",
+   "quadros": 8,
+   "w": 114,
+   "h": 114,
+   "colunas": 8,
+   "unicos": 8,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "origem": [
+    55.0,
+    57.0
+   ],
+   "fps": 30,
+   "px_por_unidade": 2.0
+  },
   "star_mc": {
    "tira": "comum/efeitos/star_mc.png",
    "quadros": 1,
@@ -692,6 +1037,27 @@
    "origem": [
     68.0,
     115.0
+   ],
+   "fps": 30,
+   "px_por_unidade": 2.0
+  },
+  "tele_effect": {
+   "tira": "comum/efeitos/tele_effect.png",
+   "quadros": 5,
+   "w": 151,
+   "h": 106,
+   "colunas": 5,
+   "unicos": 5,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "origem": [
+    71.0,
+    50.0
    ],
    "fps": 30,
    "px_por_unidade": 2.0
@@ -1772,8 +2138,10 @@
  },
  "fonte": "res://assets/rea/ssf2/fonte_hud/nimbus_black_cond_48.fnt",
  "efeitos_omitidos": [
-  "mario_coin"
+  "mario_coin",
+  "uspecSparkle"
  ],
+ "fonte_texto": "res://assets/rea/ssf2/luta/comum/fonte/nimbus_black_cond_32.fnt",
  "sons_omitidos": [
   "MarioDTauntSpin",
   "jump_common",
@@ -1808,6 +2176,5 @@
   "mario_uspecCoin",
   "mario_win2",
   "mario_win2_pt2"
- ],
- "fonte_texto": "res://assets/rea/ssf2/luta/comum/fonte/nimbus_black_cond_32.fnt"
+ ]
 }

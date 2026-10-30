@@ -446,6 +446,26 @@ class Extras(unittest.TestCase):
 		for ident in ("meta_knight", "ganondorf", "estagiario"):
 			self.assertEqual(len(self.c["hud"]["estoque_origem"][ident]), 2)
 
+	def test_efeitos_dos_scripts(self):
+		# todo efeito que os scripts de quadro dos lutadores pedem (attachEffect, nos dois caminhos das condições e nas
+		# rotinas) foi exportado, ou está em efeitos_omitidos (não existe no DAT75 nem no SWF do próprio lutador)
+		tem = set(self.c["efeitos"]) | set(self.c["misc"]) | set(self.c.get("efeitos_omitidos", []))
+		faltam = set()
+		for ident in ("meta_knight", "ganondorf", "estagiario"):
+			d = carregar("%s/lutador.json" % ident)
+			for a in d["animacoes"].values():
+				for ln in [a] + ([a["linha_mario"]] if isinstance(a.get("linha_mario"), dict) else []):
+					pilha = list((ln.get("scripts") or {}).values()) + list((ln.get("rotinas") or {}).values())
+					while pilha:
+						for c in pilha.pop():
+							if not isinstance(c, list) or not c:
+								continue
+							if c[0] == "attachEffect" and len(c) > 1 and isinstance(c[1], str) and c[1] not in tem:
+								faltam.add(c[1])
+							elif c[0] == "se" and len(c) > 3:
+								pilha += [c[2], c[3]]
+		self.assertEqual(faltam, set())
+
 	def test_fonte_texto(self):
 		# a Nimbus Sans T Black Condensed do placar, inteira (DAT67), para legendas e telas em português
 		rel = self.c["fonte_texto"].replace("res://assets/rea/ssf2/luta/", "")
