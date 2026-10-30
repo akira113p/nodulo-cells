@@ -69,7 +69,8 @@ var _wall: CanvasLayer
 var _wall_back: Node2D
 var _char_wall: Node2D
 var _wall_front: Node2D
-## Canvas no instante do soco: as rachaduras do vidro ficam presas ao cenário.
+## Canvas no instante em que o rasgo nasce (B2; o ponto P e o rasgo estão nesse referencial): o
+## personagem dentro do rasgo e as rachaduras do vidro ficam presos ao cenário.
 var _canvas0 := Transform2D.IDENTITY
 
 
@@ -159,6 +160,7 @@ func _reset_all() -> void:
 	_where = "none"
 	_cracks.clear()
 	_wall.transform = Transform2D.IDENTITY
+	_char_in.transform = Transform2D.IDENTITY
 	_shards.clear()
 	_stuck.clear()
 	_sparks.clear()
@@ -379,7 +381,9 @@ func tick(dt: float) -> void:
 
 ## A camada do vidro quebrado segue o cenário (câmera, tremor, zoom), não a tela.
 func _ancora_parede() -> void:
-	_wall.transform = Regras.ancora(_canvas0, get_viewport().get_canvas_transform())
+	var t := Regras.ancora(_canvas0, get_viewport().get_canvas_transform())
+	_wall.transform = t
+	_char_in.transform = t
 
 
 func _redraw() -> void:
@@ -411,6 +415,7 @@ func _b1() -> void:
 
 
 func _b2() -> void:
+	_canvas0 = get_viewport().get_canvas_transform()
 	rift = manager.rifts.open({"type": "slash", "size": float(cfg.rasgo.inicio), "hold": true, "pos": P, "anchor": "world", "width": float(cfg.rasgo.largura),
 		"inner": String(cfg.rasgo.mundo), "pulseHz": float(cfg.rasgo.pulso_hz), "ang": -35.0})
 	manager.request("sub_impact", {"scripted": true, "p": {"soft": 1.0}})

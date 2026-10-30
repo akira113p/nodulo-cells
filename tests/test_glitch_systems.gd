@@ -126,12 +126,20 @@ func _punch(m: Node) -> bool:
 	var viu_cacos := false
 	var flashes := 0
 	var camera_ok := false
+	var rift_ok := false
 	for i in 480:
 		punch.tick(1.0 / 60.0)
 		rifts.tick(1.0 / 60.0)
 		m.step(1.0 / 60.0)
 		if not viu_rasgo and not punch.rift.is_empty():
 			expect(String(punch.rift.anchor) == "world", "o rasgo do soco segue o cenário")
+		if not rift_ok and punch._where == "rift" and not punch.rift.is_empty() and punch.t_ms > punch._beat("B4"):
+			root.canvas_transform = Transform2D(0.0, Vector2(-150, 20)).scaled(Vector2(1.1, 1.1))
+			punch.tick(1.0 / 60.0)
+			var centro: Vector2 = rifts.screen_center(punch.rift)
+			expect((punch._char_in.transform * punch.P).distance_to(centro) < 1.0, "o personagem no rasgo acompanha o rasgo quando a câmera mexe")
+			root.canvas_transform = Transform2D.IDENTITY
+			rift_ok = true
 		viu_rasgo = viu_rasgo or not punch.rift.is_empty()
 		if not camera_ok and punch.t_ms > punch._beat("B10") + 50.0 and not punch._cracks.is_empty():
 			root.canvas_transform = Transform2D(0.0, Vector2(-150, 0))
@@ -141,6 +149,7 @@ func _punch(m: Node) -> bool:
 			camera_ok = true
 		viu_cacos = viu_cacos or punch._cells.size() > 10
 		flashes = maxi(flashes, m.safety.flashes_last_second(m.clock))
+	expect(rift_ok, "a checagem de câmera do rasgo rodou")
 	expect(camera_ok, "a checagem de câmera do soco rodou")
 	expect(viu_rasgo, "o micro-rasgo nasce no ponto do soco")
 	expect(viu_cacos, "células de Voronoi dos cacos montadas antes do impacto")
