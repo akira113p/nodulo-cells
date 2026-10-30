@@ -242,3 +242,27 @@ python3 tools/glitch/flash_analyzer.py /tmp/cena.avi
 
 Opções na linha de comando (depois de `--`): `--glitch-seed=N`, `--glitch-v1`, `--glitch-reduzido`,
 `--glitch-log` (grava `docs/glitch/runlog-<seed>.jsonl`).
+
+---
+
+## LUTAS DO SSF2 NOS ANDARES 3 E 4
+
+- Andar 3 (Meta Knight) e andar 4 (Ganondorf) viraram lutas no modo do próprio SSF2: palco Desk, 2 vidas
+  cada, dano em %, KO pelo limite do palco, 3-2-1-GO e GAME!. O estagiário luta com a skin social; chefes,
+  palco, efeitos, sons, placar e regras saem do `SSF2BetaLinux.v1.4.0.1.tar` (REA + `tools/ssf2/`).
+- Fluxo: falas 1 e 2 → provocação → corte → luta → vitória (fala 3, missão concluída) ou derrota (cartão com
+  a lição + Tentar de novo; o computador cai um nível por derrota, até o 1). Esc pausa: Continuar / Sair.
+- Como jogar, teclas, arquivos e comandos: `docs/ssf2/LEIAME.md`. Decisões: `docs/ssf2/DECISIONS.md`.
+- Os ganchos no `scripts/game.gd` estão só na cópia de trabalho (o arquivo tem mudanças de outras sessões
+  fora do git); cópia em `docs/ssf2/ganchos_game.patch` (`git apply` reaplica).
+- Vídeos (sem som): `docs/ssf2/captures/luta_meta_knight.webm`, `luta_ganondorf.webm`, `andar3_fluxo.webm`.
+- FPS em 2026-10-30 (janela 1280×720, UHD 620, com Firefox, Claude e Cinnamon abertos): luta sozinha média
+  60,0 e p99 18,2–19,0 ms (Meta Knight) / 18,4–18,5 ms (Ganondorf); no andar 3, com o escritório por baixo,
+  média 58,9, p99 28,5 ms, máx. 49 ms. O alvo p99 ≤ 16,7 ms não fechou. Com o Firefox a ~240% de CPU, as
+  repetições deram 32–56 FPS, e esconder o escritório não melhorou: o ruído da máquina dominou.
+
+### FALTANDO (lutas do SSF2)
+
+- Retrato `charHead` no placar; teleporte da Dimensional Cape e física do Wizard's Foot; DI/SDI e KO na tela.
+- Voz "Fight me!" não conferida de ouvido; vídeos sem som; nível do computador não persiste entre sessões.
+- O cartão de derrota só tem "Tentar de novo" (sair é pela pausa).
