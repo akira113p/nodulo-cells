@@ -21,7 +21,13 @@ func _run() -> void:
 	gs.reload()
 	var game := Node2D.new()
 	game.set_script(gs)
+	var ps := GDScript.new()
+	ps.source_code = "extends Node2D\nvar on_ground := true\nvar velocity := Vector2.ZERO\nvar jump_force := -480.0\nvar gravity := 1250.0\nvar is_diving := false\nvar sprite_node: Sprite2D\n"
+	ps.reload()
 	game.player = Node2D.new()
+	game.player.set_script(ps)
+	game.player.sprite_node = Sprite2D.new()
+	game.player.add_child(game.player.sprite_node)
 	game.add_child(game.player)
 	root.add_child(game)
 	var m: Node = Manager.new()
@@ -32,7 +38,7 @@ func _run() -> void:
 	f.manager = m
 	m.add_child(f)
 	f.on_start()
-	for sec in [_regras, _roteiro, _arquivos.bind(f), _minecraft.bind(f, game), _minerador.bind(f, game), _vigia.bind(f, game),
+	for sec in [_regras, _roteiro, _arquivos.bind(f), _minecraft.bind(f, game), _pulo_quadrado.bind(f, game), _minerador.bind(f, game), _vigia.bind(f, game),
 			_carro.bind(f, game), _smash.bind(f, game)]:
 		if (await sec.call()) != true:
 			expect(false, "seção não terminou: %s" % str(sec))
@@ -125,6 +131,64 @@ func _minecraft(f: Node2D, game: Node2D) -> bool:
 	f.start("estabiliza")
 	_ticks(f, 3.0)
 	expect(f._cols.is_empty() and not f.active.has("minecraft"), "na estabilização todos os blocos quebram")
+	return true
+
+
+func _pulo_quadrado(f: Node2D, game: Node2D) -> bool:
+	var p = game.player
+	var gy := 570.0
+	p.position = Vector2(520, gy)
+	p.on_ground = true
+	f.start("minecraft")
+	_ticks(f, 3.0)
+	expect(f.blocos_em(520.0) and not f.blocos_em(5000.0), "blocos_em: sobre a coluna pousada sim, fora do chão não")
+	expect(not f.pulo_quadrado_ativo(), "parado no chão não há pulo quadrado")
+	# pulo no chão, sobre os blocos
+	p.on_ground = false
+	p.velocity.y = -480.0
+	var t_ar := 2.0 * 480.0 / 1250.0
+	var hmax := 0.0
+	var frames := 0
+	var multiplos := true
+	var ativo_visto := false
+	while frames < 120:
+		f.tick(DT)
+		frames += 1
+		if f.pulo_quadrado_ativo():
+			ativo_visto = true
+		else:
+			break
+		var h: float = gy - p.position.y
+		hmax = maxf(hmax, h)
+		if absf(fmod(h, 6.0)) > 0.001:
+			multiplos = false
+	expect(ativo_visto, "o pulo sobre os blocos é dirigido")
+	expect(absf(hmax - 92.16) <= 6.0, "altura máxima ~92 px (%.2f)" % hmax)
+	expect(multiplos, "no ar a altura anda de 6 em 6 px")
+	expect(absi(frames - int(round(t_ar / DT))) <= 2, "pousa em T +-2 quadros (%d)" % frames)
+	expect(absf(p.position.y - gy) < 0.01 and not f.pulo_quadrado_ativo(), "volta ao chão e solta a física")
+	# fora dos blocos não dirige
+	p.position = Vector2(5000, gy)
+	p.on_ground = true
+	f.tick(DT)
+	p.on_ground = false
+	p.velocity.y = -480.0
+	for i in 20:
+		f.tick(DT)
+	expect(not f.pulo_quadrado_ativo(), "fora dos blocos o pulo é normal")
+	# estabiliza: nada é dirigido e nenhum bloco responde
+	p.position = Vector2(520, gy)
+	p.on_ground = true
+	p.velocity = Vector2.ZERO
+	f.start("estabiliza")
+	_ticks(f, 3.0)
+	p.on_ground = false
+	p.velocity.y = -480.0
+	for i in 10:
+		f.tick(DT)
+	expect(not f.pulo_quadrado_ativo() and not f.blocos_em(520.0), "estabilizado: nada dirigido, blocos_em falso")
+	p.on_ground = true
+	p.velocity = Vector2.ZERO
 	return true
 
 

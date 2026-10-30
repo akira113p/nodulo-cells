@@ -57,6 +57,14 @@ var _font: Font
 var _parts: Array[Dictionary] = []
 # minecraft
 var _cols: Array[Dictionary] = []
+# pulo quadrado (em cima dos blocos): t < 0 = livre; senão o fusão guia a altura do jogador
+var _pq_t := -1.0
+var _pq_base := 0.0
+var _pq_h := 0.0
+var _pq_ar := 0.0
+var _pq_chao := true
+var _pq_blocos := false
+var _pq_y := 0.0
 var _mc_t := -1.0
 var _mc_break := -1.0
 var _mc_dirty := false
@@ -181,6 +189,9 @@ func _reset() -> void:
 	active.clear()
 	_parts.clear()
 	_cols.clear()
+	_pq_t = -1.0
+	_pq_chao = true
+	_pq_blocos = false
 	_mc_t = -1.0
 	_mc_break = -1.0
 	_mi = {}
@@ -294,6 +305,7 @@ func tick(dt: float) -> void:
 	var gdt := dt * Engine.time_scale
 	if _mc_t >= 0.0:
 		_tick_minecraft(gdt)
+	_tick_pulo_quadrado(gdt)
 	if not _mi.is_empty():
 		_tick_minerador(gdt)
 	if not _vg.is_empty():
@@ -405,6 +417,64 @@ func _tick_minecraft(gdt: float) -> void:
 			_cols.clear()
 			active.erase("minecraft")
 			_mc_dirty = true
+
+
+# ------------------------------------------------------------------ pulo quadrado
+
+func pulo_quadrado_ativo() -> bool:
+	return _pq_t >= 0.0
+
+
+## Verdadeiro se x está sobre uma coluna de blocos já pousada e inteira (de qualquer grupo).
+func blocos_em(x: float) -> bool:
+	var b := float((cfg.minecraft as Dictionary).bloco_px)
+	for col in _cols:
+		if col.landed and not col.gone and x >= float(col.x) and x < float(col.x) + b:
+			return true
+	return false
+
+
+## Num pulo do chão sobre os blocos, a altura anda em degraus de 6 px (a física do jogador fica de fora).
+func _tick_pulo_quadrado(gdt: float) -> void:
+	var pl = manager.game.player
+	if pl == null or not is_instance_valid(pl) or not ("on_ground" in pl and "jump_force" in pl and "is_diving" in pl):
+		_pq_t = -1.0
+		return
+	var chao: bool = pl.on_ground
+	var jf := float(pl.jump_force)
+	if _pq_t >= 0.0:
+		if _cols.is_empty() or pl.is_diving or pl.velocity.y < jf * 0.5:
+			_pq_t = -1.0
+		else:
+			_pq_t += gdt
+			if _pq_t >= _pq_ar:
+				pl.position.y = _pq_base
+				_pq_t = -1.0
+				_pq_poeira(pl.position.x)
+			else:
+				pl.position.y = _pq_base - Regras.pulo_quadrado(_pq_t, _pq_h, _pq_ar, 6.0)
+				pl.velocity.y = 0.0
+	elif _pq_chao and not chao and _pq_blocos and pl.velocity.y <= jf * 0.9 and not pl.is_diving:
+		var g := maxf(float(pl.gravity), 1.0)
+		_pq_h = jf * jf / (2.0 * g)
+		_pq_ar = 2.0 * absf(jf) / g
+		_pq_base = _pq_y
+		_pq_t = gdt
+		pl.position.y = _pq_base - Regras.pulo_quadrado(_pq_t, _pq_h, _pq_ar, 6.0)
+		pl.velocity.y = 0.0
+		_pq_poeira(pl.position.x)
+	if chao:
+		_pq_y = pl.position.y
+		_pq_blocos = blocos_em(pl.position.x)
+	_pq_chao = chao
+
+
+func _pq_poeira(x: float) -> void:
+	var gy := _gy()
+	_snd("bloco_por_%d" % (_rng.randi() % 3), -12.0, 0.05, _rng.randf_range(0.9, 1.1))
+	for k in 4:
+		_spawn({"p": Vector2(x + _rng.randf_range(-12, 12), gy + 2.0), "v": Vector2(_rng.randf_range(-70, 70), _rng.randf_range(-150, -50)),
+			"life": 0.4, "g": 600.0, "s": 5.0, "c": Color(0.46, 0.33, 0.22) if k > 0 else Color(0.37, 0.62, 0.27), "kind": "q"})
 
 
 ## Pedacinhos de bloco: quadradinhos com a própria textura, como as partículas de quebra do jogo.
