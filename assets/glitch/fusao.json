@@ -155,5 +155,22 @@
    1640
   ],
   "adiante": 430
+ },
+ "transito": {
+  "semaforo_x": 1480,
+  "luzes": {
+   "vermelho": [18, -351],
+   "amarelo": [18, -336],
+   "verde": [18, -322]
+  },
+  "faixa": [1400, 1560],
+  "taxi_x": 1640,
+  "amarelo_s": 0.6,
+  "porcentagem": 87,
+  "voo_s": 1.1,
+  "voo_altura": 260,
+  "pouso_x": 640,
+  "demitido_s": 2.2,
+  "fuga_vel": 700
  }
 }

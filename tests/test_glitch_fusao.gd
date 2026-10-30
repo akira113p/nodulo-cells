@@ -88,6 +88,10 @@ func _arquivos(f: Node2D) -> bool:
 	for k in ["minerador", "vigia", "bolido", "kiko", "kiko_tela", "plataforma"]:
 		paths.append(String(f.orig[k].png))
 	paths.append(String(f.gta_meta.carro.png))
+	paths.append(String(f.gta_meta.taxi.png))
+	paths.append(String(f.gta_meta.props.semaforo.png))
+	for n in ["amb_cidade", "amb_blocos", "amb_plateia"]:
+		paths.append("res://assets/audio/fusao/%s.wav" % n)
 	for k in f.gta_meta.props:
 		paths.append(String(f.gta_meta.props[k].png))
 	for k in f.gta_meta.pedestres:
@@ -102,6 +106,9 @@ func _arquivos(f: Node2D) -> bool:
 		expect(ResourceLoader.exists(p), "existe %s" % p)
 	for k in ["buzina", "pneu", "motor", "rangido", "poof", "sw_brawl_hit_H", "crowd_gasp_m", "narrator_go"]:
 		expect((f._players[k] as AudioStreamPlayer).stream != null, "som %s carregado" % k)
+	expect(f.gta_meta.taxi.janela.size() == f.gta_meta.taxi.headings.size(), "uma janela de motorista por heading do táxi")
+	expect(f.gta_meta.carro.janela.size() == f.gta_meta.carro.headings.size(), "uma janela de motorista por heading do carro")
+	expect(int(f.cfg.transito.porcentagem) == 87, "trânsito: porcentagem 87")
 	for spec in f.cfg.gta.props:
 		expect(f.gta_meta.props.has(String(spec.nome)), "prop do GTA renderizado: %s" % spec.nome)
 	return true

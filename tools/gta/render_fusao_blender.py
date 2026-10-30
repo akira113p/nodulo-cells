@@ -37,6 +37,8 @@ PX_PER_M = 38.0
 PITCH = math.radians(12.0)  # câmera um pouco acima, como os outros sprites 2,5D do jogo
 # carcols.dat, par "52,69" do Greenwood: petrol blue green poly + alabaster solid
 GREENWOOD_COLORS = ((77, 98, 104), (171, 152, 143))
+# carcols.dat, linha "taxi, 6,1": 6 = (215,142,16) amarelo-taxi, 1 = (245,245,245) branco
+TAXI_COLORS = ((215, 142, 16), (245, 245, 245))
 # cores-marcador do GTA SA nos materiais dos carros
 PRIMARY = (60, 255, 0)
 SECONDARY = (255, 0, 175)
@@ -50,6 +52,10 @@ PROPS = {
     "phonebooth1": (-25.0,),
     "bollardlight": (-25.0,),
 }
+# semáforo da fusão (a escolha foi feita olhando o preview: ver task-2-report); entra como prop "semaforo"
+SEMAFORO_MODELO = "cj_traffic_light3"
+SEMAFORO_YAW = -90.0  # a frente (as lentes) para a câmera
+SEMAFORO_CANDIDATOS = ["cj_traffic_light3", "cj_traffic_light4", "cj_traffic_light5", "mtraffic1"]
 # carro: direções em graus na tela (0 = para a direita, -90 = vindo para a câmera, 180 = esquerda)
 CAR_HEADINGS = list(range(-60, -231, -10))
 WHEEL_PHASES = 4
@@ -174,19 +180,19 @@ def set_material_color(mat, rgb) -> None:
         bsdf.inputs["Base Color"].default_value = (*c, 1.0)
 
 
-def paint_vehicle() -> None:
+def paint_vehicle(colors=GREENWOOD_COLORS) -> None:
     for mat in bpy.data.materials:
         if "inu_dff_color" not in mat:
             continue
         rgb = tuple(int(round(v * 255)) for v in tuple(mat["inu_dff_color"])[:3])
         bsdf = next((n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
         if rgb == PRIMARY:
-            set_material_color(mat, GREENWOOD_COLORS[0])
+            set_material_color(mat, colors[0])
             bsdf.inputs["Roughness"].default_value = 0.45
             if "Specular IOR Level" in bsdf.inputs:
                 bsdf.inputs["Specular IOR Level"].default_value = 0.35
         elif rgb == SECONDARY:
-            set_material_color(mat, GREENWOOD_COLORS[1])
+            set_material_color(mat, colors[1])
         elif rgb in LIGHTS:
             kind = LIGHTS[rgb]
             glow = (1.0, 0.96, 0.82) if kind == "head" else (0.9, 0.08, 0.05)
@@ -266,10 +272,10 @@ def finish(paths: list, anchor: tuple, dest: Path, cols: int, extra: dict, secti
 
 # ------------------------------------------------------------------ peças
 
-def render_props(import_one_dff, manifest: dict) -> None:
-    for name, (heading,) in PROPS.items():
+def render_props(import_one_dff, manifest: dict, items=None, dff_de=None, teste: bool = False) -> None:
+    for name, (heading,) in (items or PROPS).items():
         clear()
-        objs = import_dff(import_one_dff, name)
+        objs = import_dff(import_one_dff, (dff_de or {}).get(name, name))
         multiply_material_colors()
         hide_extra(objs)
         root = next(o for o in objs if o.parent is None and o.type == "MESH")
@@ -278,6 +284,9 @@ def render_props(import_one_dff, manifest: dict) -> None:
         framing(lo, hi)
         p = TMP / f"{name}.png"
         render_to(p)
+        if teste:
+            print(f"FUSAO teste {name} altura {hi.z - lo.z:.2f} m")
+            continue
         anchor = ground_px(Vector((0.0, 0.0, 0.0)))
         top = ground_px(Vector((0.0, 0.0, hi.z)))
         finish([p], anchor, OUT / f"{name}.png", 1, {"altura_m": round(hi.z - lo.z, 3), "topo_px_bruto": round(top[1], 1), "ancora_quadro": 0},
@@ -285,14 +294,16 @@ def render_props(import_one_dff, manifest: dict) -> None:
         print(f"FUSAO prop {name}")
 
 
-def render_car(import_one_dff, import_txd, manifest: dict) -> None:
+def render_car(import_one_dff, import_txd, manifest: dict, dff: str = "greenwoo", txd: str = "vehicle",
+               cores: tuple = GREENWOOD_COLORS, chave: str = "carro", carcols: tuple = (52, 69),
+               comprimento_m: float = 5.46) -> None:
     clear()
-    objs = import_dff(import_one_dff, "greenwoo")
-    import_txd(str(SRC / "vehicle.txd"), assign_to_materials=True)
+    objs = import_dff(import_one_dff, dff)
+    import_txd(str(SRC / f"{txd}.txd"), assign_to_materials=True)
     multiply_material_colors()
-    paint_vehicle()
+    paint_vehicle(cores)
     hide_extra(objs)
-    root = next(o for o in objs if o.name == "greenwoo")
+    root = next(o for o in objs if o.name == dff)
     wheel = next(o for o in objs if o.name == "wheel")
     dummies = {n: bpy.data.objects[n] for n in ("wheel_lf_dummy", "wheel_lb_dummy", "wheel_rb_dummy", "wheel_rf_dummy")}
     wheels = {}
@@ -325,13 +336,13 @@ def render_car(import_one_dff, import_txd, manifest: dict) -> None:
                 r = base_rot[k].copy()
                 r.x += (math.pi * 0.5) * ph / WHEEL_PHASES  # roda de 4 raios: 1/4 de volta fecha o laço
                 w.rotation_euler = r
-            p = TMP / f"greenwoo_{heading}_{ph}.png"
+            p = TMP / f"{dff}_{heading}_{ph}.png"
             render_to(p)
             paths.append(p)
     anchor = ground_px(Vector((0.0, 0.0, 0.0)))
-    finish(paths, anchor, OUT / "greenwoo.png", WHEEL_PHASES, {"headings": CAR_HEADINGS, "wheel_phases": WHEEL_PHASES,
-           "comprimento_m": 5.46, "cores_carcols": [52, 69]}, "", "carro")
-    print("FUSAO carro")
+    finish(paths, anchor, OUT / f"{dff}.png", WHEEL_PHASES, {"headings": CAR_HEADINGS, "wheel_phases": WHEEL_PHASES,
+           "comprimento_m": comprimento_m, "cores_carcols": list(carcols)}, "", chave)
+    print(f"FUSAO {chave}")
 
 
 def iter_fcurves(action):
@@ -431,6 +442,13 @@ def main() -> None:
         render_props(import_one_dff, manifest)
     if not only or "carro" in only:
         render_car(import_one_dff, import_txd, manifest)
+    if "taxi" in only:
+        # vehicle.txd tem as texturas comuns; o taxi.txd (se houver) acrescenta as próprias
+        render_car(import_one_dff, import_txd, manifest, "taxi", "vehicle", TAXI_COLORS, "taxi", (6, 1), 4.4)
+    if "semaforo_teste" in only:
+        render_props(import_one_dff, manifest, {n: (-25.0,) for n in SEMAFORO_CANDIDATOS}, teste=True)
+    if "semaforo" in only:
+        render_props(import_one_dff, manifest, {"semaforo": (SEMAFORO_YAW,)}, {"semaforo": SEMAFORO_MODELO})
     if not only or "peds" in only:
         render_peds(import_one_dff, import_ifp, apply_ifp_action, manifest)
     mpath.write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n")

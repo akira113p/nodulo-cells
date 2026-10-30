@@ -180,6 +180,66 @@ def zumbido(rng) -> list:
     return lowpass(out, 600.0)
 
 
+# ------------------------------------------------------------------ ambientes em laço (6 s)
+AMB_N = 6 * SR
+AMB_XF = int(0.3 * SR)
+
+
+def laco(s: list) -> list:
+    """Laço sem emenda: a ponta final (0,3 s a mais) é misturada com o começo por crossfade."""
+    n = AMB_N
+    out = s[:n]
+    for i in range(AMB_XF):
+        k = i / AMB_XF
+        out[i] = s[i] * k + s[n + i] * (1.0 - k)
+    return out
+
+
+def ruido(rng, n: int) -> list:
+    return [rng.uniform(-1, 1) for _ in range(n)]
+
+
+def amb_cidade(rng) -> list:
+    n = AMB_N + AMB_XF
+    base = lowpass(ruido(rng, n), 180.0)
+    out = [v * 3.0 + 0.5 * math.sin(2 * math.pi * 48.0 * i / SR) for i, v in enumerate(base)]
+    ph = 0.0
+    for i in range(n):
+        t = i / SR
+        # sirene distante: uma varredura 600 -> 900 -> 600 Hz entre 1,5 s e 4,5 s
+        if 1.5 <= t <= 4.5:
+            u = (t - 1.5) / 3.0
+            f = 600.0 + 300.0 * math.sin(math.pi * u)
+            ph += f / SR
+            out[i] += math.sin(2 * math.pi * ph) * math.sin(math.pi * u) ** 2 * 0.12
+    return laco(out)
+
+
+def amb_blocos(rng) -> list:
+    n = AMB_N + AMB_XF
+    vento = bandpass(ruido(rng, n), 300.0, 900.0)
+    out = [v * (0.6 + 0.4 * math.sin(2 * math.pi * 0.5 * i / SR)) * 2.0 for i, v in enumerate(vento)]
+    for t0 in (0.9, 2.1, 3.4, 4.8):  # pios curtos de passarinho
+        f0 = rng.uniform(2200.0, 3200.0)
+        m = int(0.09 * SR)
+        ph = 0.0
+        for j in range(m):
+            ph += (f0 + 900.0 * j / m) / SR
+            out[int(t0 * SR) + j] += math.sin(2 * math.pi * ph) * env(j, m, 0.01, 0.05) * 0.35
+    return laco(out)
+
+
+def amb_plateia(rng) -> list:
+    n = AMB_N + AMB_XF
+    out = [0.0] * n
+    for lo, hi, am in ((300, 600, 4.3), (500, 900, 5.6), (800, 1200, 6.4), (1000, 1500, 4.9)):
+        band = bandpass(ruido(rng, n), float(lo), float(hi))
+        ph = rng.uniform(0, 6.28)
+        for i in range(n):
+            out[i] += band[i] * (0.55 + 0.45 * math.sin(2 * math.pi * am * i / SR + ph))
+    return laco(out)
+
+
 def main() -> None:
     rng = random.Random(1337)
     save("buzina", buzina(rng))
@@ -192,6 +252,9 @@ def main() -> None:
     save("carrega", carrega(rng), 0.5)
     save("rangido", rangido(rng), 0.6)
     save("zumbido", zumbido(rng), 0.7)
+    save("amb_cidade", amb_cidade(rng), 0.5)
+    save("amb_blocos", amb_blocos(rng), 0.5)
+    save("amb_plateia", amb_plateia(rng), 0.5)
 
 
 if __name__ == "__main__":

@@ -46,6 +46,24 @@ def outline(im: Image.Image) -> Image.Image:
     return out
 
 
+def janela_motorista(frame: Image.Image) -> list:
+    """Ponto da janela do motorista: centróide dos pixels opacos bem escuros (o vidro) na metade
+    de cima do quadro. Serve de ponto de fixação para quem é arremessado do carro."""
+    w, h = frame.size
+    px = frame.load()
+    sx = sy = n = 0
+    for y in range(h // 2):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            if a and 0.299 * r + 0.587 * g + 0.114 * b < 24:
+                sx += x
+                sy += y
+                n += 1
+    if n == 0:
+        return [round(w * 0.5, 1), round(h * 0.3, 1)]
+    return [round(sx / n, 1), round(sy / n, 1)]
+
+
 def main() -> None:
     jobs = json.loads(Path(sys.argv[1]).read_text())
     mpath = Path(sys.argv[2])
@@ -61,6 +79,11 @@ def main() -> None:
             bb = frames[int(ref)].getchannel("A").getbbox()
             if bb is not None:
                 ay = bb[3] + box[1]
+        # a janela se mede antes do contorno (que também é escuro) e só no quadro de roda parada
+        janela = None
+        if "headings" in job["extra"]:
+            fase = int(job["extra"].get("wheel_phases", 1))
+            janela = [janela_motorista(frames[i * fase]) for i in range(len(job["extra"]["headings"]))]
         frames = [outline(f) for f in frames]
         fw, fh = frames[0].size
         cols = min(int(job["colunas"]), len(frames))
@@ -77,6 +100,8 @@ def main() -> None:
         if "topo_px_bruto" in extra:
             extra["topo_px"] = round(extra.pop("topo_px_bruto") - box[1], 1)
         info.update(extra)
+        if janela is not None:
+            info["janela"] = janela
         if job["secao"]:
             manifest.setdefault(job["secao"], {})[job["chave"]] = info
         else:
