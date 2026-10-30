@@ -1364,7 +1364,7 @@ func _janela_pos() -> Vector2:
 			best = i
 	var j: Array = (meta.janela as Array)[best]
 	var h := deg_to_rad(float(_car.head))
-	var local := Vector2(float(j[0]) - float(meta.anchor[0]), float(j[1]) - float(meta.anchor[1])) + Vector2(cos(h), sin(h) * 0.22) * 19.0
+	var local := Vector2(float(j[0]) - float(meta.anchor[0]), float(j[1]) - float(meta.anchor[1])) + Vector2(cos(h), 0.0) * 19.0
 	var esc := float(gta_meta.get("escala_no_jogo", 2)) * float(_car.s)
 	return Vector2(float(_car.x), _gy() + float(_car.y)) + local * esc
 
