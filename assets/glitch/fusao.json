@@ -1,0 +1,159 @@
+{
+ "nota": "A fusão de realidades no corredor do Data Center (scripts/glitch/glitch_fusao.gd). Posições em x do mundo (px), tempos em s. O corredor vai do elevador (x 170) à porta de aço (x 1720); o chão fica em ground_y. Vigia: aparece no apagão da chegada, adiante do estagiário, e some quando a luz volta. Minerador: nasce atrás do estagiário e patrulha entre x 460 e 700 (longe do Mestre Forja), empacando numa parede invisível em cada ponta. Plataforma do Smash: adiante do estagiário.",
+ "minecraft": {
+  "x0": 300,
+  "x1": 880,
+  "origem": 560,
+  "bloco_px": 48,
+  "onda_px_s": 520,
+  "linhas": [
+   "grass_block_side",
+   "dirt",
+   "dirt",
+   "stone"
+  ],
+  "escurece": [
+   0.86,
+   0.74,
+   0.66,
+   0.58
+  ],
+  "flores": {
+   "prob": 0.38,
+   "tipos": [
+    "short_grass",
+    "short_grass",
+    "short_grass",
+    "poppy",
+    "dandelion"
+   ]
+  },
+  "cor_grama": [
+   0.47,
+   0.75,
+   0.35
+  ],
+  "quebra_px_s": 640
+ },
+ "minerador": {
+  "nasce_x": [
+   470,
+   690
+  ],
+  "velocidade": 74,
+  "texel": 5,
+  "nome": "Minerador_de_Dados",
+  "atras": 230,
+  "patrulha": [
+   460,
+   700
+  ]
+ },
+ "vigia": {
+  "x": [
+   980,
+   1180
+  ],
+  "adiante": 700,
+  "dura": 1.9
+ },
+ "gta": {
+  "props": [
+   {
+    "nome": "streetlamp2",
+    "x": 948,
+    "atraso": 0.0,
+    "luz": [
+     -9,
+     -205
+    ],
+    "espelha": false
+   },
+   {
+    "nome": "fire_hydrant",
+    "x": 1052,
+    "atraso": 0.35,
+    "espelha": false
+   },
+   {
+    "nome": "bollardlight",
+    "x": 1136,
+    "atraso": 0.55,
+    "luz": [
+     0,
+     -36
+    ],
+    "espelha": false
+   },
+   {
+    "nome": "phonebooth1",
+    "x": 1268,
+    "atraso": 0.8,
+    "espelha": true
+   },
+   {
+    "nome": "streetlamp1",
+    "x": 1344,
+    "atraso": 1.05,
+    "luz": [
+     0,
+     -205
+    ],
+    "espelha": false
+   }
+  ],
+  "pedestres": [
+   {
+    "id": "wmybu",
+    "x": 1310,
+    "ate": 1175,
+    "atraso": 0.4,
+    "anda": "WALK_civi",
+    "vel": 95
+   },
+   {
+    "id": "bfyst",
+    "x": 890,
+    "ate": 955,
+    "atraso": 0.6,
+    "anda": "WOMAN_walknorm",
+    "vel": 70,
+    "faixa": [
+     16,
+     2
+    ]
+   }
+  ]
+ },
+ "carro": {
+  "portal": [
+   1228,
+   -150
+  ],
+  "sai_y": -64,
+  "para_x": 1010,
+  "trava_s": [
+   0.25,
+   2.9
+  ],
+  "fuga_vel": 620
+ },
+ "smash": {
+  "palco": [
+   1566,
+   -176
+  ],
+  "bolido_x": -52,
+  "kiko_x": 52,
+  "tela": [
+   0.55,
+   0.42
+  ],
+  "tela_escala": 8.0,
+  "palco_x": [
+   1380,
+   1640
+  ],
+  "adiante": 430
+ }
+}

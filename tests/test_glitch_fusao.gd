@@ -1,0 +1,216 @@
+extends SceneTree
+
+# A fusão de realidades (scripts/glitch/glitch_fusao.gd) sem o jogo: roteiro e arquivos válidos,
+# cada peça cumpre o ciclo dela (entra, faz o que tem que fazer, sai) e devolve o controle.
+
+const Manager := preload("res://scripts/glitch/glitch_manager.gd")
+const Director := preload("res://scripts/glitch/glitch_director.gd")
+const Fusao := preload("res://scripts/glitch/glitch_fusao.gd")
+const DT := 1.0 / 60.0
+
+var failures := 0
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var gs := GDScript.new()
+	gs.source_code = "extends Node2D\nvar ground_y := 570.0\nvar player: Node2D\n"
+	gs.reload()
+	var game := Node2D.new()
+	game.set_script(gs)
+	game.player = Node2D.new()
+	game.add_child(game.player)
+	root.add_child(game)
+	var m: Node = Manager.new()
+	m.setup_headless()
+	m.game = game
+	root.add_child(m)
+	var f: Node2D = Fusao.new()
+	f.manager = m
+	m.add_child(f)
+	f.on_start()
+	for sec in [_roteiro, _arquivos.bind(f), _minecraft.bind(f, game), _minerador.bind(f, game), _vigia.bind(f, game),
+			_carro.bind(f, game), _smash.bind(f, game)]:
+		if (await sec.call()) != true:
+			expect(false, "seção não terminou: %s" % str(sec))
+	f.on_stop()
+	await process_frame
+	await process_frame
+	expect((f._layers.rua as Node).get_child_count() == 0 and (f._layers.carro as Node).get_child_count() == 0, "on_stop não deixa sprite para trás")
+	m.queue_free()
+	game.queue_free()
+	await process_frame
+	if failures > 0:
+		push_error("GLITCH_FUSAO falhou: %d" % failures)
+		quit(1)
+		return
+	print("GLITCH_FUSAO ok")
+	quit(0)
+
+
+func expect(cond: bool, msg: String) -> void:
+	if not cond:
+		failures += 1
+		push_error("FALHOU: " + msg)
+
+
+func _ticks(f: Node2D, seconds: float) -> void:
+	for i in int(seconds / DT):
+		f.tick(DT)
+
+
+func _roteiro() -> bool:
+	var tl: Dictionary = Director.load_file("res://assets/glitch/timeline.json")
+	expect(not tl.has("error"), "roteiro válido: %s" % tl.get("error", ""))
+	var pecas := {}
+	for ev in tl.get("events", []):
+		if String(ev.get("do", "")) == "fusao":
+			expect(Fusao.PECAS.has(String(ev.get("peca", ""))), "peça conhecida: %s" % ev.get("peca", ""))
+			pecas[String(ev.peca)] = true
+		# a chuva de itens saiu do corredor: a fusão entra como cenário
+		if String(ev.get("do", "")) == "rain":
+			expect(String(ev.get("pattern", "")) in ["single", "pixel_rain"], "nada de chuva grande no corredor (%s)" % ev.get("id", "?"))
+	for p in ["minecraft", "minerador", "vigia", "gta", "carro", "smash", "estabiliza"]:
+		expect(pecas.has(p), "o roteiro chama a peça %s" % p)
+	var a4 := {}
+	for a in tl.acts:
+		if String(a.id) == "A4":
+			a4 = a
+	expect(String(a4.get("at", {}).get("after", "")) == "f_smash", "o Caos espera a luta do Smash")
+	return true
+
+
+func _arquivos(f: Node2D) -> bool:
+	var paths: Array[String] = []
+	for k in ["minerador", "vigia", "bolido", "kiko", "kiko_tela", "plataforma"]:
+		paths.append(String(f.orig[k].png))
+	paths.append(String(f.gta_meta.carro.png))
+	for k in f.gta_meta.props:
+		paths.append(String(f.gta_meta.props[k].png))
+	for k in f.gta_meta.pedestres:
+		paths.append(String(f.gta_meta.pedestres[k].png))
+	for n in f.cfg.minecraft.linhas + f.cfg.minecraft.flores.tipos:
+		paths.append(Fusao.MC + "block/%s.png" % n)
+	for i in 10:
+		paths.append(Fusao.MC + "block/destroy_stage_%d.png" % i)
+	for i in 8:
+		paths.append(Fusao.MC + "particle/generic_%d.png" % i)
+	for p in paths:
+		expect(ResourceLoader.exists(p), "existe %s" % p)
+	for k in ["buzina", "pneu", "motor", "rangido", "poof", "sw_brawl_hit_H", "crowd_gasp_m", "narrator_go"]:
+		expect((f._players[k] as AudioStreamPlayer).stream != null, "som %s carregado" % k)
+	for spec in f.cfg.gta.props:
+		expect(f.gta_meta.props.has(String(spec.nome)), "prop do GTA renderizado: %s" % spec.nome)
+	return true
+
+
+func _minecraft(f: Node2D, game: Node2D) -> bool:
+	game.player.position = Vector2(520, 570)
+	f.start("minecraft")
+	var c: Dictionary = f.cfg.minecraft
+	expect(f._cols.size() == int(ceil((float(c.x1) - float(c.x0)) / float(c.bloco_px))), "uma coluna de blocos a cada 48 px")
+	_ticks(f, 3.0)
+	expect(f._cols.all(func(col): return bool(col.landed)), "a onda cobre o chão inteiro em 3 s")
+	expect(f.active.has("minecraft"), "o chão de blocos fica até estabilizar")
+	f.start("estabiliza")
+	_ticks(f, 3.0)
+	expect(f._cols.is_empty() and not f.active.has("minecraft"), "na estabilização todos os blocos quebram")
+	return true
+
+
+func _minerador(f: Node2D, game: Node2D) -> bool:
+	var c: Dictionary = f.cfg.minerador
+	game.player.position = Vector2(900, 570)
+	f.start("minerador")
+	var nx: Array = c.nasce_x
+	expect(float(f._mi.x) >= float(nx[0]) and float(f._mi.x) <= float(nx[1]), "nasce atrás do estagiário, na área livre")
+	_ticks(f, 1.2)
+	expect(String(f._mi.mode) != "nasce" and float(f._mi.sink) < 1.0, "sai do chão em ~1 s")
+	var pat0: Array = c.patrulha
+	f._mi.x = (float(pat0[0]) + float(pat0[1])) * 0.5
+	f._next_mode("afunda")
+	f._mi.mode_len = 99.0
+	_ticks(f, 0.45)
+	expect(float(f._mi.sink) > 40.0, "afunda no bloco (%.0f px)" % float(f._mi.sink))
+	f._mi.mode_len = 0.6
+	# patrulha entre as pontas, longe do Mestre Forja, por bastante tempo
+	var pat: Array = c.patrulha
+	var lo := INF
+	var hi := -INF
+	var viradas := 0
+	var dir0 := float(f._mi.dir)
+	for i in int(25.0 / DT):
+		f.tick(DT)
+		lo = minf(lo, float(f._mi.x))
+		hi = maxf(hi, float(f._mi.x))
+		if float(f._mi.dir) != dir0:
+			viradas += 1
+			dir0 = float(f._mi.dir)
+	expect(lo >= float(pat[0]) - 4.0 and hi <= float(pat[1]) + 4.0, "fica na patrulha (%.0f..%.0f)" % [lo, hi])
+	expect(viradas >= 2, "empaca na parede invisível e dá meia-volta (%d)" % viradas)
+	f.start("estabiliza")
+	_ticks(f, 0.3)
+	expect(f._mi.is_empty() and not f.active.has("minerador"), "vira fumaça na estabilização")
+	return true
+
+
+func _vigia(f: Node2D, game: Node2D) -> bool:
+	game.player.position = Vector2(430, 570)
+	f.start("vigia")
+	_ticks(f, 0.5)
+	expect(f.locks_player(), "no escuro o estagiário para")
+	expect(absf(f._escuro_k() - 0.88) < 0.01, "a luz cai de verdade")
+	expect(float(f._vg.x) >= 980.0 and float(f._vg.x) <= 1180.0, "o vigia fica adiante, longe do estagiário")
+	_ticks(f, float(f.cfg.vigia.dura))
+	expect(f._vg.is_empty() and not f.locks_player() and f._escuro_k() == 0.0, "a luz volta, ele sumiu e o controle volta")
+	return true
+
+
+func _carro(f: Node2D, game: Node2D) -> bool:
+	game.player.position = Vector2(1050, 570)
+	f.start("gta")
+	_ticks(f, 2.0)
+	expect(f._props.all(func(it): return (it.node as Sprite2D).visible), "as peças do GTA carregaram")
+	f.start("carro")
+	_ticks(f, 0.1)
+	expect(not f.locks_player(), "o controle só trava depois que o motor ronca")
+	_ticks(f, 0.9)
+	expect(f.locks_player() and f.blocks_farewell(), "o estagiário assiste ao carro sair do rasgo")
+	var dived := false
+	for i in int(1.0 / DT):
+		f.tick(DT)
+		for p in f._peds:
+			if String(p.spec.id) == "wmybu" and String(p.estado) in ["mergulha", "chao"]:
+				dived = true
+	expect(dived, "o executivo se joga da frente do carro")
+	expect(not f._skids.is_empty(), "a derrapagem deixa marca de pneu")
+	_ticks(f, 1.2)
+	expect(not f.locks_player(), "o controle volta quando o carro vai embora")
+	_ticks(f, 4.0)
+	expect(f._car.is_empty() and not f.active.has("carro"), "o carro some pela esquerda")
+	f.start("estabiliza")
+	_ticks(f, 2.5)
+	expect(not f.active.has("gta") and f._props.is_empty(), "as peças do GTA somem na estabilização")
+	return true
+
+
+func _smash(f: Node2D, game: Node2D) -> bool:
+	game.player.position = Vector2(1300, 570)
+	f.start("smash")
+	var xr: Array = f.cfg.smash.palco_x
+	expect(float(f._sm.x) >= float(xr[0]) and float(f._sm.x) <= float(xr[1]), "a plataforma aparece adiante do estagiário")
+	_ticks(f, 3.3)
+	expect(not f._ko.is_empty() and int(f._sm.pk) == 142, "o smash manda o Kiko na tela com 142%")
+	var estados := {}
+	for i in int(4.5 / DT):
+		f.tick(DT)
+		if not f._ko.is_empty():
+			estados[String(f._ko.estado)] = true
+	for e in ["voa", "vidro", "escorrega", "cai"]:
+		expect(estados.has(e), "screen KO passa por %s" % e)
+	_ticks(f, 1.5)
+	expect(f._ko.is_empty() and f._sm.is_empty() and not f.blocks_farewell(), "a luta acaba e libera a despedida")
+	return true

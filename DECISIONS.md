@@ -163,3 +163,14 @@ avisam "ObjectDB leaked" ao sair — áudio do jogo ainda tocando; acontece tamb
 desligados.
 Escolha: o runner `tools/glitch/rodar_testes.sh` reprova vazamento só nos testes dos glitches e do
 final; nos outros mostra "aviso".
+
+## [2026-10-30] Fusão de realidades como cenário, não como chuva
+Contexto: o pedido foi pôr coisas dos outros jogos "de modo cinemático", sem só jogar itens.
+Escolha: `glitch_fusao.gd` com peças ancoradas em pontos do corredor (vigia no escuro → chão de
+blocos → minerador → rua do GTA carregando → carro → luta do Smash → estabiliza). A chuva grande
+(`shower`, `avalanche`), a mistura em Voronoi e os rasgos que cuspiam itens saíram do corredor; o
+Caos (A4) espera a luta terminar. O estagiário para duas vezes (vigia ~1,6 s, carro ~2,6 s) para
+quem corre não perder as cenas.
+Personagens: famosos (Steve, Herobrine, Kirby e lutadores de franquias) não são reproduzidos;
+no lugar deles entram personagens originais com o mesmo papel. Peças de cenário, o carro e
+pedestres anônimos vêm dos arquivos dos jogos do autor.

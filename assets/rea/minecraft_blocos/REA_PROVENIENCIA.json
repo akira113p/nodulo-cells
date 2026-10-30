@@ -1,0 +1,43 @@
+{
+  "ferramenta": "REA extract_artifact (rea-agents)",
+  "origem": "/home/samuel/.minecraft/versions/26.3/26.3.jar",
+  "origem_sha256": "4508d006323f24fa02876310c192d739af56516eb259000ac50f0909a68c9a2d",
+  "evidencias": [
+    "ev_0164df9750aaa9277740437b86f9c67f59c466be43d767105f57d087438c37eb"
+  ],
+  "fontes": {
+    "26.3.jar": {
+      "sha256": "4508d006323f24fa02876310c192d739af56516eb259000ac50f0909a68c9a2d",
+      "pacote": "docs/rea/minecraft_26.3_fusao_evidence.json.gz",
+      "extracao_id": "aex_84570d279e9e1cb006b9d969dfe1c4397ceabd1178ff4c80c7de4b4a0af4ce24"
+    }
+  },
+  "arquivos": {
+    "assets/minecraft/textures/block/grass_block_side.png": "76a677640eb91d6a9aed844bc66e329b1894f89e241a0071333b6678c0854580",
+    "assets/minecraft/textures/block/grass_block_side_overlay.png": "872056682c3b059c04aba88f8b4e706f2526b907e1acef12626a9f912f573a85",
+    "assets/minecraft/textures/block/grass_block_top.png": "52f44b64ce884a13dfe35e4b4da2e35898b790dd4d7a5ea536f1b0c0d56d29b4",
+    "assets/minecraft/textures/block/dirt.png": "67197d5371efc3ca1638217c38349665dbd5a977b47bfb20075c858dff87d510",
+    "assets/minecraft/textures/block/stone.png": "b5e10adc72442bfb257ce7ba0b9bbe36475a0c8cdfec89b80dc9517203ff3e9f",
+    "assets/minecraft/textures/block/short_grass.png": "40e2ad5d034d0ffc58b4c496c0badfa2104e0fc1888fc92c5f9bd79dcd84cb20",
+    "assets/minecraft/textures/block/poppy.png": "9678d89814d640f88305add21ee6d157f52007aac60bbc363b30054bb3388561",
+    "assets/minecraft/textures/block/dandelion.png": "eb0cdf11d96f9b0aef8201c05c51f2c6cf1fc00d8a09d26c50530aff2b05ae33",
+    "assets/minecraft/textures/block/destroy_stage_0.png": "a9646f290314ddff5edf4e8cfcaeabf5cd3679f35256547f9ab606139fd66cf7",
+    "assets/minecraft/textures/block/destroy_stage_1.png": "888c47b9ddfa60a35d3a8323829aa2db75ae19d2e04b82951510b755a5f7b6db",
+    "assets/minecraft/textures/block/destroy_stage_2.png": "b4d1779c587523960817b862611bd13375415892a739751cd518b82574d108b4",
+    "assets/minecraft/textures/block/destroy_stage_3.png": "a4ff05650ad917dd875ba2b6fa0b3fd4ed4a1773ecac87ef241ec0d3c4ff2cd1",
+    "assets/minecraft/textures/block/destroy_stage_4.png": "ba6abd3eef8474fb5b769f7a26e400769d7a806048c9b95e7bea91e7de47ef1f",
+    "assets/minecraft/textures/block/destroy_stage_5.png": "633e558c9bb13da4ab71df667bb4533c484f9cc5c166164e04292502ab2351a9",
+    "assets/minecraft/textures/block/destroy_stage_6.png": "e2d6371698dff727db1f06f9176033c3f6774671f4c87718c05ac38910b12e21",
+    "assets/minecraft/textures/block/destroy_stage_7.png": "6e5ccf47bd4534bca0ef360bd93330e354bfc3f7aaf1d6c498cd9f30c21bd8a5",
+    "assets/minecraft/textures/block/destroy_stage_8.png": "b3ca3a7f5c75c242bf3adbe0f63289e6ab28dd2f6b8f7d6f25f3da39b10eb4aa",
+    "assets/minecraft/textures/block/destroy_stage_9.png": "37aff035cb4ba9d7666b4d8b3270caa5427d0d15ff6850d3bd6c105246bd0638",
+    "assets/minecraft/textures/particle/generic_0.png": "cc642b3241937f32251e59b50637bcd4a175ef8ad78191d1a9c141f8611003c8",
+    "assets/minecraft/textures/particle/generic_1.png": "7648440152e5ed2594379df9e834eb5da66bd68accfa81d104c7d3c99256ebc8",
+    "assets/minecraft/textures/particle/generic_2.png": "527f27fa5735a5a7b3331a4622bb0981a0e123579a5482373e576600c8a70390",
+    "assets/minecraft/textures/particle/generic_3.png": "bb0e707ef151550130cdf47c4f47956e5b8109c19f1bc8ac12a108638ea2c733",
+    "assets/minecraft/textures/particle/generic_4.png": "5eb8b95300a6c91bf202ebf90d6e7222782f63dc3f4d036889ab60fe7e98ce24",
+    "assets/minecraft/textures/particle/generic_5.png": "0684cc85cabd8f53d065bdc008acb79cda18fb6c5ea051d9f07a67dcddf393c7",
+    "assets/minecraft/textures/particle/generic_6.png": "b72b1a12d3c5f20e19e62ff4721fbfa93300ae70ad3c9d800f426e0d4b8ecce3",
+    "assets/minecraft/textures/particle/generic_7.png": "dd5e66ada1b88f564eadc1a62bec3f22b132f53eef1ac1b895f3990eda42d561"
+  }
+}

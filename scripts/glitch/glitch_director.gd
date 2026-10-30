@@ -5,7 +5,8 @@ extends Node
 ## jogador), "x_max" — dispara a primeira que valer, ou todas juntas com "all": true; "t_max" é a
 ## rede de segurança (dispara de qualquer jeito); "quiet": espera não ter fala na tela (vale até
 ## para o t_max); "strict": só no próprio estágio (nunca no seguinte —
-## nada de piada por cima da despedida). Ou {"after": id, "dt": s}.
+## nada de piada por cima da despedida). Ou {"after": id, "dt": s} (com "x": também espera o
+## jogador chegar lá).
 ## Estágios: alarme · descer · elevador · corredor · despedida.
 ## Atos rampam a intensidade de i[0] a i[1] em "len" s (ou de x0 a x1 pela posição). Janelas
 ## sorteiam efeitos (seed) enquanto o ato vale. Durante falas o teto é 0,3.
@@ -14,7 +15,7 @@ signal action(ev: Dictionary)
 signal act_changed(act: Dictionary)
 
 const Defs := preload("res://scripts/glitch/glitch_defs.gd")
-const ACTIONS := ["request", "preset", "intensity", "gag", "hud", "rift", "close_rifts", "mix", "end_mix", "rain", "punch", "scene"]
+const ACTIONS := ["request", "preset", "intensity", "gag", "hud", "rift", "close_rifts", "mix", "end_mix", "rain", "punch", "scene", "fusao"]
 const SPEECH_CAP := 0.3
 ## ordem dos estágios: um evento do estágio S ainda vale no estágio seguinte (o jogador correu)
 const ORDER := ["alarme", "descer", "elevador", "corredor", "despedida"]
@@ -210,6 +211,8 @@ func _hit(at: Dictionary, x: float) -> bool:
 	if at.has("after"):
 		var src := String(at.after)
 		if at.has("stage") and String(at.stage) != _stage:
+			return false
+		if at.has("x") and x < float(at.x):
 			return false
 		return _fired_at.has(src) and manager.clock - float(_fired_at[src]) >= float(at.get("dt", 0.0))
 	var since := _stage_t

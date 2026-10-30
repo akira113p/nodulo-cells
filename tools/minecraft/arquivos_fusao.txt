@@ -1,0 +1,37 @@
+# Blocos do Minecraft 26.3 para o chão que vira bloco na fusão de realidades
+# (scripts/glitch/glitch_fusao.gd). Extração do REA pela linha de comando
+# (rea extract-artifact, docs/rea/minecraft_26.3_fusao_evidence.json.gz).
+
+# o chão: lado do bloco de grama (com a sobreposição que o bioma pinta), terra e pedra
+assets/minecraft/textures/block/grass_block_side.png
+assets/minecraft/textures/block/grass_block_side_overlay.png
+assets/minecraft/textures/block/grass_block_top.png
+assets/minecraft/textures/block/dirt.png
+assets/minecraft/textures/block/stone.png
+
+# o que nasce em cima
+assets/minecraft/textures/block/short_grass.png
+assets/minecraft/textures/block/poppy.png
+assets/minecraft/textures/block/dandelion.png
+
+# a quebra quando a realidade estabiliza
+assets/minecraft/textures/block/destroy_stage_0.png
+assets/minecraft/textures/block/destroy_stage_1.png
+assets/minecraft/textures/block/destroy_stage_2.png
+assets/minecraft/textures/block/destroy_stage_3.png
+assets/minecraft/textures/block/destroy_stage_4.png
+assets/minecraft/textures/block/destroy_stage_5.png
+assets/minecraft/textures/block/destroy_stage_6.png
+assets/minecraft/textures/block/destroy_stage_7.png
+assets/minecraft/textures/block/destroy_stage_8.png
+assets/minecraft/textures/block/destroy_stage_9.png
+
+# fumacinha de quando alguém some
+assets/minecraft/textures/particle/generic_0.png
+assets/minecraft/textures/particle/generic_1.png
+assets/minecraft/textures/particle/generic_2.png
+assets/minecraft/textures/particle/generic_3.png
+assets/minecraft/textures/particle/generic_4.png
+assets/minecraft/textures/particle/generic_5.png
+assets/minecraft/textures/particle/generic_6.png
+assets/minecraft/textures/particle/generic_7.png

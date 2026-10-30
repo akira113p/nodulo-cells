@@ -2,7 +2,7 @@
  "meta": {
   "seed": 1337,
   "versao": 2,
-  "nota": "Atos ancorados nas fases do final (dc_sacrificio). Portões: stage (estágio) e act (tempo desde o começo do ato). Condições t/x disparam a primeira que valer, ou todas com all; t_max dispara de qualquer jeito."
+  "nota": "Atos ancorados nas fases do final (dc_sacrificio). Portões: stage (estágio) e act (tempo desde o começo do ato). Condições t/x disparam a primeira que valer, ou todas com all; t_max dispara de qualquer jeito. Fusão (do: fusao, peca: minecraft/minerador/vigia/gta/carro/smash/estabiliza): os universos entram como cenário no corredor (scripts/glitch/glitch_fusao.gd, assets/glitch/fusao.json); o Caos (A4) espera a luta do Smash."
  },
  "acts": [
   {
@@ -58,10 +58,8 @@
    "id": "A4",
    "nome": "Caos",
    "at": {
-    "act": "A3",
-    "stage": "corredor",
-    "t": 9.5,
-    "x": 1100.0
+    "after": "f_smash",
+    "dt": 4.6
    },
    "i": [
     0.6,
@@ -420,6 +418,103 @@
    "v": 61
   },
   {
+   "id": "f_mine",
+   "at": {
+    "after": "f_vigia",
+    "dt": 1.9
+   },
+   "do": "fusao",
+   "peca": "minecraft"
+  },
+  {
+   "id": "f_minerador",
+   "at": {
+    "after": "f_mine",
+    "dt": 1.0
+   },
+   "do": "fusao",
+   "peca": "minerador"
+  },
+  {
+   "id": "f_entrou",
+   "at": {
+    "after": "f_minerador",
+    "dt": 0.4
+   },
+   "do": "gag",
+   "text": "F-mc-1",
+   "kind": "toast",
+   "dur": 2.4
+  },
+  {
+   "id": "f_vigia",
+   "at": {
+    "stage": "corredor",
+    "x": 420.0
+   },
+   "do": "fusao",
+   "peca": "vigia"
+  },
+  {
+   "id": "f_gta",
+   "at": {
+    "stage": "corredor",
+    "x": 700.0
+   },
+   "do": "fusao",
+   "peca": "gta"
+  },
+  {
+   "id": "f_carro",
+   "at": {
+    "after": "f_gta",
+    "dt": 0.5,
+    "x": 975.0
+   },
+   "do": "fusao",
+   "peca": "carro"
+  },
+  {
+   "id": "f_procurado",
+   "at": {
+    "after": "f_carro",
+    "dt": 2.3
+   },
+   "do": "gag",
+   "text": "F-gta-1",
+   "kind": "toast",
+   "dur": 2.4
+  },
+  {
+   "id": "f_smash",
+   "at": {
+    "after": "f_carro",
+    "dt": 3.0,
+    "x": 1150.0
+   },
+   "do": "fusao",
+   "peca": "smash"
+  },
+  {
+   "id": "f_estabiliza",
+   "at": {
+    "after": "c_soco",
+    "dt": 8.0
+   },
+   "do": "fusao",
+   "peca": "estabiliza"
+  },
+  {
+   "id": "f_estabiliza_fim",
+   "at": {
+    "stage": "despedida",
+    "t": 0.5,
+    "strict": true
+   },
+   "do": "fusao",
+   "peca": "estabiliza"
+  },
+  {
    "id": "c_mistura1",
    "at": {
     "act": "A3",
@@ -436,8 +531,8 @@
   {
    "id": "c_aviso_grav",
    "at": {
-    "act": "A3",
-    "t": 5.8
+    "after": "f_minerador",
+    "dt": 0.6
    },
    "do": "gag",
    "text": "F-02",
@@ -452,30 +547,6 @@
    },
    "do": "preset",
    "preset": "soluco_gravitacional"
-  },
-  {
-   "id": "c_chuva",
-   "at": {
-    "act": "A3",
-    "t": 6.6
-   },
-   "do": "rain",
-   "pattern": "shower",
-   "rate": 0.8,
-   "dur": 6.0
-  },
-  {
-   "id": "c_rasgo1",
-   "at": {
-    "act": "A3",
-    "t": 7.2
-   },
-   "do": "rift",
-   "type": "crack",
-   "size": 0.12,
-   "life": 3.5,
-   "inner": "minecraft",
-   "spit": 2
   },
   {
    "id": "c_datamosh",
@@ -520,51 +591,13 @@
    "type": "portal_irregular",
    "size": 0.2,
    "life": 5.0,
-   "inner": "ssf2",
-   "spit": 3
-  },
-  {
-   "id": "c_rasgo_peq",
-   "at": {
-    "after": "c_rasgos",
-    "dt": 0.5
-   },
-   "do": "rift",
-   "type": "slash",
-   "size": 0.08,
-   "life": 3.0,
-   "inner": "gta"
-  },
-  {
-   "id": "c_mistura2",
-   "at": {
-    "act": "A4",
-    "t": 1.0
-   },
-   "do": "mix",
-   "shape": "voronoi",
-   "patches": 3,
-   "realities": [
-    "minecraft",
-    "flash2d",
-    "gta"
-   ],
-   "dur": 6.0
-  },
-  {
-   "id": "c_avalanche",
-   "at": {
-    "act": "A4",
-    "t": 1.8
-   },
-   "do": "rain",
-   "pattern": "avalanche"
+   "inner": "ssf2"
   },
   {
    "id": "c_flip",
    "at": {
-    "after": "c_avalanche",
-    "dt": 0.9
+    "act": "A4",
+    "t": 2.7
    },
    "do": "request",
    "fx": "gravity_flip",
@@ -670,16 +703,6 @@
    "text": "F-26",
    "kind": "toast",
    "dur": 2.6
-  },
-  {
-   "id": "c_ultimo_item",
-   "at": {
-    "after": "c_soco",
-    "dt": 9.4,
-    "stage": "corredor"
-   },
-   "do": "rain",
-   "pattern": "single"
   },
   {
    "id": "c_hud_fim",

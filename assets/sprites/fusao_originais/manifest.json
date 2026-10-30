@@ -1,0 +1,87 @@
+{
+ "nota": "Personagens originais do projeto (não vêm de nenhum jogo).",
+ "texel_px": 5,
+ "minerador": {
+  "png": "res://assets/sprites/fusao_originais/minerador_partes.png",
+  "regioes": {
+   "cabeca": [
+    0,
+    0,
+    10,
+    10
+   ],
+   "tronco": [
+    11,
+    0,
+    4,
+    12
+   ],
+   "braco": [
+    16,
+    0,
+    4,
+    12
+   ],
+   "perna": [
+    21,
+    0,
+    4,
+    12
+   ],
+   "picareta": [
+    26,
+    0,
+    12,
+    12
+   ]
+  },
+  "nome": "Minerador_de_Dados"
+ },
+ "vigia": {
+  "png": "res://assets/sprites/fusao_originais/vigia.png",
+  "rosto": [
+   4,
+   3,
+   8,
+   5
+  ],
+  "lanterna": [
+   8.0,
+   1.5
+  ]
+ },
+ "bolido": {
+  "png": "res://assets/sprites/fusao_originais/bolido.png",
+  "w": 48,
+  "h": 56,
+  "frames": 4,
+  "poses": [
+   "idle0",
+   "idle1",
+   "carga",
+   "golpe"
+  ]
+ },
+ "kiko": {
+  "png": "res://assets/sprites/fusao_originais/kiko.png",
+  "w": 48,
+  "h": 56,
+  "frames": 4,
+  "poses": [
+   "idle0",
+   "idle1",
+   "dor",
+   "rodando"
+  ]
+ },
+ "kiko_tela": {
+  "png": "res://assets/sprites/fusao_originais/kiko_tela.png",
+  "w": 64,
+  "h": 64
+ },
+ "plataforma": {
+  "png": "res://assets/sprites/fusao_originais/plataforma.png",
+  "w": 96,
+  "h": 22
+ }
+}

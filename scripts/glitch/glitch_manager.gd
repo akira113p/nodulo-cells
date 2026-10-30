@@ -22,6 +22,7 @@ const WorldScript := preload("res://scripts/glitch/glitch_world.gd")
 const AudioScript := preload("res://scripts/glitch/glitch_audio.gd")
 const MixScript := preload("res://scripts/glitch/glitch_mix.gd")
 const SkyfallScript := preload("res://scripts/glitch/glitch_skyfall.gd")
+const FusaoScript := preload("res://scripts/glitch/glitch_fusao.gd")
 const TIMELINE := "res://assets/glitch/timeline.json"
 
 signal effect_started(fx: Dictionary)
@@ -59,6 +60,7 @@ var world: CanvasLayer
 var audio: Node
 var mix: CanvasLayer
 var skyfall: Node2D
+var fusao: Node2D
 var debug: Node
 var debug_enabled := OS.is_debug_build()
 var stages_ended := ["", "corte", "epilogo", "fim"]
@@ -402,6 +404,9 @@ func bind(p_game: Node, p_scene: Node) -> void:
 	skyfall = SkyfallScript.new()
 	skyfall.name = "Chuva"
 	_add_system(skyfall)
+	fusao = FusaoScript.new()
+	fusao.name = "Fusao"
+	_add_system(fusao)
 	sprites = SpritesScript.new()
 	sprites.name = "Sprites"
 	_add_system(sprites)
@@ -624,6 +629,16 @@ func speaker_text(s: String) -> String:
 	var k := int(inst("speaker_swap").seed) % SPEAKERS.size()
 	var other: String = SPEAKERS[k]
 	return other if other != s else SPEAKERS[(k + 1) % SPEAKERS.size()]
+
+
+## Algum sistema segura o controle do estagiário (o carro do GTA saindo do rasgo).
+func locks_player() -> bool:
+	if not on():
+		return false
+	for sys in systems:
+		if sys.has_method("locks_player") and sys.locks_player():
+			return true
+	return false
 
 
 ## A despedida espera enquanto o soco acontece (no máximo alguns segundos).
