@@ -475,17 +475,6 @@
    "peca": "carro"
   },
   {
-   "id": "f_procurado",
-   "at": {
-    "after": "f_carro",
-    "dt": 2.3
-   },
-   "do": "gag",
-   "text": "F-gta-1",
-   "kind": "toast",
-   "dur": 2.4
-  },
-  {
    "id": "f_smash",
    "at": {
     "after": "f_carro",

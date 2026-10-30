@@ -39,7 +39,7 @@ func _run() -> void:
 	m.add_child(f)
 	f.on_start()
 	for sec in [_regras, _roteiro, _arquivos.bind(f), _minecraft.bind(f, game), _pulo_quadrado.bind(f, game), _barra.bind(f, game), _pulo_quadro_lento.bind(f, game), _minerador.bind(f, game), _vigia.bind(f, game),
-			_carro.bind(f, game), _smash.bind(f, game)]:
+			_carro.bind(f, game), _estrelas.bind(f, game, m), _smash.bind(f, game)]:
 		if (await sec.call()) != true:
 			expect(false, "seção não terminou: %s" % str(sec))
 	f.on_stop()
@@ -213,6 +213,7 @@ func _barra(f: Node2D, game: Node2D) -> bool:
 		total0 += int(e.get("n", 0))
 	expect(total0 == 3, "slam põe mais um item na barra (3 no total)")
 	expect(f.hud.visivel_barra() and f.hud.barra[0].tipo == "grama" and f.hud.barra[0].n == 2, "barra empilha grama (2)")
+	expect(f.hud._voos.size() >= 2 and int(f.hud._voos[0].slot) == 0 and int(f.hud._voos[1].slot) == 1, "o bloco voa para o espaço onde o item caiu (grama 0, terra 1)")
 	expect(f.hud.layer == 7, "HUD da fusão na camada 7")
 	# coluna gone e fora do chão
 	f._cols[7].gone = true
@@ -323,6 +324,69 @@ func _carro(f: Node2D, game: Node2D) -> bool:
 	f.start("estabiliza")
 	_ticks(f, 2.5)
 	expect(not f.active.has("gta") and f._props.is_empty(), "as peças do GTA somem na estabilização")
+	return true
+
+
+func _estrelas(f: Node2D, game: Node2D, m: Node) -> bool:
+	var tl: Dictionary = Director.load_file("res://assets/glitch/timeline.json")
+	for ev in tl.get("events", []):
+		expect(String(ev.get("id", "")) != "f_procurado", "o roteiro não tem mais o f_procurado")
+	var sg := GDScript.new()
+	sg.source_code = "extends Node\nvar line := \"\"\nvar calls: Array = []\nfunc _say(who: String, text: String, dur: float) -> void:\n\tcalls.append([who, text, dur])\n"
+	sg.reload()
+	var sc := Node.new()
+	sc.set_script(sg)
+	root.add_child(sc)
+	m.scene = sc
+	game.player.position = Vector2(1050, 570)
+	expect(f.hud.estrelas == 0, "começa sem estrelas")
+	sc.line = "alguém falando"
+	f.start("carro")
+	_ticks(f, 1.5)
+	var visto := false
+	for i in int(1.2 / DT):
+		f.tick(DT)
+		var v: Node = f._layers.carro.get_node_or_null("volante")
+		if v != null and f._vigia_no_carro():
+			visto = true
+			var j: Vector2 = f._janela_pos()
+			var n: Sprite2D = f._car.node
+			expect(absf(j.x - n.position.x) < 200.0 and absf(j.y - n.position.y) < 120.0, "o Vigia senta perto do carro")
+	expect(visto, "o Vigia aparece no volante")
+	for i in int(8.0 / DT):
+		f.tick(DT)
+		if f._car.is_empty():
+			break
+	expect(f._car.is_empty() and f.hud.estrelas == 1, "a 1ª estrela acende quando o Greenwood some")
+	var vv: Node = f._layers.carro.get_node_or_null("volante")
+	expect(vv == null or vv.is_queued_for_deletion(), "o Vigia some com o carro")
+	_ticks(f, 1.5)
+	expect(sc.calls.is_empty(), "o Forja espera a fala atual acabar")
+	sc.line = ""
+	_ticks(f, 0.2)
+	expect(sc.calls.size() == 1 and String(sc.calls[0][0]) == "Mestre Forja" and String(sc.calls[0][1]) == "Quem estacionou isso no meu Data Center?!", "o Forja reclama uma vez")
+	_ticks(f, 2.0)
+	expect(sc.calls.size() == 1, "e só uma vez")
+	# brilho: no máximo 3 trocas por segundo, e fica aceso depois
+	var trocas := 0
+	var ant: bool = f.hud.estrela_brilho(0.0) > 0.5
+	var por_s := [0, 0]
+	for i in 90:
+		var on: bool = f.hud.estrela_brilho(float(i) / 60.0) > 0.5
+		if on != ant:
+			trocas += 1
+			por_s[int(float(i) / 60.0)] += 1
+		ant = on
+	expect(trocas >= 2 and por_s[0] <= 3 and por_s[1] <= 3, "a estrela nova pisca devagar (%s)" % str(por_s))
+	expect(f.hud.estrela_brilho(2.0) == 1.0, "depois de 1,5 s fica acesa")
+	for i in 8:
+		f.hud.acende_estrela()
+	expect(f.hud.estrelas == 6, "no máximo 6 estrelas")
+	f.start("estabiliza")
+	_ticks(f, 2.5)
+	expect(f.hud.estrelas == 0, "estabilizar apaga as estrelas")
+	m.scene = null
+	sc.queue_free()
 	return true
 
 

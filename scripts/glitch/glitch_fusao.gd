@@ -81,6 +81,7 @@ var _peds: Array[Dictionary] = []
 var _gta_t := -1.0
 # carro
 var _car := {}
+var _forja_pendente := 0.0
 var _skids: Array[Dictionary] = []
 # smash
 var _sm := {}
@@ -227,8 +228,11 @@ func _reset() -> void:
 				(it.node as Node).queue_free()
 		list.clear()
 	if _car.has("node") and is_instance_valid(_car.node):
-		(_car.node as Node).queue_free()
+		_libera_carro(_car.node)
 	_car = {}
+	_forja_pendente = 0.0
+	if hud != null:
+		hud.apaga_estrelas()
 	_skids.clear()
 	_sm = {}
 	_ko = {}
@@ -338,6 +342,8 @@ func tick(dt: float) -> void:
 		_tick_gta(gdt)
 	if not _car.is_empty():
 		_tick_carro(gdt, dt)
+	if _forja_pendente > 0.0:
+		_tick_forja(dt)
 	if not _sm.is_empty():
 		_tick_smash(gdt)
 	if not _ko.is_empty():
@@ -1186,6 +1192,10 @@ func _draw_luz() -> void:
 	# faróis do carro
 	if not _car.is_empty() and halo != null:
 		_draw_farois(c, halo)
+		if _vigia_no_carro():
+			var jp := _janela_pos() + Vector2(0.0, -6.0 * float(_car.s))
+			var hs := 26.0 * float(_car.s)
+			c.draw_texture_rect(halo, Rect2(jp - Vector2(hs, hs) * 0.5, Vector2(hs, hs)), false, Color(1.0, 0.85, 0.5, 0.5))
 
 
 # ------------------------------------------------------------------ carro
@@ -1200,6 +1210,11 @@ func _start_carro() -> void:
 	var portal: Array = c.portal
 	_car = {"node": n, "meta": meta, "t": 0.0, "x": float(portal[0]), "y": float(c.sai_y), "head": -90.0, "s": 0.42,
 		"wheel": 0.0, "v": 0.0, "estado": "rasgo", "portal": 0.0, "honk": false, "tires": false, "smoke": 0.0, "slowmo": false}
+	var vol := Node2D.new()
+	vol.name = "volante"
+	vol.draw.connect(_draw_volante.bind(vol))
+	_layers.carro.add_child(vol)
+	n.set_meta("volante", vol)
 	active["carro"] = true
 	_snd("motor", -8.0)
 	manager.cam.add_trauma(0.12)
@@ -1291,9 +1306,11 @@ func _tick_carro(gdt: float, dt: float) -> void:
 			_smoke_rear(head, 1)
 		var view := _view_rect()
 		if float(_car.x) < view.position.x - 300.0 or float(_car.x) < -400.0:
-			(_car.node as Node).queue_free()
+			_libera_carro(_car.node)
 			_car = {}
 			active.erase("carro")
+			hud.acende_estrela()
+			_forja_pendente = 4.0
 			for p in _peds:
 				if String(p.estado) == "parado":
 					_play_ped(p, "IDLE_stance")
@@ -1316,11 +1333,60 @@ func _tick_carro(gdt: float, dt: float) -> void:
 	m.set_shader_parameter("fade", GMath.smooth(0.5, 0.62, t))
 	m.set_shader_parameter("sem_textura", 0.0)
 	m.set_shader_parameter("tint", Color(0.85, 0.82, 0.82).lerp(Color(0.25, 0.2, 0.18), 1.0 - lit))
+	if n.has_meta("volante"):
+		(n.get_meta("volante") as CanvasItem).queue_redraw()
 	for s in _skids:
 		s.age = float(s.age) + gdt
 	for i in range(_skids.size() - 1, -1, -1):
 		if float(_skids[i].age) > 6.0:
 			_skids.remove_at(i)
+
+
+func _libera_carro(n: Node) -> void:
+	if n.has_meta("volante"):
+		var v = n.get_meta("volante")
+		if is_instance_valid(v):
+			(v as Node).queue_free()
+	n.queue_free()
+
+
+## Onde o Vigia (original) senta: o centro do vidro escuro do heading atual, empurrado ~0,5 m
+## (19 px de sprite a 38 px/m) para a frente do carro; de frente para a câmera não anda.
+func _janela_pos() -> Vector2:
+	var meta: Dictionary = _car.meta
+	var hs: Array = meta.headings
+	var best := 0
+	var bd := INF
+	for i in hs.size():
+		var d := absf(wrapf(float(_car.head) - float(hs[i]), -180.0, 180.0))
+		if d < bd:
+			bd = d
+			best = i
+	var j: Array = (meta.janela as Array)[best]
+	var h := deg_to_rad(float(_car.head))
+	var local := Vector2(float(j[0]) - float(meta.anchor[0]), float(j[1]) - float(meta.anchor[1])) + Vector2(cos(h), sin(h) * 0.22) * 19.0
+	var esc := float(gta_meta.get("escala_no_jogo", 2)) * float(_car.s)
+	return Vector2(float(_car.x), _gy() + float(_car.y)) + local * esc
+
+
+func _vigia_no_carro() -> bool:
+	return not _car.is_empty() and float(_car.t) >= 0.62 and (_car.node as CanvasItem).visible
+
+
+func _draw_volante(c: CanvasItem) -> void:
+	if not _vigia_no_carro():
+		return
+	var p := _janela_pos()
+	var k := float(_car.s) * float(gta_meta.get("escala_no_jogo", 2))
+	# capacete escuro e ombros, contra o vidro
+	var pts := PackedVector2Array()
+	for i in 14:
+		var a := PI + PI * float(i) / 13.0
+		pts.append(p + Vector2(cos(a) * 5.0, sin(a) * 6.0 - 1.0) * k)
+	pts.append(p + Vector2(4.0, 3.0) * k)
+	pts.append(p + Vector2(-4.0, 3.0) * k)
+	c.draw_colored_polygon(pts, Color(0.03, 0.03, 0.05, 0.92))
+	c.draw_rect(Rect2(p + Vector2(-5.5, 3.0) * k, Vector2(11.0, 3.0) * k), Color(0.04, 0.04, 0.06, 0.8))
 
 
 ## Pontos do carro na tela: as rodas de trás e os faróis, girando com a direção.
@@ -1701,6 +1767,21 @@ func _draw_poeira() -> void:
 					c.draw_texture_rect(pt, Rect2((p.p as Vector2) - Vector2(s4, s4) * 0.5, Vector2(s4, s4)), false, Color(0.85, 0.85, 0.85, 0.9))
 
 
+# ------------------------------------------------------------------ forja
+
+## O Mestre Forja reclama do carro assim que o Greenwood some; espera a fala atual acabar.
+func _tick_forja(dt: float) -> void:
+	_forja_pendente -= dt
+	var sc = manager.scene
+	if sc == null or not is_instance_valid(sc) or not sc.has_method("_say"):
+		_forja_pendente = 0.0
+		return
+	if String(sc.line) != "":
+		return
+	sc._say("Mestre Forja", "Quem estacionou isso no meu Data Center?!", 2.6)
+	_forja_pendente = 0.0
+
+
 # ------------------------------------------------------------------ estabiliza
 
 func _estabiliza() -> void:
@@ -1724,4 +1805,6 @@ func _estabiliza() -> void:
 			p.out = -0.1 * i
 			i += 1
 	_vg = {}
+	_forja_pendente = 0.0
+	hud.apaga_estrelas()
 	active.erase("vigia")
