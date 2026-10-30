@@ -38,7 +38,7 @@ func _run() -> void:
 	f.manager = m
 	m.add_child(f)
 	f.on_start()
-	for sec in [_regras, _roteiro, _arquivos.bind(f), _minecraft.bind(f, game), _pulo_quadrado.bind(f, game), _minerador.bind(f, game), _vigia.bind(f, game),
+	for sec in [_regras, _roteiro, _arquivos.bind(f), _minecraft.bind(f, game), _pulo_quadrado.bind(f, game), _barra.bind(f, game), _pulo_quadro_lento.bind(f, game), _minerador.bind(f, game), _vigia.bind(f, game),
 			_carro.bind(f, game), _smash.bind(f, game)]:
 		if (await sec.call()) != true:
 			expect(false, "seção não terminou: %s" % str(sec))
@@ -189,6 +189,64 @@ func _pulo_quadrado(f: Node2D, game: Node2D) -> bool:
 	expect(not f.pulo_quadrado_ativo() and not f.blocos_em(520.0), "estabilizado: nada dirigido, blocos_em falso")
 	p.on_ground = true
 	p.velocity = Vector2.ZERO
+	return true
+
+
+func _barra(f: Node2D, game: Node2D) -> bool:
+	var p = game.player
+	p.position = Vector2(520, 570)
+	p.on_ground = true
+	p.velocity = Vector2.ZERO
+	f.start("minecraft")
+	var b := float(f.cfg.minecraft.bloco_px)
+	# coluna ainda subindo: nada quebra
+	var ultima: Dictionary = f._cols[f._cols.size() - 1]
+	expect(f.quebra_bloco(float(ultima.x) + 5.0) == "" and f.hud.barra.is_empty(), "coluna que ainda sobe não quebra")
+	_ticks(f, 3.0)
+	var x := float(f._cols[3].x) + b * 0.5
+	expect(f.quebra_bloco(x) == "grama", "a primeira quebra dá grama")
+	expect(f.quebra_bloco(x) == "terra", "a segunda dá terra")
+	expect(f._cols[3].linhas.size() == 4 and f._cols[3].linhas[3] == "stone", "o chão não abre buraco: a última linha se repete")
+	f._on_slam(Vector2(float(f._cols[5].x) + 4.0, 570.0))
+	var total0 := 0
+	for e in f.hud.barra:
+		total0 += int(e.get("n", 0))
+	expect(total0 == 3, "slam põe mais um item na barra (3 no total)")
+	expect(f.hud.visivel_barra() and f.hud.barra[0].tipo == "grama" and f.hud.barra[0].n == 2, "barra empilha grama (2)")
+	expect(f.hud.layer == 7, "HUD da fusão na camada 7")
+	# coluna gone e fora do chão
+	f._cols[7].gone = true
+	var antes: Array = f.hud.barra.duplicate(true)
+	expect(f.quebra_bloco(float(f._cols[7].x) + 3.0) == "", "coluna que sumiu não quebra")
+	expect(f.quebra_bloco(-5000.0) == "" and f.quebra_bloco(99999.0) == "", "fora de qualquer coluna é vazio")
+	expect(f.hud.barra == antes, "a barra não muda nesses casos")
+	# estabiliza limpa a barra
+	f.start("estabiliza")
+	_ticks(f, 3.0)
+	expect(f.hud.barra.is_empty() and not f.hud.visivel_barra(), "estabilizar esvazia a barra")
+	expect(f.quebra_bloco(x) == "", "estabilizado: nada quebra")
+	return true
+
+
+func _pulo_quadro_lento(f: Node2D, game: Node2D) -> bool:
+	var p = game.player
+	p.position = Vector2(520, 570)
+	p.on_ground = true
+	p.velocity = Vector2.ZERO
+	f.start("minecraft")
+	_ticks(f, 3.0)
+	f.tick(0.05)
+	# primeiro quadro no ar com dt = 50 ms
+	p.on_ground = false
+	p.velocity.y = -480.0 + 1250.0 * 0.05
+	f.tick(0.05)
+	var ok: bool = f.pulo_quadrado_ativo()
+	expect(ok, "decolagem detectada num quadro de 50 ms")
+	p.on_ground = true
+	p.velocity = Vector2.ZERO
+	p.position.y = 570.0
+	f.start("estabiliza")
+	_ticks(f, 3.0)
 	return true
 
 

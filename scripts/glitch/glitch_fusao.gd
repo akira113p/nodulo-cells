@@ -24,6 +24,7 @@ extends Node2D
 const GMath := preload("res://scripts/glitch/glitch_math.gd")
 const Punch := preload("res://scripts/glitch/glitch_punch.gd")
 const Regras := preload("res://scripts/glitch/fusao_regras.gd")
+const Hud := preload("res://scripts/glitch/fusao_hud.gd")
 const DcAssetsRef := preload("res://scripts/world/dc_assets.gd")
 const STREAM_SHADER := preload("res://assets/shaders/fusao_streaming.gdshader")
 const CFG := "res://assets/glitch/fusao.json"
@@ -54,6 +55,8 @@ var _escuro: Node2D
 var _players := {}
 var _snd_last := {}
 var _font: Font
+var hud: CanvasLayer
+var _slam_player: Object
 var _parts: Array[Dictionary] = []
 # minecraft
 var _cols: Array[Dictionary] = []
@@ -148,6 +151,8 @@ func _ready() -> void:
 		_add_player(k, String(sons.get(k, "")))
 	var f = load(String(cat.get("fonte_hud", ""))) if cat.has("fonte_hud") else null
 	_font = f if f is Font else ThemeDB.fallback_font
+	hud = Hud.new()
+	add_child(hud)
 
 
 func _add_player(k: String, path: String) -> void:
@@ -179,10 +184,27 @@ func _mc(name: String) -> Texture2D:
 func on_start() -> void:
 	_rng = manager.sub_rng("fusao")
 	_reset()
+	_liga_slam()
 
 
 func on_stop() -> void:
+	_desliga_slam()
 	_reset()
+
+
+## Escuta o mergulho do jogador (quem não tem o sinal, como os fakes dos testes, fica de fora).
+func _liga_slam() -> void:
+	_desliga_slam()
+	var pl = manager.game.player if manager != null and manager.game != null and "player" in manager.game else null
+	if pl != null and is_instance_valid(pl) and pl.has_signal("slammed_ground"):
+		pl.slammed_ground.connect(_on_slam)
+		_slam_player = pl
+
+
+func _desliga_slam() -> void:
+	if _slam_player != null and is_instance_valid(_slam_player) and _slam_player.is_connected("slammed_ground", _on_slam):
+		_slam_player.disconnect("slammed_ground", _on_slam)
+	_slam_player = null
 
 
 func _reset() -> void:
@@ -194,6 +216,8 @@ func _reset() -> void:
 	_pq_blocos = false
 	_mc_t = -1.0
 	_mc_break = -1.0
+	if hud != null:
+		hud.limpa()
 	_mi = {}
 	_vg = {}
 	_gta_t = -1.0
@@ -371,7 +395,8 @@ func _start_minecraft() -> void:
 		if d > b * 1.5 and _rng.randf() < float(flores.prob):
 			fl = String(tipos[_rng.randi() % tipos.size()])
 		_cols.append({"x": x, "t_in": 0.55 + d / float(c.onda_px_s) + _rng.randf() * 0.06, "fl": fl,
-			"fx": _rng.randf_range(-6.0, 6.0), "brk": -1.0, "landed": false, "gone": false})
+			"fx": _rng.randf_range(-6.0, 6.0), "brk": -1.0, "landed": false, "gone": false,
+			"linhas": (c.linhas as Array).duplicate()})
 		x += b
 	_mc_t = 0.0
 	_mc_break = -1.0
@@ -415,8 +440,50 @@ func _tick_minecraft(gdt: float) -> void:
 		if all_gone:
 			_mc_t = -1.0
 			_cols.clear()
+			hud.limpa()
 			active.erase("minecraft")
 			_mc_dirty = true
+
+
+# ------------------------------------------------------------------ quebrar bloco com o mergulho
+
+const TIPO_BLOCO := {"grass_block_side": "grama", "dirt": "terra", "stone": "pedra"}
+
+
+## Tira a linha de cima da coluna que está em `x` (a última se repete no fim: o chão não abre
+## buraco) e devolve o tipo do item ("grama", "terra", "pedra") ou "" se não há bloco pousado ali.
+func quebra_bloco(x: float) -> String:
+	if _mc_break >= 0.0 or _mc_t < 0.0:
+		return ""
+	var b := float((cfg.minecraft as Dictionary).bloco_px)
+	for col in _cols:
+		if x < float(col.x) or x >= float(col.x) + b:
+			continue
+		if col.gone or not col.landed or _mc_t < float(col.t_in):
+			return ""
+		var lc: Array = col.linhas
+		var nome := String(lc[0])
+		lc.remove_at(0)
+		lc.append(lc[lc.size() - 1] if not lc.is_empty() else nome)
+		col.fl = ""
+		_mc_dirty = true
+		var tipo: String = TIPO_BLOCO.get(nome, "terra")
+		var gy := _gy()
+		var tex := _mc(nome)
+		_snd("bloco_quebra_%d" % (_rng.randi() % 3), -9.0, 0.06, _rng.randf_range(0.9, 1.12))
+		for k in 6:
+			_spawn({"p": Vector2(float(col.x) + _rng.randf() * b, gy + _rng.randf() * b * 0.5),
+				"v": Vector2(_rng.randf_range(-140, 140), _rng.randf_range(-340, -120)), "life": _rng.randf_range(0.4, 0.7),
+				"g": 1500.0, "s": 9.0, "tex": tex, "reg": Rect2(float(_rng.randi() % 12), float(_rng.randi() % 12), 3, 3),
+				"kind": "frag", "floor": gy + 8.0})
+		hud.barra_adiciona(tipo)
+		hud.voa(tipo, get_viewport().get_canvas_transform() * Vector2(float(col.x) + b * 0.5, gy))
+		return tipo
+	return ""
+
+
+func _on_slam(pos: Vector2) -> void:
+	quebra_bloco(pos.x)
 
 
 # ------------------------------------------------------------------ pulo quadrado
@@ -454,7 +521,7 @@ func _tick_pulo_quadrado(gdt: float) -> void:
 			else:
 				pl.position.y = _pq_base - Regras.pulo_quadrado(_pq_t, _pq_h, _pq_ar, 6.0)
 				pl.velocity.y = 0.0
-	elif _pq_chao and not chao and _pq_blocos and pl.velocity.y <= jf * 0.9 and not pl.is_diving:
+	elif _pq_chao and not chao and _pq_blocos and pl.velocity.y <= jf + maxf(float(pl.gravity), 1.0) * 0.1 and not pl.is_diving:
 		var g := maxf(float(pl.gravity), 1.0)
 		_pq_h = jf * jf / (2.0 * g)
 		_pq_ar = 2.0 * absf(jf) / g
@@ -481,7 +548,7 @@ func _pq_poeira(x: float) -> void:
 func _shatter_col(col: Dictionary) -> void:
 	var b := float(cfg.minecraft.bloco_px)
 	var gy := _gy()
-	var linhas: Array = cfg.minecraft.linhas
+	var linhas: Array = col.linhas
 	for r in 2:
 		var tex := _mc(String(linhas[r]))
 		for k in 5:
@@ -513,9 +580,6 @@ func _draw_blocos() -> void:
 	var gy := _gy()
 	var linhas: Array = m.linhas
 	var esc: Array = m.escurece
-	var texs := []
-	for r in linhas.size():
-		texs.append(_mc(String(linhas[r])))
 	var view := _view_rect().grow(b)
 	for col in _cols:
 		if col.gone:
@@ -527,8 +591,9 @@ func _draw_blocos() -> void:
 		if k <= 0.0:
 			continue
 		var dy := (1.0 - GMath.ease_out_back(minf(k, 1.0))) * b * 0.7
-		for r in linhas.size():
-			var tex: Texture2D = texs[r]
+		var lc: Array = col.linhas
+		for r in lc.size():
+			var tex: Texture2D = _mc(String(lc[r]))
 			if tex == null:
 				continue
 			var e := float(esc[r])
