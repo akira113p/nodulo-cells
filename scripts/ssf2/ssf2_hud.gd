@@ -503,12 +503,34 @@ func _atualizar_resultado(delta: float) -> void:
 		_fechar_resultado()
 
 
-func _unhandled_input(ev: InputEvent) -> void:
-	if not _resultado.visible or _resultado_t < RESULTADO_MINIMO or not (ev is InputEventKey) or not ev.pressed or ev.echo:
+# no andar, as teclas são engolidas no _input (nada vaza para o escritório) e o placar as lê antes: o resultado
+# fecha com J/K/Enter/Espaço; na pausa e no cartão, cima/baixo trocam o botão e J/Enter/Espaço apertam
+func _input(ev: InputEvent) -> void:
+	if not (ev is InputEventKey) or not ev.pressed or ev.echo:
 		return
-	if (ev as InputEventKey).physical_keycode in [KEY_J, KEY_K, KEY_ENTER, KEY_SPACE, KEY_KP_ENTER]:
-		_fechar_resultado()
+	var k := (ev as InputEventKey).physical_keycode
+	var confirma := k in [KEY_J, KEY_K, KEY_ENTER, KEY_SPACE, KEY_KP_ENTER]
+	if _resultado.visible:
+		if confirma and _resultado_t >= RESULTADO_MINIMO:
+			_fechar_resultado()
+			get_viewport().set_input_as_handled()
+		return
+	var menu: Control = _pausa if _pausa.visible else (_cartao if _cartao.visible else null)
+	if menu == null:
+		return
+	var botoes: Array = []
+	for b in _botoes.values():
+		if menu.is_ancestor_of(b):
+			botoes.append(b)
+	if botoes.is_empty():
+		return
+	var atual := maxi(0, botoes.find(get_viewport().gui_get_focus_owner()))
+	if k in [KEY_UP, KEY_W, KEY_DOWN, KEY_S]:
+		(botoes[posmod(atual + (-1 if k in [KEY_UP, KEY_W] else 1), botoes.size())] as Button).grab_focus()
 		get_viewport().set_input_as_handled()
+	elif confirma:
+		get_viewport().set_input_as_handled()
+		(botoes[atual] as Button).pressed.emit()
 
 
 func _fechar_resultado() -> void:

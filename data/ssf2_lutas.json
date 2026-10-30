@@ -1,6 +1,14 @@
 {
  "seguranca": {
   "chefe": "meta_knight",
+  "missao": "seguranca_aprovada",
+  "nivel_cpu": 5,
+  "falas_antes": [
+   0,
+   1
+  ],
+  "fala_depois": 2,
+  "licao_geral": 0,
   "licoes": {
    "b": {
     "nome": "Mach Tornado",
@@ -26,6 +34,14 @@
  },
  "crise": {
   "chefe": "ganondorf",
+  "missao": "crise_resolvida",
+  "nivel_cpu": 6,
+  "falas_antes": [
+   0,
+   1
+  ],
+  "fala_depois": 2,
+  "licao_geral": 0,
   "licoes": {
    "b": {
     "nome": "Warlock Punch",

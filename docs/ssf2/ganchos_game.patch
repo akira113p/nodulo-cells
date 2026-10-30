@@ -1,0 +1,74 @@
+--- a/scripts/game.gd
++++ b/scripts/game.gd
+@@ -20,6 +20,7 @@
+ const OperationsArenaScript = preload("res://scripts/combat/operations_arena.gd")
+ const OperationsBossHudScript = preload("res://scripts/ui/operations_boss_hud.gd")
+ const AdminMenuScript = preload("res://scripts/ui/admin_menu.gd")
++const SSF2AndarScript = preload("res://scripts/ssf2/ssf2_andar.gd")
+ 
+ var config: Dictionary = {}
+ var textures: Dictionary = {}
+@@ -38,6 +39,7 @@
+ var operations_arena: Node2D
+ var operations_hud: CanvasLayer
+ var admin_menu: CanvasLayer
++var ssf2_andar: Node  # as lutas do SSF2 nos andares 3 e 4
+ 
+ var battle_canvas: CanvasLayer
+ var battle_mgr: Node2D = null
+@@ -201,6 +203,12 @@
+ 	gta_cameo.window_smash.connect(_on_gta_window_smash)
+ 	gta_cameo.footprint.connect(dc_cj_fx.add_footprint)
+ 
++	# Lutas do SSF2 nos andares 3 e 4 (o último filho: lê as teclas antes dos outros e as segura durante a luta)
++	ssf2_andar = SSF2AndarScript.new()
++	ssf2_andar.name = "SSF2Andar"
++	add_child(ssf2_andar)
++	ssf2_andar.setup(self, player)
++
+ 	_init_dust_motes()
+ 	reload_everything()
+ 	player.visible = true
+@@ -404,7 +412,8 @@
+ 		or (operations_arena != null and operations_arena.locks_player()) \
+ 		or (battle_mgr != null and battle_mgr.is_active) \
+ 		or (loki_cutscene != null and loki_cutscene.is_active) \
+-		or (sacrificio != null and sacrificio.locks_player())
++		or (sacrificio != null and sacrificio.locks_player()) \
++		or (ssf2_andar != null and ssf2_andar.locks_player())
+ 
+ 
+ func _is_gta_cameo_overlap() -> bool:
+@@ -496,8 +505,13 @@
+ 		sacrificio.on_room_loaded(String(room.get("id", "")))
+ 	if operations_arena != null:
+ 		operations_arena.on_room_loaded(String(room.get("id", "")))
++	if ssf2_andar != null:
++		ssf2_andar.on_room_loaded(String(room.get("id", "")))
+ 
+ func _unhandled_input(event: InputEvent) -> void:
++	if ssf2_andar != null and ssf2_andar.handle_input(event):
++		return
++
+ 	if loki_cutscene != null and loki_cutscene.is_active:
+ 		return
+ 
+@@ -628,7 +642,8 @@
+ 
+ func _start_dialogue(npc: Dictionary) -> void:
+ 	dialogue_npc = npc
+-	dialogue_lines = npc.get("dialogos", ["Olá!"])
++	var falas_ssf2: Array = ssf2_andar.falas(npc) if ssf2_andar != null else []
++	dialogue_lines = falas_ssf2 if not falas_ssf2.is_empty() else npc.get("dialogos", ["Olá!"])
+ 	dialogue_idx = 0
+ 	dialogue_active = true
+ 	var mid: String = String(npc.get("missao_id", ""))
+@@ -640,6 +655,8 @@
+ 	dialogue_idx += 1
+ 	if dialogue_idx >= dialogue_lines.size():
+ 		dialogue_active = false
++		if ssf2_andar != null and ssf2_andar.fim_do_dialogo(dialogue_npc):
++			return
+ 		if dialogue_npc.has("quiz_final"):
+ 			quiz_data = dialogue_npc["quiz_final"]
+ 			quiz_active = true
