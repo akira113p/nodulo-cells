@@ -66,6 +66,11 @@ func passo(entradas: Array) -> void:
 	_avancar_fase()
 
 
+## Passos desde que a fase atual começou (o quadro do countdownTimer que o placar mostra).
+func passos_na_fase() -> int:
+	return _fase_t
+
+
 ## Só para testes: põe o lutador fora do limite de KO de baixo.
 func forcar_ko(i: int) -> void:
 	var l = lutadores[i]

@@ -8,6 +8,7 @@ const Dados := preload("res://scripts/ssf2/ssf2_dados.gd")
 const Entrada := preload("res://scripts/ssf2/ssf2_entrada.gd")
 const Cena := preload("res://scripts/ssf2/ssf2_cena.gd")
 const SSF2Lutador := preload("res://scripts/ssf2/ssf2_lutador.gd")
+const Hud := preload("res://scripts/ssf2/ssf2_hud.gd")
 
 var falhas := 0
 
@@ -19,7 +20,8 @@ func _initialize() -> void:
 func _run() -> void:
 	root.size = Vector2i(1280, 720)
 	for secao in ["_nada_carrega_no_meio_da_luta", "_acumulador_limitado", "_interpolacao", "_entrada_simultanea", "_smash_e_corrida", "_camera", "_camera_segue_invisivel",
-			"_camera_no_ko", "_brilho_no_desenho", "_liberar"]:
+			"_camera_no_ko", "_brilho_no_desenho", "_placar", "_vidas_no_placar", "_legenda", "_pausa", "_resultado",
+			"_liberar"]:
 		var r = await call(secao)
 		if r != true:
 			expect(false, "seção %s não terminou (erro de script?)" % secao)
@@ -215,6 +217,121 @@ func _brilho_no_desenho() -> bool:
 	expect(s.modulate.a == 1.0, "a invencibilidade não deixa o lutador transparente (alfa %.2f)" % s.modulate.a)
 	c.liberar()
 	c.free()
+	return true
+
+
+func _com_hud() -> Array:
+	var c = _nova_cena()
+	var h = Hud.new()
+	root.add_child(h)
+	h.ligar(c)
+	return [c, h]
+
+
+func _fechar(c, h) -> void:
+	h.queue_free()
+	c.liberar()
+	c.free()
+
+
+func _placar() -> bool:
+	# InteractiveSprite.setDamage: o número é ceil(dano) e a cor vai do branco ao vermelho com o dano
+	var par := _com_hud()
+	var c = par[0]
+	var h = par[1]
+	await process_frame
+	c.partida.lutadores[0].dano = 12.0
+	h._process(1.0 / 60.0)
+	expect(h.texto_do_placar(0) == "12%", "12 de dano: \"%s\"" % h.texto_do_placar(0))
+	var cor_12: Color = h.cor_do_placar(0)
+	c.partida.lutadores[0].dano = 150.0
+	h._process(1.0 / 60.0)
+	expect(h.texto_do_placar(0) == "150%", "150 de dano: \"%s\"" % h.texto_do_placar(0))
+	expect(h.cor_do_placar(0).g < cor_12.g - 0.3, "a cor avermelha com o dano (%s → %s)" % [str(cor_12), str(h.cor_do_placar(0))])
+	_fechar(c, h)
+	return true
+
+
+func _vidas_no_placar() -> bool:
+	var par := _com_hud()
+	var c = par[0]
+	var h = par[1]
+	await process_frame
+	c.partida.fase = "luta"
+	h._process(1.0 / 60.0)
+	expect(h.vidas_no_placar(1) == 2, "começa com 2 ícones (%d)" % h.vidas_no_placar(1))
+	c.partida.forcar_ko(1)
+	c._passo()
+	h._process(1.0 / 60.0)
+	expect(h.vidas_no_placar(1) == 1, "KO: 1 ícone (%d)" % h.vidas_no_placar(1))
+	_fechar(c, h)
+	return true
+
+
+func _legenda() -> bool:
+	# um especial do chefe acerta o estagiário: legenda curta de data/ssf2_lutas.json, que some e não pausa a luta
+	var par := _com_hud()
+	var c = par[0]
+	var h = par[1]
+	await process_frame
+	var lutas: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ssf2_lutas.json"))
+	var esperado := String(lutas["seguranca"]["licoes"]["b_forward"]["legenda"])
+	c.passou.emit([{"t": "acerto", "atacante": 1, "vitima": 0, "golpe": "b_forward_air"}])
+	expect(h.legenda_atual() == esperado, "legenda do Drill Rush (\"%s\")" % h.legenda_atual())
+	var antes: int = c.partida.tick
+	for i in 120:
+		c._process(1.0 / 30.0)
+		h._process(1.0 / 30.0)
+	expect(c.partida.tick - antes >= 100, "a luta não para com a legenda (%d passos)" % (c.partida.tick - antes))
+	expect(h.legenda_atual() == "", "a legenda some depois do tempo (\"%s\")" % h.legenda_atual())
+	c.passou.emit([{"t": "acerto", "atacante": 0, "vitima": 1, "golpe": "b"}])
+	expect(h.legenda_atual() == "", "golpe do estagiário não dá legenda")
+	_fechar(c, h)
+	return true
+
+
+func _pausa() -> bool:
+	var par := _com_hud()
+	var c = par[0]
+	var h = par[1]
+	await process_frame
+	var esc := InputEventKey.new()
+	esc.physical_keycode = KEY_ESCAPE
+	esc.pressed = true
+	c._input(esc)
+	var antes: int = c.partida.tick
+	for i in 30:
+		c._process(1.0 / 30.0)
+	expect(c.partida.tick == antes, "pausado, a partida não anda (%d → %d)" % [antes, c.partida.tick])
+	expect(h.pausa_visivel(), "menu de pausa aberto")
+	var saiu := [false]
+	c.pediu_sair.connect(func(): saiu[0] = true)
+	h.botao("Sair da luta").pressed.emit()
+	expect(saiu[0], "Sair da luta → pediu_sair")
+	_fechar(c, h)
+	return true
+
+
+func _resultado() -> bool:
+	var par := _com_hud()
+	var c = par[0]
+	var h = par[1]
+	await process_frame
+	c.partida.fase = "luta"
+	for k in 2:
+		c.partida.forcar_ko(1)
+		c._passo()
+		for i in 40:
+			c._passo()
+	for i in 200:
+		if c.partida.fase == "fim":
+			break
+		c._passo()
+	h._process(1.0 / 30.0)
+	expect(c.partida.fase == "fim", "a partida acabou (%s)" % c.partida.fase)
+	expect(h.resultado_visivel(), "tela de resultado aberta")
+	expect(h.vencedor_no_resultado() == "estagiario", "vencedor: %s" % h.vencedor_no_resultado())
+	_fechar(c, h)
 	return true
 
 

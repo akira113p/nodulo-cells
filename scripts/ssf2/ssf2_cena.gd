@@ -8,6 +8,7 @@ extends CanvasLayer
 signal terminou(venceu: bool, acertos: Dictionary)
 signal pediu_sair
 signal pausou(pausado: bool)
+signal passou(eventos: Array)  # depois de cada passo da lógica, com os eventos dele (o placar escuta)
 
 const SSF2Dados := preload("res://scripts/ssf2/ssf2_dados.gd")
 const SSF2Partida := preload("res://scripts/ssf2/ssf2_partida.gd")
@@ -154,6 +155,7 @@ func _precarregar() -> void:
 				_textura(RAIZ + String(d["tira"]))
 	for rel in (c.get("sons", {}) as Dictionary).values():
 		_ogg(String(rel))
+	_ogg(String((c.get("musica", {}) as Dictionary).get("resultado", "")))
 
 
 static func _textura(caminho: String) -> Texture2D:
@@ -222,12 +224,17 @@ func _input(ev: InputEvent) -> void:
 	if nome != "":
 		_apertos[nome + "_p"] = true
 		if nome == "pausa":
-			pausada = not pausada
-			pausou.emit(pausada)
-			if pausada:
-				_musica.stream_paused = true
-			else:
-				_musica.stream_paused = false
+			pausar(not pausada)
+
+
+## Pausa ou continua: a lógica para de andar e a música fica parada no ponto.
+func pausar(sim: bool) -> void:
+	if not _ativa or sim == pausada:
+		return
+	pausada = sim
+	if _musica != null:
+		_musica.stream_paused = sim
+	pausou.emit(sim)
 
 
 static func _nome_da_tecla(k: int) -> String:
@@ -281,6 +288,9 @@ func _passo() -> void:
 		if int(p["t"]) <= 0:
 			_pontos_ko.erase(p)
 	_eventos(partida.eventos)
+	passou.emit(partida.eventos)
+	if partida.fase in ["game", "fim"] and _musica != null and _musica.playing:
+		_musica.stop()  # no GAME! a música da luta para (o resultado tem a dele)
 	for ef in _efeitos.duplicate():
 		ef["q"] = int(ef["q"]) + 1
 		if int(ef["q"]) >= int((ef["dados"] as Dictionary).get("quadros", 1)):

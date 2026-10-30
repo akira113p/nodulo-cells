@@ -1,0 +1,52 @@
+{
+ "seguranca": {
+  "chefe": "meta_knight",
+  "licoes": {
+   "b": {
+    "nome": "Mach Tornado",
+    "legenda": "Mach Tornado é spam: um monte de coisa girando para você clicar sem pensar.",
+    "cartao": "O Mach Tornado te pegou como spam pega: um redemoinho de mensagens até uma passar. Não clique no meio da pressa. Apague, denuncie e siga."
+   },
+   "b_forward": {
+    "nome": "Drill Rush",
+    "legenda": "Drill Rush é link falso: chega rápido, com cara de urgente, e fura a defesa.",
+    "cartao": "O Drill Rush te pegou como um link falso: veio direto, apressado e com cara de oficial. Link urgente? Passe o mouse antes de clicar e confirme por outro canal."
+   },
+   "b_up": {
+    "nome": "Shuttle Loop",
+    "legenda": "Shuttle Loop é o pedido urgente do CEO: sobe a pressão para você não conferir.",
+    "cartao": "O Shuttle Loop te pegou como o pedido urgente do CEO: a pressão sobe para você agir sem pensar. Pedido estranho, mesmo do chefe, se confirma por outro canal."
+   },
+   "b_down": {
+    "nome": "Dimensional Cape",
+    "legenda": "Dimensional Cape é acesso indevido: some da vista e aparece onde não devia.",
+    "cartao": "A Dimensional Cape te pegou como acesso indevido: ele sumiu e apareceu do seu lado sem ninguém ver. Bloqueie a tela ao levantar. Guarda aberta é convite."
+   }
+  }
+ },
+ "crise": {
+  "chefe": "ganondorf",
+  "licoes": {
+   "b": {
+    "nome": "Warlock Punch",
+    "legenda": "Warlock Punch é a demanda da sexta às 18h: deu para ver chegando e ninguém avisou.",
+    "cartao": "O Warlock Punch te pegou como a demanda da sexta às 18h: demorou para carregar e ninguém avisou. Viu o problema crescendo? Fale antes que ele chegue em você."
+   },
+   "b_forward": {
+    "nome": "Flame Choke",
+    "legenda": "Flame Choke é o prazo que aperta: quem não avisa antes fica sem ar.",
+    "cartao": "O Flame Choke te pegou como prazo apertado sem aviso: quando você percebeu, já não tinha saída. Se vai atrasar, avise antes. Prazo combinado é prazo cumprido."
+   },
+   "b_up": {
+    "nome": "Gerudo Hawk",
+    "legenda": "Gerudo Hawk é a crise escondida: sobe de repente e arrasta todo mundo junto.",
+    "cartao": "O Gerudo Hawk te pegou como risco escondido: subiu de repente e te puxou junto. Risco escondido vira crise; risco comunicado vira plano. Conte cedo."
+   },
+   "b_down": {
+    "nome": "Wizard's Dropkick",
+    "legenda": "Wizard's Dropkick é a mudança de última hora: cai do alto, sem aviso.",
+    "cartao": "O Wizard's Dropkick te pegou como mudança de última hora: caiu do alto quando ninguém esperava. Combine prazos por escrito e avise mudanças assim que souber."
+   }
+  }
+ }
+}

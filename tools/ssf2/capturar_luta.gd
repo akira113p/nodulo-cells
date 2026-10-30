@@ -7,6 +7,7 @@ extends SceneTree
 ## Com --gravar: avança a luta passo a passo (30/s), salva cada quadro e junta com o ffmpeg.
 
 const Cena := preload("res://scripts/ssf2/ssf2_cena.gd")
+const Hud := preload("res://scripts/ssf2/ssf2_hud.gd")
 
 
 func _initialize() -> void:
@@ -32,6 +33,9 @@ func _rodar() -> void:
 	root.add_child(cena)
 	cena.iniciar(chefe, nivel)
 	cena.jogador_cpu = _arg("cpu-vs-cpu", "") != ""
+	var hud = Hud.new()
+	root.add_child(hud)
+	hud.ligar(cena)
 	cena.terminou.connect(func(venceu, _a): print("terminou: venceu=%s" % venceu))
 	if gravar != "":
 		cena.set_process(false)  # só os passos de 1/30 s: a mesma luta a cada gravação
@@ -39,7 +43,8 @@ func _rodar() -> void:
 	if gravar == "":
 		await _medir(cena, segundos)
 	else:
-		await _gravar(cena, segundos, gravar)
+		hud.set_process(false)
+		await _gravar(cena, hud, segundos, gravar)
 	cena.liberar()
 	quit(0)
 
@@ -74,7 +79,7 @@ func _imprimir(nome: String, tempos: Array) -> void:
 	print("FPS %s: media %.1f p1 %.1f p99 %.2f ms (%d quadros)" % [nome, 1000.0 / media, p1_fps, p99, ord.size()])
 
 
-func _gravar(cena, segundos: float, arquivo: String) -> void:
+func _gravar(cena, hud, segundos: float, arquivo: String) -> void:
 	var pasta := _arg("quadros", OS.get_cache_dir().path_join("ssf2_luta_quadros"))
 	DirAccess.make_dir_recursive_absolute(pasta)
 	for f in DirAccess.get_files_at(pasta):
@@ -82,6 +87,7 @@ func _gravar(cena, segundos: float, arquivo: String) -> void:
 	var n := int(segundos * 30.0)
 	for i in n:
 		cena._process(1.0 / 30.0)
+		hud._process(1.0 / 30.0)
 		await RenderingServer.frame_post_draw
 		var img := root.get_texture().get_image()
 		img.save_png(pasta.path_join("%05d.png" % i))

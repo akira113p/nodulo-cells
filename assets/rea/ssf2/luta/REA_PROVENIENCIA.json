@@ -50,7 +50,7 @@
   "comum/": "DAT75 (efeitos), DAT67 (misc), DAT55 (placar), DAT202 (ícones), DAT141 (sons), DAT45 (música) — tools/ssf2/luta_extras.py"
  },
  "arquivos": {
-  "comum/comum.json": "a7d49deb0b8121b9da3431565108cd97a29f16d80df8519f2f2fc3bca6a96a25",
+  "comum/comum.json": "5e637e5199f79ab9205bbd35f0c13e39502f3d4aef640655075502e578add5b3",
   "comum/efeitos/effect_darkhit.png": "344b4b75e4a890806a85a7843c38be0dde6e6e201a960e6a425c8e1612296884",
   "comum/efeitos/effect_doublejump.png": "1a6183a024c263ae82badde95995c38eb1df0dc941158ae9076cf034bfab60d9",
   "comum/efeitos/effect_elechit_heavy.png": "9fe2897d5ecfb942ee08e63fdd39df04c81febdf789652bbcb38de2fc8b65c27",
@@ -76,6 +76,8 @@
   "comum/efeitos/global_dust_light.png": "f32e63e272d3d9a55d76d9a906eedc1283edb288050b7c3c8c565a9776a9a059",
   "comum/efeitos/global_smash_spark.png": "57ed5aa218fa5780518cfb46ff4407db050683cf125ff6f84db38e69bd376c2e",
   "comum/efeitos/star_mc.png": "7f7a19b7fa99a29442a3fcc0678b2723e6689dd20fe60e21109f2aae432742bf",
+  "comum/fonte/nimbus_black_cond_32.fnt": "cc301709ec4141d4e4fb9a7638677a6db3433dbf6b2efbc235d88a12ff8ce2fb",
+  "comum/fonte/nimbus_black_cond_32.png": "d926684061479346dc5fc0ca9b18dfe9b08144caaa8a2b48d705733e3b9446fd",
   "comum/hud/contador.png": "4615cfe74e891b66efae6f5d960a437a31ef5d74e3d1f3e7758f0e6284cc9a91",
   "comum/hud/estoque_estagiario.png": "e82a7d27cf131ec2bfaa6ce5cbb77150cdceedeeea429722a7adb24991f2afa6",
   "comum/hud/estoque_ganondorf.png": "58d8d8d6054a7f75910261e838de99496d7a43a8d8c40b7c1566f49c30058949",

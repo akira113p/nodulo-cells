@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://bw1n56xrc5q4o"
+path="res://.godot/imported/nimbus_black_cond_32.fnt-54e1998dcefc5417133c6b04141d3c75.fontdata"
+
+[deps]
+
+source_file="res://assets/rea/ssf2/luta/comum/fonte/nimbus_black_cond_32.fnt"
+dest_files=["res://.godot/imported/nimbus_black_cond_32.fnt-54e1998dcefc5417133c6b04141d3c75.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

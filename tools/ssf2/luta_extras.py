@@ -26,7 +26,9 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import extract_ssf2 as X  # noqa: E402
+import fonte_swf as F  # noqa: E402
 import luta_lutadores as LL  # noqa: E402
+import luta_motor as LM  # noqa: E402
 import rea_ssf2 as RS  # noqa: E402
 import render as R  # noqa: E402
 import swf as S  # noqa: E402
@@ -54,6 +56,24 @@ SONS = ["narrator_countdown3", "narrator_countdown2", "narrator_countdown1", "na
 	"throw_woosh", "tech_sfx", "charge", "chargeclick", "run_start", "crowd_cheer", "crowd_cheer_s", "crowd_cheer_m",
 	"crowd_cheer_l", "crowd_clap_m", "crowd_gasp_s", "crowd_gasp_m", "crowd_gasp_l", "menu_pause", "menu_select",
 	"menu_back", "brawl_swing_s", "brawl_swing_m", "brawl_swing_l"]
+
+
+# a fonte do placar, inteira (DAT67), para legendas, pausa, resultado e cartão em português
+FONTE_TEXTO = "Nimbus Sans T Black Condensed"
+CHARS_TEXTO = (" !\"'(),-./0123456789:;?%ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+	"ÀÁÂÃÇÉÊÍÓÔÕÚàáâãçéêíóôõú")
+
+# números do placar portados do motor (data/run), conferidos na ABC (luta_motor.literal_no_metodo)
+PLACAR_NUMEROS = {
+	"teto": ("InteractiveSprite.setDamage", 999),  # o dano fica entre 0 e 999
+	"um_abaixo_de": ("InteractiveSprite.setDamage", 1.5),  # 0 < dano < 1,5 mostra 1; senão ceil(dano)
+	"cor_escala": ("InteractiveSprite.setDamage", 300),  # t = min(dano / 300, 1)
+	"cor_vermelho": ("InteractiveSprite.setDamage", 0.6),  # t < 0,6: r 255, g = b = 255 − 255 t / 0,6; depois g = b = 0
+	"cor_escurece": ("InteractiveSprite.setDamage", 128),  # t ≥ 0,6: r = 255 − 128 (t − 0,6) / 0,6
+	"x0": ("HudMenu.spaceHealthBoxes", 4294967021),  # pushshort −275 (o u30 sem sinal da ABC)
+	"passo": ("HudMenu.spaceHealthBoxes", 150),  # placar i em x = Main.Width/2 − 275 + 150 i (até 4)
+	"y": ("HudMenu.spaceHealthBoxes", 133.5),  # e y = Main.Height/2 + 133,5
+}
 
 
 def abrir(tar, dat: str) -> S.SWF:
@@ -93,6 +113,92 @@ def grade(imgs: list, rel: str) -> dict:
 	return {"tira": rel, "quadros": len(imgs), "w": cw, "h": ch, "colunas": colunas, "unicos": len(unicos),
 		"indices": indices, "origem": [round(CENTRO[0] - bb[0], 2), round(CENTRO[1] - bb[1], 2)], "fps": 30,
 		"px_por_unidade": PX}
+
+
+def campo_de_texto(w: S.SWF, cid: int) -> dict:
+	"""DefineEditText (tag 37): limites, fonte, altura, cor e alinhamento do campo, em px do SSF2."""
+	code, p, _ = w.tags[cid]
+	if code != 37:
+		raise ValueError("%s não é um DefineEditText" % cid)
+	r = S.Bits(w.data, p + 2)
+	x0, x1, y0, y1 = r.rect()
+	f1, f2 = r.u8(), r.u8()
+	out = {"limites": [x0 / 20.0, y0 / 20.0, x1 / 20.0, y1 / 20.0]}
+	if f1 & 0x01:
+		out["fonte"] = r.u16()
+	if f2 & 0x80:
+		out["classe_fonte"] = r.string()
+	if f1 & 0x01 or f2 & 0x80:
+		out["altura"] = r.u16() / 20.0
+	if f1 & 0x04:
+		out["cor"] = list(r.rgba())
+	if f1 & 0x02:
+		r.u16()
+	if f2 & 0x20:
+		out["alinhamento"] = ("esquerda", "direita", "centro", "justificado")[r.u8()]
+		out["margens"] = [r.u16() / 20.0, r.u16() / 20.0]
+	return out
+
+
+def _px(m) -> list:
+	"""Matriz do SWF (twips) → [a, b, c, d, tx, ty] com a translação em px do SSF2."""
+	return [round(m[0], 4), round(m[1], 4), round(m[2], 4), round(m[3], 4), round(m[4] / 20.0, 2), round(m[5] / 20.0, 2)]
+
+
+def placar(w: S.SWF) -> dict:
+	"""Layout do DamageCounter (DAT55) e o pulso do damageMC_holder (gotoAndPlay("throb") a cada dano)."""
+	filhos = {o.name: o for _, o in sorted(R.display_lists(w.sprite(w.symbols["DamageCounter"]))[0].items()) if o.name}
+
+	def campo_em(clipe):
+		return next(o for _, o in sorted(R.display_lists(w.sprite(clipe.char))[0].items()) if w.tags.get(o.char, (0,))[0] == 37)
+
+	holder = filhos["damageMC_holder"]
+	sp = w.sprite(holder.char)
+	dls = R.display_lists(sp)
+	dano_mc = next(o for o in dls[0].values() if o.name == "damageMC")
+	pulso = []
+	for f in range(sp.labels["throb"], len(dls)):
+		o = next(o for o in dls[f].values() if o.name == "damageMC")
+		mul, add = o.cx or ((256, 256, 256, 256), (0, 0, 0, 0))
+		pulso.append(_px(o.matrix) + [mul[0] / 256.0, mul[1] / 256.0, mul[2] / 256.0, add[0], add[1], add[2]])
+	dano = campo_em(dano_mc)
+	pc = filhos["percent_mc"]
+	campo_pc = campo_em(pc)
+	numeros = {}
+	for chave, (metodo, valor) in PLACAR_NUMEROS.items():
+		if not LM.literal_no_metodo(metodo, valor):
+			raise ValueError("%s: %r não está em %s" % (chave, valor, metodo))
+		numeros[chave] = valor - 2 ** 32 if isinstance(valor, int) and valor >= 2 ** 31 else valor
+	return {
+		"dano": {"clipe": _px(holder.matrix), "campo": _px(dano.matrix), "texto": campo_de_texto(w, dano.char)},
+		"porcento": {"clipe": _px(pc.matrix), "campo": _px(campo_pc.matrix), "texto": campo_de_texto(w, campo_pc.char)},
+		"nome": {"campo": _px(filhos["charName"].matrix), "texto": campo_de_texto(w, filhos["charName"].char)},
+		"vidas": [_px(filhos["stockicon%d" % i].matrix) for i in range(5)],
+		"pulso": pulso,
+		"numeros": numeros,
+	}
+
+
+def origem_do_simbolo(w: S.SWF, nome: str) -> list:
+	"""Ponto de registro do símbolo dentro da imagem recortada que a grade() grava."""
+	bb = X.union_bbox(renderizar(w, nome, [0]))
+	return [round(CENTRO[0] - bb[0], 2), round(CENTRO[1] - bb[1], 2)]
+
+
+def fonte_texto(w67: S.SWF) -> str:
+	base = COMUM / "fonte" / "nimbus_black_cond_32"
+	F.gerar_bmfont(F.glifos_definefont3(w67, FONTE_TEXTO), 32, base, F.metricas_definefont3(w67, FONTE_TEXTO), CHARS_TEXTO)
+	return "res://assets/rea/ssf2/luta/comum/fonte/nimbus_black_cond_32.fnt"
+
+
+def atualizar_placar(tar, comum: dict) -> None:
+	comum["hud"]["placar"] = placar(abrir(tar, "DAT55"))
+	comum["fonte_texto"] = fonte_texto(abrir(tar, "DAT67"))
+	w202 = abrir(tar, "DAT202")
+	origens = {ident: origem_do_simbolo(w202, simbolo) for ident, simbolo in
+		(("meta_knight", "metaknight_stock"), ("ganondorf", "ganondorf_stock"))}
+	origens["estagiario"] = list(origens["meta_knight"])  # a cabeça dele vai no mesmo quadro, centrada
+	comum["hud"]["estoque_origem"] = origens
 
 
 def efeitos_citados() -> list:
@@ -179,6 +285,14 @@ def _sha256_arquivo(path: Path) -> str:
 
 
 def main() -> None:
+	if "--placar" in sys.argv[1:]:  # só o layout do placar e as origens dos ícones de vida
+		comum = json.loads((COMUM / "comum.json").read_text(encoding="utf-8"))
+		with tarfile.open(X.TAR_DEFAULT) as tar:
+			atualizar_placar(tar, comum)
+		(COMUM / "comum.json").write_text(json.dumps(comum, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+		proveniencia()
+		print("ok: placar em", COMUM / "comum.json")
+		return
 	comum = {"efeitos": {}, "misc": {}, "hud": {"estoque": {}}, "sons": {}, "musica": {},
 		"fonte": "res://assets/rea/ssf2/fonte_hud/nimbus_black_cond_48.fnt"}
 	with tarfile.open(X.TAR_DEFAULT) as tar:
@@ -204,6 +318,7 @@ def main() -> None:
 			comum["hud"]["estoque"][ident] = grade(renderizar(w202, simbolo, [0]), "comum/hud/estoque_%s.png" % ident)["tira"]
 		ref = Image.open(LUTA / comum["hud"]["estoque"]["meta_knight"])
 		comum["hud"]["estoque"]["estagiario"] = estoque_do_estagiario(ref.size)
+		atualizar_placar(tar, comum)
 		w141 = abrir(tar, "DAT141")
 		comum["sons_omitidos"] = []
 		for nome in sorted(set(SONS) | set(sons_do_estagiario())):

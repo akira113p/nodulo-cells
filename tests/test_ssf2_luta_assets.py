@@ -430,6 +430,31 @@ class Extras(unittest.TestCase):
 				else:
 					yield from self._arquivos(v)
 
+	def test_placar(self):
+		# DamageCounter do DAT55: o número no damageMC_holder (o pulso é o rótulo "throb" até o fim), o "%", 5 ícones de
+		# vida; e os números do InteractiveSprite.setDamage e do HudMenu.spaceHealthBoxes, conferidos na ABC
+		p = self.c["hud"]["placar"]
+		self.assertEqual(len(p["vidas"]), 5)
+		self.assertEqual(len(p["pulso"]), 13)
+		self.assertAlmostEqual(p["pulso"][0][0], 1.5, places=2)
+		self.assertEqual(p["pulso"][-1][6:], [1.0, 1.0, 1.0, 0, 0, 0])
+		for campo in ("dano", "porcento"):
+			self.assertGreater(p[campo]["texto"]["altura"], 0)
+			self.assertEqual(len(p[campo]["texto"]["limites"]), 4)
+		self.assertEqual(p["numeros"], {"teto": 999, "um_abaixo_de": 1.5, "cor_escala": 300, "cor_vermelho": 0.6,
+			"cor_escurece": 128, "x0": -275, "passo": 150, "y": 133.5})
+		for ident in ("meta_knight", "ganondorf", "estagiario"):
+			self.assertEqual(len(self.c["hud"]["estoque_origem"][ident]), 2)
+
+	def test_fonte_texto(self):
+		# a Nimbus Sans T Black Condensed do placar, inteira (DAT67), para legendas e telas em português
+		rel = self.c["fonte_texto"].replace("res://assets/rea/ssf2/luta/", "")
+		fnt = (LUTA / rel).read_text(encoding="utf-8")
+		ids = {int(m) for m in re.findall(r"^char id=(\d+)", fnt, re.M)}
+		for c in "AZaz09%!?çãõáéíóúâêôÁÉÇ":
+			self.assertIn(ord(c), ids, c)
+		self.assertTrue((LUTA / rel).with_suffix(".png").exists())
+
 	def test_arquivos_existem(self):
 		for rel in self._arquivos(self.c):
 			self.assertTrue((LUTA / rel).exists(), rel)
