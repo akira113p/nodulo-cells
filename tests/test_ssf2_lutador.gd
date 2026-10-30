@@ -18,7 +18,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	for secao in ["_pulos_no_ar", "_queda", "_corrida", "_pulo_curto", "_plataforma", "_sem_tunel", "_borda",
-			"_determinismo", "_recuo_decai_depois_do_pulo"]:
+			"_determinismo", "_recuo_decai_depois_do_pulo", "_brilho_da_invencibilidade"]:
 		if call(secao) != true:
 			expect(false, "seção %s não terminou (erro de script?)" % secao)
 	if falhas > 0:
@@ -266,4 +266,26 @@ func _recuo_decai_depois_do_pulo() -> bool:
 	for i in 20:
 		l.passo(_e())
 	expect(absf(l.vel_kb.x) < depois - 1.0, "o recuo horizontal continua decaindo depois do pulo no ar (%.2f → %.2f)" % [depois, absf(l.vel_kb.x)])
+	return true
+
+
+func _brilho_da_invencibilidade() -> bool:
+	# Character.m_checkInvincible: invencível ou intangível, setBrightness com um brilho que começa em 25, sobe 3 por
+	# quadro até passar de 50, desce até 15 e volta; sem os dois, brilho 0 (turnOffInvincibility)
+	var l = _novo("meta_knight", Vector2(X_LIVRE, _chao(X_LIVRE, 400.0)))
+	l.passo(_e())
+	expect(l.brilho == 0.0, "sem invencibilidade, sem brilho (%.1f)" % l.brilho)
+	l.invencivel = 40
+	var visto := []
+	for i in 45:
+		l.passo(_e())
+		visto.append(l.brilho)
+	expect(visto.slice(0, 11) == [25.0, 28.0, 31.0, 34.0, 37.0, 40.0, 43.0, 46.0, 49.0, 52.0, 49.0],
+		"sobe de 3 em 3 a partir de 25 e desce depois de 50 (%s)" % str(visto.slice(0, 11)))
+	expect(visto.slice(0, 39).min() == 13.0, "desce até passar de 15 (mínimo %.1f)" % visto.slice(0, 39).min())
+	expect(visto[-1] == 0.0, "acabou a invencibilidade: brilho 0 (%.1f)" % visto[-1])
+	# setIntangibility(true) dos scripts de quadro (intangivel = -1, sem prazo) também brilha
+	l.intangivel = -1
+	l.passo(_e())
+	expect(l.brilho > 0.0, "intangível sem prazo brilha (%.1f)" % l.brilho)
 	return true

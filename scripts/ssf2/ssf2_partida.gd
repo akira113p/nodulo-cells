@@ -127,7 +127,7 @@ func _kos() -> void:
 		if lado == "cima" and not (l.cs in [SSF2Lutador.FLYING, SSF2Lutador.TUMBLE_FALL, SSF2Lutador.INJURED]):
 			continue
 		var onde: Vector2 = l.pos
-		eventos.append({"t": "ko", "lutador": l.indice, "lado": lado})
+		eventos.append({"t": "ko", "lutador": l.indice, "lado": lado, "pos": onde, "quadros": l.atraso_de_renascer()})
 		eventos.append({"t": "som", "id": "starkosound" if lado == "cima" else "deathExplosion"})
 		eventos.append({"t": "efeito", "id": "deathMC_p%d" % (l.indice + 1), "pos": onde.clamp(palco.limite_camera.position,
 			palco.limite_camera.end), "face": 1, "escala": 1.0, "lado": lado, "lutador": l.indice})

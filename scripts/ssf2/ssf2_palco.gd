@@ -15,7 +15,27 @@ var entradas: Dictionary = {}  # "p1"/"p2" -> Vector2
 var renascer: Dictionary = {}
 var camadas: Array = []  # {"png": caminho res://, "pos": Vector2, "z": int, "paralaxe": float, "escala": float}
 
+# as superfícies em números, na ordem de `superficies`: o moveSprite/attachToGround do SSF2 testa o chão centenas
+# de vezes por passo. Plataformas: x mín, x máx, a.x, a.y, b.x, b.y, espessura, instancia, x_influence, quique;
+# sólidos: x mín, x máx, a.x, a.y, b.x, b.y, instancia, x_influence
+var plataformas_num := PackedFloat64Array()
+var solidos_num := PackedFloat64Array()
+const PLATAFORMA_CAMPOS := 10
+const SOLIDO_CAMPOS := 8
+# índice por faixas de x de BALDE px: para cada faixa, os deslocamentos (em *_num) das superfícies que a cruzam, na
+# ordem de `superficies` (a primeira que serve continua a mesma); faixa f vai de *_inicio[f] a *_inicio[f + 1]
+const BALDE := 4.0
+var baldes_x0 := 0.0
+var baldes_n := 0
+var plataformas_inicio := PackedInt32Array()
+var plataformas_lista := PackedInt32Array()
+var solidos_inicio := PackedInt32Array()
+var solidos_lista := PackedInt32Array()
+
 var _mascara: Image
+var _mascara_bytes := PackedByteArray()  # o canal vermelho da máscara, 1 byte por pixel (FORMAT_R8)
+var _mascara_w := 0
+var _mascara_h := 0
 var _mascara_pos := Vector2.ZERO
 var _mascara_k := 2.0
 
@@ -74,17 +94,81 @@ func _ler(d: Dictionary) -> void:
 		_mascara = imagem(RAIZ + String(ms["png"]))
 		_mascara_pos = _v(ms["pos"])
 		_mascara_k = float(ms.get("px_por_unidade", 2.0))
+		if _mascara != null:
+			var r := _mascara.duplicate() as Image
+			if r.is_compressed():
+				r.decompress()
+			r.convert(Image.FORMAT_R8)
+			_mascara_bytes = r.get_data()
+			_mascara_w = r.get_width()
+			_mascara_h = r.get_height()
+	for sup in superficies:
+		var a: Vector2 = sup["a"]
+		var b: Vector2 = sup["b"]
+		if String(sup["tipo"]) == "plataforma":
+			plataformas_num.append_array([minf(a.x, b.x), maxf(a.x, b.x), a.x, a.y, b.x, b.y, float(sup.get("espessura", 1.0)),
+				float(sup.get("instancia", -1)), float(sup.get("x_influence", 0.0)), float(sup.get("quique", 0.0))])
+		else:
+			solidos_num.append_array([minf(a.x, b.x), maxf(a.x, b.x), a.x, a.y, b.x, b.y, float(sup.get("instancia", -1)),
+				float(sup.get("x_influence", 0.0))])
+	_indexar()
+
+
+func _indexar() -> void:
+	var x0 := INF
+	var x1 := -INF
+	for sup in superficies:
+		var a: Vector2 = sup["a"]
+		var b: Vector2 = sup["b"]
+		x0 = minf(x0, minf(a.x, b.x))
+		x1 = maxf(x1, maxf(a.x, b.x))
+	if superficies.is_empty():
+		return
+	baldes_x0 = x0 - EPS - BALDE
+	baldes_n = int(ceilf((x1 + EPS + BALDE - baldes_x0) / BALDE)) + 1
+	var p := _baldes(plataformas_num, PLATAFORMA_CAMPOS)
+	plataformas_inicio = p[0]
+	plataformas_lista = p[1]
+	var q := _baldes(solidos_num, SOLIDO_CAMPOS)
+	solidos_inicio = q[0]
+	solidos_lista = q[1]
+
+
+func _baldes(num: PackedFloat64Array, campos: int) -> Array:
+	var listas: Array = []
+	for i in baldes_n:
+		listas.append([])
+	var k := 0
+	while k < num.size():
+		var f0 := clampi(int(floorf((num[k] - EPS - baldes_x0) / BALDE)), 0, baldes_n - 1)
+		var f1 := clampi(int(floorf((num[k + 1] + EPS - baldes_x0) / BALDE)), 0, baldes_n - 1)
+		for f in range(f0, f1 + 1):
+			(listas[f] as Array).append(k)
+		k += campos
+	var inicio := PackedInt32Array()
+	var lista := PackedInt32Array()
+	for f in baldes_n:
+		inicio.append(lista.size())
+		for v in listas[f]:
+			lista.append(int(v))
+	inicio.append(lista.size())
+	return [inicio, lista]
+
 
 
 ## y da superfície no x (ou NAN se o x está fora dela).
 static func y_em(s: Dictionary, x: float) -> float:
 	var a: Vector2 = s["a"]
 	var b: Vector2 = s["b"]
-	if x < minf(a.x, b.x) - EPS or x > maxf(a.x, b.x) + EPS:
+	return y_no_segmento(a.x, a.y, b.x, b.y, x)
+
+
+static func y_no_segmento(ax: float, ay: float, bx: float, by: float, x: float) -> float:
+	if x < minf(ax, bx) - EPS or x > maxf(ax, bx) + EPS:
 		return NAN
-	if is_equal_approx(a.x, b.x):
-		return minf(a.y, b.y)
-	return a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x)
+	if is_equal_approx(ax, bx):
+		return minf(ay, by)
+	return ay + (by - ay) * (x - ax) / (bx - ax)
 
 
 ## Primeira superfície cruzada descendo de y_de até y_para no x; `atravessar` ignora plataformas.
@@ -109,13 +193,13 @@ func chao_sob(x: float, y_de: float, y_para: float, atravessar: bool) -> Diction
 
 ## O ponto está dentro do chão sólido?
 func solido_em(p: Vector2) -> bool:
-	if _mascara == null:
+	if _mascara_bytes.is_empty():
 		return false
 	var px := int(floorf((p.x - _mascara_pos.x) * _mascara_k))
 	var py := int(floorf((p.y - _mascara_pos.y) * _mascara_k))
-	if px < 0 or py < 0 or px >= _mascara.get_width() or py >= _mascara.get_height():
+	if px < 0 or py < 0 or px >= _mascara_w or py >= _mascara_h:
 		return false
-	return _mascara.get_pixel(px, py).r > 0.5
+	return _mascara_bytes[py * _mascara_w + px] > 127  # get_pixel().r > 0.5
 
 
 ## Andando de x_de a x_para com o corpo entre y_topo e y_pe: x travado antes do sólido, ou NAN se livre.

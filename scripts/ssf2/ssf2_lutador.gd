@@ -88,6 +88,16 @@ const ROTULOS_DE_GOLPE := ["b", "b_air", "grab", "grab_hold", "pummel", "throw_f
 
 var dados: Dictionary
 var palco: RefCounted
+# o índice de superfícies do palco (SSF2Palco: *_num, *_inicio, *_lista, faixas de x), guardado aqui porque o chão é
+# testado centenas de vezes por passo
+var _plat_num := PackedFloat64Array()
+var _plat_ini := PackedInt32Array()
+var _plat_lista := PackedInt32Array()
+var _sol_num := PackedFloat64Array()
+var _sol_ini := PackedInt32Array()
+var _sol_lista := PackedInt32Array()
+var _baldes_x0 := 0.0
+var _baldes_n := 0
 var indice := 0
 var stats := {}
 var lit := {}
@@ -109,6 +119,7 @@ var hitlag := 0  # m_hitLag: depois do congelamento, quadros atordoado (INJURED/
 var hitstun := 0  # m_actionTimer do actionShot: quadros congelado no impacto (HitStun no SSF2)
 var intangivel := 0
 var invencivel := 0
+var brilho := 0.0  # setBrightness do m_checkInvincible (0–100: offset de cor brilho × 2,55)
 var no_chao := false
 var fila_stale: Array = []
 var eventos: Array = []
@@ -187,6 +198,8 @@ var _tech_let_go := true
 var visivel := true
 var _ponto_renascer := Vector2.ZERO
 var _respawn_t := 0
+var _brilho_inv := 25  # m_invincibleBrightness
+var _brilho_sobe := true  # m_invincibleUp
 var _revival_t := 0
 
 # scripts: createTimer / addEventListener (Task 9)
@@ -197,6 +210,14 @@ var _ouvintes := {}  # tipo do evento → [nomes]
 func _init(d: Dictionary, p: RefCounted, i: int, f: int) -> void:
 	dados = d
 	palco = p
+	_plat_num = p.plataformas_num
+	_plat_ini = p.plataformas_inicio
+	_plat_lista = p.plataformas_lista
+	_sol_num = p.solidos_num
+	_sol_ini = p.solidos_inicio
+	_sol_lista = p.solidos_lista
+	_baldes_x0 = p.baldes_x0
+	_baldes_n = p.baldes_n
 	indice = i
 	face = 1 if f >= 0 else -1
 	id = String(d.get("id", ""))
@@ -310,6 +331,7 @@ func passo(entrada: Dictionary) -> void:
 	pos_antes = pos
 	if cs == DEAD or cs == REVIVAL:
 		_passo_fora_da_luta(entrada)
+		_m_check_invincible()
 		_atualizar_publicos()
 		return
 	_preperform()
@@ -318,6 +340,7 @@ func passo(entrada: Dictionary) -> void:
 	_check_frame_control()
 	_check_timers()
 	_check_hit_lag()
+	_m_check_invincible()
 	_m_check_dizzy()
 	_m_check_teching()
 	_m_forces()
@@ -1057,31 +1080,29 @@ func _plataforma_em(x: float, y: float) -> Dictionary:
 		return {}
 	if bool(_held.get("DOWN", false)) and not no_chao and cs != ATTACKING:
 		return {}
-	var sups: Array = palco.superficies
-	for i in sups.size():
-		var s: Dictionary = sups[i]
-		if String(s["tipo"]) != "plataforma":
-			continue
-		if int(s.get("instancia", -1)) == _atravessada and _atravessada >= 0:
-			continue
-		var topo := SSF2Palco.y_em(s, x)
-		if is_nan(topo):
-			continue
-		if y >= topo and y <= topo + float(s.get("espessura", 1.0)):
-			return {"tipo": "plataforma", "instancia": int(s.get("instancia", -1)), "x_influence": float(s.get("x_influence", 0.0)),
-				"quique": float(s.get("quique", 0.0))}
+	var f := int(floorf((x - _baldes_x0) / SSF2Palco.BALDE))
+	if f < 0 or f >= _baldes_n:
+		return {}
+	for j in range(_plat_ini[f], _plat_ini[f + 1]):
+		var k := _plat_lista[j]
+		if x >= _plat_num[k] - SSF2Palco.EPS and x <= _plat_num[k + 1] + SSF2Palco.EPS:
+			var instancia := int(_plat_num[k + 7])
+			if not (instancia == _atravessada and _atravessada >= 0):
+				var topo := SSF2Palco.y_no_segmento(_plat_num[k + 2], _plat_num[k + 3], _plat_num[k + 4], _plat_num[k + 5], x)
+				if not is_nan(topo) and y >= topo and y <= topo + _plat_num[k + 6]:
+					return {"tipo": "plataforma", "instancia": instancia, "x_influence": _plat_num[k + 8], "quique": _plat_num[k + 9]}
 	return {}
 
 
 func _terreno_info(x: float, y: float) -> Dictionary:
-	var sups: Array = palco.superficies
-	for s in sups:
-		if String(s["tipo"]) != "solido":
-			continue
-		var topo := SSF2Palco.y_em(s, x)
-		if not is_nan(topo) and absf(topo - y) <= 3.0:
-			return {"tipo": "solido", "instancia": int(s.get("instancia", -1)), "x_influence": float(s.get("x_influence", 0.0)),
-				"quique": 0.0}
+	var f := int(floorf((x - _baldes_x0) / SSF2Palco.BALDE))
+	if f >= 0 and f < _baldes_n:
+		for j in range(_sol_ini[f], _sol_ini[f + 1]):
+			var k := _sol_lista[j]
+			if x >= _sol_num[k] - SSF2Palco.EPS and x <= _sol_num[k + 1] + SSF2Palco.EPS:
+				var topo := SSF2Palco.y_no_segmento(_sol_num[k + 2], _sol_num[k + 3], _sol_num[k + 4], _sol_num[k + 5], x)
+				if not is_nan(topo) and absf(topo - y) <= 3.0:
+					return {"tipo": "solido", "instancia": int(_sol_num[k + 6]), "x_influence": _sol_num[k + 7], "quique": 0.0}
 	return {"tipo": "solido", "instancia": -1, "x_influence": 0.0, "quique": 0.0}
 
 
@@ -2702,6 +2723,20 @@ func _break_shield() -> void:  # Character.m_breakShield
 	invencivel = 15
 
 
+# Character.m_checkInvincible: invencível ou intangível, setBrightness(m_invincibleBrightness), que sobe 3 por quadro
+# até passar de 50, desce até passar de 15 e volta; sem os dois, sem brilho (turnOffInvincibility → setBrightness(0))
+func _m_check_invincible() -> void:
+	if invencivel == 0 and intangivel == 0:  # intangivel -1: setIntangibility(true), sem prazo
+		brilho = 0.0
+		return
+	brilho = float(_brilho_inv)
+	_brilho_inv += 3 if _brilho_sobe else -3
+	if _brilho_sobe and _brilho_inv >= 50:
+		_brilho_sobe = false
+	elif not _brilho_sobe and _brilho_inv <= 15:
+		_brilho_sobe = true
+
+
 # Character.m_checkDizzy: tonto conta para baixo no chão
 func _m_check_dizzy() -> void:
 	if cs != DIZZY:
@@ -3105,6 +3140,11 @@ func ko(ponto: Vector2) -> void:
 	_som_do_personagem("dead")
 	_set_state(DEAD)
 	_atualizar_publicos()
+
+
+## m_respawnDelay.MaxTime: os passos entre o KO e o renascimento.
+func atraso_de_renascer() -> int:
+	return int(_timer("m_respawnDelay")[1])
 
 
 func _passo_fora_da_luta(entrada: Dictionary) -> void:

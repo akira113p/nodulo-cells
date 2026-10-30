@@ -355,6 +355,14 @@
    90.1
   ]
  },
+ "rotulos_iniciais": {
+  "background": {
+   "drawers": "open"
+  },
+  "foreground": {
+   "drawers": "open"
+  }
+ },
  "camadas": [
   {
    "png": "desk/fundo.png",
@@ -370,7 +378,7 @@
    "png": "desk/terreno.png",
    "pos": [
     238.0,
-    74.0
+    300.0
    ],
    "z": 1,
    "paralaxe": 1.0,

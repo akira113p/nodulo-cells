@@ -164,6 +164,34 @@ class Palco(unittest.TestCase):
 		for c in self.p["camadas"]:
 			self.assertTrue((LUTA / c["png"]).exists(), c["png"])
 
+	def camada(self, nome):
+		return next(c for c in self.p["camadas"] if c["png"] == "desk/%s.png" % nome)
+
+	def alfa(self, c, x, y):
+		from PIL import Image
+		with Image.open(LUTA / c["png"]) as im:
+			k = c["escala"]
+			px = (int((x - c["pos"][0]) * k), int((y - c["pos"][1]) * k))
+			if not (0 <= px[0] < im.width and 0 <= px[1] < im.height):
+				return 0
+			return im.convert("RGBA").getpixel(px)[3]
+
+	def test_camadas_sem_colisao_invisivel(self):
+		# drawerTerrainGround_41 e lampSlopeTerrain* têm visible = false no quadro 1 (como desk_terrain_35): o
+		# terreno desenhado fica vazio onde só elas estão
+		t = self.camada("terreno")
+		for x, y in ((600, 540), (650, 450), (600, 600), (335, 100), (485, 100)):
+			self.assertEqual(self.alfa(t, x, y), 0, "colisão invisível desenhada em (%s, %s)" % (x, y))
+
+	def test_gavetas_abertas(self):
+		# StageData.startGame2 inicializa os inimigos antes do desk.initialize (que destrói o das gavetas com os
+		# perigos desligados): o DeskDrawer.initialize já pôs as gavetas em "open", o que bate com o drawersTerrain
+		# sólido (os degraus de x 572 a 690)
+		self.assertEqual(self.p.get("rotulos_iniciais"), {"background": {"drawers": "open"}, "foreground": {"drawers": "open"}})
+		f = self.camada("frente")
+		for x, y in ((600, 510), (660, 455)):
+			self.assertGreater(self.alfa(f, x, y), 0, "frente da gaveta aberta em (%s, %s)" % (x, y))
+
 	def test_evidencia(self):
 		ev = json.loads(EVIDENCIAS.read_text(encoding="utf-8"))
 		self.assertTrue(ev.get("desk"))
@@ -461,6 +489,24 @@ class Proveniencia(unittest.TestCase):
 		self.assertEqual(set(prov["arquivos"]), no_disco)
 		for rel, h in prov["arquivos"].items():
 			self.assertEqual(hashlib.sha256((LUTA / rel).read_bytes()).hexdigest(), h, rel)
+
+	def test_importacao_em_dia(self):
+		# o Godot rodando o jogo direto (godot --path .) não reimporta PNG alterado: sem isto a cena desenha a arte
+		# velha (as gavetas fechadas e as peças de colisão do palco antigo). source_md5 do .godot/imported = md5 do PNG
+		import hashlib
+		velhos = []
+		for imp in sorted(LUTA.rglob("*.import")):
+			achado = re.search(r'^path(?:\.\w+)?="res://([^"]+)"', imp.read_text(encoding="utf-8"), re.M)
+			if achado is None:
+				continue
+			md5 = ROOT / (achado.group(1).rsplit(".", 1)[0] + ".md5")
+			if not md5.exists():
+				continue  # nunca importado: a cena lê o PNG direto
+			fonte = imp.with_suffix("")
+			esperado = hashlib.md5(fonte.read_bytes()).hexdigest()
+			if ('source_md5="%s"' % esperado) not in md5.read_text(encoding="utf-8"):
+				velhos.append(str(fonte.relative_to(LUTA)))
+		self.assertEqual(velhos, [], "importação desatualizada: rode godot --headless --path . --import")
 
 	def test_evidencias(self):
 		ev = json.loads(EVIDENCIAS.read_text(encoding="utf-8"))

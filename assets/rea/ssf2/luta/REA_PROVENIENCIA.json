@@ -146,10 +146,10 @@
   "comum/sons/tech_sfx.ogg": "884949b505b82778bbb87e76f223958670edd7c65d9102fcaafd8c22b4e7bee9",
   "comum/sons/throw_release.ogg": "bcb3f694f61813c3534c08242ddde603572401184015038583e17ccd37eb8478",
   "comum/sons/throw_woosh.ogg": "61f1ebbf8e00821f27f1cd57222a0dd56b2785d6e48b13ac38a6c92ba59f58ac",
-  "desk/frente.png": "9bb88d11c16f1cd09b8922883257b9f29650f5fb59fdaa519d7e3ce6ccfd0b03",
-  "desk/fundo.png": "8b696307813a92dccaed61dac191a357bf1931219f963a5ba71a57b98b5b881f",
+  "desk/frente.png": "67f2cb93ff7b69a505519e3822d81b406a795152f25feb76092913a4e0f724fb",
+  "desk/fundo.png": "cf9f66eedc95261870c5d572150ff1114e78370ce564c68f13a829b89a5bd228",
   "desk/solido.png": "22d319bf473ef1a936c2596ea49a1b9f4b18aa489a1b5f969df7859b5b753802",
-  "desk/terreno.png": "3026a5e6a4ca55cae76aefecbe534ab98c5545a5f70e6295f58d3eefb6147942",
+  "desk/terreno.png": "03b9e5c5c1f1279f1db9c32ced8a8ba778e3df56b90212b5943cc46962bcbb23",
   "estagiario/a.png": "814a7fd15b4040e1626096da15d377347b9bb11a57947be6d266cfc9371ae8b0",
   "estagiario/a2.png": "b564502f39edc837c3a806053527c3f36d3b745fc74e1de94b9180d228156e43",
   "estagiario/a3.png": "7d670c9a21db0463433eedf91a34fd4688a13e6594c057425c8df534cee9c033",
@@ -504,6 +504,6 @@
   "meta_knight/walk.png": "8c232256534549753113038f408b0d2e161a55389dac141e365138016538eb24",
   "meta_knight/win.png": "e0c562121a8905fd2e8d8b5d087b5298037f0dd42c6f91abd104e1a47c7285d9",
   "motor.json": "0b4500153c4c78418894e0ab36784b25c6416a168d4160624ff15effcda39559",
-  "palco_desk.json": "292e7d7115a83bd7466ba6f36e5d4249d133f0be77be8d7249d74740fa6647c1"
+  "palco_desk.json": "c110ea17de9b5eea37c33ea56fecfdccbe7a6344dbcb1dddf0d24db69c5d80f8"
  }
 }

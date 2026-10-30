@@ -14,7 +14,10 @@ por swf.ssf_to_swf e o clipe `stage_desk` é percorrido pelas ferramentas do pro
 - `deathBoundary` → limite de KO, `camBoundary` → limite da câmera, `pN_Start` → entradas,
   `pN_Spawn` → pontos de renascimento, `ledge_mc_left` → borda.
 - Camadas: `background`, as partes visíveis do `terrain` e `foreground`, a 2 px por px do SSF2, no
-  quadro 0 (gavetas fechadas, interruptor ligado: perigos desligados).
+  quadro 0 (interruptor ligado), com as gavetas no rótulo em que a luta começa: `StageData.startGame2`
+  inicializa os inimigos do palco antes do `desk.initialize` (que destrói o das gavetas com os perigos
+  desligados), então o `DeskDrawer.initialize` já pôs as gavetas do fundo e da frente em `gotoAndStop("open")`
+  — o que bate com o `drawersTerrain` sólido (os degraus de x 572 a 690).
 
     python3 tools/ssf2/luta_palco.py
 """
@@ -275,12 +278,57 @@ def mascara_solida(pecas: list) -> dict:
 	return {"png": "desk/solido.png", "pos": [_r(x0), _r(y0)], "px_por_unidade": 2.0}
 
 
-class _SoArte(R.Renderer):
-	"""Renderer que esconde os marcadores do editor e as peças de colisão invisíveis."""
+def _desmontar(w: S.SWF, nome: str) -> list:
+	"""Linhas da ABC do palco para o método "Classe.metodo"."""
+	for payload in A.doabc_payloads(w):
+		abc = A.ABC(payload)
+		for m, n in abc.method_names().items():
+			if n == nome and m in abc.bodies:
+				return [l for l in A.disasm(abc, abc.bodies[m]) if "debug" not in l]
+	raise ValueError("método não encontrado: " + nome)
 
-	def __init__(self, w, size, view, invisiveis):
+
+def rotulos_iniciais(w: S.SWF) -> dict:
+	"""{camada: {instância: rótulo}} dos gotoAndStop do DeskDrawer.initialize em filhos do fundo/da frente
+	(m_drawersBG = getBackground().getChildByName("drawers") etc.)."""
+	camada, texto, alvo, props, out = None, None, None, {}, {}
+	for linha in _desmontar(w, "DeskDrawer.initialize"):
+		partes = linha.split(None, 2)
+		op = partes[1] if len(partes) > 1 else ""
+		arg = partes[2] if len(partes) > 2 else ""
+		if op == "callproperty" and arg.startswith(("getBackground ", "getForeground ")):
+			camada = "background" if arg.startswith("getBackground") else "foreground"
+		elif op == "pushstring":
+			texto = arg.strip("'")
+		elif op == "initproperty":
+			if camada:
+				props[arg] = (camada, texto)
+			camada = None
+		elif op == "getproperty" and arg in props:
+			alvo = props[arg]
+		elif op == "callpropvoid" and arg.startswith("gotoAndStop ") and alvo:
+			out.setdefault(alvo[0], {})[alvo[1]] = texto
+			alvo = None
+	return out
+
+
+class _SoArte(R.Renderer):
+	"""Renderer que esconde os marcadores do editor e as peças de colisão invisíveis e põe os filhos diretos
+	nomeados em `rotulos` no quadro do rótulo (gotoAndStop)."""
+
+	def __init__(self, w, size, view, invisiveis, rotulos=None):
 		super().__init__(w, size, view)
-		self.invisiveis = invisiveis
+		self.invisiveis = {c.lower() for c in invisiveis}  # _skip compara o símbolo em minúsculas
+		self.rotulos = rotulos or {}
+
+	def _draw_obj(self, img, o, frame, m, cx, level):
+		rotulo = self.rotulos.get(o.name or "") if level == 0 else None
+		if rotulo and self.swf.kind(o.char) == "sprite":
+			ccx = o.cx if cx is None else (cx if o.cx is None else S.cx_mul(cx, o.cx))
+			q = self.swf.sprite(o.char).labels[rotulo]
+			self._draw_sprite(img, o.char, q, S.mat_mul(m, o.matrix), ccx, level + 1)
+			return
+		super()._draw_obj(img, o, frame, m, cx, level)
 
 	def _skip(self, o):
 		sym = (self.swf.names.get(o.char) or "").lower()
@@ -295,7 +343,7 @@ class _SoArte(R.Renderer):
 		return super()._skip(o)
 
 
-def camadas(w: S.SWF, invisiveis: set) -> list:
+def camadas(w: S.SWF, invisiveis: set, rotulos: dict) -> list:
 	"""Uma imagem por filho do stage_desk (fundo, terreno visível, frente), recortada, com a posição no mundo."""
 	PASTA.mkdir(parents=True, exist_ok=True)
 	stage = w.symbols["stage_desk"]
@@ -307,7 +355,7 @@ def camadas(w: S.SWF, invisiveis: set) -> list:
 		if alvo is None:
 			continue
 		view = (ESCALA / 20.0, 0.0, 0.0, ESCALA / 20.0, -ox * ESCALA, -oy * ESCALA)
-		r = _SoArte(w, (int(tw * ESCALA), int(th * ESCALA)), view, invisiveis)
+		r = _SoArte(w, (int(tw * ESCALA), int(th * ESCALA)), view, invisiveis, rotulos.get(nome))
 		img = r.render_sprite_frame(alvo[0].char, 0, alvo[1])
 		bb = img.getbbox()
 		if not bb:
@@ -363,7 +411,8 @@ def main() -> None:
 	tipos = classes(w)
 	invisiveis = {c for c, props in tipos.items() if props.get("visible") is False}
 	palco = colisao(w)
-	palco["camadas"] = camadas(w, invisiveis)
+	palco["rotulos_iniciais"] = rotulos_iniciais(w)
+	palco["camadas"] = camadas(w, invisiveis, palco["rotulos_iniciais"])
 	LUTA.mkdir(parents=True, exist_ok=True)
 	SAIDA.write_text(json.dumps(palco, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 	evidencia(palco)
