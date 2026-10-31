@@ -82,7 +82,13 @@
   "entrance": 0,
   "revival": 0,
   "starko": 0,
-  "screenko": 0
+  "screenko": 0,
+  "a_rajada": 0,
+  "b_carregado": 0,
+  "b_carregado_air": 0,
+  "b_forward_carregado": 0,
+  "b_forward_carregado_air": 0,
+  "b_down_carregado": 0
  },
  "altura_stand_px": 57
 }

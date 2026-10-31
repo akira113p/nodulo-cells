@@ -131,6 +131,119 @@ GOLPES = {
 }
 GOLPES_AR = {"b_forward": "b_forward_air", "b_up": "b_up_air", "b_down": "b_down_air"}
 
+# golpe novo do estagiário -> (DAT, símbolo do personagem, rótulo na fonte, caixa principal): os números, a linha do
+# tempo e os scripts vêm do golpe da fonte no SSF2 (sem as vozes); os quadros e as caixas são do estagiário
+FONTES = {
+	"a_rajada": ("DAT162", "meta_knight", "a", "attackBox"),  # o jab do Meta Knight: laço "again" e finalizador
+	"b_carregado": ("DAT114", "dkong", "b", "attackBox"),  # Soco Gigante do Donkey Kong
+	"b_carregado_air": ("DAT114", "dkong", "b_air", "attackBox"),
+	"b_forward_carregado": ("DAT362", "pikachu", "b_forward", "attackBox"),  # Skull Bash do Pikachu
+	"b_forward_carregado_air": ("DAT362", "pikachu", "b_forward_air", "attackBox"),
+	# o golpe para baixo do Ichigo: carrega, salta e crava no chão (o Gaia do Isaac é um projétil controlado; o usuário
+	# escolheu trocar). O b_down_air dele não carrega, então no ar o K para baixo segurado não vira carregado
+	"b_down_carregado": ("DAT144", "ichigo", "b_down", "attackBox"),
+}
+# quadros do estagiário em cada golpe novo: rótulo da fonte onde o trecho começa -> (partes do atlas, direção do golpe);
+# cada trecho é reamostrado para o tamanho que ele tem na fonte (o quadro N do estagiário é o quadro N da fonte); um
+# rótulo sem trecho próprio continua o anterior; direção None = nos quadros ativos, a caixa de golpe da própria fonte
+# quando a pose do estagiário não passa do núcleo
+TRECHOS = {
+	"a_rajada": {"": ([("atkPunchA", 0, 3)], "frente"), "again": ([("rapierCombo", 0, None)], "frente"),
+		"finish": ([("atkFireballC", 0, None)], "frente")},
+	"b_carregado": {"": ([("LoadAtkSickleA", 0, 20)], "frente"), "charging": ([("LoadAtkSickleA", 20, None)], "frente"),
+		"attack": ([("AtkWreckingballD", 0, None)], "frente")},
+	"b_forward_carregado": {"": ([("atkBackStabberA", 0, None)], "frente"), "charging": ([("fightStance", 0, None)], "frente"),
+		"attack": ([("atkKnifeA", 0, None)], "frente"), "afterHit": ([("atkKnifeB", 0, None)], "frente")},
+	"b_down_carregado": {"": ([("atkFireballA", 0, None)], "baixo"), "charging": ([("atkFireballB", 0, None)], "baixo"),
+		"attack": ([("AtkBlasphemousFlaskB", 0, None)], "baixo"), "continue": ([("AtkCardsE", 0, None)], "baixo")},
+}
+# o jab do Meta Knight é de espada (mk_slash_*, effect_swordSlash): a rajada fica com os números dele, mas com o som e o
+# efeito de acerto do jab do Mario, que é soco
+SOCO_DO_MARIO = ("a", "attackBox")
+
+
+def abrir_fonte(tar, dat: str, cache: dict) -> tuple:
+	"""(SWF, ABCs, getAttackStats) do personagem do DAT, abertos uma vez."""
+	if dat not in cache:
+		w = S.SWF(S.ssf_to_swf(X.read_member(tar, "./data/data/%s.ssf" % dat)))
+		cache[dat] = (w, [A.ABC(p) for p in A.doabc_payloads(w)], RS.dados_de_golpe(w)["ataques"])
+	return cache[dat]
+
+
+def sem_voz(x):
+	"""Os scripts sem as chamadas de voz (playVoiceSound), inclusive dentro das condições."""
+	if isinstance(x, dict):
+		return {k: sem_voz(v) for k, v in x.items()}
+	if isinstance(x, list):
+		return [sem_voz(c) for c in x if not (isinstance(c, list) and c and c[0] == "playVoiceSound")]
+	return x
+
+
+def trocar_acerto(x, caixa: dict):
+	"""Troca effect_id/effectSound de toda caixa ou objeto (inclusive nos scripts) pelos de `caixa`."""
+	if isinstance(x, dict):
+		y = {k: trocar_acerto(v, caixa) for k, v in x.items()}
+		for k in ("effect_id", "effectSound"):
+			if k in y and k in caixa:
+				y[k] = caixa[k]
+		return y
+	if isinstance(x, list):
+		return [trocar_acerto(v, caixa) for v in x]
+	return x
+
+
+def ataque_da_fonte(ataques: dict, rotulo_fonte: str, rotulo: str, mario: dict) -> dict:
+	at = {k: v for k, v in ataques[rotulo_fonte].items() if not k.startswith("attackVoice")}
+	if rotulo == "a_rajada":
+		soco = mario["ataques"][SOCO_DO_MARIO[0]]
+		at = {k: v for k, v in at.items() if not k.startswith("attackSound")}
+		at.update({k: v for k, v in soco.items() if k.startswith("attackSound")})
+		at = trocar_acerto(at, soco["attackBoxes"][SOCO_DO_MARIO[1]])
+	return at
+
+
+def quadros_dos_trechos(pak, trechos: dict, rotulos: dict, total: int, memo: dict) -> tuple:
+	"""(imagens, gravatas, chaves, direção) por quadro: cada trecho da fonte reamostrado para o seu tamanho."""
+	inicios = sorted([(0, "")] + [(int(q), r) for r, q in rotulos.items()])
+	imgs, ties, chaves, dirs = [], [], [], []
+	atual = trechos[""]
+	for i, (ini, r) in enumerate(inicios):
+		atual = trechos.get(r, atual)
+		fim = inicios[i + 1][0] if i + 1 < len(inicios) else total
+		if fim <= ini:
+			continue
+		chave = repr(atual[0])
+		if chave not in memo:
+			memo[chave] = quadros(pak, atual[0], False)
+		im, ti, ch = memo[chave]
+		n = fim - ini
+		for j in range(n):
+			s = min(len(im) - 1, j * len(im) // n)
+			imgs.append(im[s])
+			ties.append(ti[s])
+			chaves.append(ch[s])
+			dirs.append(atual[1])
+	return imgs, ties, chaves, dirs
+
+
+def caixas_dos_trechos(imgs, nucleo, dirs, k: float, fonte: list, caixa: str) -> list:
+	"""Nos quadros em que a fonte tem caixa de golpe: a caixa medida no estagiário na direção do trecho (como
+	caixas_de_ataque) ou, se ele não passa do núcleo ali (ou a direção é None), a caixa da própria fonte."""
+	out = []
+	for i, (im, d) in enumerate(zip(imgs, dirs)):
+		atk = (fonte[i].get("atk") or {}) if i < len(fonte) else {}
+		if not atk:
+			out.append({})
+			continue
+		_e, cx = alem_do_nucleo(im, nucleo, d) if d else (0, None)
+		if cx:
+			x0, y0, x1, y1 = cx
+			out.append({"attackBox": [round((x0 - ORIGEM[0]) / k, 2), round((y0 - ORIGEM[1]) / k, 2),
+				round((x1 - x0) / k, 2), round((y1 - y0) / k, 2)]})
+		else:
+			out.append({"attackBox": list(atk.get(caixa) or next(iter(atk.values())))})
+	return out
+
 
 def mario_swf(tar) -> S.SWF:
 	return S.SWF(S.ssf_to_swf(X.read_member(tar, "./data/data/%s.ssf" % MARIO_DAT)))
@@ -353,7 +466,32 @@ def main() -> None:
 	q_grabbed = w_mario.sprite(st_grab.char).labels["grabbed"]
 	toque = grab_mario[q_grabbed].get("toque")
 	bola = fonte["projeteis"]["mario_fireball"]
-	dados = {"id": "estagiario", "nome": "Estagiário", "stats": fonte["stats"], "ataques": fonte["ataques"],
+	ataques = dict(fonte["ataques"])
+	cache, memo = {}, {}
+	with tarfile.open(X.TAR_DEFAULT) as tar:
+		for rotulo, (dat, simbolo, rf, caixa) in FONTES.items():
+			w, abcs, ataques_fonte = abrir_fonte(tar, dat, cache)
+			main_cid = w.symbols[simbolo]
+			linha = LL.linha_do_tempo(w, abcs, main_cid, rf)
+			total = len(w.sprite(X.stance_of(w, main_cid, rf).char).frames)
+			trechos = TRECHOS[rotulo.replace("_air", "")]
+			imgs, ties, chaves, dirs = quadros_dos_trechos(pak, trechos, linha.get("rotulos", {}), total, memo)
+			meta = grade(imgs, PASTA / ("%s.png" % rotulo))
+			atk = caixas_dos_trechos(imgs, nucleo, dirs, k, LL.caixas_da_stance(w, main_cid, rf), caixa)
+			meta.update({"tira": "estagiario/%s.png" % rotulo, "fps": 30, "laco": False, "origem": list(ORIGEM),
+				"px_por_unidade": round(k, 4), "tie": ties,
+				"caixas": [{"hurt": caixa_corpo(im, k), "atk": a} for im, a in zip(imgs, atk)]})
+			ln = sem_voz({kk: linha[kk] for kk in ("rotulos", "scripts", "ramos", "rotinas") if kk in linha})
+			if rotulo == "a_rajada":
+				ln = trocar_acerto(ln, fonte["ataques"][SOCO_DO_MARIO[0]]["attackBoxes"][SOCO_DO_MARIO[1]])
+			meta.update(ln)
+			anims[rotulo] = meta
+			fora[rotulo] = sum(1 for kk in sorted(set(chaves)) for r, _row in pak.maps(kk)[0].values() if r not in base)
+			nome = "%s.%s" % (simbolo, rf)
+			ataques[nome] = ataque_da_fonte(ataques_fonte, rf, rotulo, fonte)
+			golpes[rotulo] = {"ataque": nome, "caixa": caixa, "fonte": {"dat": dat, "simbolo": simbolo, "rotulo": rf}}
+			print("  %s (%s %s): %d quadros, %d ativos" % (rotulo, simbolo, rf, total, sum(1 for a in atk if a)))
+	dados = {"id": "estagiario", "nome": "Estagiário", "stats": fonte["stats"], "ataques": ataques,
 		"animacoes": anims, "golpes": golpes, "sons": {}, "sons_ausentes": [],
 		"projeteis": {"caneca": dict(bola, fonte="mario_fireball", sprite="estagiario/caneca.png")},
 		"toque_agarre": toque}

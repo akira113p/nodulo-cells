@@ -63,6 +63,10 @@ def _num(v) -> bool:
 	return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
+def _objeto_simples(v) -> bool:
+	return isinstance(v, dict) and bool(v) and all(isinstance(x, (bool, str)) or _num(x) for x in v.values())
+
+
 def _conhecido(v):
 	try:
 		return CONHECIDOS.get(v, v)
@@ -181,8 +185,9 @@ def _comandos_desde(linhas, por_offset, i, pilha, prof) -> tuple:
 		elif op in ("setproperty", "initproperty"):
 			v = pilha.pop() if pilha else None
 			o = pilha.pop() if pilha else None
-			# variável do próprio clipe (ex.: `done = true`, que o motor lê com getStanceVar)
-			if (o == THIS or o == ("ref", arg)) and (isinstance(v, (bool, str)) or _num(v)):
+			# variável do próprio clipe (ex.: `done = true`, que o motor lê com getStanceVar); também um objeto
+			# literal só de valores simples (ex.: `jabFinishStats = {…}` do jab do Meta Knight, Jab_26.frame15)
+			if (o == THIS or o == ("ref", arg)) and (isinstance(v, (bool, str)) or _num(v) or _objeto_simples(v)):
 				out.append(["set", arg, v])
 		elif op in ("setlocal_1", "setlocal_2", "setlocal_3", "setlocal"):
 			if pilha:

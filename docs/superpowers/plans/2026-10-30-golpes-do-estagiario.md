@@ -4,7 +4,7 @@
 
 **Goal:** Cada golpe do estagiário com animação própria, J,J,J que sai apertando rápido seguido de rajada com finalizador, e especiais carregados com K segurado (parado, lado, baixo).
 
-**Architecture:** As ferramentas de `tools/ssf2/` passam a tirar golpes de outros lutadores do `.tar` (Meta Knight, Donkey Kong, Pikachu, Isaac) do mesmo jeito que já tiram os do Mario: números, linha do tempo, scripts, efeitos e sons, sem vozes. A esteira do `luta_estagiario.py` monta uma animação própria por golpe a partir do atlas `beheadedTerraria`. O motor (`ssf2_lutador.gd`) ganha três coisas: o aperto guardado no jab, a passagem do a3 para a rajada, e a troca toque/segurar no K. A carga usa o rótulo `charging` que o motor já trata.
+**Architecture:** As ferramentas de `tools/ssf2/` passam a tirar golpes de outros lutadores do `.tar` (Meta Knight, Donkey Kong, Pikachu, Ichigo) do mesmo jeito que já tiram os do Mario: números, linha do tempo, scripts, efeitos e sons, sem vozes. A esteira do `luta_estagiario.py` monta uma animação própria por golpe a partir do atlas `beheadedTerraria`. O motor (`ssf2_lutador.gd`) ganha três coisas: o aperto guardado no jab, a passagem do a3 para a rajada, e a troca toque/segurar no K. A carga usa o rótulo `charging` que o motor já trata.
 
 **Tech Stack:** Python 3 (tools/ssf2, unittest), Godot 4.7.2 GDScript (testes `extends SceneTree`), REA (evidência).
 
@@ -25,9 +25,9 @@
   | `a_rajada` | Meta Knight | DAT162 | `a` | — |
   | `b_carregado` | Donkey Kong | DAT114 | `b`, `b_air` | 60 |
   | `b_forward_carregado` | Pikachu | DAT362 | `b_forward`, `b_forward_air` | 45 |
-  | `b_down_carregado` | Isaac | DAT173 | `b_down`, `b_down_air` | 70 |
+  | `b_down_carregado` | Ichigo (no lugar do Gaia do Isaac, escolha do usuário) | DAT144 | `b_down` (o `b_down_air` dele não carrega) | 12 |
 
-  No SWF, o símbolo do Donkey Kong é `dkong`, o do Pikachu é `pikachu` e o do Isaac é `isaac`.
+  No SWF, o símbolo do Donkey Kong é `dkong`, o do Pikachu é `pikachu` e o do Ichigo é `ichigo`.
 - **Teclas:** J golpe, K especial, L escudo (sem mudança).
 - **K:** um toque faz o especial de hoje; segurar faz o carregado. O toque não ganha atraso.
 - **Não mexer:** MetaHealth e `scripts/game.gd`.
@@ -50,7 +50,7 @@
 - Modify: `tools/ssf2/luta_estagiario.py` (a tabela `FONTES` e a exportação dos golpes de outros lutadores)
 - Modify: `tools/ssf2/luta_extras.py` (efeitos dos scripts das fontes novas e a barra `dk_chargebar`)
 - Modify: `assets/rea/ssf2/luta/estagiario/lutador.json`, `assets/rea/ssf2/luta/REA_PROVENIENCIA.json`
-- Create: `docs/rea/ssf2_luta_donkey_kong_evidence.json`, `ssf2_luta_pikachu_evidence.json`, `ssf2_luta_isaac_evidence.json`
+- Create: `docs/rea/ssf2_luta_donkey_kong_evidence.json`, `ssf2_luta_pikachu_evidence.json`, `ssf2_luta_ichigo_evidence.json`
 - Test: `tests/test_ssf2_luta_assets.py`
 
 **Interfaces:**
@@ -74,12 +74,12 @@
   - Exportar a barra `dk_chargebar`, como tira PNG com os quadros do símbolo.
 - [ ] **Step 5:** Gerar a evidência no REA. Para cada arquivo:
   - Abrir o `.ssf` extraído em `open_binary`.
-  - Usar `search_strings` para `dk_chargebar`, `isaac_gaia`, `chargetime_max` e `jabFinishStats`.
+  - Usar `search_strings` para `dk_chargebar`, `ichigo_swordGroundHit`, `chargetime_max` e `jabFinishStats`.
   - Exportar com `export_evidence_bundle` para `docs/rea/` e registrar em `REA_PROVENIENCIA.json`.
 - [ ] **Step 6:** Rodar as ferramentas e os testes:
   - `python3 tools/ssf2/luta_estagiario.py && python3 tools/ssf2/luta_extras.py && python3 -m unittest tests.test_ssf2_luta_assets tests.test_rea_ssf2 tests.test_rea_proveniencia`
   - Expected: OK.
-- [ ] **Step 7:** Commit `feat(ssf2): golpes do DK, Pikachu, Isaac e rajada do MK para o estagiário`.
+- [ ] **Step 7:** Commit `feat(ssf2): golpes do DK, Pikachu, Ichigo e rajada do MK para o estagiário`.
 
 ### Task 2: Uma animação própria por golpe
 

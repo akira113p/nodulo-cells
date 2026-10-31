@@ -33,7 +33,7 @@ Ele quer três coisas:
    | --- | --- | --- | --- | --- |
    | K parado | Soco Gigante do Donkey Kong | DAT114 | `b` / `b_air` (`useChargeBar`) | 60 |
    | K para o lado | Skull Bash do Pikachu | DAT362 | `b_forward` / `b_forward_air` | 45 |
-   | K para baixo | Gaia do Isaac (a terra sobe do chão) | DAT173 | `b_down` / `b_down_air` | 70 |
+   | K para baixo | Golpe para baixo do Ichigo (carrega, salta e crava no chão) | DAT144 | `b_down` (o `b_down_air` dele não carrega) | 12 |
 
    Do SWF de cada um vêm os números e a linha do tempo com os scripts de quadro, do mesmo jeito que os
    especiais de hoje seguem o Mario. Os números são as caixas de ataque, o `chargetime_max`, o
@@ -63,7 +63,7 @@ Ele quer três coisas:
 ## Restrições
 
 - **Fontes:**
-  - `SSF2BetaLinux.v1.4.0.1.tar`: DAT114, DAT362 e DAT173 são novos; o DAT162 já foi extraído.
+  - `SSF2BetaLinux.v1.4.0.1.tar`: DAT114, DAT362 e DAT144 são novos; o DAT162 já foi extraído.
   - O `res.pak` do Dead Cells, atlas `beheadedTerraria`.
   - O REA prova a identidade e o conteúdo de cada arquivo novo, com evidência em
     `docs/rea/ssf2_luta_<fonte>_evidence.json` e proveniência em `REA_PROVENIENCIA.json`.
@@ -100,6 +100,10 @@ O usuário escolheu entre estas opções:
 | Parado | Donkey Kong | é um soco | Samus e Naruto são tiro; Marth é espada |
 | Lado | Pikachu | é uma investida | Zelda é magia; Ichigo é espada |
 | Baixo | Isaac, Gaia | é um golpe no chão | Black Mage e Ichigo são espada; Chibi pega a tomada; Fox e Falco são refletor |
+
+**Mudança em 2026-10-31 (escolha do usuário):** o Gaia do Isaac é um projétil controlado, com a carga guardada em
+variáveis globais, e portar isso custa caro. O K para baixo passou a usar o golpe para baixo do Ichigo. No ar, o K
+para baixo segurado não vira carregado, porque o `b_down_air` do Ichigo não carrega.
 
 A rajada vem do Meta Knight: é o único jab com laço e finalizador entre os lutadores já extraídos e com
 evidência.

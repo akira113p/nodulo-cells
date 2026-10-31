@@ -1,5 +1,65 @@
 {
  "efeitos": {
+  "dk_punchTrail": {
+   "tira": "comum/efeitos/dk_punchTrail.png",
+   "quadros": 12,
+   "w": 186,
+   "h": 74,
+   "colunas": 12,
+   "unicos": 12,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "origem": [
+    105.0,
+    112.0
+   ],
+   "fps": 30,
+   "px_por_unidade": 2.0
+  },
+  "dust": {
+   "tira": "comum/efeitos/dust.png",
+   "quadros": 16,
+   "w": 81,
+   "h": 74,
+   "colunas": 11,
+   "unicos": 11,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "origem": [
+    41.0,
+    42.0
+   ],
+   "fps": 30,
+   "px_por_unidade": 2.0
+  },
   "effect_darkhit": {
    "tira": "comum/efeitos/effect_darkhit.png",
    "quadros": 10,
@@ -996,6 +1056,26 @@
    "origem": [
     284.0,
     284.0
+   ],
+   "fps": 30,
+   "px_por_unidade": 2.0
+  },
+  "pika_elec_sspec2": {
+   "tira": "comum/efeitos/pika_elec_sspec2.png",
+   "quadros": 4,
+   "w": 34,
+   "h": 44,
+   "colunas": 3,
+   "unicos": 3,
+   "indices": [
+    0,
+    0,
+    1,
+    2
+   ],
+   "origem": [
+    10.0,
+    52.0
    ],
    "fps": 30,
    "px_por_unidade": 2.0
@@ -2079,6 +2159,9 @@
  },
  "sons": {
   "glassbreak": "comum/sons/glassbreak.ogg",
+  "Ichigoshunposfx": "comum/sons/Ichigoshunposfx.ogg",
+  "brawl_dk_swing_H": "comum/sons/brawl_dk_swing_H.ogg",
+  "brawl_dk_swing_S": "comum/sons/brawl_dk_swing_S.ogg",
   "brawl_dodge": "comum/sons/brawl_dodge.ogg",
   "brawl_fire_l": "comum/sons/brawl_fire_l.ogg",
   "brawl_fire_m": "comum/sons/brawl_fire_m.ogg",
@@ -2091,6 +2174,7 @@
   "brawl_swing_l": "comum/sons/brawl_swing_l.ogg",
   "brawl_swing_m": "comum/sons/brawl_swing_m.ogg",
   "brawl_swing_s": "comum/sons/brawl_swing_s.ogg",
+  "brawl_zap_l": "comum/sons/brawl_zap_l.ogg",
   "charge": "comum/sons/charge.ogg",
   "chargeclick": "comum/sons/chargeclick.ogg",
   "crowd_cheer": "comum/sons/crowd_cheer.ogg",
@@ -2106,12 +2190,15 @@
   "grab_swing1": "comum/sons/grab_swing1.ogg",
   "grab_swing4": "comum/sons/grab_swing4.ogg",
   "grab_swing6": "comum/sons/grab_swing6.ogg",
+  "ichigo_swing_m": "comum/sons/ichigo_swing_m.ogg",
+  "ichigo_swordGroundHit": "comum/sons/ichigo_swordGroundHit.ogg",
   "melee_throw": "comum/sons/melee_throw.ogg",
   "menu_back": "comum/sons/menu_back.ogg",
   "menu_pause": "comum/sons/menu_pause.ogg",
   "menu_select": "comum/sons/menu_select.ogg",
   "metal_land_l": "comum/sons/metal_land_l.ogg",
   "metal_land_m": "comum/sons/metal_land_m.ogg",
+  "mk_land": "comum/sons/mk_land.ogg",
   "narrator_countdown1": "comum/sons/narrator_countdown1.ogg",
   "narrator_countdown2": "comum/sons/narrator_countdown2.ogg",
   "narrator_countdown3": "comum/sons/narrator_countdown3.ogg",
@@ -2119,6 +2206,9 @@
   "narrator_go": "comum/sons/narrator_go.ogg",
   "narrator_time": "comum/sons/narrator_time.ogg",
   "narrator_winner": "comum/sons/narrator_winner.ogg",
+  "pika_sideBCharge": "comum/sons/pika_sideBCharge.ogg",
+  "pika_sideBLaunch": "comum/sons/pika_sideBLaunch.ogg",
+  "pikachu_landHeavy": "comum/sons/pikachu_landHeavy.ogg",
   "reflect_sfx": "comum/sons/reflect_sfx.ogg",
   "roll_brawl": "comum/sons/roll_brawl.ogg",
   "run_start": "comum/sons/run_start.ogg",

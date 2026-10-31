@@ -249,7 +249,46 @@ def sons_do_estagiario() -> list:
 				out.add(caixa["effectSound"])
 	# e os que os scripts da linha do tempo do Mario tocam (passos, pulo, pouso…)
 	out |= LL.sons_dos_scripts(d["animacoes"], "linha_mario")
-	return sorted(out)
+	return sorted(out | set(sons_das_fontes()))
+
+
+def _golpes_com_fonte(d: dict) -> list:
+	return [(r, g) for r, g in sorted(d["golpes"].items()) if "fonte" in g]
+
+
+def sons_das_fontes() -> dict:
+	"""Som -> DAT da fonte, para os golpes do estagiário tirados de outro lutador (rajada, carregados): os sons do
+	golpe e dos scripts dele (sem vozes), que vêm junto com o golpe (design de 2026-10-30)."""
+	d = json.loads((LUTA / "estagiario" / "lutador.json").read_text(encoding="utf-8"))
+	out = {}
+	for r, g in _golpes_com_fonte(d):
+		at = d["ataques"][g["ataque"]]
+		nomes = {v for k, v in at.items() if k.startswith("attackSound") and k.endswith("_id") and isinstance(v, str)}
+		nomes |= {b["effectSound"] for b in (at.get("attackBoxes") or {}).values() if isinstance(b.get("effectSound"), str)}
+		nomes |= LL.sons_dos_scripts({r: d["animacoes"][r]})
+		for n in nomes:
+			out.setdefault(n, g["fonte"]["dat"])
+	return out
+
+
+def efeitos_das_fontes() -> dict:
+	"""Efeito -> DAT da fonte, para os golpes do estagiário tirados de outro lutador (caixas e attachEffect)."""
+	d = json.loads((LUTA / "estagiario" / "lutador.json").read_text(encoding="utf-8"))
+	out = {}
+	for r, g in _golpes_com_fonte(d):
+		at = d["ataques"][g["ataque"]]
+		nomes = {b["effect_id"] for b in (at.get("attackBoxes") or {}).values() if isinstance(b.get("effect_id"), str)}
+		a = d["animacoes"][r]
+		pilha = list((a.get("scripts") or {}).values()) + list((a.get("rotinas") or {}).values())
+		while pilha:
+			for c in pilha.pop():
+				if isinstance(c, list) and c and c[0] == "attachEffect" and len(c) > 1 and isinstance(c[1], str):
+					nomes.add(c[1])
+				elif isinstance(c, list) and c and c[0] == "se" and len(c) > 3:
+					pilha += [c[2], c[3]]
+		for n in nomes:
+			out.setdefault(n, g["fonte"]["dat"])
+	return out
 
 
 def estoque_do_estagiario(alvo: tuple) -> str:
@@ -320,8 +359,15 @@ def main() -> None:
 		dos_scripts = efeitos_dos_scripts()
 		proprios = {}  # o SWF de cada chefe, aberto quando um efeito só existe nele (ex.: tele_effect no DAT162)
 		comum["efeitos_omitidos"] = []
-		for nome in sorted(set(EFEITOS_GERAIS) | set(efeitos_citados()) | set(dos_scripts)):
+		das_fontes = efeitos_das_fontes()
+		for nome in sorted(set(EFEITOS_GERAIS) | set(efeitos_citados()) | set(dos_scripts) | set(das_fontes)):
 			w = w75 if nome in w75.symbols else None
+			if w is None and nome in das_fontes:  # efeito de um golpe novo do estagiário: o SWF do lutador de origem
+				dat = das_fontes[nome]
+				if dat not in proprios:
+					proprios[dat] = abrir(tar, dat)
+				if nome in proprios[dat].symbols:
+					w = proprios[dat]
 			for ident in sorted(dos_scripts.get(nome, ())):
 				if w is None and ident in LL.LUTADORES:
 					if ident not in proprios:
@@ -353,6 +399,14 @@ def main() -> None:
 		comum["sons_omitidos"] = []
 		for nome in sorted(set(SONS) | set(sons_do_estagiario())):
 			cid = w141.symbols.get(nome)
+			fonte_som = sons_das_fontes().get(nome)
+			if (cid is None or w141.kind(cid) != "sound") and fonte_som:  # som de um golpe novo: o SWF da fonte
+				if fonte_som not in proprios:
+					proprios[fonte_som] = abrir(tar, fonte_som)
+				wf = proprios[fonte_som]
+				if wf.symbols.get(nome) is not None and wf.kind(wf.symbols[nome]) == "sound":
+					comum["sons"][nome] = exportar_som(wf, nome, "comum/sons/%s.ogg" % nome)
+					continue
 			if cid is None or w141.kind(cid) != "sound":
 				# só os do próprio Mario (ex.: a moeda do Super Jump Punch): o estagiário não usa a identidade dele
 				comum["sons_omitidos"].append(nome)

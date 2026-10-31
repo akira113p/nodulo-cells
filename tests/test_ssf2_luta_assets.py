@@ -369,6 +369,8 @@ class Estagiario(unittest.TestCase):
 		for k in ("weight1", "gravity", "max_jump", "jumpSpeed", "height", "max_xSpeed", "norm_xSpeed", "fastFallSpeed"):
 			self.assertEqual(self.d["stats"][k], mario["stats"][k], k)
 		for rotulo, g in self.d["golpes"].items():
+			if "fonte" in g:
+				continue  # golpe de outro lutador (GolpesNovos)
 			self.assertIn(g["ataque"], mario["ataques"], rotulo)
 			self.assertIn(g["caixa"], mario["ataques"][g["ataque"]]["attackBoxes"], rotulo)
 		self.assertEqual(self.d["projeteis"]["caneca"]["fonte"], "mario_fireball")
@@ -416,6 +418,93 @@ class Estagiario(unittest.TestCase):
 		ev = json.loads(EVIDENCIAS.read_text(encoding="utf-8"))
 		self.assertTrue(ev.get("mario"))
 		self.assertTrue((ROOT / "docs" / "rea" / "ssf2_luta_mario_evidence.json").exists())
+
+
+# golpe novo do estagiário -> (DAT, símbolo, rótulo no SWF da fonte, chargetime_max)
+FONTES_NOVAS = {
+	"a_rajada": ("DAT162", "meta_knight", "a", None),
+	"b_carregado": ("DAT114", "dkong", "b", 60),
+	"b_carregado_air": ("DAT114", "dkong", "b_air", 60),
+	"b_forward_carregado": ("DAT362", "pikachu", "b_forward", 45),
+	"b_forward_carregado_air": ("DAT362", "pikachu", "b_forward_air", 45),
+	"b_down_carregado": ("DAT144", "ichigo", "b_down", 12),
+}
+EVIDENCIA_DAS_FONTES = {"DAT114": "donkey_kong", "DAT362": "pikachu", "DAT144": "ichigo"}
+
+
+def chamadas(x, out: list) -> list:
+	"""Todas as chamadas ([nome, args…]) de scripts/rotinas, inclusive dentro de "se"."""
+	if isinstance(x, list):
+		if x and isinstance(x[0], str):
+			out.append(x)
+		for y in x:
+			chamadas(y, out)
+	elif isinstance(x, dict):
+		for y in x.values():
+			chamadas(y, out)
+	return out
+
+
+class GolpesNovos(unittest.TestCase):
+	def setUp(self):
+		self.d = carregar("estagiario/lutador.json")
+
+	def test_golpes_carregados_do_ssf2(self):
+		for r, (dat, simbolo, rotulo, carga) in FONTES_NOVAS.items():
+			g = self.d["golpes"].get(r)
+			self.assertIsNotNone(g, r)
+			self.assertEqual(g["fonte"], {"dat": dat, "simbolo": simbolo, "rotulo": rotulo}, r)
+			at = self.d["ataques"][g["ataque"]]
+			self.assertIn(g["caixa"], at["attackBoxes"], r)
+			a = self.d["animacoes"][r]
+			if carga is not None:
+				self.assertEqual(at["chargetime_max"], carga, r)
+				self.assertIn("charging", a["rotulos"], r)
+			# sem a voz de outro lutador
+			self.assertEqual([k for k in at if k.startswith("attackVoice")], [], r)
+			cs = chamadas([a.get("scripts", {}), a.get("rotinas", {})], [])
+			self.assertEqual([c for c in cs if c[0] == "playVoiceSound"], [], r)
+
+	def test_rajada_do_meta_knight(self):
+		a = self.d["animacoes"]["a_rajada"]
+		self.assertEqual(a["rotulos"], {"again": 1, "finish": 14})
+		# Jab_26.frame15: `this.jabFinishStats = {…}` antes dos updateAttackBoxStats (o extrator perdia objetos)
+		fim = [c for c in a["scripts"]["14"] if c[0] == "set" and c[1] == "jabFinishStats"]
+		self.assertEqual(len(fim), 1)
+		self.assertEqual((fim[0][2]["damage"], fim[0][2]["direction"], fim[0][2]["power"], fim[0][2]["kbConstant"]),
+			(3, 45, 55, 115))
+
+	def test_sons_e_efeitos_dos_golpes_novos(self):
+		# os golpes novos vêm com os sons e efeitos deles no SSF2 (exportados de verdade, não omitidos)
+		c = carregar("comum/comum.json")
+		sons, efeitos = set(), set()
+		for r in FONTES_NOVAS:
+			at = self.d["ataques"][self.d["golpes"][r]["ataque"]]
+			sons |= {v for k, v in at.items() if k.startswith("attackSound") and k.endswith("_id")}
+			sons |= {b["effectSound"] for b in at["attackBoxes"].values() if isinstance(b.get("effectSound"), str)}
+			a = self.d["animacoes"][r]
+			for ch in chamadas([a.get("scripts", {}), a.get("rotinas", {})], []):
+				if ch[0] in ("playSound", "attachEffect") and len(ch) > 1 and isinstance(ch[1], str):
+					(sons if ch[0] == "playSound" else efeitos).add(ch[1])
+		self.assertTrue(sons and efeitos)
+		self.assertEqual(sons - set(c["sons"]), set())
+		self.assertEqual(efeitos - set(c["efeitos"]) - set(c["misc"]), set())
+
+	def test_brilho_da_carga(self):
+		# o Soco Gigante não usa a barra (useChargeBar false no DAT114): carrega com o brilho de carga do motor
+		# (charge_glow, o mesmo do smash), que o script tira com removeChargeEffect
+		self.assertFalse(self.d["ataques"][self.d["golpes"]["b_carregado"]["ataque"]]["useChargeBar"])
+		a = self.d["animacoes"]["b_carregado"]
+		self.assertIn(["removeChargeEffect"], chamadas([a["scripts"]], []))
+		self.assertIn("charge_glow", carregar("comum/comum.json")["misc"])
+
+	def test_evidencia_das_fontes_novas(self):
+		ev = json.loads(EVIDENCIAS.read_text(encoding="utf-8"))
+		for ident in EVIDENCIA_DAS_FONTES.values():
+			self.assertTrue(ev.get(ident), ident)
+			texto = (ROOT / "docs" / "rea" / ("ssf2_luta_%s_evidence.json" % ident)).read_text(encoding="utf-8")
+			for e in ev[ident]:
+				self.assertIn(e, texto, ident)
 
 
 class Extras(unittest.TestCase):
