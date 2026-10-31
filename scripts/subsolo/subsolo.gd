@@ -8,6 +8,8 @@ const DcAssets := preload("res://scripts/world/dc_assets.gd")
 const Puzzles := preload("res://scripts/subsolo/subsolo_puzzles.gd")
 const Fuga := preload("res://scripts/subsolo/subsolo_fuga.gd")
 const Diretor := preload("res://scripts/subsolo/subsolo_diretor.gd")
+const Vfx := preload("res://scripts/subsolo/subsolo_vfx.gd")
+const SONS := "res://assets/rea/subsolo/sons/"
 const ALCANCE_E := 50.0
 const CHAO_PADRAO := 570.0
 
@@ -47,6 +49,11 @@ var _cena_id := ""
 var _t_cena := 0.0
 var _ancora := Vector2.ZERO
 var _cenas_vistas := {}
+## os VFX (acima do jogador) e o relógio das faíscas dos racks
+var vfx: Node2D
+var _t_faisca := 1.0
+var _t_chama := 0.0
+var _tocador: AudioStreamPlayer
 
 
 func setup(g: Node, s: Node) -> void:
@@ -60,12 +67,37 @@ func setup(g: Node, s: Node) -> void:
 	_cena.draw.connect(_desenhar)
 	add_child(_cena)
 	fuga_iniciada.connect(_ao_fuga_iniciada)
+	vfx = Vfx.new()
+	vfx.z_index = 6
+	add_child(vfx)
+	vfx.flash.connect(func(i): _flash_vfx(i))
+	_tocador = AudioStreamPlayer.new()
+	_tocador.volume_db = -6.0
+	add_child(_tocador)
 	_diretor.carregar()
 
 
 ## Áreas 1–6 (a 7ª, "final", usa o corredor do dc_sacrificio).
 func ativo() -> bool:
 	return area_id != "" and not bool(_area.get("usa_dc_world", false))
+
+
+func _flash_vfx(i: float) -> void:
+	sacrificio.flash = maxf(sacrificio.flash, i)
+	sacrificio.flash_color = Color(1.0, 0.8, 0.5)
+
+
+## Toca um som do catálogo do REA (assets/rea/subsolo/sons).
+func tocar_som(nome: String, db := -6.0) -> void:
+	var s = load(SONS + nome + ".ogg")
+	if s == null:
+		return
+	var p := AudioStreamPlayer.new()
+	p.stream = s
+	p.volume_db = db
+	add_child(p)
+	p.finished.connect(p.queue_free)
+	p.play()
 
 
 func trava_jogador() -> bool:
@@ -155,6 +187,8 @@ func entrar(id: String, spawn_x := -1.0) -> void:
 	sacrificio.world_h = float(a["altura"])
 	var usa_dc := bool(a.get("usa_dc_world", false))
 	game.active_npcs = _npcs_originais.duplicate(true) if usa_dc else []
+	# o dc_world refaz o `visible` a cada quadro; parado, ele fica escondido de verdade
+	game.dc_world.process_mode = Node.PROCESS_MODE_INHERIT if usa_dc else Node.PROCESS_MODE_DISABLED
 	game.dc_world.visible = usa_dc
 	_cena.visible = not usa_dc
 	var sp: Array = a["spawn"]
@@ -162,6 +196,11 @@ func entrar(id: String, spawn_x := -1.0) -> void:
 	game.player.velocity = Vector2.ZERO
 	checkpoint = game.player.position
 	_cena.queue_redraw()
+	vfx.luz_emergencia(id == "antecamara")
+	var luzes := []
+	for l in a.get("lamps", []):
+		luzes.append(Vector2(float(l[0]), float(l[1]) + 20.0))
+	vfx.definir_luzes(luzes)
 	if id == "final":
 		sacrificio.iniciar_corredor()
 	area_entrada.emit(id)
@@ -190,9 +229,11 @@ func parar() -> void:
 	puzzles.clear()
 	fuga = null
 	_cena.visible = false
+	vfx.luz_emergencia(false)
 	sacrificio.world_h = 720.0
 	game.ground_y = _chao_original
 	game.player.ground_y = _chao_original
+	game.dc_world.process_mode = Node.PROCESS_MODE_INHERIT
 	game.dc_world.visible = true
 
 
@@ -238,6 +279,7 @@ func _process(delta: float) -> void:
 			reiniciar_no_checkpoint()
 		_cena.queue_redraw()
 	_falas()
+	_efeitos(delta)
 	if area_id == "hub":
 		for k in _piscar.keys():
 			_piscar[k][1] -= delta
@@ -328,6 +370,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _derrubar(i: int) -> void:
+	var pp: Dictionary = _area["plataformas"][i]
+	vfx.fumaca(Vector2(float(pp["x"]), float(pp["top_y"])))
+	vfx.faisca(Vector2(float(pp["x"]), float(pp["top_y"])), 2.0)
+	tocar_som("desabamento", -8.0)
 	_colapsadas[i] = true
 	game.active_platforms.erase(_plataformas[i])
 	_cena.queue_redraw()
@@ -373,6 +419,8 @@ func _explosoes_da_fuga() -> void:
 		if _t_fuga >= float(e["t"]) and not _explosoes_vistas.has(k):
 			_explosoes_vistas[k] = true
 			sacrificio.shake = maxf(sacrificio.shake, 0.55)
+			vfx.explosao(Vector2(float(e["x"]), float(e["y"])), 1.3)
+			tocar_som("explosao", -3.0)
 
 
 func _ao_fuga_iniciada() -> void:
@@ -382,6 +430,31 @@ func _ao_fuga_iniciada() -> void:
 	sacrificio.flash = 0.5
 	sacrificio.flash_color = Color(1.0, 0.3, 0.1)
 	sacrificio._say("Mestre Forja", "Sobrecarga! Corre pra porta, o Subsolo vai pegar fogo!", 4.0)
+
+
+func _efeitos(delta: float) -> void:
+	vfx.reduzido = sacrificio.glitch != null and bool(sacrificio.glitch.get("reduced"))
+	_t_faisca -= delta
+	if _t_faisca <= 0.0:
+		_t_faisca = randf_range(0.5, 1.4)
+		var gy := float(_area["ground_y"])
+		var perto := []
+		for pr in _area.get("props", []):
+			if String(pr["o"]) == "server_rack" and absf(float(pr["x"]) - game.player.position.x) < 700.0:
+				perto.append(pr)
+		if not perto.is_empty():
+			var pr: Dictionary = perto[randi() % perto.size()]
+			var base := float(pr.get("y", gy))
+			vfx.curto(Vector2(float(pr["x"]), base - 90.0 * float(pr.get("s", 1.0))))
+			tocar_som("faisca", -14.0)
+	if fuga != null:
+		_t_chama -= delta
+		if _t_chama <= 0.0:
+			_t_chama = 0.12
+			var fx := fuga.fogo_x(_t_fuga)
+			vfx.fogo(Vector2(fx + randf_range(-30.0, 80.0), randf_range(340.0, 700.0)), randf_range(1.2, 2.0))
+			if randf() < 0.4:
+				vfx.fumaca(Vector2(fx + randf_range(-60.0, 120.0), randf_range(200.0, 500.0)))
 
 
 func _falas() -> void:
@@ -492,8 +565,6 @@ func _desenhar_fuga(h: float) -> void:
 		var tempo := float(e["t"]) - _t_fuga
 		if tempo > 0.0 and tempo < Fuga.AVISO_EXPLOSAO:
 			_cena.draw_circle(Vector2(float(e["x"]), float(e["y"])), float(e["raio"]), Color(0.95, 0.2, 0.1, 0.18 + 0.25 * (1.0 - tempo)))
-		elif tempo <= 0.0 and tempo > -Fuga.DURACAO_EXPLOSAO:
-			_cena.draw_circle(Vector2(float(e["x"]), float(e["y"]) - 40.0), float(e["raio"]) * (1.0 + 0.5 * (-tempo / Fuga.DURACAO_EXPLOSAO)), Color(1.0, 0.7, 0.2, 0.8 * (1.0 + tempo / Fuga.DURACAO_EXPLOSAO)))
 
 
 const CORES_MODULO := [Color(0.25, 0.85, 0.9), Color(1.0, 0.25, 0.85), Color(1.0, 0.82, 0.38)]

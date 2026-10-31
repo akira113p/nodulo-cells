@@ -85,7 +85,6 @@ var _fade_goal := 0.0
 var _charge_goal := 0.0
 var _forja_spoken := false
 var _auto_target := -1.0
-var _sparks: Array = []
 var _shards: Array = []
 var _streams_in: Array = []
 var _spark_timer := 0.0
@@ -99,7 +98,6 @@ var _alarm_db_goal := -80.0
 var _back: Node2D
 var _floor: Node2D
 var _glow: Node2D
-var _front: Node2D
 var _screen_layer: CanvasLayer
 var _screen: Node2D
 var _streams := {}
@@ -122,7 +120,6 @@ func _ready() -> void:
 	_back.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_floor = _layer("NucleoChao", -11, false, _draw_floor)
 	_glow = _layer("NucleoBrilho", -17, true, _draw_glow)
-	_front = _layer("NucleoFrente", 6, true, _draw_front)
 	_sfx_player = AudioStreamPlayer.new()
 	_sfx_player.volume_db = -6.0
 	add_child(_sfx_player)
@@ -694,7 +691,6 @@ func _process(delta: float) -> void:
 		_back.queue_redraw()
 		_floor.queue_redraw()
 		_glow.queue_redraw()
-		_front.queue_redraw()
 	_screen.queue_redraw()
 
 
@@ -745,14 +741,13 @@ func _rack_burst() -> void:
 		if absf(float(x) - px) < absf(best - px) or randf() < 0.25:
 			best = float(x)
 	var y: float = game.ground_y - randf_range(80.0, 160.0)
-	for i in range(26):
-		_sparks.append({"p": Vector2(best + randf_range(-20.0, 20.0), y), "v": Vector2(randf_range(-240.0, 240.0), randf_range(-300.0, -40.0)), "life": randf_range(0.4, 0.9), "age": 0.0})
+	subsolo.vfx.curto(Vector2(best + randf_range(-20.0, 20.0), y))
+	subsolo.vfx.faisca(Vector2(best, y), 6.0)
 	_sfx("electric", -8.0)
 
 
 func _update_particles(dt: float) -> void:
 	if not in_datacenter():
-		_sparks.clear()
 		_shards.clear()
 		_streams_in.clear()
 		return
@@ -765,17 +760,9 @@ func _update_particles(dt: float) -> void:
 			if not xs.is_empty():
 				var x: float = xs[randi() % xs.size()] + randf_range(-30.0, 30.0)
 				var y := gy - randf_range(70.0, 165.0)
-				for i in randi_range(6, 12):
-					_sparks.append({"p": Vector2(x, y), "v": Vector2(randf_range(-170.0, 170.0), randf_range(-230.0, -40.0)), "life": randf_range(0.35, 0.8), "age": 0.0})
+				subsolo.vfx.faisca(Vector2(x, y), 3.0)
 				if absf(game.player.position.x - x) < 520.0 and randf() < 0.35:
 					_sfx("electric", -15.0)
-	for i in range(_sparks.size() - 1, -1, -1):
-		var s: Dictionary = _sparks[i]
-		s["age"] = float(s["age"]) + dt
-		s["v"] = (s["v"] as Vector2) + Vector2(0, 900.0 * dt)
-		s["p"] = (s["p"] as Vector2) + (s["v"] as Vector2) * dt
-		if float(s["age"]) > float(s["life"]) or (s["p"] as Vector2).y > gy:
-			_sparks.remove_at(i)
 	# dados do prédio inteiro escapando pelo corredor (e voltando para a porta no epílogo)
 	if randf() < dt * (5.0 if (alarm > 0.3 or calm > 0.5) else 0.0):
 		var back := calm > 0.5
@@ -935,21 +922,6 @@ func _draw_glow(c: Node2D) -> void:
 		var col: Color = [RUST, PETROL, Color(1, 0.9, 0.6)][int(sh["c"])] if calm < 0.5 else GREEN
 		var sz: float = sh["s"]
 		c.draw_rect(Rect2((sh["p"] as Vector2) - Vector2(sz, sz) * 0.5, Vector2(sz, sz)), Color(col, 0.55 * a))
-
-
-func _draw_front(c: Node2D) -> void:
-	if not _no_corredor() or _sparks.is_empty():
-		return
-	# todas as faíscas numa chamada só
-	var pts := PackedVector2Array()
-	var cols := PackedColorArray()
-	for sp in _sparks:
-		var p: Vector2 = sp["p"]
-		var v: Vector2 = sp["v"]
-		pts.append(p)
-		pts.append(p - v * 0.03)
-		cols.append(Color(1.0, 0.85, 0.45, 1.0 - float(sp["age"]) / float(sp["life"])))
-	c.draw_multiline_colors(pts, cols, 2.0)
 
 
 # ------------------------------------------------------------------ desenho na tela

@@ -63,6 +63,8 @@ func _chegada() -> bool:
 	expect(sub.cena_atual() == "entrada" and game.is_player_control_frozen(), "a cena de entrada segura o jogador")
 	sub.pular_cena()
 	expect(not game.is_player_control_frozen(), "pulada a cena, o jogador está solto")
+	await _frames(5)
+	expect(not game.dc_world.visible, "o dc_world continua escondido depois de alguns quadros")
 	return true
 
 
@@ -130,6 +132,7 @@ func _voz_do_forja() -> bool:
 func _mudar_de_sala() -> bool:
 	sub.entrar("poco_a")
 	game.load_room(_idx("laboratorio"), 300.0)
+	await _frames(3)
 	expect(sub.area_id == "" and game.dc_world.visible and s.world_h == 720.0, "trocar de andar encerra o Subsolo")
 	expect(game.ground_y == 570.0 and game.player.ground_y == 570.0, "o chão volta ao normal")
 	expect(not sub._cena.visible, "a camada das áreas some")

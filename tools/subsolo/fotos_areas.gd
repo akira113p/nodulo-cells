@@ -23,20 +23,19 @@ func _run() -> void:
 		await process_frame
 	game._cancel_gta_cameo()
 	var s = game.sacrificio
-	s.start_from_datacenter(300.0)
+	s.phase = "subsolo"
+	game.load_room(game.config["salas"].size() - 1, 170.0)
+	s.subsolo.pular_cena()
 	var m := Mapa.carregar()
 	for id in m["ordem"]:
-		s.subsolo.entrar(id)
+		s.subsolo.entrar(id, 150.0)
 		var a: Dictionary = Mapa.area(id)
 		var pontos := [0.15, 0.5, 0.85] if float(a["largura"]) > 2000.0 else [0.5]
 		for k in pontos.size():
 			var x: float = float(a["largura"]) * float(pontos[k])
 			game.player.position = Vector2(x, float(a["ground_y"]) if float(a["altura"]) <= 720.0 else float(a["plataformas"][mini(k * 3, (a["plataformas"] as Array).size() - 1)]["top_y"]))
 			game.player.velocity = Vector2.ZERO
-			s.set_process(false)
-			for i in 40:
-				await process_frame
+			await create_timer(1.2).timeout
 			var img: Image = root.get_viewport().get_texture().get_image()
 			img.save_png("%s/%s_%d.png" % [out, id, k])
-			s.set_process(true)
 	quit(0)
