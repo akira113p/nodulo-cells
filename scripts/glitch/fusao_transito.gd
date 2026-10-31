@@ -11,6 +11,7 @@ const GMath := preload("res://scripts/glitch/glitch_math.gd")
 const Regras := preload("res://scripts/glitch/fusao_regras.gd")
 
 const FRENTE_TAXI := 167.0  # meia-extensão do táxi em px (4,4 m a 38 px/m na escala do jogo)
+var _taxi_alvo := -INF  # x para onde o táxi dá ré se o estagiário parou na frente dele
 const PCT_S := 0.3
 const CINZA_SOBE_S := 0.25
 const CINZA_DESCE_S := 0.3
@@ -128,6 +129,9 @@ func tick(gdt: float, dt: float) -> void:
 			if p.position.x >= float(fx[0]) and _no_chao(p):
 				_muda("faixa")
 				p.velocity = Vector2.ZERO
+				# estagiário já passou da frente do táxi: o táxi dá ré até ter onde acelerar
+				if not _taxi.is_empty():
+					_taxi_alvo = maxf(float(_taxi.x), p.position.x + FRENTE_TAXI + 160.0)
 		"faixa":
 			_para_jogador(p)
 			if _t >= 0.5:
@@ -135,7 +139,8 @@ func tick(gdt: float, dt: float) -> void:
 				luz = "amarelo"
 		"amarelo":
 			_para_jogador(p)
-			if _t >= float(c.amarelo_s):
+			var re_ok := _taxi.is_empty() or float(_taxi.x) >= _taxi_alvo - 1.0
+			if _t >= float(c.amarelo_s) and (re_ok or _t >= float(c.amarelo_s) + 1.5):
 				_muda("verde")
 				luz = "verde"
 				fusao._snd("motor", -5.0, 0.0, 1.1)
@@ -281,6 +286,8 @@ func _tick_taxi(gdt: float) -> void:
 	if float(_taxi.out) >= 0.0:
 		_taxi.out = float(_taxi.out) + gdt
 	var n: Sprite2D = _taxi.node
+	if estado in ["faixa", "amarelo"] and float(_taxi.x) < _taxi_alvo:
+		_taxi.x = move_toward(float(_taxi.x), _taxi_alvo, 420.0 * gdt)
 	if estado in ["verde", "batida", "voo", "chao", "demitido", "fim"]:
 		_taxi.v = minf(float(c.fuga_vel), float(_taxi.v) + gdt * 900.0)
 		_taxi.x = float(_taxi.x) - float(_taxi.v) * gdt
@@ -345,6 +352,7 @@ func _solta() -> void:
 
 func reset() -> void:
 	_solta()
+	_taxi_alvo = -INF
 	if not _sem.is_empty():
 		(_sem.node as Node).queue_free()
 	_sem = {}

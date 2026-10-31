@@ -548,6 +548,21 @@ func _atropelamento(f: Node2D, game: Node2D, m: Node) -> bool:
 	expect(game.player.rotation == 0.0 and game.player.position.y == gy, "estagiário em pé onde caiu")
 	expect(FileAccess.get_file_as_string("res://assets/glitch/texts.ptbr.json").contains("\"F-rh-1\""), "o texto F-rh-1 existe")
 
+	# parado na frente do táxi (passou da faixa antes de ela armar): o táxi dá ré e só então acelera
+	_prepara_transito(f, game, 1100.0)
+	game.player.position.x = float(tr._taxi.x) - 100.0
+	var px_re := float(game.player.position.x)
+	f.tick(DT)
+	expect(tr.estado == "faixa", "trava mesmo depois da faixa")
+	var re_ok := false
+	for i in int(4.0 / DT):
+		f.tick(DT)
+		if tr.estado == "verde":
+			re_ok = float(tr._taxi.x) - 167.0 > px_re + 100.0
+			break
+	expect(re_ok, "o táxi dá ré e abre espaço antes do verde")
+	_anda_ate(f, "voo", 3.0)
+	expect(tr.estado == "voo", "e o atropelamento acontece")
 	# Review Focus 1: no ar ao entrar na faixa
 	_prepara_transito(f, game, 1100.0)
 	game.player.position = Vector2(float(fx[0]) + 30.0, gy - 80.0)
