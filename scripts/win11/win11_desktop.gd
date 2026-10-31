@@ -226,7 +226,7 @@ func tudo_feito() -> bool:
 
 
 func estado() -> Dictionary:
-	return {"feitas": feitas.duplicate(), "boot_visto": boot_visto}
+	return {"feitas": feitas.duplicate(), "boot_visto": boot_visto or tudo_feito()}
 
 
 func carregar(e: Dictionary) -> void:

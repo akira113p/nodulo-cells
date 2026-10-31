@@ -1,0 +1,65 @@
+--- a/scripts/game.gd	2026-10-31 17:49:52.785858578 -0300
++++ b/scripts/game.gd	2026-10-31 17:49:52.787908864 -0300
+@@ -19,6 +19,7 @@
+ const DcCjFxScript = preload("res://scripts/world/dc_cj_fx.gd")
+ const AdminMenuScript = preload("res://scripts/ui/admin_menu.gd")
+ const SSF2AndarScript = preload("res://scripts/ssf2/ssf2_andar.gd")
++const Win11AndarScript = preload("res://scripts/win11/win11_andar.gd")
+ 
+ var config: Dictionary = {}
+ var textures: Dictionary = {}
+@@ -36,6 +37,7 @@
+ var sacrificio: Node2D
+ var admin_menu: CanvasLayer
+ var ssf2_andar: Node  # as lutas do SSF2 nos andares 3 e 4
++var win11_andar: Node  # o notebook Windows 11 do Open Space
+ 
+ var battle_canvas: CanvasLayer
+ var battle_mgr: Node2D = null
+@@ -197,6 +199,12 @@
+ 	add_child(ssf2_andar)
+ 	ssf2_andar.setup(self, player)
+ 
++	# O notebook do Open Space ([E] na mesa abre o Windows 11)
++	win11_andar = Win11AndarScript.new()
++	win11_andar.name = "Win11Andar"
++	add_child(win11_andar)
++	win11_andar.setup(self, player)
++
+ 	_init_dust_motes()
+ 	reload_everything()
+ 	player.visible = true
+@@ -400,7 +408,8 @@
+ 		or (battle_mgr != null and battle_mgr.is_active) \
+ 		or (loki_cutscene != null and loki_cutscene.is_active) \
+ 		or (sacrificio != null and sacrificio.locks_player()) \
+-		or (ssf2_andar != null and ssf2_andar.locks_player())
++		or (ssf2_andar != null and ssf2_andar.locks_player()) \
++		or (win11_andar != null and win11_andar.locks_player())
+ 
+ 
+ func _is_gta_cameo_overlap() -> bool:
+@@ -492,10 +501,14 @@
+ 		sacrificio.on_room_loaded(String(room.get("id", "")))
+ 	if ssf2_andar != null:
+ 		ssf2_andar.on_room_loaded(String(room.get("id", "")))
++	if win11_andar != null:
++		win11_andar.on_room_loaded(String(room.get("id", "")))
+ 
+ func _unhandled_input(event: InputEvent) -> void:
+ 	if ssf2_andar != null and ssf2_andar.handle_input(event):
+ 		return
++	if win11_andar != null and win11_andar.handle_input(event):
++		return
+ 
+ 	if loki_cutscene != null and loki_cutscene.is_active:
+ 		return
+@@ -597,6 +610,8 @@
+ 		return
+ 	if dc_elevator != null and dc_elevator.try_open():
+ 		return
++	if win11_andar != null and win11_andar.try_interact():
++		return
+ 	if dc_fx != null and dc_fx.try_interact():
+ 		return
+ 	for npc in active_npcs:

@@ -7,6 +7,7 @@ const TEXTOS := {
 	"antivirus": ["Windows Defender", "Ameaça detectada em Downloads: selfie_com_o_chefe.jpg\n\nNível de ameaça: constrangimento.", "Ignorar", "exclamation"],
 	"office": ["Microsoft Office", "Sua avaliação gratuita do Office expira em 3 dias.\n\nSerá que dá tempo de terminar o onboarding?", "Lembrar depois", "popup-blocked"],
 	"teams": ["Microsoft Teams", "Reunião de alinhamento em 5 minutos.\n\nVocê pode ignorar. Todo mundo ignora.", "Ignorar", "notify"],
+	"pergaminhos": ["Onboarding", "Notebook configurado!\n\nFalta coletar os 3 pergaminhos no Open Space para o elevador liberar o próximo andar.", "Ok", "notify"],
 	"paint": ["Paint", "Acesso negado: estagiários não têm permissão para diversão.", "Entendi", "error"],
 }
 const ESPERA := {"explorador": [25.0, "antivirus"], "email": [40.0, "office"]}
