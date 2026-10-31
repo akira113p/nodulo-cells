@@ -207,6 +207,13 @@ func _enter_act(k: int) -> void:
 	act_changed.emit(act)
 
 
+## Marca um evento sintético como disparado agora (portões "after" que dependem de algo que
+## o diretor não vê, como a hora em que a luta do Smash realmente começa).
+func marca(id: String) -> void:
+	_fired[id] = true
+	_fired_at[id] = manager.clock
+
+
 func _hit(at: Dictionary, x: float) -> bool:
 	if at.has("after"):
 		var src := String(at.after)

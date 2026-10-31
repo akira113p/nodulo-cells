@@ -1,5 +1,5 @@
 extends CanvasLayer
-## HUD da fusão de realidades, acima do HUD do jogo (camada 6). Cada elemento tem a própria
+## HUD da fusão de realidades, acima do HUD do jogo (camada 7). Cada elemento tem a própria
 ## função de desenho (_desenha_*): por enquanto só a barra de itens de nove espaços do mundo de blocos.
 
 const Regras := preload("res://scripts/glitch/fusao_regras.gd")

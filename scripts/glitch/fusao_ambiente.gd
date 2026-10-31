@@ -36,11 +36,10 @@ static func _em_laco(s: AudioStream) -> AudioStream:
 	var d: AudioStream = s.duplicate()
 	if d is AudioStreamWAV:
 		var w := d as AudioStreamWAV
-		var bytes := 2 if w.format == AudioStreamWAV.FORMAT_16_BITS else 1
-		var canais := 2 if w.stereo else 1
 		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		w.loop_begin = 0
-		w.loop_end = w.data.size() / (bytes * canais)
+		# QOA (compress/mode=2): data.size() não é o tamanho em PCM; o comprimento do stream é
+		w.loop_end = int(w.get_length() * w.mix_rate)
 	return d
 
 
@@ -48,9 +47,14 @@ func zona(nome: String, x0: float, x1: float, ligada: bool) -> void:
 	if not _zonas.has(nome):
 		return
 	var z: Dictionary = _zonas[nome]
-	if ligada and bool(z.ligada):
+	if ligada and bool(z.ligada) and nome != "blocos":
 		z.x0 = minf(float(z.x0), x0)
 		z.x1 = maxf(float(z.x1), x1)
+	elif ligada and bool(z.ligada):
+		# os dois chãos de blocos são separados: vale o mais largo, não a união (não cobre a rua do GTA)
+		if x1 - x0 > float(z.x1) - float(z.x0):
+			z.x0 = x0
+			z.x1 = x1
 	else:
 		z.x0 = x0
 		z.x1 = x1

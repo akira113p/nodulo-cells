@@ -90,6 +90,8 @@ var _skids: Array[Dictionary] = []
 var _sm := {}
 var _ko := {}
 var _sm_pendente := false
+var _sm_espera := 0.0
+const SM_ESPERA_MAX := 2.5
 var transito: Node2D
 var ambiente: Node
 var _carga := {}
@@ -301,6 +303,7 @@ func start(peca: String) -> void:
 			# a luta espera o atropelamento acabar (a plataforma nasce adiante do estagiário)
 			if transito.bloqueia_smash():
 				_sm_pendente = true
+				_sm_espera = 0.0
 			else:
 				_start_smash()
 		"estabiliza":
@@ -376,9 +379,15 @@ func tick(dt: float) -> void:
 	transito.tick(gdt, dt)
 	_tick_carga(dt)
 	_tick_ambiente(dt)
-	if _sm_pendente and not transito.bloqueia_smash():
-		_sm_pendente = false
-		_start_smash()
+	if _sm_pendente:
+		if not transito.bloqueia_smash():
+			_sm_pendente = false
+			_start_smash()
+		else:
+			# prazo: o estagiário parado fora da faixa não segura a luta para sempre
+			_sm_espera += dt
+			if _sm_espera > SM_ESPERA_MAX and transito.estado == "espera":
+				transito.forca_faixa()
 	if not _sm.is_empty():
 		_tick_smash(gdt)
 	if not _ko.is_empty():
@@ -1564,6 +1573,9 @@ func _start_smash() -> void:
 	_sm = {"t": 0.0, "x": clampf(_px() + float(c.adiante), float(xr[0]), float(xr[1])), "y": _gy() + float(palco[1]), "pb": 0.0, "pk": 0.0, "kx": float(c.kiko_x), "bx": float(c.bolido_x),
 		"b_pose": 0, "k_pose": 0, "fx": [], "events": {}, "kiko": true, "fim": false}
 	active["smash"] = true
+	# o Caos (A4) conta daqui: a hora em que a luta realmente começa, não a do evento adiado
+	if manager.director != null and manager.director.has_method("marca"):
+		manager.director.marca("f_smash_ini")
 	_snd("carrega", -8.0, 0.0, 0.7)
 	var sx := float(_sm.x)
 	ambiente.zona("plateia", sx - 300.0, sx + 300.0, true)

@@ -87,7 +87,7 @@ func _roteiro() -> bool:
 	for a in tl.acts:
 		if String(a.id) == "A4":
 			a4 = a
-	expect(String(a4.get("at", {}).get("after", "")) == "f_smash", "o Caos espera a luta do Smash")
+	expect(String(a4.get("at", {}).get("after", "")) == "f_smash_ini", "o Caos conta da hora em que a luta do Smash começa")
 	return true
 
 

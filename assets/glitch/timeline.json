@@ -58,7 +58,7 @@
    "id": "A4",
    "nome": "Caos",
    "at": {
-    "after": "f_smash",
+    "after": "f_smash_ini",
     "dt": 4.6
    },
    "i": [

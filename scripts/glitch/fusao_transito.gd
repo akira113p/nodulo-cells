@@ -31,6 +31,7 @@ var _impacto := Vector2.ZERO
 var _cinza := 0.0
 var _dt_dem := 0.0
 var _fumaca := 0.0
+var _travou := false  # o trânsito já prendeu/moveu o estagiário (reset só solta se sim)
 
 
 func _cfg() -> Dictionary:
@@ -127,11 +128,7 @@ func tick(gdt: float, dt: float) -> void:
 			var fx: Array = c.faixa
 			# só trava com o estagiário em pé na faixa: no ar (pulo, rolamento, mergulho) espera pousar
 			if p.position.x >= float(fx[0]) and _no_chao(p):
-				_muda("faixa")
-				p.velocity = Vector2.ZERO
-				# estagiário já passou da frente do táxi: o táxi dá ré até ter onde acelerar
-				if not _taxi.is_empty():
-					_taxi_alvo = maxf(float(_taxi.x), p.position.x + FRENTE_TAXI + 160.0)
+				_trava(p)
 		"faixa":
 			_para_jogador(p)
 			if _t >= 0.5:
@@ -171,6 +168,22 @@ func tick(gdt: float, dt: float) -> void:
 			estado = ""
 
 
+func _trava(p: Node2D) -> void:
+	_muda("faixa")
+	_travou = true
+	p.velocity = Vector2.ZERO
+	# estagiário já passou da frente do táxi: o táxi dá ré até ter onde acelerar
+	if not _taxi.is_empty():
+		_taxi_alvo = maxf(float(_taxi.x), p.position.x + FRENTE_TAXI + 160.0)
+
+
+## Prazo da luta do Smash: começa a sequência onde o estagiário está (só no chão); o táxi vai até ele.
+func forca_faixa() -> void:
+	var p := _player()
+	if estado == "espera" and p != null and _no_chao(p):
+		_trava(p)
+
+
 func _muda(novo: String) -> void:
 	estado = novo
 	_t = 0.0
@@ -202,7 +215,7 @@ func _batida(p: Node2D) -> void:
 func _tick_voo(p: Node2D, gdt: float) -> void:
 	var c := _cfg()
 	var k := clampf(_t / float(c.voo_s), 0.0, 1.0)
-	porcentagem = int(round(87.0 * clampf(_t / PCT_S, 0.0, 1.0))) if int(c.porcentagem) == 87 else int(round(float(c.porcentagem) * clampf(_t / PCT_S, 0.0, 1.0)))
+	porcentagem = int(round(float(c.porcentagem) * clampf(_t / PCT_S, 0.0, 1.0)))
 	var gy := float(fusao._gy())
 	p.position = Regras.lancamento(k, _impacto, Vector2(float(c.pouso_x), gy), float(c.voo_altura))
 	p.velocity = Vector2.ZERO
@@ -248,9 +261,18 @@ func _acaba() -> void:
 	if fusao.has_method("carregando_estagiario"):
 		fusao.carregando_estagiario()
 	_muda("fim")
+	_fade_fim()
 	_dt_dem = 0.0
 	luz = "vermelho"
 	_taxi_some()
+
+
+## Semáforo, brilho e listras somem em ~0,4 s: o palco do Smash começa em x 1380.
+func _fade_fim() -> void:
+	if not _sem.is_empty() and float(_sem.out) < 0.0:
+		_sem.out = 0.0
+	if _faixa != null and _faixa_out < 0.0:
+		_faixa_out = 0.0
 
 
 func _pino_cinza(v: float) -> void:
@@ -351,7 +373,9 @@ func _solta() -> void:
 
 
 func reset() -> void:
-	_solta()
+	if _travou:
+		_solta()
+	_travou = false
 	_taxi_alvo = -INF
 	if not _sem.is_empty():
 		(_sem.node as Node).queue_free()
