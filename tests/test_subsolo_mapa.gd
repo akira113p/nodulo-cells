@@ -47,7 +47,7 @@ func _mapa() -> void:
 		for k in ["largura", "altura", "ground_y", "spawn", "plataformas", "checkpoints", "objetivo"]:
 			expect(a.has(k), "%s tem '%s'" % [id, k])
 		expect(float(a["largura"]) >= 1280.0 and float(a["altura"]) >= 720.0, "%s tem pelo menos uma tela" % id)
-		expect(float(a["ground_y"]) <= float(a["altura"]), "%s: chão dentro do mundo" % id)
+		expect(bool(a.get("abismo", false)) or float(a["ground_y"]) <= float(a["altura"]), "%s: chão dentro do mundo (ou abismo declarado)" % id)
 		for p in a["plataformas"]:
 			expect(float(p["top_y"]) >= 0.0 and float(p["top_y"]) <= float(a["altura"]) and float(p["half_w"]) > 0.0, "%s: plataforma válida %s" % [id, str(p)])
 			expect(float(p["x"]) - float(p["half_w"]) >= 0.0 and float(p["x"]) + float(p["half_w"]) <= float(a["largura"]), "%s: plataforma dentro da largura %s" % [id, str(p)])

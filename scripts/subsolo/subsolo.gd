@@ -6,6 +6,7 @@ extends Node
 const Mapa := preload("res://scripts/subsolo/subsolo_mapa.gd")
 const DcAssets := preload("res://scripts/world/dc_assets.gd")
 const Puzzles := preload("res://scripts/subsolo/subsolo_puzzles.gd")
+const Fuga := preload("res://scripts/subsolo/subsolo_fuga.gd")
 const ALCANCE_E := 50.0
 const CHAO_PADRAO := 570.0
 
@@ -33,6 +34,11 @@ var _hub_avisado := false
 var hub: Puzzles.Hub
 var puzzles := {}
 var _piscar := {}  # chave do objeto → [cor, tempo restante]
+## a fuga em chamas (só na área "fuga") e o relógio dela
+var fuga: Fuga
+var _t_fuga := 0.0
+var _pisadas := {}
+var _explosoes_vistas := {}
 
 
 func setup(g: Node, s: Node) -> void:
@@ -45,6 +51,7 @@ func setup(g: Node, s: Node) -> void:
 	_cena.visible = false
 	_cena.draw.connect(_desenhar)
 	add_child(_cena)
+	fuga_iniciada.connect(_ao_fuga_iniciada)
 
 
 ## Áreas 1–6 (a 7ª, "final", usa o corredor do dc_sacrificio).
@@ -79,6 +86,10 @@ func entrar(id: String, spawn_x := -1.0) -> void:
 	_colapsadas.clear()
 	_forja_avisou = false
 	_hub_avisado = _hub_avisado and id == "hub"
+	_pisadas.clear()
+	_explosoes_vistas.clear()
+	fuga = Fuga.new(a, game.player.run_speed, 7) if id == "fuga" else null
+	_t_fuga = 0.0
 	for p in a["plataformas"]:
 		var ent := {"tipo": "subsolo", "x": float(p["x"]), "top_y": float(p["top_y"]), "half_w": float(p["half_w"])}
 		game.active_platforms.append(ent)
@@ -107,6 +118,7 @@ func parar() -> void:
 	requisitos.clear()
 	hub = null
 	puzzles.clear()
+	fuga = null
 	_cena.visible = false
 	sacrificio.world_h = 720.0
 	game.ground_y = _chao_original
@@ -119,6 +131,11 @@ func reiniciar_no_checkpoint() -> void:
 	game.player.velocity = Vector2.ZERO
 	sacrificio.flash = 0.25
 	sacrificio.flash_color = Color(1.0, 0.45, 0.2)
+	if fuga != null:
+		# o fogo recua para atrás do checkpoint e as plataformas que ainda não deviam ter caído voltam
+		_t_fuga = maxf(0.0, (checkpoint.x - 350.0 - fuga.x0) / fuga.v)
+		_explosoes_vistas.clear()
+		_aplicar_colapsos()
 
 
 func _process(delta: float) -> void:
@@ -132,7 +149,14 @@ func _process(delta: float) -> void:
 			checkpoint = Vector2(float(c), pl.position.y)
 	if pl.position.y > float(_area["altura"]) + 200.0:
 		reiniciar_no_checkpoint()
-	_colapsos()
+	_colapsos(delta)
+	if fuga != null:
+		_t_fuga += delta
+		_aplicar_colapsos()
+		_explosoes_da_fuga()
+		if fuga.atingido(pl.position, _t_fuga):
+			reiniciar_no_checkpoint()
+		_cena.queue_redraw()
 	_falas()
 	if area_id == "hub":
 		for k in _piscar.keys():
@@ -223,13 +247,59 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _colapsos() -> void:
+func _derrubar(i: int) -> void:
+	_colapsadas[i] = true
+	game.active_platforms.erase(_plataformas[i])
+	_cena.queue_redraw()
+
+
+## Plataformas que caem por tempo da área (`colapsa_em`) ou depois de pisadas (`colapsa_ao_pisar`).
+func _colapsos(delta: float) -> void:
 	var lista: Array = _area["plataformas"]
+	var pl = game.player
 	for i in lista.size():
-		if lista[i].has("colapsa_em") and not _colapsadas.has(i) and _t_area >= float(lista[i]["colapsa_em"]):
-			_colapsadas[i] = true
-			game.active_platforms.erase(_plataformas[i])
+		if _colapsadas.has(i):
+			continue
+		var p: Dictionary = lista[i]
+		if p.has("colapsa_em") and _t_area >= float(p["colapsa_em"]):
+			_derrubar(i)
+		elif p.has("colapsa_ao_pisar"):
+			if pl.on_ground and absf(pl.position.x - float(p["x"])) <= float(p["half_w"]) and absf(pl.position.y - float(p["top_y"])) <= 3.0:
+				_pisadas[i] = float(_pisadas.get(i, 0.0)) + delta
+			if float(_pisadas.get(i, 0.0)) >= float(p["colapsa_ao_pisar"]):
+				_derrubar(i)
+
+
+## As plataformas da fuga caem (ou voltam, se o fogo recuou) conforme o relógio da fuga.
+func _aplicar_colapsos() -> void:
+	if fuga == null:
+		return
+	var devidas := {}
+	for c in fuga.colapsos():
+		if float(c["t"]) <= _t_fuga:
+			devidas[int(c["plataforma"])] = true
+	for i in _plataformas.size():
+		if devidas.has(i) and not _colapsadas.has(i):
+			_derrubar(i)
+		elif not devidas.has(i) and _colapsadas.has(i):
+			_colapsadas.erase(i)
+			game.active_platforms.append(_plataformas[i])
 			_cena.queue_redraw()
+
+
+func _explosoes_da_fuga() -> void:
+	for k in fuga.explosoes().size():
+		var e: Dictionary = fuga.explosoes()[k]
+		if _t_fuga >= float(e["t"]) and not _explosoes_vistas.has(k):
+			_explosoes_vistas[k] = true
+			sacrificio.shake = maxf(sacrificio.shake, 0.55)
+
+
+func _ao_fuga_iniciada() -> void:
+	sacrificio.shake = 0.9
+	sacrificio.flash = 0.5
+	sacrificio.flash_color = Color(1.0, 0.3, 0.1)
+	sacrificio._say("Mestre Forja", "Sobrecarga! Corre pra porta, o Subsolo vai pegar fogo!", 4.0)
 
 
 func _falas() -> void:
@@ -302,8 +372,11 @@ func _desenhar() -> void:
 	var ambiente := Color(0.62, 0.74, 0.78)
 	for pr in _area.get("props", []):
 		_prop(String(pr["o"]), float(pr["x"]), float(pr.get("y", gy)), float(pr.get("s", 1.0)), ambiente)
-	_cena.draw_rect(Rect2(0, gy, w, maxf(80.0, h - gy + 100.0)), Color("111d21"))
-	_cena.draw_rect(Rect2(0, gy - 2.0, w, 3.0), Color(0.16, 0.62, 0.66, 0.8))
+	if bool(_area.get("abismo", false)):
+		_cena.draw_rect(Rect2(0, h - 160.0, w, 260.0), Color(0.5, 0.12, 0.05, 0.55))
+	else:
+		_cena.draw_rect(Rect2(0, gy, w, maxf(80.0, h - gy + 100.0)), Color("111d21"))
+		_cena.draw_rect(Rect2(0, gy - 2.0, w, 3.0), Color(0.16, 0.62, 0.66, 0.8))
 	var lista: Array = _area["plataformas"]
 	for i in lista.size():
 		if _colapsadas.has(i):
@@ -320,6 +393,25 @@ func _desenhar() -> void:
 		_cena.draw_rect(Rect2(float(s["x"]) - 30.0, gy - 130.0, 60.0, 130.0), Color(0.35, 1.0, 0.55, 0.35) if aberta else Color(0.95, 0.28, 0.12, 0.35))
 	if area_id == "hub" and hub != null:
 		_desenhar_hub(gy, w, h)
+	if fuga != null:
+		_desenhar_fuga(h)
+
+
+func _desenhar_fuga(h: float) -> void:
+	var fx := fuga.fogo_x(_t_fuga)
+	var t := Time.get_ticks_msec() / 1000.0
+	if fx > 0.0:
+		_cena.draw_rect(Rect2(minf(0.0, fx - 700.0), 0, fx - minf(0.0, fx - 700.0), h), Color(0.55, 0.12, 0.04, 0.75))
+		for k in 14:
+			var y := float(k) * h / 14.0
+			var lingua := 120.0 + 70.0 * sin(t * 6.0 + k * 1.7)
+			_cena.draw_rect(Rect2(fx - 10.0, y, lingua, h / 14.0 + 1.0), Color(1.0, 0.55 - 0.02 * k, 0.1, 0.55))
+	for e in fuga.explosoes():
+		var tempo := float(e["t"]) - _t_fuga
+		if tempo > 0.0 and tempo < Fuga.AVISO_EXPLOSAO:
+			_cena.draw_circle(Vector2(float(e["x"]), float(e["y"])), float(e["raio"]), Color(0.95, 0.2, 0.1, 0.18 + 0.25 * (1.0 - tempo)))
+		elif tempo <= 0.0 and tempo > -Fuga.DURACAO_EXPLOSAO:
+			_cena.draw_circle(Vector2(float(e["x"]), float(e["y"]) - 40.0), float(e["raio"]) * (1.0 + 0.5 * (-tempo / Fuga.DURACAO_EXPLOSAO)), Color(1.0, 0.7, 0.2, 0.8 * (1.0 + tempo / Fuga.DURACAO_EXPLOSAO)))
 
 
 const CORES_MODULO := [Color(0.25, 0.85, 0.9), Color(1.0, 0.25, 0.85), Color(1.0, 0.82, 0.38)]

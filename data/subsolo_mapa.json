@@ -602,12 +602,17 @@
    "id": "fuga",
    "largura": 3600,
    "altura": 720,
-   "ground_y": 570,
+   "ground_y": 1200,
    "spawn": [
     150,
     570
    ],
    "plataformas": [
+    {
+     "x": 150,
+     "top_y": 570,
+     "half_w": 150
+    },
     {
      "x": 500,
      "top_y": 470,
@@ -647,6 +652,11 @@
      "x": 3160,
      "top_y": 430,
      "half_w": 130
+    },
+    {
+     "x": 3440,
+     "top_y": 470,
+     "half_w": 110
     }
    ],
    "saida": {
@@ -660,68 +670,7 @@
     2900
    ],
    "objetivo": "Corra! O Subsolo está pegando fogo",
-   "props": [
-    {
-     "o": "server_rack",
-     "x": 350,
-     "s": 1.25
-    },
-    {
-     "o": "server_rack",
-     "x": 425,
-     "s": 1.25
-    },
-    {
-     "o": "server_rack",
-     "x": 500,
-     "s": 1.25
-    },
-    {
-     "o": "server_rack",
-     "x": 1250,
-     "s": 1.25
-    },
-    {
-     "o": "server_rack",
-     "x": 1325,
-     "s": 1.25
-    },
-    {
-     "o": "server_rack",
-     "x": 1400,
-     "s": 1.25
-    },
-    {
-     "o": "server_rack",
-     "x": 2150,
-     "s": 1.25
-    },
-    {
-     "o": "server_rack",
-     "x": 2225,
-     "s": 1.25
-    },
-    {
-     "o": "server_rack",
-     "x": 2300,
-     "s": 1.25
-    },
-    {
-     "o": "server_rack",
-     "x": 3050,
-     "s": 1.25
-    },
-    {
-     "o": "server_rack",
-     "x": 3125,
-     "s": 1.25
-    },
-    {
-     "o": "server_rack",
-     "x": 3200,
-     "s": 1.25
-    }
-   ],
+   "props": [],
    "lamps": [
     [
      250,
@@ -773,7 +722,8 @@
     1300,
     2100,
     2900
-   ]
+   ],
+   "abismo": true
   },
   {
    "id": "poco_b",
@@ -843,27 +793,32 @@
     {
      "x": 840,
      "top_y": 180,
-     "half_w": 100
+     "half_w": 100,
+     "colapsa_ao_pisar": 1.0
     },
     {
      "x": 1140,
      "top_y": 180,
-     "half_w": 100
+     "half_w": 100,
+     "colapsa_ao_pisar": 1.0
     },
     {
      "x": 1440,
      "top_y": 180,
-     "half_w": 100
+     "half_w": 100,
+     "colapsa_ao_pisar": 1.0
     },
     {
      "x": 1740,
      "top_y": 180,
-     "half_w": 100
+     "half_w": 100,
+     "colapsa_ao_pisar": 1.0
     },
     {
      "x": 2040,
      "top_y": 180,
-     "half_w": 100
+     "half_w": 100,
+     "colapsa_ao_pisar": 1.0
     }
    ],
    "saida": {
