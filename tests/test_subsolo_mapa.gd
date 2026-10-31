@@ -115,8 +115,7 @@ func _cena() -> void:
 	# a câmera de cinema deixa o Y passar de 720 quando o mundo é mais alto
 	sub.entrar("poco_a")
 	game.player.position.y = 1500.0
-	for i in 90:
-		await process_frame
+	await create_timer(2.5).timeout
 	expect(game.camera.position.y > 900.0, "a câmera segue o jogador para baixo no poço (y=%.0f)" % game.camera.position.y)
 	sub.entrar("final")
 	for i in 30:
