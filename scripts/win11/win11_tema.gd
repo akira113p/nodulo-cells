@@ -78,3 +78,39 @@ static func icone(nome: String) -> ImageTexture:
 
 static func esvaziar_cache() -> void:
 	_cache.clear()
+
+
+static func criar_theme() -> Theme:
+	var t := Theme.new()
+	t.default_font_size = 14
+	var estados := {"normal": Color("e3e8f0"), "hover": Color("d3ddee"), "pressed": Color("bccbe6"), "focus": Color("e3e8f0"), "disabled": Color("eceff4")}
+	for k in estados:
+		var sb := caixa(estados[k], 6)
+		sb.set_content_margin_all(6)
+		if k == "focus":
+			sb.set_border_width_all(2)
+			sb.border_color = COR_DESTAQUE
+		t.set_stylebox(k, "Button", sb)
+	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		t.set_color(c, "Button", COR_TEXTO)
+	var campo := caixa(Color.WHITE, 4)
+	campo.set_content_margin_all(5)
+	campo.set_border_width_all(1)
+	campo.border_color = Color("b7c0cf")
+	for tipo in ["LineEdit", "TextEdit"]:
+		t.set_stylebox("normal", tipo, campo)
+		t.set_stylebox("focus", tipo, campo)
+		t.set_stylebox("read_only", tipo, campo)
+		t.set_color("font_color", tipo, COR_TEXTO)
+		t.set_color("font_placeholder_color", tipo, Color("8a93a3"))
+		t.set_color("caret_color", tipo, COR_TEXTO)
+		t.set_color("font_readonly_color", tipo, COR_TEXTO)
+	var lista := caixa(Color("eef1f6"), 4)
+	t.set_stylebox("panel", "ItemList", lista)
+	t.set_stylebox("focus", "ItemList", lista)
+	t.set_color("font_color", "ItemList", COR_TEXTO)
+	t.set_color("font_selected_color", "ItemList", Color.WHITE)
+	t.set_stylebox("selected", "ItemList", caixa(COR_DESTAQUE, 4))
+	t.set_stylebox("selected_focus", "ItemList", caixa(COR_DESTAQUE, 4))
+	t.set_color("font_color", "Label", COR_TEXTO)
+	return t

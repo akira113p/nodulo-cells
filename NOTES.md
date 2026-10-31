@@ -286,3 +286,12 @@ Opções na linha de comando (depois de `--`): `--glitch-seed=N`, `--glitch-v1`,
   - No 3º andar: média 48–50, p99 28–36 ms. Ontem foi 58,9.
   - Como a luta sozinha não mudou, a diferença vem do escritório desenhado por baixo da luta, que está fora desta feature.
 - **Decisões e pendências:** `docs/ssf2/RULINGS.md` (seção "Golpes do estagiário").
+
+
+## NOTEBOOK WINDOWS 11 NO OPEN SPACE
+
+(2026-10-31) `[E]` na mesa do Open Space abre um Windows 11 pixel: boot, email, explorador (drag and drop),
+navegador (intranet), terminal e pop-ups de humor, com os sons do Windows 11 (`assets/audio/win11/`).
+As 5 tarefas + os 3 pergaminhos concluem `notebook_configurado`, que libera o elevador. Tudo em `scripts/win11/`;
+detalhes, ganchos do `game.gd` e como regravar o vídeo em `docs/win11/LEIAME.md`. Design e plano em
+`docs/superpowers/specs/2026-10-31-computador-win11-design.md` e `docs/superpowers/plans/2026-10-31-computador-win11.md`.

@@ -38,7 +38,9 @@ var _bloco: Control
 
 
 func _init() -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_to_group("win11")
+	size = Vector2(1280, 720)
+	theme = Tema.criar_theme()
 	_fundo()
 	_icones = VBoxContainer.new()
 	_icones.position = Vector2(16, 16)

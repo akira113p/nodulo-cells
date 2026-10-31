@@ -24,6 +24,7 @@ var _fechando := false
 
 
 func _init() -> void:
+	add_to_group("win11")
 	add_theme_stylebox_override("panel", Tema.caixa(Tema.COR_JANELA))
 	clip_contents = true
 	_barra = Panel.new()

@@ -59,6 +59,8 @@ func _atualizar() -> void:
 		b.text = nome
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.flat = true
+		b.add_theme_color_override("font_color", Color("f2f4f8"))
+		b.add_theme_color_override("font_hover_color", Color.WHITE)
 		b.pressed.connect(func():
 			for id in _apps:
 				if _apps[id] == nome:

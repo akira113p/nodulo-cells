@@ -40,6 +40,7 @@ func _init() -> void:
 		b.icon = Tema.icone("pasta")
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.focus_mode = Control.FOCUS_NONE
+		b.clip_text = true
 		b.pressed.connect(func(): abrir_pasta(p))
 		esq.add_child(b)
 		_botoes[p] = b

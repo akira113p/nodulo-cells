@@ -37,5 +37,13 @@ python3 tools/win11/aplicar_config.py
 Nas ferramentas `tools/glitch/capturar_fusao.gd`, `rodar_cena.gd` e `capturar_efeitos.gd`, a lista de missões ganhou
 `"notebook_configurado"` depois de `"dossies_cultura"` (também sem commit).
 
+## Vídeo
+`docs/win11/captures/win11.webm` mostra o fluxo inteiro (anda até a mesa, liga, email, arquivos com o antivírus, intranet, setup, desliga).
+Para regravar (precisa de janela):
+
+```bash
+godot --path . --write-movie docs/win11/captures/win11.avi --fixed-fps 30 --script res://tools/win11/capturar_win11.gd
+```
+
 ## Testes
 `tools/glitch/rodar_testes.sh win11`

@@ -26,47 +26,48 @@ func _init() -> void:
 	_sons = Sons.new()
 	add_child(_sons)
 
-	_carregando = VBoxContainer.new()
-	_carregando.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	_carregando.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_carregando.grow_vertical = Control.GROW_DIRECTION_BOTH
-	_carregando.alignment = BoxContainer.ALIGNMENT_CENTER
+	_carregando = CenterContainer.new()
+	_carregando.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var col := VBoxContainer.new()
+	_carregando.add_child(col)
 	var logo := TextureRect.new()
 	logo.texture = Tema.icone("iniciar")
 	logo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	logo.custom_minimum_size = Vector2(96, 96)
 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_carregando.add_child(logo)
+	col.add_child(logo)
 	_rotulo = Label.new()
 	_rotulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_rotulo.custom_minimum_size.x = 420
-	_carregando.add_child(_rotulo)
+	_rotulo.add_theme_color_override("font_color", Color("f2f4f8"))
+	col.add_child(_rotulo)
 	_barra = ProgressBar.new()
 	_barra.max_value = ATUALIZACOES
 	_barra.show_percentage = false
 	_barra.custom_minimum_size = Vector2(320, 8)
-	_carregando.add_child(_barra)
+	col.add_child(_barra)
 	add_child(_carregando)
 
-	_logon = VBoxContainer.new()
-	_logon.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	_logon.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_logon.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_logon = CenterContainer.new()
+	_logon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var col2 := VBoxContainer.new()
+	_logon.add_child(col2)
 	_logon.visible = false
 	var avatar := TextureRect.new()
 	avatar.texture = Tema.icone("bloco")
 	avatar.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	avatar.custom_minimum_size = Vector2(96, 96)
 	avatar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_logon.add_child(avatar)
+	col2.add_child(avatar)
 	var nome := Label.new()
 	nome.text = "Estagiário"
 	nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_logon.add_child(nome)
+	nome.add_theme_color_override("font_color", Color("f2f4f8"))
+	col2.add_child(nome)
 	botao_entrar = Button.new()
 	botao_entrar.text = "Entrar"
 	botao_entrar.pressed.connect(_entrar)
-	_logon.add_child(botao_entrar)
+	col2.add_child(botao_entrar)
 	add_child(_logon)
 
 

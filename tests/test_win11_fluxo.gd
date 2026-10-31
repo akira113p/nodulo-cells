@@ -69,6 +69,9 @@ func _run() -> void:
 	expect(d2.boot == null or not is_instance_valid(d2.boot) or not d2.boot.visible, "sem boot depois de já ter ligado")
 	expect(not d2.popups.agendado, "sem pop-ups agendados depois de já ter ligado")
 	d2.queue_free()
+	await process_frame
+	await _fps_do_desktop()
+	await _sem_vazamento()
 	Tema.esvaziar_cache()
 	await create_timer(0.3).timeout
 	if falhas > 0:
@@ -77,6 +80,38 @@ func _run() -> void:
 		return
 	print("WIN11_FLUXO ok")
 	quit(0)
+
+
+func _fps_do_desktop() -> void:
+	var d := _novo()
+	d.montar(true)
+	d.boot.botao_entrar.pressed.emit()
+	await create_timer(0.5).timeout
+	for id in ["email", "explorador", "terminal"]:
+		d.abrir_app(id)
+	await create_timer(0.4).timeout
+	var t0 := Time.get_ticks_usec()
+	for i in 120:
+		await process_frame
+	var ms := (Time.get_ticks_usec() - t0) / 1000.0 / 120.0
+	expect(ms < 18.0, "o desktop com 3 janelas gasta %.2f ms por frame (limite 18)" % ms)
+	d.queue_free()
+	await process_frame
+
+
+func _sem_vazamento() -> void:
+	var antes := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+	for i in 5:
+		var d := _novo()
+		d.montar(true)
+		d.abrir_app("terminal")
+		expect(get_nodes_in_group("win11").size() >= 2, "o desktop e as janelas estão no grupo win11 enquanto vivos")
+		d.queue_free()
+		await process_frame
+	await process_frame
+	expect(get_nodes_in_group("win11").is_empty(), "nenhum nó do desktop sobra no grupo win11 (%d)" % get_nodes_in_group("win11").size())
+	var depois := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+	expect(depois <= antes, "nenhum nó órfão novo (%d → %d)" % [antes, depois])
 
 
 func expect(cond: bool, msg: String) -> void:
