@@ -1,0 +1,11 @@
+--- a/scripts/game.gd	2026-10-31 18:53:16.980529309 -0300
++++ b/scripts/game.gd	2026-10-31 18:53:16.981947513 -0300
+@@ -795,7 +795,7 @@
+ 		var want: Vector2 = normal.lerp(sacrificio.camera_focus, blend)
+ 		camera.rotation = sacrificio.camera_roll
+ 		camera.position = Vector2(clampf(want.x, half_w, maxf(half_w, room_width - half_w)),
+-			clampf(want.y, half_h, maxf(half_h, vp_size.y - half_h))) + sacrificio.shake_offset
++			clampf(want.y, half_h, maxf(half_h, maxf(vp_size.y, sacrificio.world_h) - half_h))) + sacrificio.shake_offset
+ 	else:
+ 		camera.zoom = Vector2.ONE
+ 		camera.rotation = 0.0

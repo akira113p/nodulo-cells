@@ -1,0 +1,406 @@
+{
+ "ordem": [
+  "antecamara",
+  "corredor_racks",
+  "poco_a",
+  "hub",
+  "fuga",
+  "poco_b",
+  "final"
+ ],
+ "areas": [
+  {
+   "id": "antecamara",
+   "largura": 1800,
+   "altura": 720,
+   "ground_y": 570,
+   "spawn": [
+    200,
+    570
+   ],
+   "plataformas": [
+    {
+     "x": 520,
+     "top_y": 480,
+     "half_w": 120
+    },
+    {
+     "x": 860,
+     "top_y": 410,
+     "half_w": 120
+    },
+    {
+     "x": 1200,
+     "top_y": 480,
+     "half_w": 120
+    }
+   ],
+   "saida": {
+    "tipo": "porta",
+    "x": 1720,
+    "para": "corredor_racks"
+   },
+   "checkpoints": [
+    200
+   ],
+   "objetivo": "Siga a luz de emergência até a porta de serviço"
+  },
+  {
+   "id": "corredor_racks",
+   "largura": 3200,
+   "altura": 720,
+   "ground_y": 570,
+   "spawn": [
+    150,
+    570
+   ],
+   "plataformas": [
+    {
+     "x": 450,
+     "top_y": 450,
+     "half_w": 160
+    },
+    {
+     "x": 850,
+     "top_y": 450,
+     "half_w": 160
+    },
+    {
+     "x": 1250,
+     "top_y": 450,
+     "half_w": 160
+    },
+    {
+     "x": 1650,
+     "top_y": 450,
+     "half_w": 160
+    },
+    {
+     "x": 2050,
+     "top_y": 450,
+     "half_w": 160
+    },
+    {
+     "x": 2450,
+     "top_y": 450,
+     "half_w": 160
+    },
+    {
+     "x": 2850,
+     "top_y": 450,
+     "half_w": 120
+    }
+   ],
+   "saida": {
+    "tipo": "porta",
+    "x": 3100,
+    "para": "poco_a"
+   },
+   "checkpoints": [
+    150,
+    1650
+   ],
+   "objetivo": "Atravesse o corredor dos racks"
+  },
+  {
+   "id": "poco_a",
+   "largura": 1280,
+   "altura": 2000,
+   "ground_y": 1900,
+   "spawn": [
+    640,
+    160
+   ],
+   "plataformas": [
+    {
+     "x": 640,
+     "top_y": 160,
+     "half_w": 300
+    },
+    {
+     "x": 420,
+     "top_y": 360,
+     "half_w": 130
+    },
+    {
+     "x": 860,
+     "top_y": 560,
+     "half_w": 130
+    },
+    {
+     "x": 420,
+     "top_y": 760,
+     "half_w": 130
+    },
+    {
+     "x": 860,
+     "top_y": 960,
+     "half_w": 130
+    },
+    {
+     "x": 420,
+     "top_y": 1160,
+     "half_w": 130
+    },
+    {
+     "x": 860,
+     "top_y": 1360,
+     "half_w": 130
+    },
+    {
+     "x": 420,
+     "top_y": 1560,
+     "half_w": 130
+    },
+    {
+     "x": 860,
+     "top_y": 1760,
+     "half_w": 130
+    }
+   ],
+   "saida": {
+    "tipo": "queda",
+    "y": 1898,
+    "para": "hub"
+   },
+   "checkpoints": [],
+   "objetivo": "Desça pelo poço até o hub de energia"
+  },
+  {
+   "id": "hub",
+   "largura": 3200,
+   "altura": 720,
+   "ground_y": 570,
+   "spawn": [
+    200,
+    570
+   ],
+   "plataformas": [
+    {
+     "x": 560,
+     "top_y": 480,
+     "half_w": 140
+    },
+    {
+     "x": 900,
+     "top_y": 400,
+     "half_w": 140
+    },
+    {
+     "x": 1250,
+     "top_y": 480,
+     "half_w": 140
+    },
+    {
+     "x": 1600,
+     "top_y": 450,
+     "half_w": 160
+    },
+    {
+     "x": 1950,
+     "top_y": 380,
+     "half_w": 140
+    },
+    {
+     "x": 2300,
+     "top_y": 470,
+     "half_w": 140
+    },
+    {
+     "x": 2650,
+     "top_y": 430,
+     "half_w": 140
+    }
+   ],
+   "saida": {
+    "tipo": "porta",
+    "x": 3100,
+    "para": "fuga",
+    "requer": "hub_completo"
+   },
+   "checkpoints": [
+    200,
+    1600
+   ],
+   "objetivo": "Religue as três alas: Energia, Resfriamento e Backups"
+  },
+  {
+   "id": "fuga",
+   "largura": 3600,
+   "altura": 720,
+   "ground_y": 570,
+   "spawn": [
+    150,
+    570
+   ],
+   "plataformas": [
+    {
+     "x": 500,
+     "top_y": 470,
+     "half_w": 130
+    },
+    {
+     "x": 880,
+     "top_y": 410,
+     "half_w": 130
+    },
+    {
+     "x": 1260,
+     "top_y": 470,
+     "half_w": 130
+    },
+    {
+     "x": 1640,
+     "top_y": 390,
+     "half_w": 130
+    },
+    {
+     "x": 2020,
+     "top_y": 470,
+     "half_w": 130
+    },
+    {
+     "x": 2400,
+     "top_y": 410,
+     "half_w": 130
+    },
+    {
+     "x": 2780,
+     "top_y": 470,
+     "half_w": 130
+    },
+    {
+     "x": 3160,
+     "top_y": 430,
+     "half_w": 130
+    }
+   ],
+   "saida": {
+    "tipo": "porta",
+    "x": 3500,
+    "para": "poco_b"
+   },
+   "checkpoints": [
+    150,
+    1700,
+    2900
+   ],
+   "objetivo": "Corra! O Subsolo está pegando fogo"
+  },
+  {
+   "id": "poco_b",
+   "largura": 2400,
+   "altura": 1600,
+   "ground_y": 1500,
+   "spawn": [
+    300,
+    1500
+   ],
+   "plataformas": [
+    {
+     "x": 480,
+     "top_y": 1380,
+     "half_w": 120
+    },
+    {
+     "x": 900,
+     "top_y": 1260,
+     "half_w": 120
+    },
+    {
+     "x": 480,
+     "top_y": 1140,
+     "half_w": 120
+    },
+    {
+     "x": 900,
+     "top_y": 1020,
+     "half_w": 120
+    },
+    {
+     "x": 480,
+     "top_y": 900,
+     "half_w": 120
+    },
+    {
+     "x": 900,
+     "top_y": 780,
+     "half_w": 120
+    },
+    {
+     "x": 480,
+     "top_y": 660,
+     "half_w": 120
+    },
+    {
+     "x": 900,
+     "top_y": 540,
+     "half_w": 120
+    },
+    {
+     "x": 480,
+     "top_y": 420,
+     "half_w": 120
+    },
+    {
+     "x": 900,
+     "top_y": 300,
+     "half_w": 120
+    },
+    {
+     "x": 480,
+     "top_y": 180,
+     "half_w": 120
+    },
+    {
+     "x": 840,
+     "top_y": 180,
+     "half_w": 100
+    },
+    {
+     "x": 1140,
+     "top_y": 180,
+     "half_w": 100
+    },
+    {
+     "x": 1440,
+     "top_y": 180,
+     "half_w": 100
+    },
+    {
+     "x": 1740,
+     "top_y": 180,
+     "half_w": 100
+    },
+    {
+     "x": 2040,
+     "top_y": 180,
+     "half_w": 100
+    }
+   ],
+   "saida": {
+    "tipo": "porta",
+    "x": 2330,
+    "para": "final"
+   },
+   "checkpoints": [],
+   "objetivo": "Suba e cruze a ponte até o corredor do Núcleo"
+  },
+  {
+   "id": "final",
+   "largura": 3360,
+   "altura": 720,
+   "ground_y": 570,
+   "spawn": [
+    170,
+    570
+   ],
+   "plataformas": [],
+   "usa_dc_world": true,
+   "checkpoints": [
+    170
+   ],
+   "objetivo": "Chegue ao Núcleo, no fim do Data Center"
+  }
+ ]
+}
