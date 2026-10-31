@@ -11,13 +11,19 @@ const TEXTOS := {
 }
 const ESPERA := {"explorador": [25.0, "antivirus"], "email": [40.0, "office"]}
 
+var agendado := false
 var _desktop: Control
 var _vistos := {}
 var _abertos := {}
 
 
-func agendar(desktop: Control) -> void:
+func ligar(desktop: Control) -> void:
 	_desktop = desktop
+
+
+func agendar(desktop: Control) -> void:
+	ligar(desktop)
+	agendado = true
 	desktop.app_aberto.connect(_app_aberto)
 	_depois(60.0, "teams")
 

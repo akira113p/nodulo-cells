@@ -11,16 +11,30 @@ const Tema := preload("res://scripts/win11/win11_tema.gd")
 const Janela := preload("res://scripts/win11/win11_janela.gd")
 const Barra := preload("res://scripts/win11/win11_barra.gd")
 const Menu := preload("res://scripts/win11/win11_menu_iniciar.gd")
+const Boot := preload("res://scripts/win11/win11_boot.gd")
+const Popups := preload("res://scripts/win11/win11_popups.gd")
+const AppEmail := preload("res://scripts/win11/win11_app_email.gd")
+const AppExplorador := preload("res://scripts/win11/win11_app_explorador.gd")
+const AppNavegador := preload("res://scripts/win11/win11_app_navegador.gd")
+const AppBloco := preload("res://scripts/win11/win11_app_bloco.gd")
+const AppTerminal := preload("res://scripts/win11/win11_app_terminal.gd")
+const CONTEUDO := "res://data/win11_conteudo.json"
+const TAREFAS := ["ligar", "email", "arquivos", "intranet", "setup"]
 
 var feitas := {}
 var sons: Node
 var barra: Panel
 var menu: Panel
 var camada_janelas: Control
+var boot: Control
+var popups: Node
+var boot_visto := false
 
 var _apps := {}  # id → {titulo, icone, fabrica}
 var _janelas := {}  # id → Win11Janela
 var _icones: VBoxContainer
+var _conteudo := {}
+var _bloco: Control
 
 
 func _init() -> void:
@@ -74,6 +88,10 @@ func registrar_app(id: String, titulo: String, icone: String, fabrica: Callable)
 	_apps[id] = {"titulo": titulo, "icone": icone, "fabrica": fabrica}
 	barra.adicionar_app(id, titulo, icone)
 	menu.definir_apps(_titulos())
+	adicionar_icone(titulo, icone, func(): abrir_app(id))
+
+
+func adicionar_icone(titulo: String, icone: String, acao: Callable) -> void:
 	var b := Button.new()
 	b.text = titulo
 	b.icon = Tema.icone(icone)
@@ -84,7 +102,7 @@ func registrar_app(id: String, titulo: String, icone: String, fabrica: Callable)
 	b.add_theme_color_override("font_color", Tema.COR_TEXTO_CLARO)
 	b.gui_input.connect(func(e):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and e.double_click:
-			abrir_app(id))
+			acao.call())
 	_icones.add_child(b)
 
 
@@ -153,3 +171,68 @@ func marcar(id: String) -> void:
 		return
 	feitas[id] = true
 	tarefa_feita.emit(id)
+
+
+## Liga o notebook: carrega os textos, registra os 5 apps e os ícones da área de trabalho, mostra o boot (se ainda
+## não ligou) e agenda os pop-ups de humor.
+func montar(rapido := false) -> void:
+	var d = JSON.parse_string(FileAccess.get_file_as_string(CONTEUDO))
+	_conteudo = d if d is Dictionary else {}
+	registrar_app("email", "Email", "email", func(): return _ligar(AppEmail.new()))
+	registrar_app("explorador", "Explorador de Arquivos", "explorador", func(): return _ligar(AppExplorador.new()))
+	registrar_app("navegador", "Navegador", "navegador", func(): return _ligar(AppNavegador.new()))
+	registrar_app("bloco", "Bloco de Notas", "bloco", func():
+		_bloco = AppBloco.new()
+		return _bloco)
+	registrar_app("terminal", "Terminal", "terminal", func(): return _ligar(AppTerminal.new()))
+	adicionar_icone("confidencial.txt", "arquivo", func(): abrir_confidencial())
+	adicionar_icone("Paint", "bloco", func(): abrir_paint())
+	adicionar_icone("Lixeira", "lixeira", func(): sons.tocar("recycle"))
+	popups = Popups.new()
+	add_child(popups)
+	popups.ligar(self)
+	if boot_visto:
+		return
+	boot = Boot.new()
+	add_child(boot)
+	boot.pronto.connect(func():
+		boot_visto = true
+		marcar("ligar")
+		popups.agendar(self))
+	boot.iniciar(rapido)
+
+
+func _ligar(app: Control) -> Control:
+	app.tarefa_feita.connect(marcar)
+	return app
+
+
+func abrir_confidencial() -> Panel:
+	var j := abrir_app("bloco")
+	if j != null and is_instance_valid(_bloco):
+		_bloco.abrir_texto("confidencial.txt", String(_conteudo.get("confidencial", "")))
+	return j
+
+
+func abrir_paint() -> Control:
+	return popups.abrir_paint_negado()
+
+
+func tudo_feito() -> bool:
+	for t in TAREFAS:
+		if not feitas.get(t, false):
+			return false
+	return true
+
+
+func estado() -> Dictionary:
+	return {"feitas": feitas.duplicate(), "boot_visto": boot_visto}
+
+
+func carregar(e: Dictionary) -> void:
+	feitas = (e.get("feitas", {}) as Dictionary).duplicate()
+	boot_visto = bool(e.get("boot_visto", false))
+	if boot_visto:
+		if boot != null and is_instance_valid(boot):
+			boot.queue_free()
+			boot = null
