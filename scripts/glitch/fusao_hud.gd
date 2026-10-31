@@ -151,7 +151,7 @@ func _desenha() -> void:
 
 
 func _estrela_rect(i: int) -> Rect2:
-	return Rect2(_vp().x - 236.0 + i * 36.0, 96.0, 28.0, 28.0)
+	return Rect2(_vp().x - 236.0 + i * 36.0, 114.0, 28.0, 28.0)  # abaixo do aviso do HUD (base em y 106)
 
 
 func _desenha_estrelas(c: CanvasItem) -> void:
