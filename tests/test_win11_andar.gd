@@ -5,6 +5,7 @@ extends SceneTree
 
 const MAIN_SCENE := preload("res://scenes/main.tscn")
 const MESA_X := 560.0
+const Tema := preload("res://scripts/win11/win11_tema.gd")
 
 var falhas := 0
 var game: Node
@@ -32,6 +33,8 @@ func _run() -> void:
 				expect(false, "seção %s não terminou (erro de script?)" % secao)
 	game.queue_free()
 	await process_frame
+	Tema.esvaziar_cache()
+	await create_timer(0.3).timeout
 	if falhas > 0:
 		push_error("WIN11_ANDAR falhou: %d" % falhas)
 		quit(1)
