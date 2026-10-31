@@ -114,8 +114,9 @@ func _cena() -> void:
 
 	# a câmera de cinema deixa o Y passar de 720 quando o mundo é mais alto
 	sub.entrar("poco_a")
-	game.player.position.y = 1500.0
-	await create_timer(2.5).timeout
+	var baixo: Dictionary = (a["plataformas"] as Array)[6]
+	game.player.position = Vector2(float(baixo["x"]), float(baixo["top_y"]))
+	await create_timer(2.0).timeout
 	expect(game.camera.position.y > 900.0, "a câmera segue o jogador para baixo no poço (y=%.0f)" % game.camera.position.y)
 	sub.entrar("final")
 	for i in 30:
