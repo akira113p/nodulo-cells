@@ -17,6 +17,8 @@ var flash := {"a": 0.0, "center": Vector2(0.5, 0.5), "radius": 0.18}
 var extra_rgb := 0.0
 var extra_rgb_center := Vector2(0.5, 0.5)
 var extra_block := 0.0
+## dessaturação (0..1) do "DEMITIDO": entra no mesmo passe, sem passe novo
+var cinza := 0.0
 var active_pass := false
 var snapshots := 0
 
@@ -69,6 +71,7 @@ func on_start() -> void:
 	flash.a = 0.0
 	extra_rgb = 0.0
 	extra_block = 0.0
+	cinza = 0.0
 
 
 func on_stop() -> void:
@@ -109,7 +112,7 @@ func snapshot_texture() -> Texture2D:
 
 ## Algum efeito de tela, mistura, onda de choque ou flash valendo agora?
 func _needs_pass() -> bool:
-	if shock.on or flash.a > 0.0 or extra_rgb > 0.0 or extra_block > 0.0:
+	if shock.on or flash.a > 0.0 or extra_rgb > 0.0 or extra_block > 0.0 or cinza > 0.0:
 		return true
 	if int(mix.shape) != 0 and float(mix.amt) > 0.0:
 		return true
@@ -290,6 +293,8 @@ func tick(dt: float) -> void:
 	a = m.amp("flash_hit")
 	var fa := maxf(flash.a, m.safety.flash_alpha(float(m.param("flash_hit", "alpha", 0.0))) * a)
 	u["flash_a"] = m.safety.flash_alpha(fa)
+	u["cinza"] = cinza
+	on = on or cinza > 0.0
 	u["flash_circle"] = Vector3(flash.center.x, flash.center.y, flash.radius)
 	on = on or u.flash_a > 0.005
 	# mistura de realidades

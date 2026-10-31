@@ -87,13 +87,13 @@
    },
    {
     "nome": "phonebooth1",
-    "x": 1268,
+    "x": 1190,
     "atraso": 0.8,
     "espelha": true
    },
    {
     "nome": "streetlamp1",
-    "x": 1344,
+    "x": 1290,
     "atraso": 1.05,
     "luz": [
      0,
@@ -157,14 +157,14 @@
   "adiante": 430
  },
  "transito": {
-  "semaforo_x": 1480,
+  "semaforo_x": 1470,
   "luzes": {
    "vermelho": [18, -351],
    "amarelo": [18, -336],
    "verde": [18, -322]
   },
-  "faixa": [1400, 1560],
-  "taxi_x": 1640,
+  "faixa": [1330, 1450],
+  "taxi_x": 1610,
   "amarelo_s": 0.6,
   "porcentagem": 87,
   "voo_s": 1.1,

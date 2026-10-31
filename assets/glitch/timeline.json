@@ -475,10 +475,19 @@
    "peca": "carro"
   },
   {
-   "id": "f_smash",
+   "id": "f_faixa",
    "at": {
     "after": "f_carro",
-    "dt": 3.0,
+    "dt": 3.2
+   },
+   "do": "fusao",
+   "peca": "faixa"
+  },
+  {
+   "id": "f_smash",
+   "at": {
+    "after": "f_faixa",
+    "dt": 6.0,
     "x": 1150.0
    },
    "do": "fusao",

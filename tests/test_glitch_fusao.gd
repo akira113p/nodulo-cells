@@ -5,6 +5,7 @@ extends SceneTree
 
 const Manager := preload("res://scripts/glitch/glitch_manager.gd")
 const Director := preload("res://scripts/glitch/glitch_director.gd")
+const Post := preload("res://scripts/glitch/glitch_post.gd")
 const Fusao := preload("res://scripts/glitch/glitch_fusao.gd")
 const DT := 1.0 / 60.0
 
@@ -39,7 +40,7 @@ func _run() -> void:
 	m.add_child(f)
 	f.on_start()
 	for sec in [_regras, _roteiro, _arquivos.bind(f), _minecraft.bind(f, game), _pulo_quadrado.bind(f, game), _barra.bind(f, game), _pulo_quadro_lento.bind(f, game), _minerador.bind(f, game), _vigia.bind(f, game),
-			_carro.bind(f, game), _estrelas.bind(f, game, m), _smash.bind(f, game)]:
+			_carro.bind(f, game), _estrelas.bind(f, game, m), _atropelamento.bind(f, game, m), _smash.bind(f, game)]:
 		if (await sec.call()) != true:
 			expect(false, "seção não terminou: %s" % str(sec))
 	f.on_stop()
@@ -79,7 +80,7 @@ func _roteiro() -> bool:
 		# a chuva de itens saiu do corredor: a fusão entra como cenário
 		if String(ev.get("do", "")) == "rain":
 			expect(String(ev.get("pattern", "")) in ["single", "pixel_rain"], "nada de chuva grande no corredor (%s)" % ev.get("id", "?"))
-	for p in ["minecraft", "minerador", "vigia", "gta", "carro", "smash", "estabiliza"]:
+	for p in ["minecraft", "minerador", "vigia", "gta", "carro", "faixa", "smash", "estabiliza"]:
 		expect(pecas.has(p), "o roteiro chama a peça %s" % p)
 	var a4 := {}
 	for a in tl.acts:
@@ -430,4 +431,180 @@ func _smash(f: Node2D, game: Node2D) -> bool:
 		expect(estados.has(e), "screen KO passa por %s" % e)
 	_ticks(f, 1.5)
 	expect(f._ko.is_empty() and f._sm.is_empty() and not f.blocks_farewell(), "a luta acaba e libera a despedida")
+	return true
+
+
+# ------------------------------------------------------------------ faixa, táxi e DEMITIDO
+
+func _anda_ate(f: Node2D, estado: String, max_s: float) -> bool:
+	for i in int(max_s / DT):
+		if String(f.transito.estado) == estado:
+			return true
+		f.tick(DT)
+	return String(f.transito.estado) == estado
+
+
+func _prepara_transito(f: Node2D, game: Node2D, x: float) -> void:
+	f._reset()
+	game.player.position = Vector2(x, 570)
+	game.player.rotation = 0.0
+	game.player.on_ground = true
+	game.player.velocity = Vector2.ZERO
+	f.start("gta")
+	_ticks(f, 2.0)
+	f.start("faixa")
+
+
+func _atropelamento(f: Node2D, game: Node2D, m: Node) -> bool:
+	var post: CanvasLayer = Post.new()
+	post.manager = m
+	m.add_child(post)
+	m.post = post
+	var rec := GDScript.new()
+	rec.source_code = "extends Node\nvar evs: Array = []\nfunc on_action(ev: Dictionary) -> bool:\n\tevs.append(ev)\n\treturn false\n"
+	rec.reload()
+	var sys := Node.new()
+	sys.set_script(rec)
+	m.add_child(sys)
+	m.systems.append(sys)
+	var tr: Node2D = f.transito
+	var c: Dictionary = f.cfg.transito
+	var fx: Array = c.faixa
+	# arrumação do corredor: a faixa fica longe da plataforma do Smash e dos adereços do GTA
+	var sx := float(c.semaforo_x)
+	expect(float(fx[0]) > 1344.0 - 100.0 and sx > float(fx[1]) and float(c.taxi_x) > sx, "faixa, semáforo e táxi em ordem, à direita")
+	for spec in f.cfg.gta.props:
+		expect(absf(float(spec.x) - sx) > 60.0 and not (float(spec.x) > float(fx[0]) - 20.0 and float(spec.x) < float(fx[1]) + 20.0), "adereço %s fora da faixa e do semáforo" % spec.nome)
+	expect(float(c.pouso_x) >= 300.0 and float(c.pouso_x) <= 880.0, "o voo pousa sobre o chão de blocos")
+	# o caminho feliz
+	_prepara_transito(f, game, 1100.0)
+	f.hud.acende_estrela()  # a do Greenwood
+	expect(tr.luz == "vermelho" and tr.estado == "espera", "semáforo vermelho, trânsito armado")
+	expect(not f.locks_player(), "fora da faixa o controle é do jogador")
+	var taxi_x0: float = float(tr._taxi.x)
+	expect(taxi_x0 > float(fx[1]), "o táxi espera à direita da faixa")
+	game.player.position.x = float(fx[0]) + 30.0
+	f.tick(DT)
+	expect(f.locks_player() and f.blocks_farewell(), "na faixa o controle trava")
+	var luzes: Array = [tr.luz]
+	var troca_t: Array = [0.0]
+	var t := 0.0
+	var bateu := false
+	var max_alt := 0.0
+	var pct_voo := 0
+	var gy := 570.0
+	var px := float(game.player.position.x)
+	while t < 8.0 and not bateu:
+		f.tick(DT)
+		t += DT
+		if tr.luz != luzes[-1]:
+			luzes.append(tr.luz)
+			troca_t.append(t)
+		if tr.estado in ["batida", "voo"]:
+			bateu = true
+	expect(luzes == ["vermelho", "amarelo", "verde"], "a luz passa vermelho, amarelo, verde (%s)" % str(luzes))
+	expect(absf((troca_t[2] - troca_t[1]) - float(c.amarelo_s)) < 0.1, "amarelo dura amarelo_s")
+	expect(bateu, "o táxi bate")
+	expect(float(tr._taxi.x) - 167.0 <= px + 2.0 and float(tr._taxi.x) - 167.0 > px - 60.0, "bate quando a frente do táxi cruza o jogador")
+	var ant_luz: bool = tr.luz == "verde"
+	var impacto: Vector2 = game.player.position
+	var ok_regra := true
+	for i in int(2.5 / DT):
+		f.tick(DT)
+		if tr.estado == "voo":
+			max_alt = maxf(max_alt, gy - float(game.player.position.y))
+			pct_voo = tr.porcentagem
+			var k := clampf(tr._t / float(c.voo_s), 0.0, 1.0)
+			var esperado: Vector2 = Fusao.Regras.lancamento(k, impacto, Vector2(float(c.pouso_x), gy), float(c.voo_altura))
+			if game.player.position.distance_to(esperado) > 1.0:
+				ok_regra = false
+		if tr.estado == "chao" or tr.estado == "demitido":
+			break
+	expect(ok_regra, "o voo segue Regras.lancamento")
+	expect(max_alt >= 200.0, "o estagiário sobe pelo menos 200 px (%.0f)" % max_alt)
+	expect(pct_voo > 0 and tr.porcentagem == 87, "a porcentagem chega a 87")
+	expect(absf(float(game.player.position.x) - float(c.pouso_x)) < 1.0 and game.player.position.y == gy and game.player.on_ground, "pousa em pouso_x, no chão e em pé")
+	expect(game.player.rotation == 0.0, "aterrissa sem rotação")
+	expect(f.locks_player(), "preso até o fim do DEMITIDO")
+	_anda_ate(f, "demitido", 1.0)
+	_ticks(f, 0.5)
+	expect(f.hud.demitido_ativo(), "o DEMITIDO aparece")
+	expect(m.post.cinza > 0.9, "a tela fica cinza (%.2f)" % m.post.cinza)
+	# o pós real recebe o cinza
+	m.post._u.clear()
+	var antes: bool = m.post._needs_pass()
+	expect(antes, "o cinza liga o passe do pós")
+	# o semáforo (a luz) não pisca: troca no máximo 2 vezes por s
+	_ticks(f, float(c.demitido_s) + 0.6)
+	expect(not f.locks_player(), "o controle volta depois do DEMITIDO")
+	expect(m.post.cinza == 0.0 and not f.hud.demitido_ativo(), "o cinza e o aviso saem")
+	expect(f.hud.estrelas == 2, "a 2ª estrela acende (%d)" % f.hud.estrelas)
+	var pediu := false
+	for ev in sys.evs:
+		if String(ev.get("text", "")) == "F-rh-1":
+			pediu = true
+	expect(pediu, "pede o aviso F-rh-1")
+	expect(tr._taxi.is_empty() and not f.blocks_farewell(), "o táxi some pela esquerda e libera a despedida")
+	expect(game.player.rotation == 0.0 and game.player.position.y == gy, "estagiário em pé onde caiu")
+	expect(FileAccess.get_file_as_string("res://assets/glitch/texts.ptbr.json").contains("\"F-rh-1\""), "o texto F-rh-1 existe")
+
+	# Review Focus 1: no ar ao entrar na faixa
+	_prepara_transito(f, game, 1100.0)
+	game.player.position = Vector2(float(fx[0]) + 30.0, gy - 80.0)
+	game.player.on_ground = false
+	_ticks(f, 2.0)
+	expect(tr.estado == "espera" and tr.luz == "vermelho" and not f.locks_player(), "no ar na faixa: o sinal não abre")
+	game.player.position.y = gy
+	game.player.on_ground = true
+	f.tick(DT)
+	expect(tr.estado == "faixa", "pousou: o atropelamento começa")
+	expect(_anda_ate(f, "voo", 4.0), "e o atropelamento acontece")
+	_ticks(f, 6.0)
+	expect(not f.locks_player() and game.player.position.y == gy, "terminou e soltou o controle")
+
+	# Review Focus 2: o chão de blocos já quebrado
+	_prepara_transito(f, game, 1100.0)
+	f._cols.clear()
+	expect(not f.blocos_em(float(c.pouso_x)), "sem bloco no ponto de pouso")
+	game.player.position.x = float(fx[0]) + 30.0
+	f.tick(DT)
+	expect(_anda_ate(f, "chao", 6.0), "chega no chão")
+	expect(game.player.position.y == gy and game.player.on_ground and game.player.rotation == 0.0, "pouso em pé no chão normal")
+	_ticks(f, 6.0)
+	expect(not f.locks_player(), "controle volta")
+
+	# Review Focus 4: estabiliza no meio do voo e do DEMITIDO
+	for alvo in ["voo", "demitido"]:
+		_prepara_transito(f, game, 1100.0)
+		game.player.position.x = float(fx[0]) + 30.0
+		f.tick(DT)
+		expect(_anda_ate(f, alvo, 8.0), "chega em %s" % alvo)
+		_ticks(f, 0.4)
+		f.start("estabiliza")
+		_ticks(f, 0.5)
+		expect(not f.locks_player(), "estabiliza em %s solta o controle" % alvo)
+		expect(m.post.cinza == 0.0 and game.player.rotation == 0.0 and f.hud.estrelas == 0 and not f.hud.demitido_ativo(), "estabiliza em %s limpa cinza, rotação, estrelas e aviso" % alvo)
+		expect(game.player.position.y <= gy, "sem atravessar o chão")
+		_ticks(f, 2.0)
+		expect(tr.estado == "" and tr._taxi.is_empty() and tr._sem.is_empty(), "estabiliza em %s remove sprites" % alvo)
+
+	# a luta do Smash espera o atropelamento
+	_prepara_transito(f, game, 1100.0)
+	f.start("smash")
+	expect(f._sm.is_empty() and f.blocks_farewell(), "o Smash espera o trânsito")
+	game.player.position.x = float(fx[0]) + 30.0
+	var iniciou := false
+	for i in int(14.0 / DT):
+		f.tick(DT)
+		if not f._sm.is_empty():
+			iniciou = true
+			expect(not f.transito.ativo(), "o Smash só nasce depois do trânsito")
+			var xr: Array = f.cfg.smash.palco_x
+			expect(float(f._sm.x) >= float(xr[0]) and float(f._sm.x) <= float(xr[1]), "plataforma dentro do palco")
+			break
+	expect(iniciou, "o Smash começa depois do atropelamento")
+	f._reset()
+	m.post.cinza = 0.0
+	m.systems.erase(sys)
+	sys.queue_free()
 	return true

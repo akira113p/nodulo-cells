@@ -66,6 +66,7 @@ uniform vec3 invert_circle = vec3(0.5, 0.5, 0.15);
 uniform float bloom = 0.0;
 uniform float flash_a = 0.0;
 uniform vec3 flash_circle = vec3(0.5, 0.5, 0.18);
+uniform float cinza = 0.0;
 uniform float scan = 0.0;
 uniform float noise_a = 0.0;
 uniform float vig = 0.0;
@@ -316,6 +317,9 @@ void fragment() {
 	}
 	if (letterbox > 0.0 && (SCREEN_UV.y < letterbox || SCREEN_UV.y > 1.0 - letterbox)) {
 		col = vec3(0.0);
+	}
+	if (cinza > 0.0) {
+		col = mix(col, vec3(dot(col, vec3(0.299, 0.587, 0.114))), cinza);
 	}
 	COLOR = vec4(col, 1.0);
 }

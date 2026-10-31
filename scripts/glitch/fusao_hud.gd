@@ -3,6 +3,7 @@ extends CanvasLayer
 ## função de desenho (_desenha_*): por enquanto só a barra de itens de nove espaços do mundo de blocos.
 
 const Regras := preload("res://scripts/glitch/fusao_regras.gd")
+const DcAssetsRef := preload("res://scripts/world/dc_assets.gd")
 const MC := "res://assets/rea/minecraft_blocos/assets/minecraft/textures/block/"
 const TEXTURAS := {"grama": "grass_block_side", "terra": "dirt", "pedra": "stone"}
 const ESPACO := 40.0
@@ -20,6 +21,8 @@ var _desenho: Node2D
 var _voos: Array[Dictionary] = []
 var _tex := {}
 var _fonte: Font
+var _dem_dur := 0.0
+var _dem_t := 0.0
 
 
 func _ready() -> void:
@@ -44,7 +47,25 @@ func barra_adiciona(tipo: String) -> void:
 	_redesenha()
 
 
+## "DEMITIDO" grande no centro por `dur` segundos (fonte do próprio projeto).
+func demitido(dur: float) -> void:
+	_dem_dur = maxf(dur, 0.01)
+	_dem_t = 0.0
+	set_process(true)
+	_redesenha()
+
+
+func demitido_ativo() -> bool:
+	return _dem_dur > 0.0
+
+
+func demitido_cancela() -> void:
+	_dem_dur = 0.0
+	_redesenha()
+
+
 func limpa() -> void:
+	demitido_cancela()
 	barra = []
 	_voos.clear()
 	set_process(false)
@@ -89,13 +110,15 @@ func voa(tipo: String, de: Vector2) -> void:
 
 
 func _process(delta: float) -> void:
+	if _dem_dur > 0.0:
+		_dem_t += delta
 	if _estrela_t < BRILHO_S:
 		_estrela_t += delta
 	for i in range(_voos.size() - 1, -1, -1):
 		_voos[i].t = float(_voos[i].t) + delta
 		if float(_voos[i].t) >= VOO_S:
 			_voos.remove_at(i)
-	if _voos.is_empty() and _estrela_t >= BRILHO_S:
+	if _voos.is_empty() and _estrela_t >= BRILHO_S and _dem_dur <= 0.0:
 		set_process(false)
 	_redesenha()
 
@@ -123,6 +146,8 @@ func _desenha() -> void:
 	if visivel_barra() or not _voos.is_empty():
 		_desenha_barra(_desenho)
 	_desenha_estrelas(_desenho)
+	if _dem_dur > 0.0:
+		_desenha_demitido(_desenho)
 
 
 func _estrela_rect(i: int) -> Rect2:
@@ -177,3 +202,20 @@ func _desenha_barra(c: CanvasItem) -> void:
 		var p := Regras.lancamento(k, v.de, para, 40.0)
 		var s2 := lerpf(22.0, 28.0, k)
 		c.draw_texture_rect(tex2, Rect2(p - Vector2(s2, s2) * 0.5, Vector2(s2, s2)), false)
+
+
+func _desenha_demitido(c: CanvasItem) -> void:
+	var f: Font = DcAssetsRef.font("berylium_48")
+	var base := DcAssetsRef.font_size("berylium_48")
+	var size := base * 2
+	var a := clampf(_dem_t / 0.25, 0.0, 1.0) * (1.0 - clampf((_dem_t - (_dem_dur - 0.3)) / 0.3, 0.0, 1.0))
+	var k := lerpf(1.25, 1.0, clampf(_dem_t / 0.25, 0.0, 1.0))
+	var vp := _vp()
+	var txt := "DEMITIDO"
+	var tw := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x * k
+	var p := Vector2(vp.x * 0.5 - tw * 0.5, vp.y * 0.5 + size * 0.3 * k)
+	c.draw_set_transform(p, 0.0, Vector2(k, k))
+	for o in [Vector2(-3, 3), Vector2(3, 3), Vector2(0, 4)]:
+		c.draw_string(f, o, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(0, 0, 0, a))
+	c.draw_string(f, Vector2.ZERO, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(0.92, 0.12, 0.1, a))
+	c.draw_set_transform_matrix(Transform2D.IDENTITY)

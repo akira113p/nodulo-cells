@@ -25,6 +25,7 @@ const GMath := preload("res://scripts/glitch/glitch_math.gd")
 const Punch := preload("res://scripts/glitch/glitch_punch.gd")
 const Regras := preload("res://scripts/glitch/fusao_regras.gd")
 const Hud := preload("res://scripts/glitch/fusao_hud.gd")
+const Transito := preload("res://scripts/glitch/fusao_transito.gd")
 const DcAssetsRef := preload("res://scripts/world/dc_assets.gd")
 const STREAM_SHADER := preload("res://assets/shaders/fusao_streaming.gdshader")
 const CFG := "res://assets/glitch/fusao.json"
@@ -34,7 +35,7 @@ const MC := "res://assets/rea/minecraft_blocos/assets/minecraft/textures/"
 const SONS := "res://assets/audio/fusao/"
 const CATALOGO := "res://assets/rea/catalogo.json"
 const SODIO := Color(1.0, 0.62, 0.26)
-const PECAS := ["minecraft", "minerador", "vigia", "gta", "carro", "smash", "estabiliza"]
+const PECAS := ["minecraft", "minerador", "vigia", "gta", "carro", "faixa", "smash", "estabiliza"]
 
 var manager: Node
 var cfg: Dictionary = {}
@@ -86,6 +87,8 @@ var _skids: Array[Dictionary] = []
 # smash
 var _sm := {}
 var _ko := {}
+var _sm_pendente := false
+var transito: Node2D
 
 
 # ------------------------------------------------------------------ montagem
@@ -154,6 +157,9 @@ func _ready() -> void:
 	_font = f if f is Font else ThemeDB.fallback_font
 	hud = Hud.new()
 	add_child(hud)
+	transito = Transito.new()
+	transito.fusao = self
+	add_child(transito)
 
 
 func _add_player(k: String, path: String) -> void:
@@ -235,6 +241,9 @@ func _reset() -> void:
 		hud.apaga_estrelas()
 	_skids.clear()
 	_sm = {}
+	_sm_pendente = false
+	if transito != null:
+		transito.reset()
 	_ko = {}
 	if _tela_layer != null:
 		_tela_layer.transform = Transform2D.IDENTITY
@@ -274,8 +283,14 @@ func start(peca: String) -> void:
 			_start_gta()
 		"carro":
 			_start_carro()
+		"faixa":
+			transito.arma()
 		"smash":
-			_start_smash()
+			# a luta espera o atropelamento acabar (a plataforma nasce adiante do estagiário)
+			if transito.bloqueia_smash():
+				_sm_pendente = true
+			else:
+				_start_smash()
 		"estabiliza":
 			_estabiliza()
 
@@ -287,6 +302,8 @@ func locks_player() -> bool:
 		var vt := float(_vg.t)
 		if vt > 0.05 and vt < float(cfg.vigia.dura) - 0.25:
 			return true
+	if transito.locks_player():
+		return true
 	if _car.is_empty():
 		return false
 	var w: Array = cfg.carro.get("trava_s", [0.3, 2.9])
@@ -295,7 +312,7 @@ func locks_player() -> bool:
 
 ## A despedida espera o carro e a luta terminarem.
 func blocks_farewell() -> bool:
-	return (not _car.is_empty() and float(_car.t) < 3.2) or (not _sm.is_empty() and float(_sm.t) < 6.5) or not _ko.is_empty()
+	return _sm_pendente or transito.blocks_farewell() or (not _car.is_empty() and float(_car.t) < 3.2) or (not _sm.is_empty() and float(_sm.t) < 6.5) or not _ko.is_empty()
 
 
 func _gy() -> float:
@@ -344,6 +361,10 @@ func tick(dt: float) -> void:
 		_tick_carro(gdt, dt)
 	if _forja_pendente > 0.0:
 		_tick_forja(dt)
+	transito.tick(gdt, dt)
+	if _sm_pendente and not transito.bloqueia_smash():
+		_sm_pendente = false
+		_start_smash()
 	if not _sm.is_empty():
 		_tick_smash(gdt)
 	if not _ko.is_empty():
@@ -789,6 +810,7 @@ func _draw_rotulos() -> void:
 	var c: CanvasItem = _layers.rotulos
 	if not _mi.is_empty():
 		_draw_plaquinha(c)
+	transito.desenha_rotulo(c)
 	if not _sm.is_empty():
 		var t := float(_sm.t)
 		var fade := GMath.smooth(0.6, 0.9, t) * (1.0 - GMath.smooth(6.4, 6.8, t))
@@ -974,6 +996,7 @@ func _draw_noite() -> void:
 
 func _start_gta() -> void:
 	var g: Dictionary = cfg.gta
+	transito.carrega()
 	_gta_t = 0.0
 	active["gta"] = true
 	for spec in g.props:
@@ -1189,6 +1212,7 @@ func _draw_luz() -> void:
 			if halo != null:
 				c.draw_texture_rect(halo, Rect2(Vector2(-160, -160), Vector2(320, 320)), false, Color(col, 0.28 * on))
 			c.draw_set_transform_matrix(Transform2D.IDENTITY)
+	transito.desenha_luz(c, halo)
 	# faróis do carro
 	if not _car.is_empty() and halo != null:
 		_draw_farois(c, halo)
@@ -1806,5 +1830,7 @@ func _estabiliza() -> void:
 			i += 1
 	_vg = {}
 	_forja_pendente = 0.0
+	_sm_pendente = false
+	transito.estabiliza()
 	hud.apaga_estrelas()
 	active.erase("vigia")
