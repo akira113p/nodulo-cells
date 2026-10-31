@@ -1,4 +1,3 @@
-class_name Win11Tema
 extends RefCounted
 ## Cores, medidas e ícones pixel (32x32, desenhados por código) do Windows 11 do Open Space.
 

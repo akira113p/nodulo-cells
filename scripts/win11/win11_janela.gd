@@ -1,6 +1,7 @@
-class_name Win11Janela
 extends Panel
 ## Janela arrastável do Win11 pixel: barra de título com minimizar/maximizar/fechar e animações por Tween.
+
+const Tema := preload("res://scripts/win11/win11_tema.gd")
 
 signal fechada(janela)
 signal minimizada(janela)
@@ -23,18 +24,18 @@ var _fechando := false
 
 
 func _init() -> void:
-	add_theme_stylebox_override("panel", Win11Tema.caixa(Win11Tema.COR_JANELA))
+	add_theme_stylebox_override("panel", Tema.caixa(Tema.COR_JANELA))
 	clip_contents = true
 	_barra = Panel.new()
 	_barra.name = "Barra"
-	_barra.add_theme_stylebox_override("panel", Win11Tema.caixa(Win11Tema.COR_BARRA_JANELA, 0))
+	_barra.add_theme_stylebox_override("panel", Tema.caixa(Tema.COR_BARRA_JANELA, 0))
 	_barra.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	_barra.offset_bottom = Win11Tema.ALTURA_TITULO
+	_barra.offset_bottom = Tema.ALTURA_TITULO
 	_barra.gui_input.connect(_barra_input)
 	add_child(_barra)
 	_rotulo = Label.new()
 	_rotulo.position = Vector2(10, 3)
-	_rotulo.add_theme_color_override("font_color", Win11Tema.COR_TEXTO)
+	_rotulo.add_theme_color_override("font_color", Tema.COR_TEXTO)
 	_rotulo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_barra.add_child(_rotulo)
 	var i := 0
@@ -46,14 +47,14 @@ func _init() -> void:
 		b.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 		b.offset_left = -36.0 * (i + 1)
 		b.offset_right = -36.0 * i
-		b.offset_bottom = Win11Tema.ALTURA_TITULO
+		b.offset_bottom = Tema.ALTURA_TITULO
 		b.pressed.connect(Callable(self, par[1]))
 		_barra.add_child(b)
 		i += 1
 	conteudo = Control.new()
 	conteudo.name = "Conteudo"
 	conteudo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	conteudo.offset_top = Win11Tema.ALTURA_TITULO
+	conteudo.offset_top = Tema.ALTURA_TITULO
 	add_child(conteudo)
 
 
@@ -74,7 +75,7 @@ func _barra_input(e: InputEvent) -> void:
 		var p: Vector2 = e.global_position - _ponto - _origem_pai()
 		var lim := _limite_pai()
 		p.x = clampf(p.x, 40.0 - size.x, lim.x - 40.0)
-		p.y = clampf(p.y, 0.0, lim.y - Win11Tema.ALTURA_TITULO)
+		p.y = clampf(p.y, 0.0, lim.y - Tema.ALTURA_TITULO)
 		position = p
 
 
@@ -149,6 +150,6 @@ func alternar_maximizar() -> void:
 	else:
 		_guardado = Rect2(position, size)
 		position = Vector2.ZERO
-		size = Vector2(lim.x, lim.y - Win11Tema.ALTURA_BARRA_TAREFAS)
+		size = Vector2(lim.x, lim.y - Tema.ALTURA_BARRA_TAREFAS)
 	_maximizada = not _maximizada
 	pivot_offset = size / 2.0
