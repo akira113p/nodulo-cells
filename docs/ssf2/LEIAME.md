@@ -24,8 +24,8 @@ os chefes, o palco, os efeitos, os sons, o placar e as regras vêm do `SSF2BetaL
 | A/D ou ←/→ | andar (dois toques: correr) |
 | W/↑/Espaço | pular (no ar, pulo duplo) |
 | S/↓ | agachar; no ar, queda rápida; dois toques numa plataforma: descer por ela |
-| J | golpe (com direção: tilt; direção rápida + J: smash, segure para carregar) |
-| K | especial (parado, para o lado, para cima, para baixo) |
+| J | golpe (com direção: tilt; direção rápida + J: smash, segure para carregar). **J,J,J**: combo de 3; continue apertando ou segure J: **rajada**, e solte para o **finalizador** |
+| K | especial (parado, para o lado, para cima, para baixo). **Segure K** (parado, para o lado, para baixo): especial **carregado**, que sai ao soltar. Parado: Soco Gigante do Donkey Kong. Para o lado: Skull Bash do Pikachu. Para baixo: o golpe do Ichigo, só no chão |
 | L | escudo (com direção: rolar; parado: esquiva; no ar: esquiva aérea) |
 | L + J | agarrar (depois: direção arremessa, J bate) |
 | Esc | pausa: **Continuar** / **Sair da luta** (volta ao andar sem concluir) |
@@ -88,6 +88,12 @@ godot --path . --script res://tools/ssf2/capturar_luta.gd -- --chefe=ganondorf -
 
 ```bash
 godot --path . --script res://tools/ssf2/capturar_andar.gd -- --andar=seguranca --gravar=/tmp/andar3.webm
+```
+
+Os golpes novos do estagiário, gravados (o estagiário segue um roteiro e o chefe fica parado):
+
+```bash
+godot --path . --script res://tools/ssf2/capturar_luta.gd -- --chefe=meta_knight --demo-golpes --segundos=24 --gravar=/tmp/golpes.webm
 ```
 
 ### Refazer os assets

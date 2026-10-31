@@ -25,6 +25,9 @@ func _run() -> void:
 		var r = await call(secao)
 		if r != true:
 			expect(false, "seção %s não terminou (erro de script?)" % secao)
+	Cena.esvaziar_caches()
+	# os sons que tocavam quando as cenas foram liberadas: o servidor de áudio solta as reproduções no próximo mix
+	await create_timer(0.2).timeout
 	if falhas > 0:
 		push_error("SSF2_CENA falhou: %d" % falhas)
 		quit(1)

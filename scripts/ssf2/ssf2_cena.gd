@@ -519,6 +519,13 @@ func _desenhar_projetil(pr: Dictionary) -> void:
 
 
 ## Para tudo: some com os nós, para os sons e devolve Engine.time_scale e o barramento Master.
+## Solta as texturas e sons guardados entre as lutas (static): quem fecha o programa chama antes de sair, senão a
+## ordem de limpeza da saída às vezes acusa "resources still in use".
+static func esvaziar_caches() -> void:
+	_texturas.clear()
+	_sons_cache.clear()
+
+
 func liberar() -> void:
 	_ativa = false
 	for a in _sons:

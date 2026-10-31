@@ -6,6 +6,7 @@ extends SceneTree
 const Dados := preload("res://scripts/ssf2/ssf2_dados.gd")
 const Motor := preload("res://scripts/ssf2/ssf2_motor.gd")
 const Partida := preload("res://scripts/ssf2/ssf2_partida.gd")
+const Captura := preload("res://tools/ssf2/capturar_luta.gd")
 
 const X0 := 470.0
 
@@ -20,7 +21,7 @@ func _run() -> void:
 	for secao in ["_shuttle_loop", "_warlock_armadura", "_flame_choke", "_drill_rush_varios_acertos", "_caneca",
 			"_soco_subindo", "_jab_apertando_rapido", "_rajada_e_finalizador", "_rajada_termina_com_ko",
 			"_toque_no_k_faz_o_de_hoje", "_segurar_k_carrega", "_carga_cheia_vai_para_attack2", "_carregado_no_ar_e_pouso",
-			"_efeito_da_investida"]:
+			"_efeito_da_investida", "_demo_golpes_roteiro"]:
 		if call(secao) != true:
 			expect(false, "seção %s não terminou (erro de script?)" % secao)
 	if falhas > 0:
@@ -309,4 +310,17 @@ func _efeito_da_investida() -> bool:
 		for ev in p.eventos:
 			viu = viu or (ev.get("t") == "efeito" and ev.get("id") == "pika_elec_sspec")
 	expect(viu, "a investida mostra o efeito elétrico do Skull Bash (pika_elec_sspec)")
+	return true
+
+
+func _demo_golpes_roteiro() -> bool:
+	# o roteiro do --demo-golpes (vídeo da Task 5) passa por todos os golpes novos, com o chefe parado
+	var p = _partida("meta_knight", 80.0)
+	var r = Captura.Roteiro.new()
+	var vistos := {}
+	for i in 600:
+		p.passo([r.decidir(p, 0), _e()])
+		vistos[p.lutadores[0].golpe_atual] = true
+	for g in ["a", "a2", "a3", "a_rajada", "b_carregado", "b_forward_carregado", "b_down_carregado"]:
+		expect(vistos.has(g), "o roteiro da demonstração faz %s" % g)
 	return true

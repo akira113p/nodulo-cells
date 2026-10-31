@@ -266,3 +266,23 @@ Opções na linha de comando (depois de `--`): `--glitch-seed=N`, `--glitch-v1`,
 - Retrato `charHead` no placar; teleporte da Dimensional Cape e física do Wizard's Foot; DI/SDI e KO na tela.
 - Voz "Fight me!" não conferida de ouvido; vídeos sem som; nível do computador não persiste entre sessões.
 - O cartão de derrota só tem "Tentar de novo" (sair é pela pausa).
+
+## GOLPES NOVOS DO ESTAGIÁRIO (2026-10-31)
+
+- **Animações:** cada golpe de ataque tem uma animação própria do atlas da skin social, sem repetir.
+  - Os testes barram animações com arma desenhada no corpo (florete, tesoura, faca, adaga, incensário).
+- **Mini combo:**
+  - J,J,J sai a → a2 → a3 com o aperto guardado.
+  - Continuar apertando J leva à rajada do Meta Knight (laço do `Jab_26`).
+  - Soltar J dá o finalizador (`jabFinishStats`: dano 3, ângulo 45).
+- **Especiais carregados (segure K):**
+  - Parado: Soco Gigante do DK (DAT114).
+  - Para o lado: Skull Bash do Pikachu (DAT362).
+  - Para baixo: o golpe do Ichigo (DAT144), só no chão. Era o Gaia do Isaac; o usuário escolheu trocar.
+  - Um toque no K continua sendo o especial de hoje. O especial vira carregado se o K continuar apertado no passo 2 (o `jumpStartup`) e ainda não tiver acertado nada.
+- **Vídeo (sem som):** `docs/ssf2/captures/golpes_estagiario.webm`.
+- **FPS (janela 1280×720):**
+  - Luta sozinha com os golpes novos: média 60, p99 18,7–21,3 ms, igual a antes.
+  - No 3º andar: média 48–50, p99 28–36 ms. Ontem foi 58,9.
+  - Como a luta sozinha não mudou, a diferença vem do escritório desenhado por baixo da luta, que está fora desta feature.
+- **Decisões e pendências:** `docs/ssf2/RULINGS.md` (seção "Golpes do estagiário").

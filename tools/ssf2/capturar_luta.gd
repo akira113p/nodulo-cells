@@ -8,6 +8,63 @@ extends SceneTree
 
 const Cena := preload("res://scripts/ssf2/ssf2_cena.gd")
 const Hud := preload("res://scripts/ssf2/ssf2_hud.gd")
+const Dados := preload("res://scripts/ssf2/ssf2_dados.gd")
+
+
+## --demo-golpes: o estagiário mostra os golpes novos (J,J,J, rajada e finalizador, os três carregados) contra o
+## chefe parado. Entra no lugar do computador do estagiário (decidir(partida, i), como o SSF2CPU).
+class Roteiro:
+	var t := -1  # passos desde que chegou perto do chefe
+	var _dx_antes := 0.0
+	var _parado := 0
+
+	func decidir(partida, i: int) -> Dictionary:
+		var e: Dictionary = Dados.entrada_vazia()
+		if partida.fase != "luta":
+			return e
+		var dx: float = partida.lutadores[1 - i].pos.x - partida.lutadores[i].pos.x
+		var lado := 1 if dx > 0.0 else -1
+		if t < 0:
+			if absf(dx) > 40.0:
+				e["x"] = lado
+				_parado = _parado + 1 if absf(absf(dx) - _dx_antes) < 0.5 else 0
+				_dx_antes = absf(dx)
+				if _parado > 6:  # travou num degrau (a gaveta da mesa): pula
+					e["pulo_p"] = true
+					e["pulo"] = true
+					_parado = 0
+				return e
+			t = 0
+		t += 1
+		if t in [1, 5, 9]:  # J,J,J
+			e["ataque_p"] = true
+			e["ataque"] = true
+		elif t >= 40 and t < 80:  # J apertado sem parar: rajada; solto: finalizador
+			e["ataque_p"] = true
+			e["ataque"] = true
+		elif t >= 140 and t < 190:  # K parado segurado: Soco Gigante
+			e["especial"] = true
+			e["especial_p"] = t == 140
+		elif t >= 260 and t < 290:  # K para o lado segurado: Skull Bash
+			e["especial"] = true
+			e["especial_p"] = t == 260
+			e["x"] = lado
+			e["x_toque"] = t == 260
+		elif t >= 380 and t < 400:  # K para baixo segurado: o golpe do Ichigo
+			e["especial"] = true
+			e["especial_p"] = t == 380
+			e["y"] = 1
+			e["y_toque"] = t == 380
+		elif t > 330 and t < 375 and absf(dx) < 70.0:
+			e["x"] = -lado  # o b_down de hoje acerta no quadro 0: colado no chefe, ele não vira carregado
+		elif absf(dx) > 50.0 and (t < 140 or (t > 200 and t < 255)):
+			e["x"] = lado  # volta para perto antes do próximo golpe
+		return e
+
+
+class Parado:
+	func decidir(_partida, _i: int) -> Dictionary:
+		return Dados.entrada_vazia()
 
 
 func _initialize() -> void:
@@ -33,6 +90,10 @@ func _rodar() -> void:
 	root.add_child(cena)
 	cena.iniciar(chefe, nivel)
 	cena.jogador_cpu = _arg("cpu-vs-cpu", "") != ""
+	if _arg("demo-golpes", "") != "":
+		cena.jogador_cpu = true
+		cena._cpu_jogador = Roteiro.new()
+		cena._cpu_chefe = Parado.new()
 	var hud = Hud.new()
 	root.add_child(hud)
 	hud.ligar(cena)
