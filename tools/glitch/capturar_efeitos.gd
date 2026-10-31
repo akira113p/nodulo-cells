@@ -13,8 +13,7 @@ const GRUPOS := {
 		"dead_pixels", "frame_hold", "res_drop", "bloom_pulse", "lut_swap", "letterbox_pulse", "pixel_sort"],
 	"sprites": ["sprite_ghost", "sprite_frame_glitch", "missing_texture", "tile_corrupt", "t_pose_stretch",
 		"sprite_palette_corrupt", "sprite_dissolve", "zorder_flicker", "clone_npc", "scale_pop"],
-	"ui": ["text_corrupt", "hud_shake_offset", "fake_error_window", "fake_bsod", "fps_counter_bug", "debug_leak",
-		"speaker_swap", "achievement_gag", "cursor_ghost"],
+	"ui": ["text_corrupt", "hud_shake_offset", "speaker_swap"],
 	"mundo": ["gravity_flip", "phase_through", "camera_hitch", "light_flicker", "world_tilt", "prop_morph",
 		"parallax_desync", "rubber_band", "time_pocket", "physics_zone"],
 }
@@ -70,7 +69,7 @@ func _run() -> void:
 	await process_frame
 	game._cancel_gta_cameo()
 	var s = game.sacrificio
-	for m in ["cracha_recepcao", "dossies_cultura", "celula_dourada", "seguranca_aprovada", "crise_resolvida", "operacoes_liberadas"]:
+	for m in ["cracha_recepcao", "dossies_cultura", "notebook_configurado", "celula_dourada", "seguranca_aprovada", "crise_resolvida", "aprovacao_diretor"]:
 		game.completed_missions[m] = true
 	if sala == "corredor":
 		s.start_from_datacenter(900.0)

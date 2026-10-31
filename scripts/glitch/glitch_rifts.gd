@@ -76,11 +76,17 @@ func debug_counts() -> String:
 	return "rasgos %d  cicatrizes %d" % [rifts.size(), _scars.size()]
 
 
+## Telas de carregamento de outros jogos (GTA SA `loadsc*`) não aparecem nos rasgos: parecem tela do nada.
+static func sem_telas_de_carregamento(lista: Array) -> Array:
+	return lista.filter(func(c): return not String(c).contains("loadsc"))
+
+
 func _load_textures() -> void:
 	_loaded = true
 	var cat = JSON.parse_string(FileAccess.get_file_as_string(CATALOGO)) if FileAccess.file_exists(CATALOGO) else null
 	var mundos: Dictionary = cat.mundos if cat is Dictionary else {}
-	var pick := func(list: Array, n: int) -> Array:
+	var pick := func(lista: Array, n: int) -> Array:
+		var list := sem_telas_de_carregamento(lista)
 		var out := []
 		for i in mini(n, list.size()):
 			var tex = load(String(list[(i * 3 + _rng.randi() % 2) % list.size()]))

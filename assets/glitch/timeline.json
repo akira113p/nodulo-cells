@@ -225,17 +225,6 @@
    "v": 97
   },
   {
-   "id": "a_fps",
-   "at": {
-    "stage": "alarme",
-    "t": 14.8
-   },
-   "do": "gag",
-   "text": "F-fps-1",
-   "kind": "fps",
-   "dur": 1.2
-  },
-  {
    "id": "a_hud2",
    "at": {
     "stage": "alarme",
@@ -315,17 +304,6 @@
    }
   },
   {
-   "id": "d_janela",
-   "at": {
-    "stage": "descer",
-    "t": 6.4
-   },
-   "do": "gag",
-   "text": "F-01",
-   "kind": "window",
-   "dur": 2.0
-  },
-  {
    "id": "d_item",
    "at": {
     "stage": "descer",
@@ -345,27 +323,6 @@
    "size": 0.05,
    "life": 0.9,
    "inner": "soturno"
-  },
-  {
-   "id": "d_isto",
-   "at": {
-    "stage": "descer",
-    "t": 11.5
-   },
-   "do": "gag",
-   "text": "F-16",
-   "kind": "toast",
-   "dur": 2.2
-  },
-  {
-   "id": "d_cursor",
-   "at": {
-    "stage": "descer",
-    "t": 10.6
-   },
-   "do": "request",
-   "fx": "cursor_ghost",
-   "dur": 2.2
   },
   {
    "id": "e_hud",
@@ -434,17 +391,6 @@
    },
    "do": "fusao",
    "peca": "minerador"
-  },
-  {
-   "id": "f_entrou",
-   "at": {
-    "after": "f_minerador",
-    "dt": 0.4
-   },
-   "do": "gag",
-   "text": "F-mc-1",
-   "kind": "toast",
-   "dur": 2.4
   },
   {
    "id": "f_vigia",
@@ -527,21 +473,10 @@
    "dur": 5.0
   },
   {
-   "id": "c_aviso_grav",
-   "at": {
-    "after": "f_minerador",
-    "dt": 0.6
-   },
-   "do": "gag",
-   "text": "F-02",
-   "kind": "window",
-   "dur": 2.2
-  },
-  {
    "id": "c_gravidade",
    "at": {
-    "after": "c_aviso_grav",
-    "dt": 0.6
+    "after": "f_minerador",
+    "dt": 1.2
    },
    "do": "preset",
    "preset": "soluco_gravitacional"
@@ -602,26 +537,6 @@
    "dur": 1.0
   },
   {
-   "id": "c_bsod",
-   "at": {
-    "act": "A4",
-    "t": 3.0
-   },
-   "do": "request",
-   "fx": "fake_bsod",
-   "dur": 0.8
-  },
-  {
-   "id": "c_debug",
-   "at": {
-    "after": "c_bsod",
-    "dt": 0.9
-   },
-   "do": "request",
-   "fx": "debug_leak",
-   "dur": 2.6
-  },
-  {
    "id": "c_parede",
    "at": {
     "act": "A4",
@@ -679,28 +594,6 @@
    "label": "QUARTA PAREDE",
    "v": 12,
    "gag": "F-23"
-  },
-  {
-   "id": "c_conquista",
-   "at": {
-    "after": "c_soco",
-    "dt": 4.2
-   },
-   "do": "gag",
-   "text": "F-ach-1",
-   "kind": "achievement"
-  },
-  {
-   "id": "c_restaurada",
-   "at": {
-    "after": "c_soco",
-    "dt": 9.0,
-    "stage": "corredor"
-   },
-   "do": "gag",
-   "text": "F-26",
-   "kind": "toast",
-   "dur": 2.6
   },
   {
    "id": "c_hud_fim",
