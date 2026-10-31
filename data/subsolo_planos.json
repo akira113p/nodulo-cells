@@ -1,0 +1,34 @@
+{
+ "cenas": {
+  "entrada": {"dur": 7.0, "chaves": [
+   {"t": 0.0, "foco": [0, -160], "zoom": 1.55, "roll": 0.0, "letterbox": 1.0, "lenta": 1.0},
+   {"t": 2.0, "foco": [40, -150], "zoom": 1.45, "roll": 0.01, "letterbox": 1.0, "lenta": 0.6},
+   {"t": 3.2, "foco": [80, -140], "zoom": 1.35, "roll": -0.008, "letterbox": 1.0, "lenta": 0.6},
+   {"t": 5.0, "foco": [30, -125], "zoom": 1.15, "roll": 0.0, "letterbox": 0.5, "lenta": 1.0},
+   {"t": 7.0, "foco": [0, -120], "zoom": 1.0, "roll": 0.0, "letterbox": 0.0, "lenta": 1.0}]},
+  "queda_poco": {"dur": 5.0, "chaves": [
+   {"t": 0.0, "foco": [0, -120], "zoom": 1.0, "roll": 0.0, "letterbox": 0.6, "lenta": 1.0},
+   {"t": 1.2, "foco": [0, -60], "zoom": 1.35, "roll": 0.02, "letterbox": 1.0, "lenta": 0.5},
+   {"t": 3.0, "foco": [0, 40], "zoom": 1.25, "roll": -0.02, "letterbox": 1.0, "lenta": 0.7},
+   {"t": 5.0, "foco": [0, -120], "zoom": 1.0, "roll": 0.0, "letterbox": 0.0, "lenta": 1.0}]},
+  "revelacao_hub": {"dur": 8.0, "chaves": [
+   {"t": 0.0, "foco": [0, -120], "zoom": 1.0, "roll": 0.0, "letterbox": 0.0, "lenta": 1.0},
+   {"t": 1.0, "foco": [0, -160], "zoom": 0.9, "roll": 0.0, "letterbox": 0.8, "lenta": 1.0},
+   {"t": 3.0, "foco": [600, -140], "zoom": 0.85, "roll": 0.0, "letterbox": 1.0, "lenta": 1.0},
+   {"t": 5.0, "foco": [1500, -140], "zoom": 0.82, "roll": 0.0, "letterbox": 1.0, "lenta": 1.0},
+   {"t": 7.0, "foco": [700, -150], "zoom": 0.95, "roll": 0.0, "letterbox": 0.4, "lenta": 1.0},
+   {"t": 8.0, "foco": [0, -120], "zoom": 1.0, "roll": 0.0, "letterbox": 0.0, "lenta": 1.0}]},
+  "explosao": {"dur": 6.0, "chaves": [
+   {"t": 0.0, "foco": [0, -120], "zoom": 1.0, "roll": 0.0, "letterbox": 0.0, "lenta": 1.0},
+   {"t": 0.8, "foco": [0, -110], "zoom": 1.35, "roll": 0.03, "letterbox": 1.0, "lenta": 0.35},
+   {"t": 2.2, "foco": [30, -100], "zoom": 1.5, "roll": -0.03, "letterbox": 1.0, "lenta": 0.35},
+   {"t": 4.0, "foco": [0, -130], "zoom": 1.2, "roll": 0.01, "letterbox": 0.6, "lenta": 0.8},
+   {"t": 6.0, "foco": [0, -120], "zoom": 1.0, "roll": 0.0, "letterbox": 0.0, "lenta": 1.0}]},
+  "porta_nucleo": {"dur": 9.8, "chaves": [
+   {"t": 0.0, "foco": [0, -120], "zoom": 1.0, "roll": 0.0, "letterbox": 0.0, "lenta": 1.0},
+   {"t": 1.0, "foco": [100, -140], "zoom": 1.0, "roll": 0.0, "letterbox": 0.6, "lenta": 1.0},
+   {"t": 4.8, "foco": [2150, -120], "zoom": 1.1, "roll": 0.0, "letterbox": 1.0, "lenta": 1.0},
+   {"t": 6.0, "foco": [2150, -130], "zoom": 1.25, "roll": 0.0, "letterbox": 1.0, "lenta": 1.0},
+   {"t": 9.8, "foco": [0, -120], "zoom": 1.0, "roll": 0.0, "letterbox": 0.0, "lenta": 1.0}]}
+ }
+}

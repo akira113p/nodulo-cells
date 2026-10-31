@@ -7,12 +7,14 @@ const Mapa := preload("res://scripts/subsolo/subsolo_mapa.gd")
 const DcAssets := preload("res://scripts/world/dc_assets.gd")
 const Puzzles := preload("res://scripts/subsolo/subsolo_puzzles.gd")
 const Fuga := preload("res://scripts/subsolo/subsolo_fuga.gd")
+const Diretor := preload("res://scripts/subsolo/subsolo_diretor.gd")
 const ALCANCE_E := 50.0
 const CHAO_PADRAO := 570.0
 
 signal area_entrada(id)
 ## o 3º puzzle do hub: sobrecarga, a fuga começa (exatamente uma vez)
 signal fuga_iniciada
+signal cena_fim(id)
 
 var game: Node
 var sacrificio: Node
@@ -39,6 +41,12 @@ var fuga: Fuga
 var _t_fuga := 0.0
 var _pisadas := {}
 var _explosoes_vistas := {}
+## a cena curta em curso ("" = nenhuma): o diretor, o relógio dela (sem a câmera lenta) e de onde os focos são medidos
+var _diretor := Diretor.new()
+var _cena_id := ""
+var _t_cena := 0.0
+var _ancora := Vector2.ZERO
+var _cenas_vistas := {}
 
 
 func setup(g: Node, s: Node) -> void:
@@ -52,6 +60,7 @@ func setup(g: Node, s: Node) -> void:
 	_cena.draw.connect(_desenhar)
 	add_child(_cena)
 	fuga_iniciada.connect(_ao_fuga_iniciada)
+	_diretor.carregar()
 
 
 ## Áreas 1–6 (a 7ª, "final", usa o corredor do dc_sacrificio).
@@ -60,7 +69,53 @@ func ativo() -> bool:
 
 
 func trava_jogador() -> bool:
-	return false
+	return _cena_id != ""
+
+
+func cena_atual() -> String:
+	return _cena_id
+
+
+## Toca uma cena curta (câmera do diretor, barras, câmera lenta). O jogador fica parado até ela acabar ou ser pulada.
+func tocar_cena(id: String) -> void:
+	if _cena_id != "" or _diretor.duracao(id) <= 0.0:
+		return
+	_cena_id = id
+	_t_cena = 0.0
+	_ancora = game.player.position
+
+
+func pular_cena() -> void:
+	if _cena_id != "":
+		_fim_cena()
+
+
+func _fim_cena() -> void:
+	var id := _cena_id
+	_cena_id = ""
+	Engine.time_scale = 1.0
+	sacrificio.roll_extra = 0.0
+	sacrificio.letterbox_para(0.0)
+	if not ativo():
+		sacrificio.camera_para(Vector2(game.player.position.x, game.player.position.y - 120.0), 1.0, 5.0, 0.0)
+	cena_fim.emit(id)
+
+
+func _tocar_uma_vez(id: String) -> void:
+	if not _cenas_vistas.has(id):
+		_cenas_vistas[id] = true
+		tocar_cena(id)
+
+
+func _input(event: InputEvent) -> void:
+	if _cena_id != "" and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		pular_cena()
+
+
+func _exit_tree() -> void:
+	if _cena_id != "":
+		Engine.time_scale = 1.0
 
 
 func objetivo() -> String:
@@ -71,10 +126,13 @@ func entrar(id: String, spawn_x := -1.0) -> void:
 	var a := Mapa.area(id)
 	if a.is_empty() or game == null:
 		return
+	var natural: bool = sacrificio.phase == "subsolo" and spawn_x < 0.0
+	pular_cena()  # mudar de área encerra a cena da área anterior
 	if area_id == "":
 		_chao_original = game.ground_y
 		_npcs_originais = game.active_npcs.duplicate(true)
 		_novos_puzzles()
+		_cenas_vistas.clear()
 	_area = a
 	area_id = id
 	_t_area = 0.0
@@ -107,10 +165,22 @@ func entrar(id: String, spawn_x := -1.0) -> void:
 	if id == "final":
 		sacrificio.iniciar_corredor()
 	area_entrada.emit(id)
+	if natural:
+		match id:
+			"antecamara":
+				_tocar_uma_vez("entrada")
+			"poco_a":
+				tocar_cena("queda_poco")
+			"hub":
+				_tocar_uma_vez("revelacao_hub")
+			"final":
+				_tocar_uma_vez("porta_nucleo")
 
 
 ## Saiu do Subsolo (trocou de andar): devolve o mundo normal.
 func parar() -> void:
+	if _cena_id != "":
+		_fim_cena()
 	if area_id == "":
 		return
 	area_id = ""
@@ -139,11 +209,21 @@ func reiniciar_no_checkpoint() -> void:
 
 
 func _process(delta: float) -> void:
+	if _cena_id != "":
+		_t_cena += delta / maxf(Engine.time_scale, 0.05)
+		var a := _diretor.amostra(_cena_id, _t_cena, _ancora)
+		sacrificio.camera_para(a["foco"], float(a["zoom"]), 30.0, 1.0)
+		sacrificio.roll_extra = float(a["roll"])
+		sacrificio.letterbox_para(float(a["letterbox"]))
+		Engine.time_scale = float(a["lenta"])
+		if _t_cena >= _diretor.duracao(_cena_id):
+			_fim_cena()
 	if not ativo():
 		return
 	_t_area += delta
 	var pl = game.player
-	sacrificio.camera_para(Vector2(pl.position.x, pl.position.y - 120.0), 1.0, 5.0, 1.0)
+	if _cena_id == "":
+		sacrificio.camera_para(Vector2(pl.position.x, pl.position.y - 120.0), 1.0, 5.0, 1.0)
 	for c in _area.get("checkpoints", []):
 		if pl.position.x >= float(c) and float(c) > checkpoint.x and pl.on_ground and float(_area["altura"]) <= 720.0:
 			checkpoint = Vector2(float(c), pl.position.y)
@@ -296,6 +376,8 @@ func _explosoes_da_fuga() -> void:
 
 
 func _ao_fuga_iniciada() -> void:
+	if sacrificio.phase == "subsolo":
+		tocar_cena("explosao")
 	sacrificio.shake = 0.9
 	sacrificio.flash = 0.5
 	sacrificio.flash_color = Color(1.0, 0.3, 0.1)

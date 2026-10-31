@@ -60,7 +60,9 @@ func _chegada() -> bool:
 	game.load_room(_idx("datacenter"), 170.0)
 	expect(s.phase == "subsolo" and sub.area_id == "antecamara", "chegar ao Subsolo começa na antecâmara (%s / %s)" % [s.phase, sub.area_id])
 	expect(s.objective() == String(Mapa.area("antecamara")["objetivo"]), "o objetivo é o da área")
-	expect(not game.is_player_control_frozen(), "o jogador está solto")
+	expect(sub.cena_atual() == "entrada" and game.is_player_control_frozen(), "a cena de entrada segura o jogador")
+	sub.pular_cena()
+	expect(not game.is_player_control_frozen(), "pulada a cena, o jogador está solto")
 	return true
 
 

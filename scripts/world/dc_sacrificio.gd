@@ -63,6 +63,8 @@ var camera_blend := 0.0
 var camera_focus := Vector2(640, 360)
 var camera_zoom := 1.0
 var camera_roll := 0.0
+## inclinação extra da câmera pedida pelas cenas do Subsolo (somada ao tremor)
+var roll_extra := 0.0
 var shake_offset := Vector2.ZERO
 var speaker := ""
 var line := ""
@@ -281,6 +283,11 @@ func iniciar_corredor() -> void:
 	_alarm_db_goal = -15.0
 	_music_db_goal = -13.0
 	_forja_spoken = false
+
+
+## Barras de cinema: 0 = sem, 1 = cheias.
+func letterbox_para(v: float) -> void:
+	_letter_goal = v
 
 
 ## Câmera de cinema para um foco (o jogador continua no controle); `mistura` 0 = câmera normal, 1 = só a do cinema.
@@ -661,7 +668,7 @@ func _process(delta: float) -> void:
 	shake = maxf(0.0, shake - dt * 0.7)
 	var amp := shake * 6.0 + alarm * 0.6 * (1.0 if phase in ["alarme", "subsolo", "corredor"] else 0.0) + charge * 4.5 + _dip * 3.0
 	shake_offset = Vector2(sin(t * 47.0) * amp, cos(t * 39.0) * amp * 0.6)
-	camera_roll = sin(t * 13.0) * (shake + charge * 0.6) * 0.004
+	camera_roll = sin(t * 13.0) * (shake + charge * 0.6) * 0.004 + roll_extra
 	if _prewarm_frames >= 0:
 		_prewarm_frames -= 1
 		if _prewarm_frames < 0 and game.get("loki_cutscene") != null:
