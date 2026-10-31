@@ -26,6 +26,8 @@ const Punch := preload("res://scripts/glitch/glitch_punch.gd")
 const Regras := preload("res://scripts/glitch/fusao_regras.gd")
 const Hud := preload("res://scripts/glitch/fusao_hud.gd")
 const Transito := preload("res://scripts/glitch/fusao_transito.gd")
+const Ambiente := preload("res://scripts/glitch/fusao_ambiente.gd")
+const LOWRES_SHADER := preload("res://assets/shaders/fusao_lowres.gdshader")
 const DcAssetsRef := preload("res://scripts/world/dc_assets.gd")
 const STREAM_SHADER := preload("res://assets/shaders/fusao_streaming.gdshader")
 const CFG := "res://assets/glitch/fusao.json"
@@ -89,6 +91,9 @@ var _sm := {}
 var _ko := {}
 var _sm_pendente := false
 var transito: Node2D
+var ambiente: Node
+var _carga := {}
+var _carga_zona := false
 
 
 # ------------------------------------------------------------------ montagem
@@ -160,6 +165,9 @@ func _ready() -> void:
 	transito = Transito.new()
 	transito.fusao = self
 	add_child(transito)
+	ambiente = Ambiente.new()
+	ambiente.borda = float((cfg.get("zonas", {}) as Dictionary).get("borda", 200.0))
+	add_child(ambiente)
 
 
 func _add_player(k: String, path: String) -> void:
@@ -215,6 +223,10 @@ func _desliga_slam() -> void:
 
 
 func _reset() -> void:
+	_carga_fim()
+	_carga_zona = false
+	if ambiente != null:
+		ambiente.reseta()
 	active.clear()
 	_parts.clear()
 	_cols.clear()
@@ -362,6 +374,8 @@ func tick(dt: float) -> void:
 	if _forja_pendente > 0.0:
 		_tick_forja(dt)
 	transito.tick(gdt, dt)
+	_tick_carga(dt)
+	_tick_ambiente(dt)
 	if _sm_pendente and not transito.bloqueia_smash():
 		_sm_pendente = false
 		_start_smash()
@@ -408,23 +422,9 @@ func _spawn(p: Dictionary) -> void:
 
 func _start_minecraft() -> void:
 	var c: Dictionary = cfg.minecraft
-	var b := float(c.bloco_px)
-	var x0 := float(c.x0)
-	var x1 := float(c.x1)
 	var ox := float(c.origem)
 	_cols.clear()
-	var flores: Dictionary = c.flores
-	var tipos: Array = flores.tipos
-	var x := x0
-	while x < x1:
-		var d := absf(x + b * 0.5 - ox)
-		var fl := ""
-		if d > b * 1.5 and _rng.randf() < float(flores.prob):
-			fl = String(tipos[_rng.randi() % tipos.size()])
-		_cols.append({"x": x, "t_in": 0.55 + d / float(c.onda_px_s) + _rng.randf() * 0.06, "fl": fl,
-			"fx": _rng.randf_range(-6.0, 6.0), "brk": -1.0, "landed": false, "gone": false,
-			"linhas": (c.linhas as Array).duplicate()})
-		x += b
+	_cria_chao(float(c.x0), float(c.x1), ox, 0)
 	_mc_t = 0.0
 	_mc_break = -1.0
 	active["minecraft"] = true
@@ -434,6 +434,27 @@ func _start_minecraft() -> void:
 			"life": 0.7, "g": 1300.0, "s": 7.0, "c": Color(0.46, 0.33, 0.22) if k % 3 else Color(0.37, 0.62, 0.27), "kind": "q", "floor": _gy() + 6.0})
 	manager.cam.add_trauma(0.18)
 	_snd("bloco_quebra_1", -4.0)
+
+
+## Colunas de x0 a x1 com a onda saindo de `origem`; `grupo` 0 é o chão do Minecraft, 1 o do Smash.
+## O relógio das colunas é o `_mc_t` (quando o grupo nasce depois, os tempos somam o instante atual).
+func _cria_chao(x0: float, x1: float, ox: float, grupo: int) -> void:
+	var c: Dictionary = cfg.minecraft
+	var b := float(c.bloco_px)
+	var t0 := maxf(_mc_t, 0.0) if grupo > 0 else 0.0
+	var flores: Dictionary = c.flores
+	var tipos: Array = flores.tipos
+	var x := x0
+	while x < x1:
+		var d := absf(x + b * 0.5 - ox)
+		var fl := ""
+		if d > b * 1.5 and _rng.randf() < float(flores.prob):
+			fl = String(tipos[_rng.randi() % tipos.size()])
+		_cols.append({"x": x, "t_in": t0 + 0.55 + d / float(c.onda_px_s) + _rng.randf() * 0.06, "fl": fl,
+			"fx": _rng.randf_range(-6.0, 6.0), "brk": -1.0, "landed": false, "gone": false, "grupo": grupo, "trinca": 0,
+			"linhas": (c.linhas as Array).duplicate()})
+		x += b
+	_zona_som("blocos", x0, x1)
 
 
 func _tick_minecraft(gdt: float) -> void:
@@ -469,6 +490,7 @@ func _tick_minecraft(gdt: float) -> void:
 			_cols.clear()
 			hud.limpa()
 			active.erase("minecraft")
+			ambiente.zona("blocos", 0.0, 0.0, false)
 			_mc_dirty = true
 
 
@@ -599,6 +621,14 @@ func _draw_blocos() -> void:
 	var c: CanvasItem = _layers.blocos
 	if not _mi.is_empty():
 		_draw_minerador(c)
+	# a onda de choque do smash descendo da plataforma até o chão
+	if not _sm.is_empty() and _sm.has("onda") and manager.game != null:
+		var wk := (float(_sm.t) - float(_sm.onda)) / 0.15
+		if wk >= 0.0 and wk < 1.8:
+			var y0 := float(_sm.y)
+			var y1 := y0 + (_gy() - y0) * minf(wk, 1.0)
+			c.draw_set_transform_matrix(Transform2D.IDENTITY)
+			c.draw_line(Vector2(float(_sm.x), y0), Vector2(float(_sm.x), y1), Color(1, 1, 0.85, clampf(1.8 - wk, 0.0, 1.0)), 6.0)
 	if _cols.is_empty() or manager.game == null:
 		return
 	c.draw_set_transform_matrix(Transform2D.IDENTITY)
@@ -633,6 +663,12 @@ func _draw_blocos() -> void:
 				if st != null:
 					for r in 2:
 						c.draw_texture_rect(st, Rect2(x, gy + r * b + dy, b, b), false, Color(0.1, 0.08, 0.06, 0.85))
+		# a trinca do golpe do smash (fica até o bloco estourar)
+		if int(col.trinca) > 0 and _mc_break < 0.0:
+			var st2 := _mc("destroy_stage_%d" % mini(int(col.trinca), 9))
+			if st2 != null:
+				for r in 2:
+					c.draw_texture_rect(st2, Rect2(x, gy + r * b + dy, b, b), false, Color(0.1, 0.08, 0.06, 0.85))
 		# flor ou grama nascendo em cima
 		if String(col.fl) != "":
 			var fk := clampf((k - 1.6) / 1.2, 0.0, 1.0)
@@ -999,6 +1035,8 @@ func _start_gta() -> void:
 	transito.carrega()
 	_gta_t = 0.0
 	active["gta"] = true
+	var zg: Array = (cfg.get("zonas", {}) as Dictionary).get("gta", [920, 1450])
+	ambiente.zona("cidade", float(zg[0]), float(zg[1]), true)
 	for spec in g.props:
 		var meta: Dictionary = gta_meta.get("props", {}).get(String(spec.nome), {})
 		if meta.is_empty():
@@ -1089,6 +1127,7 @@ func _tick_gta(gdt: float) -> void:
 			list.clear()
 		_gta_t = -1.0
 		active.erase("gta")
+		ambiente.zona("cidade", 0.0, 0.0, false)
 
 
 func _ped_frame(p: Dictionary, anim: String, t: float) -> int:
@@ -1526,6 +1565,35 @@ func _start_smash() -> void:
 		"b_pose": 0, "k_pose": 0, "fx": [], "events": {}, "kiko": true, "fim": false}
 	active["smash"] = true
 	_snd("carrega", -8.0, 0.0, 0.7)
+	var sx := float(_sm.x)
+	ambiente.zona("plateia", sx - 300.0, sx + 300.0, true)
+	# o segundo chão de blocos, sob a plataforma (a trinca vem no golpe do smash)
+	if _mc_break < 0.0:
+		var meia := float(c.get("chao_meia_largura", 200.0))
+		if _mc_t < 0.0:
+			_mc_t = 0.0
+		_cria_chao(sx - meia, sx + meia, sx, 1)
+		active["minecraft"] = true
+		_mc_dirty = true
+
+
+## O golpe do smash chega ao chão: as colunas mais perto racham e duas ou três estouram.
+func _trinca_smash() -> void:
+	var sx := float(_sm.x)
+	var alvo: Array = _cols.filter(func(c): return int(c.grupo) == 1 and not c.gone and c.landed)
+	alvo.sort_custom(func(a, b): return absf(float(a.x) - sx) < absf(float(b.x) - sx))
+	alvo = alvo.slice(0, 8)
+	var estoura := 2 + _rng.randi() % 2
+	for i in alvo.size():
+		var col: Dictionary = alvo[i]
+		col.trinca = 5 + _rng.randi() % 5
+		if i % 3 == 1 and estoura > 0:
+			estoura -= 1
+			col.gone = true
+			_snd("bloco_quebra_%d" % (_rng.randi() % 3), -9.0, 0.06, _rng.randf_range(0.9, 1.12))
+			_shatter_col(col)
+	manager.cam.add_trauma(0.12)
+	_mc_dirty = true
 
 
 func _sm_once(key: String) -> bool:
@@ -1581,8 +1649,13 @@ func _tick_smash(gdt: float) -> void:
 		manager.cam.hitstop(110.0)
 		manager.cam.add_trauma(0.3)
 		manager.cam.zoom_punch(0.06, 7.0, 16.0)
+		_sm.onda = t
 		var sp: Vector2 = get_viewport().get_canvas_transform() * (kiko_pos + Vector2(0.0, -80.0))
 		_ko = {"t": 0.0, "from": sp, "estado": "voa", "y": 0.0, "v": 0.0, "slip": 0.0, "cracks": []}
+	if _sm.has("onda"):
+		_mc_dirty = true
+		if t >= float(_sm.onda) + 0.15 and _sm_once("trinca"):
+			_trinca_smash()
 	if t >= 3.4 and t < 6.0:
 		_sm.b_pose = 3 if t < 3.6 else int(t * 4.0) % 2
 	if t > 6.6:
@@ -1590,6 +1663,7 @@ func _tick_smash(gdt: float) -> void:
 	if t > 7.2:
 		_sm = {}
 		active.erase("smash")
+		ambiente.zona("plateia", 0.0, 0.0, false)
 		return
 	for f in _sm.fx:
 		f.t = float(f.t) + gdt
@@ -1806,6 +1880,72 @@ func _tick_forja(dt: float) -> void:
 	_forja_pendente = 0.0
 
 
+# ------------------------------------------------------------------ estagiário carregando
+
+func _zona_som(nome: String, x0: float, x1: float) -> void:
+	if ambiente != null:
+		ambiente.zona(nome, x0, x1, true)
+
+
+func _sprite_estagiario() -> Sprite2D:
+	var pl = manager.game.player if manager != null and manager.game != null and "player" in manager.game else null
+	if pl == null or not is_instance_valid(pl) or not ("sprite_node" in pl):
+		return null
+	var sp = pl.sprite_node
+	return sp if sp is Sprite2D and is_instance_valid(sp) else null
+
+
+## O estagiário aparece em baixa resolução e vai ficando nítido (bloco 4, 2, 1 em 0,8 s).
+func carregando_estagiario() -> void:
+	var sp := _sprite_estagiario()
+	if sp == null:
+		return
+	if not _carga.is_empty() and _carga.sp == sp:
+		_carga.t = 0.0
+		return
+	_carga_fim()
+	var mat := ShaderMaterial.new()
+	mat.shader = LOWRES_SHADER
+	mat.set_shader_parameter("bloco", 4.0)
+	_carga = {"sp": sp, "orig": sp.material, "mat": mat, "t": 0.0}
+	sp.material = mat
+
+
+## Devolve o material de antes (o mesmo objeto, inclusive null).
+func _carga_fim() -> void:
+	if _carga.is_empty():
+		return
+	var sp = _carga.sp
+	if is_instance_valid(sp) and sp.material == _carga.mat:
+		sp.material = _carga.orig
+	_carga = {}
+
+
+func _tick_carga(dt: float) -> void:
+	if _carga.is_empty():
+		# primeira vez que o estagiário entra na zona do GTA com a rua ativa
+		if active.has("gta") and not _carga_zona:
+			var zg: Array = (cfg.get("zonas", {}) as Dictionary).get("gta", [920, 1450])
+			var x := _px()
+			if x >= float(zg[0]) and x <= float(zg[1]):
+				_carga_zona = true
+				carregando_estagiario()
+		return
+	_carga.t = float(_carga.t) + dt
+	var t := float(_carga.t)
+	if t >= 0.8 or not is_instance_valid(_carga.sp):
+		_carga_fim()
+		return
+	(_carga.mat as ShaderMaterial).set_shader_parameter("bloco", 4.0 if t < 0.27 else (2.0 if t < 0.53 else 1.0))
+
+
+func _tick_ambiente(dt: float) -> void:
+	var sc = manager.scene
+	var fala: bool = sc != null and is_instance_valid(sc) and "line" in sc and String(sc.line) != ""
+	ambiente.reduzido = bool(manager.reduced)
+	ambiente.tick(dt, _px(), fala)
+
+
 # ------------------------------------------------------------------ estabiliza
 
 func _estabiliza() -> void:
@@ -1831,6 +1971,8 @@ func _estabiliza() -> void:
 	_vg = {}
 	_forja_pendente = 0.0
 	_sm_pendente = false
+	_carga_fim()
+	ambiente.estabiliza()
 	transito.estabiliza()
 	hud.apaga_estrelas()
 	active.erase("vigia")

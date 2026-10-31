@@ -40,7 +40,8 @@ func _run() -> void:
 	m.add_child(f)
 	f.on_start()
 	for sec in [_regras, _roteiro, _arquivos.bind(f), _minecraft.bind(f, game), _pulo_quadrado.bind(f, game), _barra.bind(f, game), _pulo_quadro_lento.bind(f, game), _minerador.bind(f, game), _vigia.bind(f, game),
-			_carro.bind(f, game), _estrelas.bind(f, game, m), _atropelamento.bind(f, game, m), _smash.bind(f, game)]:
+			_carro.bind(f, game), _estrelas.bind(f, game, m), _atropelamento.bind(f, game, m), _smash.bind(f, game),
+			_carregando.bind(f, game), _chao_smash.bind(f, game), _ambiente.bind(f, game)]:
 		if (await sec.call()) != true:
 			expect(false, "seção não terminou: %s" % str(sec))
 	f.on_stop()
@@ -622,4 +623,102 @@ func _atropelamento(f: Node2D, game: Node2D, m: Node) -> bool:
 	m.post.cinza = 0.0
 	m.systems.erase(sys)
 	sys.queue_free()
+	return true
+
+
+# ------------------------------------------------------------------ carregando, chão do smash, som
+
+func _carregando(f: Node2D, game: Node2D) -> bool:
+	f._reset()
+	var sp: Sprite2D = game.player.sprite_node
+	game.player.position = Vector2(600, 570)
+	sp.material = null
+	f.carregando_estagiario()
+	f.carregando_estagiario()
+	expect(sp.material is ShaderMaterial, "carregando troca o material do sprite")
+	_ticks(f, 0.2)
+	var b0 := float((sp.material as ShaderMaterial).get_shader_parameter("bloco"))
+	_ticks(f, 0.4)
+	var b1 := float((sp.material as ShaderMaterial).get_shader_parameter("bloco"))
+	expect(b0 == 4.0 and b1 < b0, "o bloco encolhe: %s -> %s" % [b0, b1])
+	_ticks(f, 0.4)
+	expect(sp.material == null, "depois de 0,9 s volta o material original (null), mesmo chamando duas vezes")
+	var orig := ShaderMaterial.new()
+	sp.material = orig
+	f.carregando_estagiario()
+	_ticks(f, 0.3)
+	f.start("estabiliza")
+	expect(sp.material == orig, "estabilizar no meio devolve o mesmo objeto de material")
+	f.carregando_estagiario()
+	f._reset()
+	expect(sp.material == orig, "_reset devolve o material")
+	sp.material = null
+	# primeira entrada na zona do GTA com a rua ativa
+	game.player.position = Vector2(500, 570)
+	f.start("gta")
+	_ticks(f, 0.5)
+	expect(sp.material == null, "fora da zona do GTA não carrega")
+	game.player.position = Vector2(1000, 570)
+	_ticks(f, 0.1)
+	expect(sp.material is ShaderMaterial, "entrar na zona do GTA faz o estagiário carregar")
+	_ticks(f, 1.0)
+	expect(sp.material == null, "e o material volta")
+	f._reset()
+	return true
+
+
+func _chao_smash(f: Node2D, game: Node2D) -> bool:
+	f._reset()
+	game.player.position = Vector2(1300, 570)
+	f.start("smash")
+	var meia := float(f.cfg.smash.chao_meia_largura)
+	var sx := float(f._sm.x)
+	var g1: Array = f._cols.filter(func(c): return int(c.get("grupo", 0)) == 1)
+	expect(g1.size() > 6, "o smash cria um segundo chão de blocos")
+	expect(g1.all(func(c): return float(c.x) >= sx - meia - 48.0 and float(c.x) <= sx + meia), "o chão fica sob a plataforma")
+	_ticks(f, 2.0)
+	var alvo := Vector2(sx, 570)
+	expect(f.blocos_em(sx + 10.0) or f.blocos_em(sx - 10.0), "blocos_em vale no segundo chão")
+	game.player.position = Vector2(sx + 5.0, 570)
+	var t: String = f.quebra_bloco(sx + 5.0)
+	expect(t != "", "o mergulho quebra bloco no segundo chão (%s)" % t)
+	_ticks(f, 1.7)
+	var g1b: Array = f._cols.filter(func(c): return int(c.get("grupo", 0)) == 1)
+	var rachadas: Array = g1b.filter(func(c): return int(c.get("trinca", 0)) >= 5)
+	var estouradas: Array = g1b.filter(func(c): return bool(c.gone))
+	expect(rachadas.size() >= 4, "o golpe racha >= 4 colunas (%d)" % rachadas.size())
+	expect(estouradas.size() >= 2 and estouradas.size() <= 3, "2 a 3 colunas estouram (%d)" % estouradas.size())
+	f.start("estabiliza")
+	_ticks(f, 3.5)
+	expect(f._cols.is_empty() and not f.active.has("minecraft"), "estabilizar limpa os dois grupos")
+	f._reset()
+	return alvo != Vector2.ZERO
+
+
+func _ambiente(f: Node2D, game: Node2D) -> bool:
+	f._reset()
+	game.player.position = Vector2(500, 570)
+	f.start("minecraft")
+	_ticks(f, 1.0)
+	var v: Dictionary = f.ambiente.volumes()
+	expect(float(v.blocos) > 0.9 and float(v.cidade) < 0.1, "nos blocos só o som dos blocos: %s" % str(v))
+	f.start("estabiliza")
+	_ticks(f, 1.0)
+	expect(f.ambiente.volumes().values().all(func(x): return float(x) == 0.0), "estabilizar zera o som em 1 s")
+	f._reset()
+	game.player.position = Vector2(1200, 570)
+	f.start("gta")
+	_ticks(f, 1.0)
+	v = f.ambiente.volumes()
+	expect(float(v.cidade) > 0.9 and float(v.blocos) < 0.1, "na rua o som da cidade: %s" % str(v))
+	f.ambiente.tick(1.0, 1200.0, true)
+	expect(float(f.ambiente.volumes().cidade) <= float(v.cidade) * 0.5, "falando o volume cai pela metade ou mais")
+	f.ambiente.tick(1.0, 1200.0, false)
+	f.start("smash")
+	_ticks(f, 1.0)
+	expect(float(f.ambiente.volumes().plateia) > 0.1, "a plateia liga com o smash")
+	f.start("estabiliza")
+	_ticks(f, 1.0)
+	expect(f.ambiente.volumes().values().all(func(x): return float(x) == 0.0), "tudo zero depois de estabilizar")
+	f._reset()
 	return true

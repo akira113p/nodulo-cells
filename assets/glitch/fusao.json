@@ -154,16 +154,29 @@
    1380,
    1640
   ],
-  "adiante": 430
+  "adiante": 430,
+  "chao_meia_largura": 200
  },
  "transito": {
   "semaforo_x": 1470,
   "luzes": {
-   "vermelho": [18, -351],
-   "amarelo": [18, -336],
-   "verde": [18, -322]
+   "vermelho": [
+    18,
+    -351
+   ],
+   "amarelo": [
+    18,
+    -336
+   ],
+   "verde": [
+    18,
+    -322
+   ]
   },
-  "faixa": [1330, 1450],
+  "faixa": [
+   1330,
+   1450
+  ],
   "taxi_x": 1610,
   "amarelo_s": 0.6,
   "porcentagem": 87,
@@ -172,5 +185,12 @@
   "pouso_x": 640,
   "demitido_s": 2.2,
   "fuga_vel": 700
+ },
+ "zonas": {
+  "gta": [
+   920,
+   1450
+  ],
+  "borda": 200
  }
 }
