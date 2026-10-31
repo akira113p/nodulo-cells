@@ -744,6 +744,19 @@ func _comando(c: Array, prof: int) -> void:
 		"attachEffect":
 			if c.size() > 1 and c[1] is String:
 				_efeito_do_script(String(c[1]), c[2] if c.size() > 2 and c[2] is Dictionary else {})
+		"addEffectToList":
+			# DonkeyKongExt/PikachuExt/IchigoExt.addEffectToList: guarda o efeito para tirar depois; aqui o efeito do
+			# argumento (attachEffect) sai do mesmo jeito e some sozinho no fim da animação dele
+			var a = c[1] if c.size() > 1 else null
+			if a is Array and (a as Array).size() > 2 and String(a[0]) == "call" and String(a[1]) == "attachEffect" \
+					and a[2] is String:
+				_efeito_do_script(String(a[2]), a[3] if (a as Array).size() > 3 and a[3] is Dictionary else {})
+		"removeChargeEffect", "clearEffectsOnStateChange", "removeAllEffects", "stopSound", "print":
+			pass  # os efeitos e sons da cena tocam uma vez e somem sozinhos: não há o que tirar
+		"setAttackEnabled":
+			# Character.setAttackEnabled desliga o golpe até um ReenableTimer; o Skull Bash desliga b_forward/b_up sem
+			# timer (o Pikachu religa por código dele): no estagiário isso tiraria a recuperação para sempre
+			pass
 		"set":
 			if c.size() > 2:
 				_vars_clipe[String(c[1])] = c[2]
@@ -991,6 +1004,7 @@ func disparar_projetil(nome: String, dx: float, dy: float) -> void:
 			dados_p = pr
 	if dados_p.is_empty():
 		return
+	_atk["disparou"] = true
 	eventos.append({"t": "projetil", "id": nome, "lutador": indice, "pos": pos + Vector2(dx * face, dy), "face": face,
 		"dados": dados_p, "stale": float(_atk.get("stale", 1.05)), "golpe": golpe_atual})
 
@@ -2157,6 +2171,7 @@ func _m_char_attack() -> void:
 		elif especial:
 			_especial(esq, dir, cima, baixo)
 	_carga_do_smash()
+	_talvez_carregar()
 	_checar_golpe()
 
 
@@ -2249,6 +2264,27 @@ func _carga_do_smash() -> void:
 			_ir_para("attack2" if c >= m and rot.has("attack2") else "attack", 0)
 	elif c < m and no_carregar:
 		_atk["carga"] = c + 1
+
+
+# K segurado (design de 2026-10-30): o especial de hoje do estagiário começa na hora; se o K ainda está apertado no
+# passo W = jumpStartup (o prazo que o SSF2 usa entre pulo curto e alto) e ele não acertou nem disparou, vira o
+# carregado (Soco Gigante do DK, Skull Bash do Pikachu, golpe para baixo do Ichigo), que carrega pelo rótulo "charging"
+func _talvez_carregar() -> void:
+	if cs != ATTACKING or not a_tem_golpes():
+		return
+	var base := golpe_atual.trim_suffix("_air")
+	if not (base in ["b", "b_forward", "b_down"]):
+		return
+	_atk["passos_k"] = int(_atk.get("passos_k", 0)) + 1
+	if int(_atk["passos_k"]) != int(stats.get("jumpStartup", 0)):
+		return
+	if not bool(_held["BUTTON1"]) or not ja_acertou.is_empty() or bool(_atk.get("disparou", false)):
+		return
+	var alvo := base + "_carregado"
+	if not no_chao and not _tem_rotulo(alvo + "_air"):
+		return  # o golpe para baixo do Ichigo não carrega no ar
+	_force_end_attack()
+	_attack(alvo, 2)
 
 
 # estagiário (sem rótulo "charging"): o smash segura o primeiro quadro enquanto o botão fica apertado, até o

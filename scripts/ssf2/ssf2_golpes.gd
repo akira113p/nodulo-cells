@@ -51,6 +51,21 @@ static func quadro(l: RefCounted, q: int) -> void:
 ## Depois do script do quadro q (o que o script faz com um valor calculado).
 static func depois_do_quadro(l: RefCounted, q: int) -> void:
 	match "%s:%s" % [l.id, l.anim]:
+		"estagiario:b_forward_carregado", "estagiario:b_forward_carregado_air":
+			# SSpecial_38.frame7 (Pikachu, DAT362): na 1ª volta do "loop1", createTimer(1, -1, checkFire); a cada
+			# volta, xSpeed + 1
+			if q == 6:
+				if not bool(l.var_clipe("prepIt", false)):
+					l.var_clipe_set("prepIt", true)
+					l._comando(["createTimer", 1, -1, ["get", "checkFire"]], 0)
+				l.var_clipe_set("xSpeed", float(l.var_clipe("xSpeed", 18)) + 1.0)
+			# SSpecial_38.frame14: dmg = getAttackBoxStat(1, "damage") + 5 * curCharge / maxCharge (carga até o máximo)
+			if q == 13:
+				var m := maxf(1.0, float(l._atk.get("carga_max", 45)))
+				var c := minf(float(l.var_clipe("curCharge", 0)), m)
+				var base := float(((l._atk.get("dados", {}) as Dictionary).get("attackBoxes", {}) as Dictionary) \
+					.get("attackBox", {}).get("damage", 0.0))
+				l._comando(["updateAttackBoxStats", 1, {"damage": base + 5.0 * c / m}], 0)
 		"estagiario:b":
 			# NSpecial_32.frame9 (Mario): fireProjectile("mario_fireball", 22, -20)
 			if q == 8:
@@ -73,6 +88,13 @@ static func rotina(l: RefCounted, nome: String) -> bool:
 				l.var_clipe_set("pressed1", true)
 			if bool(l.var_clipe("pressed1", false)) and l.segura("BUTTON2"):
 				l.var_clipe_set("pressed2", true)
+			return true
+		"estagiario:b_forward_carregado:checkFire", "estagiario:b_forward_carregado_air:checkFire":
+			# SSpecial_38.checkFire (DAT362): curCharge + 1; solto o especial ou carga no máximo -> "attack"
+			l.var_clipe_set("curCharge", float(l.var_clipe("curCharge", 0)) + 1.0)
+			if not l.segura("BUTTON1") or float(l.var_clipe("curCharge", 0)) >= float(l._atk.get("carga_max", 45)):
+				l._comando(["destroyTimer", ["get", "checkFire"]], 0)
+				l._ir_para("attack", 0)
 			return true
 		"estagiario:b_up:moveIt":
 			_move_it(l)

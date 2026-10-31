@@ -18,7 +18,9 @@ func _initialize() -> void:
 
 func _run() -> void:
 	for secao in ["_shuttle_loop", "_warlock_armadura", "_flame_choke", "_drill_rush_varios_acertos", "_caneca",
-			"_soco_subindo", "_jab_apertando_rapido", "_rajada_e_finalizador", "_rajada_termina_com_ko"]:
+			"_soco_subindo", "_jab_apertando_rapido", "_rajada_e_finalizador", "_rajada_termina_com_ko",
+			"_toque_no_k_faz_o_de_hoje", "_segurar_k_carrega", "_carga_cheia_vai_para_attack2", "_carregado_no_ar_e_pouso",
+			"_efeito_da_investida"]:
 		if call(secao) != true:
 			expect(false, "seção %s não terminou (erro de script?)" % secao)
 	if falhas > 0:
@@ -220,4 +222,91 @@ func _rajada_termina_com_ko() -> bool:
 			break
 	expect(na_rajada >= 0, "chegou à rajada")
 	expect(e.estado != "golpe", "com o adversário nocauteado e J solto, a rajada termina (estado %s)" % e.estado)
+	return true
+
+
+# K segurado: o especial de hoje começa na hora; se o K ainda estiver apertado no passo W (o jumpStartup, o prazo do
+# SSF2 entre pulo curto e alto) e ele não acertou nem criou projétil, vira o carregado
+func _w() -> int:
+	return int(Dados.lutador("estagiario").stats.jumpStartup)
+
+
+func _toque_no_k_faz_o_de_hoje() -> bool:
+	for segura in [1, _w() - 1]:
+		var p = _partida("ganondorf", 300.0)
+		var e = p.lutadores[0]
+		var canecas := 0
+		var carregou := false
+		for i in 40:
+			var k: bool = i < segura
+			p.passo([_e({"especial_p": i == 0, "especial": k}), _e()])
+			canecas = maxi(canecas, p.projeteis.size())
+			carregou = carregou or e.golpe_atual.ends_with("_carregado")
+		expect(canecas == 1 and not carregou, "K segurado %d passo(s): a caneca, sem carregado (%d, %s)" % [segura, canecas, carregou])
+	return true
+
+
+func _segurar_k_carrega() -> bool:
+	for caso in [[{}, "b_carregado"], [{"x": 1, "x_toque": true}, "b_forward_carregado"], [{"y": 1, "y_toque": true}, "b_down_carregado"]]:
+		var p = _partida("ganondorf", 300.0)
+		var e = p.lutadores[0]
+		var viu := false
+		var carga_max := 0
+		var attack := false
+		for i in 120:
+			var k: bool = i < 30
+			var en := _e({"especial_p": i == 0, "especial": k})
+			for c in caso[0]:
+				en[c] = caso[0][c] if i == 0 or c == "x" or c == "y" else en[c]
+			p.passo([en, _e()])
+			if e.golpe_atual == caso[1]:
+				viu = true
+				carga_max = maxi(carga_max, int(e._atk.get("carga", 0)))
+				attack = attack or e.rotulo_atual() == "attack"
+		expect(viu, "segurar K vira %s" % caso[1])
+		expect(carga_max > 0, "%s: a carga sobe enquanto o K está segurado (%d)" % [caso[1], carga_max])
+		expect(attack, "%s: soltar o K vai para attack" % caso[1])
+		expect(p.projeteis.is_empty(), "%s: virar carregado não cria caneca" % caso[1])
+	return true
+
+
+func _carga_cheia_vai_para_attack2() -> bool:
+	var p = _partida("ganondorf", 300.0)
+	var e = p.lutadores[0]
+	var attack2 := false
+	for i in 160:
+		p.passo([_e({"especial_p": i == 0, "especial": i < 100}), _e()])
+		attack2 = attack2 or (e.golpe_atual == "b_carregado" and e.rotulo_atual() == "attack2")
+	expect(attack2, "o Soco Gigante com carga cheia (chargetime_max 60) vai para attack2")
+	return true
+
+
+func _carregado_no_ar_e_pouso() -> bool:
+	var p = _partida("ganondorf", 400.0)
+	var e = p.lutadores[0]
+	var no_ar := ""
+	var livre := false
+	for i in 200:
+		var en := _e({"pulo_p": i == 0, "pulo": i < 3})
+		if i >= 6:
+			en = _e({"x": 1, "x_toque": i == 6, "especial_p": i == 6, "especial": i < 40})
+		p.passo([en, _e()])
+		if e.golpe_atual.ends_with("_carregado_air") and no_ar == "":
+			no_ar = e.golpe_atual
+		if no_ar != "" and i > 60 and e.estado != "golpe":
+			livre = true
+	expect(no_ar == "b_forward_carregado_air", "no ar, K para o lado segurado vira b_forward_carregado_air (%s)" % no_ar)
+	expect(livre, "depois de pousar o estagiário fica livre (estado %s)" % e.estado)
+	return true
+
+
+func _efeito_da_investida() -> bool:
+	# Skull Bash: addEffectToList(attachEffect("pika_elec_sspec")) — o efeito sai, a lista é do PikachuExt
+	var p = _partida("ganondorf", 300.0)
+	var viu := false
+	for i in 120:
+		p.passo([_e({"x": 1, "x_toque": i == 0, "especial_p": i == 0, "especial": i < 30}), _e()])
+		for ev in p.eventos:
+			viu = viu or (ev.get("t") == "efeito" and ev.get("id") == "pika_elec_sspec")
+	expect(viu, "a investida mostra o efeito elétrico do Skull Bash (pika_elec_sspec)")
 	return true
