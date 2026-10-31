@@ -147,12 +147,15 @@ FONTES = {
 # rótulo sem trecho próprio continua o anterior; direção None = nos quadros ativos, a caixa de golpe da própria fonte
 # quando a pose do estagiário não passa do núcleo
 TRECHOS = {
-	"a_rajada": {"": ([("AtkBatVolley", 0, 3)], "frente"), "again": ([("AtkBatVolley", 3, None)], "frente"),
-		"finish": ([("atkFireballC", 0, None)], "frente")},
+	# o laço do jab do MK é de 2 quadros (frame3 volta a "again"): soco esticado e recolhido; o finalizador é o empurrão
+	# de palma, que estica no quadro 21 do atlas = os quadros ativos 16-17 da fonte
+	"a_rajada": {"": ([("AtkBatVolley", 0, 3)], "frente"),
+		"again": ([("AtkMoneyShooterB", 14, 15), ("AtkMoneyShooterB", 13, 14)] * 7, "frente"),
+		"finish": ([("atkFireballC", 20, None)], "frente")},
 	"b_carregado": {"": ([("LoadAtkSickleA", 0, 20)], "frente"), "charging": ([("LoadAtkSickleA", 20, None)], "frente"),
 		"attack": ([("AtkWreckingballD", 0, None)], "frente")},
 	"b_forward_carregado": {"": ([("AtkKatanaA", 0, 13)], "frente"), "charging": ([("AtkKatanaA", 13, None)], "frente"),
-		"attack": ([("AtkSharkC_NOSHARK", 0, None)], "frente"), "afterHit": ([("AtkMoneyShooterB", 0, None)], "frente")},
+		"attack": ([("AtkSharkC_NOSHARK", 0, None)], "frente"), "afterHit": ([("AtkMoneyShooterA", 0, None)], "frente")},
 	"b_down_carregado": {"": ([("atkFireballA", 0, None)], "baixo"), "charging": ([("atkFireballB", 0, None)], "baixo"),
 		"attack": ([("lethalFall", 0, None)], "baixo"), "continue": ([("knee", 0, None)], "baixo")},
 }

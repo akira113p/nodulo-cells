@@ -6,6 +6,24 @@ extends RefCounted
 ## script. Fonte de cada comportamento: docs/ssf2/especiais.md.
 
 
+## No lugar do script do quadro q, quando a condição dele não é literal; true = o script extraído não roda.
+static func substitui_quadro(l: RefCounted, q: int) -> bool:
+	match "%s:%s" % [l.id, l.anim]:
+		"meta_knight:a", "estagiario:a_rajada":
+			# Jab_26.frame3/5/7/9/11/13/14 (DAT162): if (pressed2 || controls.BUTTON2 || !looped) { pressed1 =
+			# pressed2 = false; looped = true; stancePlayFrame("again") } else stancePlayFrame("finish")
+			if q in [2, 4, 6, 8, 10, 12, 13]:
+				if bool(l.var_clipe("pressed2", false)) or l.segura("BUTTON2") or not bool(l.var_clipe("looped", false)):
+					l.var_clipe_set("pressed1", false)
+					l.var_clipe_set("pressed2", false)
+					l.var_clipe_set("looped", true)
+					l._ir_para("again", 0)
+				else:
+					l._ir_para("finish", 0)
+				return true
+	return false
+
+
 ## Antes do script do quadro q do rótulo atual.
 static func quadro(l: RefCounted, q: int) -> void:
 	match "%s:%s" % [l.id, l.anim]:
@@ -48,6 +66,13 @@ static func rotina(l: RefCounted, nome: String) -> bool:
 			return true
 		"meta_knight:b_forward:steer", "meta_knight:b_forward_air:steer":
 			_steer(l)
+			return true
+		"meta_knight:a:checkControls", "estagiario:a_rajada:checkControls":
+			# Jab_26.checkControls (DAT162): solto -> pressed1; apertado de novo depois disso -> pressed2
+			if not l.segura("BUTTON2"):
+				l.var_clipe_set("pressed1", true)
+			if bool(l.var_clipe("pressed1", false)) and l.segura("BUTTON2"):
+				l.var_clipe_set("pressed2", true)
 			return true
 		"estagiario:b_up:moveIt":
 			_move_it(l)

@@ -18,7 +18,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	for secao in ["_shuttle_loop", "_warlock_armadura", "_flame_choke", "_drill_rush_varios_acertos", "_caneca",
-			"_soco_subindo"]:
+			"_soco_subindo", "_jab_apertando_rapido", "_rajada_e_finalizador", "_rajada_termina_com_ko"]:
 		if call(secao) != true:
 			expect(false, "seção %s não terminou (erro de script?)" % secao)
 	if falhas > 0:
@@ -159,4 +159,65 @@ func _soco_subindo() -> bool:
 			indefeso = true
 	expect(subiu >= 50.0, "o soco subindo sobe 50 px ou mais (subiu %.1f)" % subiu)
 	expect(indefeso, "termina indefeso")
+	return true
+
+
+func _jab_apertando_rapido() -> bool:
+	# J apertado a cada 2 passos desde o primeiro: o aperto feito antes do quadro ativo fica guardado
+	# um único aperto no passo seguinte ao começo de cada soco, antes do quadro ativo dele
+	var p = _partida("ganondorf", 300.0)
+	var e = p.lutadores[0]
+	var seq := []
+	var apertar := true
+	for i in 60:
+		p.passo([_e({"ataque_p": apertar, "ataque": apertar}), _e()])
+		apertar = false
+		if e.estado == "golpe" and (seq.is_empty() or seq[-1] != e.golpe_atual):
+			seq.append(e.golpe_atual)
+			apertar = seq.size() < 3
+	expect(seq.slice(0, 3) == ["a", "a2", "a3"], "J,J,J rápido sai a, a2, a3 (saiu %s)" % [seq])
+	return true
+
+
+func _rajada_e_finalizador() -> bool:
+	var p = _partida("ganondorf", 30.0)
+	var e = p.lutadores[0]
+	var g = p.lutadores[1]
+	var acertos_rajada := 0
+	var viu_finish := false
+	var dano_finish := 0.0
+	var antes: float = g.dano
+	for i in 150:
+		var apertando := i < 90
+		p.passo([_e({"ataque_p": apertando, "ataque": apertando}), _e()])
+		var d: float = g.dano - antes
+		antes = g.dano
+		if e.golpe_atual == "a_rajada" and d > 0.0:
+			if e.rotulo_atual() == "finish":
+				dano_finish = maxf(dano_finish, d)
+			else:
+				acertos_rajada += 1
+		if e.golpe_atual == "a_rajada" and e.rotulo_atual() == "finish":
+			viu_finish = true
+	expect(acertos_rajada > 1, "a rajada acerta mais de uma vez (%d)" % acertos_rajada)
+	expect(viu_finish, "soltar J leva a rajada ao finalizador")
+	# jabFinishStats do Meta Knight: dano 3 (com o mesmo fator de dano dos outros golpes)
+	expect(dano_finish >= 2.5 and dano_finish <= 3.5, "o finalizador tira o dano do jabFinishStats (%.2f)" % dano_finish)
+	return true
+
+
+func _rajada_termina_com_ko() -> bool:
+	var p = _partida("ganondorf", 30.0)
+	var e = p.lutadores[0]
+	var na_rajada := -1
+	for i in 200:
+		var apertando := na_rajada < 0 or i < na_rajada + 10
+		p.passo([_e({"ataque_p": apertando, "ataque": apertando}), _e()])
+		if na_rajada < 0 and e.golpe_atual == "a_rajada":
+			na_rajada = i
+			p.forcar_ko(1)
+		if na_rajada >= 0 and i > na_rajada + 70:
+			break
+	expect(na_rajada >= 0, "chegou à rajada")
+	expect(e.estado != "golpe", "com o adversário nocauteado e J solto, a rajada termina (estado %s)" % e.estado)
 	return true

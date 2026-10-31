@@ -137,6 +137,7 @@ var _atravessada := -1  # m_fallthroughPlatform (instância da peça)
 var _acabou_de_atravessar := false  # m_justFellThroughPlatform
 var _short_hop := false
 var _jump_just_chambered := false
+var _jab_guardado := false  # J apertado durante o jab, vale quando ele passa do quadro ativo
 var _jump_just_let_go := false
 var _jump_timer := 0
 var _jump_speed_buffer := 0.0
@@ -712,6 +713,8 @@ func _rodar_script(q: int, prof: int) -> void:
 		return
 	var linha := _linha
 	var rotulo := anim
+	if SSF2Golpes.substitui_quadro(self, q):
+		return
 	SSF2Golpes.quadro(self, q)
 	var cmds = (_linha.get("scripts", {}) as Dictionary).get(str(q))
 	if cmds != null:
@@ -756,11 +759,13 @@ func _comando(c: Array, prof: int) -> void:
 			if c.size() > 1:
 				_som_do_golpe("attackVoice%d_id" % int(_num(c[1])), "voz")
 		"updateAttackBoxStats":
-			if c.size() > 2 and c[2] is Dictionary:
+			# o objeto vem literal ou de uma variável do clipe (ex.: jabFinishStats do jab do Meta Knight)
+			var stats = (c[2] if c[2] is Dictionary else _resolver(c[2])) if c.size() > 2 else null
+			if stats is Dictionary:
 				var n := int(_num(c[1]))
 				var o: Dictionary = _box_override.get(n, {})
-				for k in c[2]:
-					var v = _resolver(c[2][k])
+				for k in stats:
+					var v = _resolver(stats[k])
 					if v is bool or v is String or v is float or v is int:
 						o[k] = v
 				_box_override[n] = o
@@ -2072,6 +2077,7 @@ func _attack(rotulo: String, tipo: int) -> void:
 		"is_air": not no_chao, "has_landed": false, "attack_delay": int(d.get("attackDelay", 0)),
 		"allow_fast_fall": bool(d.get("allowFastFall", false)), "dados": d}
 	golpe_atual = nome
+	_jab_guardado = false
 	ja_acertou.clear()
 	_box_override.clear()
 	_landing_lag = null
@@ -2121,12 +2127,17 @@ func _m_char_attack() -> void:
 	var baixo := bool(_held["DOWN"])
 	var golpe := bool(_pressed["BUTTON2"])
 	var especial := bool(_pressed["BUTTON1"])
-	# jab do estagiário: a, a2, a3 em sequência com o botão apertado de novo depois do quadro ativo
-	if golpe and cs == ATTACKING and _sem_script() and golpe_atual in ["a", "a2"] and _passou_do_ativo():
-		var proximo := "a2" if golpe_atual == "a" else "a3"
-		_force_end_attack()
-		_attack(proximo, 1)
-		golpe = false
+	# jab do estagiário: a, a2, a3 em sequência; o J apertado durante o soco fica guardado até o quadro ativo
+	# passar (Character.processControlsBuffer). Do a3, o J guardado ou segurado leva à rajada (o jab do Meta Knight)
+	if cs == ATTACKING and _sem_script() and golpe_atual in ["a", "a2", "a3"]:
+		if golpe:
+			_jab_guardado = true
+			golpe = false
+		var segue := _jab_guardado or (golpe_atual == "a3" and bool(_held["BUTTON2"]))
+		if segue and _passou_do_ativo() and (golpe_atual != "a3" or _tem_rotulo("a_rajada")):
+			var proximo := {"a": "a2", "a2": "a3", "a3": "a_rajada"}[golpe_atual] as String
+			_force_end_attack()
+			_attack(proximo, 1)
 	if (golpe or especial) and _livre([ATTACKING, JUMP_CHAMBER]) and not _nao_interrompivel() and _attack_delay <= 0:
 		if no_chao:
 			if cs == CROUCH and not cima:
