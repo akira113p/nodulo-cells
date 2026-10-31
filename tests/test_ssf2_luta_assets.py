@@ -498,6 +498,28 @@ class GolpesNovos(unittest.TestCase):
 		self.assertIn(["removeChargeEffect"], chamadas([a["scripts"]], []))
 		self.assertIn("charge_glow", carregar("comum/comum.json")["misc"])
 
+	def test_animacao_propria_por_golpe(self):
+		# cada golpe de ataque tem a sua animação do atlas (a variante _air de um carregado conta como o mesmo golpe)
+		ataques = set(self.d["golpes"]) | {"b", "grab", "pummel"}
+		dono = {}
+		for r in sorted(ataques):
+			g = r[:-4] if r.endswith("_carregado_air") else r
+			for prefixo in self.d["animacoes"][r]["atlas"]:
+				self.assertIn(dono.setdefault(prefixo, g), (g,), "%s e %s usam %s" % (dono[prefixo], g, prefixo))
+
+	def test_sem_arma_desenhada(self):
+		# animações em que o Dead Cells desenha a arma junto do corpo (florete, tesoura, faca, adaga, incensário):
+		# o material é o da pele, então o indices.json não as pega
+		armas = re.compile(r"^(atkRapier|rapierCombo|scissorsAtk|atkKnife|atkBackStabber|AtkShamanicIncense)")
+		for r, a in self.d["animacoes"].items():
+			self.assertEqual([p for p in a.get("atlas", []) if armas.match(p)], [], r)
+
+	def test_carregados_cobrem_a_fonte(self):
+		for r in FONTES_NOVAS:
+			a = self.d["animacoes"][r]
+			self.assertTrue(all(0 <= q < a["quadros"] for q in a["rotulos"].values()), r)
+			self.assertTrue(all(int(q) < a["quadros"] for q in a["scripts"]), r)
+
 	def test_evidencia_das_fontes_novas(self):
 		ev = json.loads(EVIDENCIAS.read_text(encoding="utf-8"))
 		for ident in EVIDENCIA_DAS_FONTES.values():

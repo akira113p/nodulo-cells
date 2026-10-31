@@ -73,24 +73,23 @@ MAPA = {
 	"a_forwardsmash": ([("kickChest", 0, None)], 30, False, "frente", False),
 	"a_up": ([("richterMode_upercut_start", 0, None), ("richterMode_upercut_loop", 0, None),
 		("richterMode_upercut_end", 0, None)], 30, False, "cima", False),
-	"a_down": ([("kick02C", 0, None)], 30, False, "todos", False),
+	"a_down": ([("AtkCardsC", 0, None)], 30, False, "todos", False),
 	"a_air": ([("kick", 0, None)], 30, False, "frente", False),
 	"a_air_forward": ([("comboKickA", 0, None)], 30, False, "frente", False),
-	"a_air_backward": ([("comboKickA", 0, None)], 30, False, "tras", True),
-	"a_air_up": ([("kick02B", 0, None)], 30, False, "cima", False),
+	"a_air_backward": ([("AtkTentacleWhip", 0, None)], 30, False, "tras", True),
+	"a_air_up": ([("wallClimbA", 0, None)], 30, False, "cima", False),
 	"a_air_down": ([("lethalSlam", 0, 5)], 30, False, "baixo", False),
 	"b": ([("throw", 0, None)], 30, False, None, False),
 	"b_forward": ([("comboKickC", 0, None)], 30, False, "frente", False),
 	"b_up": ([("dragonPunchLoad", 0, None), ("dragonPunchLoop", 0, None)], 30, False, "cima", False),
-	"b_down": ([("lethalSlam", 0, None)], 30, False, "baixo", False),
-	"grab": ([("atkPunchB", 0, 6)], 30, False, "frente", False),
+	"b_down": ([("AtkCardsB", 0, None)], 30, False, "baixo", False),
+	"grab": ([("PullTentacleWhip", 0, 8)], 30, False, "frente", False),
 	"grab_hold": ([("Choke", 0, None)], 24, True, None, False),
-	"pummel": ([("atkPunchB", 0, None)], 30, False, None, False),
-	"throw_forward": ([("kickChest", 0, None)], 30, False, None, False),
-	"throw_back": ([("comboKickA", 0, None)], 30, False, None, True),
-	"throw_up": ([("richterMode_upercut_start", 0, None), ("richterMode_upercut_loop", 0, None),
-		("richterMode_upercut_end", 0, None)], 30, False, None, False),
-	"throw_down": ([("lethalSlam", 0, None)], 30, False, None, False),
+	"pummel": ([("AtkIndulgence", 0, None)], 30, False, None, False),
+	"throw_forward": ([("AtkBowlingEnd", 0, None)], 30, False, None, False),
+	"throw_back": ([("AtkWreckingballCNOBALL", 0, None)], 30, False, None, True),
+	"throw_up": ([("AtkSickleB", 0, None)], 30, False, None, False),
+	"throw_down": ([("smokeBombAtk", 0, None)], 30, False, None, False),
 	"dodgeroll": ([("rollStart", 0, None), ("rolling", 0, None), ("rollEnd", 0, None)], 35, False, None, False),
 	"sidestep": ([("volte", 0, None)], 30, False, None, False),
 	"airdodge": ([("rolling", 0, None)], 35, False, None, False),
@@ -99,7 +98,7 @@ MAPA = {
 	"falling": ([("jumpDown", 0, None)], 14, True, None, False),
 	"crash": ([("lethalSlam", 9, None)], 20, False, None, False),
 	"getup": ([("rise", 0, None)], 24, False, None, False),
-	"getup_attack": ([("kick02C", 0, None)], 30, False, "todos", False),
+	"getup_attack": ([("AtkBibleD", 0, None)], 30, False, "todos", False),
 	"dizzy": ([("stunIdle", 0, None)], 12, True, None, False),
 	"hang": ([("wallIdle", 0, None)], 18, True, None, False),
 	"climbup": ([("endClimb", 0, None)], 20, False, None, False),
@@ -148,14 +147,14 @@ FONTES = {
 # rótulo sem trecho próprio continua o anterior; direção None = nos quadros ativos, a caixa de golpe da própria fonte
 # quando a pose do estagiário não passa do núcleo
 TRECHOS = {
-	"a_rajada": {"": ([("atkPunchA", 0, 3)], "frente"), "again": ([("rapierCombo", 0, None)], "frente"),
+	"a_rajada": {"": ([("AtkBatVolley", 0, 3)], "frente"), "again": ([("AtkBatVolley", 3, None)], "frente"),
 		"finish": ([("atkFireballC", 0, None)], "frente")},
 	"b_carregado": {"": ([("LoadAtkSickleA", 0, 20)], "frente"), "charging": ([("LoadAtkSickleA", 20, None)], "frente"),
 		"attack": ([("AtkWreckingballD", 0, None)], "frente")},
-	"b_forward_carregado": {"": ([("atkBackStabberA", 0, None)], "frente"), "charging": ([("fightStance", 0, None)], "frente"),
-		"attack": ([("atkKnifeA", 0, None)], "frente"), "afterHit": ([("atkKnifeB", 0, None)], "frente")},
+	"b_forward_carregado": {"": ([("AtkKatanaA", 0, 13)], "frente"), "charging": ([("AtkKatanaA", 13, None)], "frente"),
+		"attack": ([("AtkSharkC_NOSHARK", 0, None)], "frente"), "afterHit": ([("AtkMoneyShooterB", 0, None)], "frente")},
 	"b_down_carregado": {"": ([("atkFireballA", 0, None)], "baixo"), "charging": ([("atkFireballB", 0, None)], "baixo"),
-		"attack": ([("AtkBlasphemousFlaskB", 0, None)], "baixo"), "continue": ([("AtkCardsE", 0, None)], "baixo")},
+		"attack": ([("lethalFall", 0, None)], "baixo"), "continue": ([("knee", 0, None)], "baixo")},
 }
 # o jab do Meta Knight é de espada (mk_slash_*, effect_swordSlash): a rajada fica com os números dele, mas com o som e o
 # efeito de acerto do jab do Mario, que é soco
@@ -447,6 +446,7 @@ def main() -> None:
 		for c, mao in zip(caixas, maos_do_mario(w_mario, rotulo, len(imgs))):
 			if mao:
 				c["mao"] = mao
+		meta["atlas"] = sorted({prefixo for prefixo, _i, _f in partes})
 		meta.update({"tira": "estagiario/%s.png" % rotulo, "fps": fps, "laco": laco, "origem": list(ORIGEM),
 			"px_por_unidade": round(k, 4), "tie": ties, "caixas": caixas})
 		linha = linha_do_mario(w_mario, abcs_mario, rotulo)
@@ -477,6 +477,7 @@ def main() -> None:
 			trechos = TRECHOS[rotulo.replace("_air", "")]
 			imgs, ties, chaves, dirs = quadros_dos_trechos(pak, trechos, linha.get("rotulos", {}), total, memo)
 			meta = grade(imgs, PASTA / ("%s.png" % rotulo))
+			meta["atlas"] = sorted({pr for partes, _d in trechos.values() for pr, _i, _f in partes})
 			atk = caixas_dos_trechos(imgs, nucleo, dirs, k, LL.caixas_da_stance(w, main_cid, rf), caixa)
 			meta.update({"tira": "estagiario/%s.png" % rotulo, "fps": 30, "laco": False, "origem": list(ORIGEM),
 				"px_por_unidade": round(k, 4), "tie": ties,
