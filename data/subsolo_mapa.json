@@ -43,7 +43,57 @@
    "checkpoints": [
     200
    ],
-   "objetivo": "Siga a luz de emergência até a porta de serviço"
+   "objetivo": "Siga a luz de emergência até a porta de serviço",
+   "props": [
+    {
+     "o": "server_rack",
+     "x": 300,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 375,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 450,
+     "s": 1.25
+    },
+    {
+     "o": "cabinet",
+     "x": 1500,
+     "s": 1.6
+    },
+    {
+     "o": "server_rack",
+     "x": 1580,
+     "s": 1.25
+    }
+   ],
+   "lamps": [
+    [
+     300,
+     104
+    ],
+    [
+     700,
+     104
+    ],
+    [
+     1100,
+     104
+    ],
+    [
+     1500,
+     104
+    ]
+   ],
+   "pilares": [
+    120,
+    1000,
+    1700
+   ]
   },
   {
    "id": "corredor_racks",
@@ -100,7 +150,169 @@
     150,
     1650
    ],
-   "objetivo": "Atravesse o corredor dos racks"
+   "objetivo": "Atravesse o corredor dos racks",
+   "props": [
+    {
+     "o": "server_rack",
+     "x": 350,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 425,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 500,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 575,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 1150,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 1225,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 1300,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 1375,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 1950,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 2025,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 2100,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 2175,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 2750,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 2825,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 2900,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 2975,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 390,
+     "s": 1.0,
+     "y": 450
+    },
+    {
+     "o": "server_rack",
+     "x": 510,
+     "s": 1.0,
+     "y": 450
+    },
+    {
+     "o": "server_rack",
+     "x": 1190,
+     "s": 1.0,
+     "y": 450
+    },
+    {
+     "o": "server_rack",
+     "x": 1310,
+     "s": 1.0,
+     "y": 450
+    },
+    {
+     "o": "server_rack",
+     "x": 1990,
+     "s": 1.0,
+     "y": 450
+    },
+    {
+     "o": "server_rack",
+     "x": 2110,
+     "s": 1.0,
+     "y": 450
+    }
+   ],
+   "lamps": [
+    [
+     250,
+     104
+    ],
+    [
+     580,
+     104
+    ],
+    [
+     910,
+     104
+    ],
+    [
+     1240,
+     104
+    ],
+    [
+     1570,
+     104
+    ],
+    [
+     1900,
+     104
+    ],
+    [
+     2230,
+     104
+    ],
+    [
+     2560,
+     104
+    ],
+    [
+     2890,
+     104
+    ]
+   ],
+   "pilares": [
+    700,
+    1400,
+    2100,
+    2800
+   ]
   },
   {
    "id": "poco_a",
@@ -120,7 +332,8 @@
     {
      "x": 420,
      "top_y": 360,
-     "half_w": 130
+     "half_w": 130,
+     "colapsa_em": 8.0
     },
     {
      "x": 860,
@@ -164,7 +377,33 @@
     "para": "hub"
    },
    "checkpoints": [],
-   "objetivo": "Desça pelo poço até o hub de energia"
+   "objetivo": "Desça pelo poço até o hub de energia",
+   "cabos": [
+    [
+     180,
+     0,
+     2000
+    ],
+    [
+     260,
+     0,
+     1700
+    ],
+    [
+     1020,
+     0,
+     1900
+    ],
+    [
+     1100,
+     0,
+     1500
+    ]
+   ],
+   "pilares": [
+    60,
+    1220
+   ]
   },
   {
    "id": "hub",
@@ -222,7 +461,109 @@
     200,
     1600
    ],
-   "objetivo": "Religue as três alas: Energia, Resfriamento e Backups"
+   "objetivo": "Religue as três alas: Energia, Resfriamento e Backups",
+   "props": [
+    {
+     "o": "server_rack",
+     "x": 620,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 695,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 770,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 845,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 1560,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 1635,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 1710,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 1785,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 2480,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 2555,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 2630,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 2705,
+     "s": 1.25
+    }
+   ],
+   "lamps": [
+    [
+     300,
+     104
+    ],
+    [
+     680,
+     104
+    ],
+    [
+     1060,
+     104
+    ],
+    [
+     1440,
+     104
+    ],
+    [
+     1820,
+     104
+    ],
+    [
+     2200,
+     104
+    ],
+    [
+     2580,
+     104
+    ],
+    [
+     2960,
+     104
+    ]
+   ],
+   "pilares": [
+    100,
+    1100,
+    2100,
+    3100
+   ]
   },
   {
    "id": "fuga",
@@ -285,7 +626,121 @@
     1700,
     2900
    ],
-   "objetivo": "Corra! O Subsolo está pegando fogo"
+   "objetivo": "Corra! O Subsolo está pegando fogo",
+   "props": [
+    {
+     "o": "server_rack",
+     "x": 350,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 425,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 500,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 1250,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 1325,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 1400,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 2150,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 2225,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 2300,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 3050,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 3125,
+     "s": 1.25
+    },
+    {
+     "o": "server_rack",
+     "x": 3200,
+     "s": 1.25
+    }
+   ],
+   "lamps": [
+    [
+     250,
+     104
+    ],
+    [
+     580,
+     104
+    ],
+    [
+     910,
+     104
+    ],
+    [
+     1240,
+     104
+    ],
+    [
+     1570,
+     104
+    ],
+    [
+     1900,
+     104
+    ],
+    [
+     2230,
+     104
+    ],
+    [
+     2560,
+     104
+    ],
+    [
+     2890,
+     104
+    ],
+    [
+     3220,
+     104
+    ],
+    [
+     3550,
+     104
+    ]
+   ],
+   "pilares": [
+    500,
+    1300,
+    2100,
+    2900
+   ]
   },
   {
    "id": "poco_b",
@@ -384,7 +839,27 @@
     "para": "final"
    },
    "checkpoints": [],
-   "objetivo": "Suba e cruze a ponte até o corredor do Núcleo"
+   "objetivo": "Suba e cruze a ponte até o corredor do Núcleo",
+   "cabos": [
+    [
+     200,
+     0,
+     1600
+    ],
+    [
+     300,
+     0,
+     1300
+    ],
+    [
+     1100,
+     0,
+     1600
+    ]
+   ],
+   "pilares": [
+    60
+   ]
   },
   {
    "id": "final",
