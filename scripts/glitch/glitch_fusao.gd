@@ -1653,7 +1653,8 @@ func _tick_smash(gdt: float) -> void:
 		var sp: Vector2 = get_viewport().get_canvas_transform() * (kiko_pos + Vector2(0.0, -80.0))
 		_ko = {"t": 0.0, "from": sp, "estado": "voa", "y": 0.0, "v": 0.0, "slip": 0.0, "cracks": []}
 	if _sm.has("onda"):
-		_mc_dirty = true
+		if t < float(_sm.onda) + 0.3:  # só enquanto a onda desce (0,27 s); a trinca marca de novo
+			_mc_dirty = true
 		if t >= float(_sm.onda) + 0.15 and _sm_once("trinca"):
 			_trinca_smash()
 	if t >= 3.4 and t < 6.0:

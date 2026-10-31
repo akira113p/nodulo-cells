@@ -15,6 +15,7 @@ var reduzido := false
 var _zonas := {}
 var _vol := {}
 var _players := {}
+var _headless := DisplayServer.get_name() == "headless"
 
 
 func _ready() -> void:
@@ -88,7 +89,7 @@ func tick(dt: float, x: float, falando: bool) -> void:
 		v = move_toward(v, alvo, passo)
 		_vol[n] = v
 		var p: AudioStreamPlayer = _players.get(n)
-		if p == null or p.stream == null or DisplayServer.get_name() == "headless":
+		if p == null or p.stream == null or _headless:
 			continue
 		if v < 0.002:
 			if p.playing:
