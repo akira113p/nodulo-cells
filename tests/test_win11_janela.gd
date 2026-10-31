@@ -18,6 +18,8 @@ func _run() -> void:
 	_sons()
 	_tema()
 	await _janela()
+	Tema.esvaziar_cache()
+	await create_timer(0.2).timeout
 	if falhas > 0:
 		push_error("WIN11_JANELA falhou: %d" % falhas)
 		quit(1)

@@ -74,3 +74,7 @@ static func icone(nome: String) -> ImageTexture:
 	var tex := ImageTexture.create_from_image(img)
 	_cache[nome] = tex
 	return tex
+
+
+static func esvaziar_cache() -> void:
+	_cache.clear()

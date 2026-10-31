@@ -3,6 +3,7 @@ extends SceneTree
 # Desktop do Win11: registro/abertura de apps, barra de tarefas, menu iniciar e tarefas (scripts/win11).
 
 const Desktop := preload("res://scripts/win11/win11_desktop.gd")
+const Tema := preload("res://scripts/win11/win11_tema.gd")
 
 var falhas := 0
 
@@ -70,6 +71,8 @@ func _run() -> void:
 
 	d.queue_free()
 	await process_frame
+	Tema.esvaziar_cache()
+	await create_timer(0.2).timeout
 	if falhas > 0:
 		push_error("WIN11_DESKTOP falhou: %d" % falhas)
 		quit(1)
