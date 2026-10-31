@@ -4,6 +4,7 @@ extends Control
 
 signal tarefa_feita(id)
 signal fechar_pedido
+signal app_aberto(id)
 
 const Sons := preload("res://scripts/win11/win11_sons.gd")
 const Tema := preload("res://scripts/win11/win11_tema.gd")
@@ -118,6 +119,7 @@ func abrir_app(id: String) -> Panel:
 		barra.definir_ativo(id, false))
 	j.abrir()
 	sons.tocar("default")
+	app_aberto.emit(id)
 	return j
 
 

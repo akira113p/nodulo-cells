@@ -1,0 +1,80 @@
+{
+  "emails": [
+    {
+      "id": "rh",
+      "de": "RH Nódulo <rh@nodulo.local>",
+      "assunto": "Bem-vindo(a) à Nódulo! Confirme sua presença",
+      "corpo": "Olá, estagiário(a)!\n\nQue bom ter você no time. Seu notebook já está ligado e o café da copa é por conta da casa (o de verdade, não o do Dead Cells).\n\nPor favor, responda este email confirmando que você chegou bem.\n\nAbraços,\nRH Nódulo",
+      "respostas": [
+        "Confirmo presença e já estou na minha mesa. Obrigado(a)!",
+        "Quem é você e como conseguiu meu email?",
+        "Pode ser amanhã? Hoje estou ocupado(a) olhando o teto."
+      ],
+      "resposta_certa": 0
+    },
+    {
+      "id": "checklist",
+      "de": "Mestre Forja <forja@nodulo.local>",
+      "assunto": "Checklist do Dia 1 (leia até o fim)",
+      "corpo": "Dia 1, na ordem:\n\n1. Organize a pasta Downloads (nada de contrato perdido).\n2. Entre na intranet: intranet.nodulo.local\n   Usuário: estagiario\n   Senha provisória: cafe123 (troque no primeiro acesso, ou não: ninguém troca).\n3. Rode o setup do ambiente no terminal: nodulo setup --dia1\n\nRegra da forja: senha não se compartilha. Nem a provisória. Principalmente a provisória.",
+      "respostas": [
+        "Anotado, Mestre Forja!",
+        "Posso compartilhar a senha com o colega?",
+        "Setup? Eu só vim pelo café."
+      ],
+      "resposta_certa": 0
+    },
+    {
+      "id": "teams",
+      "de": "Microsoft Teams <noreply@nodulo.local>",
+      "assunto": "Convite: Reunião de alinhamento (5 minutos)",
+      "corpo": "Você foi convidado(a) para: Reunião de alinhamento.\n\nPauta: alinhar o alinhamento anterior.\nDuração: 5 minutos (estimativa otimista).\n\nA reunião poderia ter sido um email. Este email poderia ter sido uma mensagem.",
+      "respostas": [
+        "Aceitar",
+        "Recusar",
+        "Talvez"
+      ],
+      "resposta_certa": 0
+    }
+  ],
+  "arquivos": [
+    {
+      "nome": "contrato_estagio.pdf",
+      "destino": "Contratos"
+    },
+    {
+      "nome": "regras_da_casa.pdf",
+      "destino": "Onboarding"
+    },
+    {
+      "nome": "foto_cracha.png",
+      "destino": "Fotos"
+    },
+    {
+      "nome": "guia_do_dia1.docx",
+      "destino": "Onboarding"
+    },
+    {
+      "nome": "selfie_com_o_chefe.jpg",
+      "destino": "Fotos"
+    }
+  ],
+  "intranet": {
+    "usuario": "estagiario",
+    "senha": "cafe123",
+    "dica_postit": "Post-it no monitor: \"a senha é o que você bebe de manhã + 123\""
+  },
+  "terminal": {
+    "comando": "nodulo setup --dia1",
+    "saida": [
+      "Verificando permissões de estagiário... ok (poucas)",
+      "Baixando dependências do onboarding...",
+      "Instalando café.exe...",
+      "Configurando acesso ao repositório...",
+      "Sincronizando buddy de equipe...",
+      "Removendo o botão de pânico... falhou (não existe)",
+      "Aplicando atualização 347 de 347..."
+    ]
+  },
+  "confidencial": "CONFIDENCIAL\n\nA senha do wifi da diretoria é a mesma de todo mundo.\nO Colecionador não coleciona apenas itens: coleciona também as canecas que somem da copa.\nSe você está lendo isto, parabéns: você já tem mais curiosidade do que a média do prédio.\n\n- ass.: alguém que não devia ter deixado este arquivo na área de trabalho"
+}
