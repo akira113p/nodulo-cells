@@ -69,10 +69,12 @@ um com o gesto do próprio jogo. Ele disse que o final atual "ficou legal, mas a
   - Minecraft (`assets/rea/minecraft`): já extraído; entra com Steve no elenco.
   - ULTRAKILL (`/home/samuel/Downloads/ULTRAKILL-SteamRIP.com/ULTRAKILL`, Unity, completo): VFX de explosão e fagulha,
     sons e os modelos (V1, Gabriel, V2, Minos Prime) via REA.
-  - **Dark Souls (`DARK.SOULS.Prepare.To.Die.Edition.v1.1.zip`): arquivo truncado.** Tem 413 MiB de 1,7 GB: só estão
-    `DARKSOULS.exe`, `DATA.exe` e o começo do `dvdbnd0.bdt`, sem os `.bhd5` que indexam os dados. Sem o arquivo completo
-    não dá para extrair personagens. Plano: tentar recuperar o que o REA/7z conseguir; se nada servir, Dark Souls
-    fica fora do elenco até o usuário refazer o download. Nada é inventado no lugar.
+  - **Dark Souls (`DARK.SOULS.Prepare.To.Die.Edition.v1.1.zip`): arquivo truncado (spike feito).** Tem 413 MiB de 1,7 GB.
+    O 7z recupera `DARKSOULS.exe`, `DATA.exe` e 429 MB do `dvdbnd0.bdt` (4.855 blocos DCX decodificados: 1.933 texturas TPF
+    e 45 pacotes BND3 com modelos de mapa `sNNNNN.flver`). Não há nenhum personagem (`cXXXX`: Solaire, Artorias, Siegmeyer
+    ficam em outros `.bdt`/`.bhd5` que não estão no arquivo). Sem o download completo, o Dark Souls não entra no elenco;
+    nada é inventado no lugar. O usuário pediu para extrair: a tentativa foi feita e fica registrada em
+    `docs/subsolo/PENDENCIAS.md`; se ele refizer o download, a Tarefa 11 do plano roda de novo.
 - **A tela de carregamento do GTA SA** vem de `assets/rea/gta/telas/loadsc*.png` (já extraída). O executor acha quem a
   chama e remove o uso; os arquivos podem ficar no catálogo.
 - **Commits:** só os arquivos desta feature; nunca `-A`.
@@ -135,7 +137,7 @@ na cena 3D e no epílogo. 2D onde o original é 2D, 3D onde é 3D, o que ficar m
 | GTA San Andreas | CJ, Sweet, Ryder, Big Smoke |
 | Minecraft | Steve |
 | ULTRAKILL | V1, Gabriel, V2, Minos Prime |
-| Dark Souls | Solaire, Artorias, Siegmeyer (só se o arquivo completo existir) |
+| Dark Souls | Solaire, Artorias, Siegmeyer (pendente: arquivo truncado, sem personagens) |
 
 Personagem cujo modelo ou sprite o REA não conseguir extrair com fidelidade sai da lista e entra no registro de
 pendências; ninguém é desenhado de cabeça.
