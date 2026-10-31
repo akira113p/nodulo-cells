@@ -4,7 +4,7 @@ extends SceneTree
 ## (chão de blocos, os bugs do minerador, o vigia no escuro, o GTA carregando, o carro, a luta e o
 ## screen KO, a estabilização). Precisa de janela. Uso:
 ##   godot --path . --script res://tools/glitch/capturar_fusao.gd -- <pasta> [peca]
-## peca: minecraft · minerador · vigia · gta · carro · smash · estabiliza · tudo (padrão)
+## peca: minecraft · minerador · vigia · gta · carro · faixa (trânsito: semáforo, táxi, voo, DEMITIDO) · smash · estabiliza · tudo (padrão)
 
 const MAIN_SCENE := preload("res://scenes/main.tscn")
 
@@ -51,6 +51,10 @@ func _run() -> void:
 		await _vigia()
 	if peca in ["gta", "carro", "tudo"]:
 		await _gta_carro()
+	if peca in ["faixa", "tudo"]:
+		await _faixa()
+	if peca in ["carga", "tudo"]:
+		await _carga()
 	if peca in ["smash", "tudo"]:
 		await _smash()
 	if peca in ["estabiliza", "tudo"]:
@@ -121,6 +125,31 @@ func _gta_carro() -> void:
 		_salva("carro_%03.1f" % at)
 	await _espera(2.6)
 	_salva("carro_depois")
+
+
+func _faixa() -> void:
+	if fusao.gta_meta.is_empty():
+		fusao.start("gta")
+		await _espera(2.0)
+	await _poe(1300.0)
+	fusao.start("faixa")
+	_marca()
+	game.player.position.x = 1360.0
+	for at in [0.3, 0.9, 1.5, 2.0, 2.5, 3.0, 3.3, 3.6, 3.9, 4.3, 4.8, 5.4, 6.0, 6.8]:
+		await _espera_ate(at)
+		_salva("faixa_%03.1f" % at)
+	var t0 := Time.get_ticks_msec()
+	while fusao.transito.ativo() and Time.get_ticks_msec() - t0 < 12000:
+		await process_frame
+	_salva("faixa_depois")
+
+
+func _carga() -> void:
+	await _poe(900.0)
+	fusao.carregando_estagiario()
+	await _espera(0.3)
+	_salva("carga_estagiario")
+	fusao._carga_fim()
 
 
 func _smash() -> void:

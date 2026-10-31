@@ -209,3 +209,12 @@ Contexto: J, L e B fazem coisas no escritório (CJ, alarme, Pokémon), o F1 abre
 Escolha: o nó `SSF2Andar` segura as teclas no `_input` (é o último filho do jogo; a cena e o placar,
 filhos dele, leem antes) e no `_unhandled_input`; os ganchos ficam na cópia de trabalho do `game.gd` e em
 `docs/ssf2/ganchos_game.patch`.
+
+## [2026-10-31] Fusão de realidades v2: trânsito, trinca no cenário e regras por zona
+Contexto: a v1 só mostrava os universos; faltava o estagiário sofrer as regras de cada um.
+Escolha: faixa de pedestre, semáforo e táxi que atropela com as regras do Smash (porcentagem, arco,
+câmera lenta, "DEMITIDO" em cinza sem flash); pulo quadrado sobre os blocos; estrelas e barra de
+itens; estagiário em baixa resolução enquanto carrega. A trinca nasce ancorada no cenário (não na
+tela). O Vigia aparece no volante do Greenwood (janela + 19 px rumo à frente, conferido na captura).
+A luta do Smash espera o trânsito acabar; `estabiliza` solta tudo. Custo medido no corredor:
+Fusao = 0,58 ms/quadro. Evidência em `docs/glitch/evidence/fusao_v2/`.
