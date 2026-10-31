@@ -88,3 +88,35 @@ Cada linha: o que foi decidido — por quê — o que custa se estiver errado.
 - nível do computador não persiste entre sessões
 - ~/.config/watch/.env legível por todos (ferramenta watch, fora do projeto)
 - durante a luta só teclas são engolidas; mouse/joystick ainda chegam aos _input de outros nós do escritório
+
+# Golpes do estagiário — decisões e pendências (2026-10-31)
+
+Copiado do ledger do plano `docs/superpowers/plans/2026-10-30-golpes-do-estagiario.md`.
+
+## Rulings
+
+- Task 1: Ruling: W (toque × segurar no K) = stats.jumpStartup do estagiário, o prazo que o SSF2 usa para separar pulo curto de pulo alto, lido direto pelo motor (sem a chave segurar_k_passos); a troca só acontece se o especial de hoje ainda não acertou nem criou projétil — o plano pedia W menor que o primeiro quadro ativo de b/b_forward/b_down, mas o b_down de hoje tem caixa ativa no quadro 0 (impossível) — custo se errado: num golpe que acerta nos primeiros passos, segurar K não vira carregado.
+- Task 1: Ruling: golpes de outros lutadores ficam em lutador.json["ataques"] com nome qualificado ("dkong.b"…), golpes[r] = {ataque, caixa, fonte}, a linha do tempo da fonte vai direto em animacoes[r] (rotulos/scripts/ramos/rotinas, como nos chefes) e as variáveis da classe citadas pelos scripts em animacoes[r]["variaveis"]; test_numeros_do_mario ignora golpes com "fonte"; test_segurar_k_passos do plano virou teste de comportamento no Godot (Task 4) e entraram test_sons_dos_golpes_novos e test_barra_de_carga — custo se errado: algum caminho _sem_script() do motor trata esses golpes como sem script (os testes do Godot nas Tasks 3/4 pegam).
+- Task 1: Ruling: K para baixo carregado = golpe para baixo do Ichigo (DAT144, chargetime_max 12) no lugar do Gaia do Isaac — o Gaia é um projétil controlado (fireProjectile isaac_gaia, checkFire/checkSpeckill/projContinue, carga guardada em variáveis globais); o usuário escolheu trocar (pergunta em 2026-10-31); o b_down_air do Ichigo não carrega, então no ar não há carregado para baixo — custo se errado: sem a terra subindo do chão.
+- Task 1: Ruling: a rajada usa os números do jab do Meta Knight, mas o som (attackSound*) e o efeito de acerto (effect_id/effectSound, inclusive no jabFinishStats) do jab do Mario — os do MK são de espada (mk_slash_*, effect_swordSlash) e o estagiário soca; as caixas dos golpes novos ficam ativas nos quadros em que a fonte tem caixa, com o desenho medido no estagiário (ou o da fonte quando a pose não passa do núcleo) — custo se errado: a rajada soa diferente do jab do MK no SSF2.
+- Task 1: Ruling: sem barra de carga — o DAT114 tem useChargeBar false no b/b_air do DK; a carga mostra o charge_glow do motor (o do smash) e o script tira com removeChargeEffect; dk_chargebar não é exportado — custo se errado: falta um indicador que o SSF2 mostra só na carga guardada do DK (não portada).
+- Task 2: Ruling: além do indices.json, test_sem_arma_desenhada proíbe animações em que o Dead Cells desenha a arma com material de pele (atkRapier*, rapierCombo, scissorsAtk*, atkKnife*, atkBackStabber*, AtkShamanicIncense*) — vistas na folha de contato; a_air_up virou wallClimbA (único com braço acima da cabeça entre os livres) — custo se errado: alguma outra animação com objeto na mão passou sem ser vista.
+- Task 3: Ruling: o laço da rajada é portado à mão em SSF2Golpes.substitui_quadro/rotina (Jab_26.frame3…14 e checkControls do DAT162: pressed2 || BUTTON2 || !looped), porque o extrator pulava a condição e ia sempre ao finish; vale também para o chefe Meta Knight (o jab dele agora repete como no SWF) — custo se errado: muda o jab do chefe.
+- Task 3: Ruling: updateAttackBoxStats passa a aceitar o objeto vindo de variável do clipe (["get","jabFinishStats"]), antes ignorado; o laço do SWF é de 2 quadros (frame3 volta a "again"), então os quadros 4–13 da fonte quase não tocam — o estagiário usa soco esticado/recolhido (AtkMoneyShooterB 14/13) nesses 2 quadros e o empurrão de palma (atkFireballC 20+) no finalizador — custo se errado: rajada visualmente curta.
+- Task 4: Ruling: setAttackEnabled fica sem efeito (agora explícito) — no SSF2 ele desliga o golpe até um ReenableTimer (AttackData.incrementAttackTimers) e o Skull Bash desliga b_forward/b_up sem timer; no estagiário isso tiraria a recuperação para sempre — custo se errado: dá para repetir a investida/subida no ar, o que o Pikachu não pode.
+- Task 4: Ruling: removeChargeEffect/clearEffectsOnStateChange/removeAllEffects/stopSound/print sem efeito e addEffectToList só solta o attachEffect do argumento — os efeitos e sons da cena tocam uma vez e somem; sem teste _chamadas_novas_do_runtime separado (coberto por _efeito_da_investida e pelos carregados) e sem barra de carga (Ruling da Task 1) — custo se errado: um efeito em laço do SWF aparece só uma vez.
+- Task 4: Ruling: o laço de carga do Skull Bash (SSpecial_38.frame7/checkFire/frame14: xSpeed 18+1 por volta, dano base + 5·carga/máx) portado à mão em SSF2Golpes — o extrator pulava o bloco do prepIt e as contas — custo se errado: alcance/dano da investida diferente do SSF2.
+- Task 5: Ruling: o teste do roteiro (_demo_golpes_roteiro) ficou em test_ssf2_golpes.gd (tem os auxiliares de partida), não em test_ssf2_cena.gd; o roteiro e o chefe parado são classes do capturar_luta.gd postas no lugar dos computadores da cena, sem mudar o jogo — custo se errado: nenhum no jogo.
+- Task 5: Ruling: test_ssf2_cena.gd falhava às vezes (1 em 3) com "resources still in use at exit": reproduções de OGG (AudioStreamPlaybackOggVorbis) ainda vivas no servidor de áudio e os caches static da cena; agora a cena tem esvaziar_caches() e o teste espera 0,2 s antes de sair — 8/8 ok; test_intro_quarto.gd (outra feature, ossos da intro: 37,5° em 1/120 s) falha na suíte completa e não é desta feature — custo se errado: o jogo também acusa o aviso ao fechar no meio de uma luta (só aviso).
+
+## Revisão final
+
+- Final review: self-review (sem subagente: o usuário não pediu) — foco: troca toque/segurar, encadeamento do jab, laço da rajada no chefe MK (CPU: jab mais longo 28 passos em 6 sementes, sem prender), chamadas novas do runtime, roteiro do vídeo. Nenhum Critical/Important.
+
+## Pendências menores (adiadas)
+
+- o chefe Meta Knight ainda não tem o jabFinishStats (o extrator agora guarda objetos literais, mas meta_knight/lutador.json não foi regerado nesta feature)
+- o safeMove(flipX(18),0) do finalizador do MK (Jab_26.frame15, avança 18 px se há chão) não foi portado; o finalizador do estagiário pode errar um adversário que a rajada empurrou longe.
+- o dano carregado do Skull Bash e o caso "K segurado depois da caneca" (W=2 < quadro 8 da caneca, impossível de alcançar hoje) não têm teste próprio.
+- o 3º andar caiu para 48–50 FPS de média (ontem 58,9); a luta sozinha segue em 60, então o custo está no escritório por baixo (mudanças de outras sessões) — esconder o escritório durante a luta não foi tentado de novo.
+- o ramo da CPU no jab do MK (isCPU → 60% vai ao finish a cada checagem) não foi portado.
