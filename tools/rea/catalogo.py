@@ -42,6 +42,18 @@ def _strips(pasta: str, listados: set) -> dict:
 	return saida
 
 
+def _subsolo() -> dict:
+	"""VFX e sons do Subsolo (assets/rea/subsolo, extraídos do res.pak do Dead Cells), em caminhos res://."""
+	listados = _proveniencia("subsolo")
+	bruto = json.loads((REA / "subsolo/catalogo_subsolo.json").read_text())
+	saida = {"vfx": {}, "sons": {}}
+	for nome, meta in bruto["vfx"].items():
+		saida["vfx"][nome] = dict(meta, strip=_res("subsolo", meta["strip"], listados))
+	for nome, meta in bruto["sons"].items():
+		saida["sons"][nome] = dict(meta, arquivo=_res("subsolo", meta["arquivo"], listados))
+	return saida
+
+
 def montar() -> dict:
 	mc, ssf2, gta = _proveniencia("minecraft"), _proveniencia("ssf2"), _proveniencia("gta")
 	luta = _proveniencia("ssf2/luta")
@@ -72,6 +84,7 @@ def montar() -> dict:
 			"gta": [_res("gta", r, gta) for r in TELAS_GTA],
 			"ssf2": do_ssf2("fundos/", ".png"),
 		},
+		"subsolo": _subsolo(),
 		"luta": {
 			"motor": da_luta("motor.json"),
 			"palco": da_luta("palco_desk.json"),

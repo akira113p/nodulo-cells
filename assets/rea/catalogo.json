@@ -187,5 +187,116 @@
   "sw_brawl_hit_H": "res://assets/rea/ssf2/sons/sw_brawl_hit_H.ogg",
   "sw_brawl_hit_M": "res://assets/rea/ssf2/sons/sw_brawl_hit_M.ogg",
   "sw_brawl_hit_S": "res://assets/rea/ssf2/sons/sw_brawl_hit_S.ogg"
+ },
+ "subsolo": {
+  "sons": {
+   "curto": {
+    "arquivo": "res://assets/rea/subsolo/sons/curto.ogg",
+    "evidencia": "docs/rea/subsolo_vfx_evidence.json",
+    "fonte": "Dead Cells res.pak: sfx/env/trap_electric_loop.wav"
+   },
+   "desabamento": {
+    "arquivo": "res://assets/rea/subsolo/sons/desabamento.ogg",
+    "evidencia": "docs/rea/subsolo_vfx_evidence.json",
+    "fonte": "Dead Cells res.pak: sfx/hero/stomp_floorbreak.wav"
+   },
+   "explosao": {
+    "arquivo": "res://assets/rea/subsolo/sons/explosao.ogg",
+    "evidencia": "docs/rea/subsolo_vfx_evidence.json",
+    "fonte": "Dead Cells res.pak: sfx/env/explode.wav"
+   },
+   "faisca": {
+    "arquivo": "res://assets/rea/subsolo/sons/faisca.ogg",
+    "evidencia": "docs/rea/subsolo_vfx_evidence.json",
+    "fonte": "Dead Cells res.pak: sfx/env/trap_electric_tp.wav"
+   },
+   "fogo_loop": {
+    "arquivo": "res://assets/rea/subsolo/sons/fogo_loop.ogg",
+    "evidencia": "docs/rea/subsolo_vfx_evidence.json",
+    "fonte": "Dead Cells res.pak: sfx/weapon/fire_spell2_loop.wav"
+   }
+  },
+  "vfx": {
+   "curto_eletrico": {
+    "evidencia": "docs/rea/subsolo_vfx_evidence.json",
+    "fonte": "Dead Cells res.pak atlas fxCommon: collectorElectricA/collectorElectricA",
+    "fps": 30.0,
+    "frames": 9,
+    "h": 63,
+    "strip": "res://assets/rea/subsolo/vfx/curto_eletrico_strip.png",
+    "uso": "arco elétrico (curto nos racks)",
+    "w": 64
+   },
+   "explosao_a": {
+    "evidencia": "docs/rea/subsolo_vfx_evidence.json",
+    "fonte": "Dead Cells res.pak atlas fxCommon: explosion",
+    "fps": 30.0,
+    "frames": 18,
+    "h": 109,
+    "strip": "res://assets/rea/subsolo/vfx/explosao_a_strip.png",
+    "uso": "explosão média (racks, fuga)",
+    "w": 73
+   },
+   "explosao_b": {
+    "evidencia": "docs/rea/subsolo_vfx_evidence.json",
+    "fonte": "Dead Cells res.pak atlas fxAdele: fxAtkexplosion_end/FXAtkExplosion",
+    "fps": 15.0,
+    "frames": 24,
+    "h": 282,
+    "strip": "res://assets/rea/subsolo/vfx/explosao_b_strip.png",
+    "uso": "explosão grande (sobrecarga, Núcleo)",
+    "w": 286
+   },
+   "faisca_a": {
+    "evidencia": "docs/rea/subsolo_vfx_evidence.json",
+    "fonte": "Dead Cells res.pak atlas fxCommon: DLCPurple/particlesSparks",
+    "fps": 20.0,
+    "frames": 7,
+    "h": 71,
+    "strip": "res://assets/rea/subsolo/vfx/faisca_a_strip.png",
+    "uso": "chuva de faíscas",
+    "w": 48
+   },
+   "faisca_b": {
+    "evidencia": "docs/rea/subsolo_vfx_evidence.json",
+    "fonte": "Dead Cells res.pak atlas fxCommon: collectorElectricB/collectorElectricB",
+    "fps": 30.0,
+    "frames": 7,
+    "h": 67,
+    "strip": "res://assets/rea/subsolo/vfx/faisca_b_strip.png",
+    "uso": "faísca elétrica curta",
+    "w": 55
+   },
+   "fogo": {
+    "evidencia": "docs/rea/subsolo_vfx_evidence.json",
+    "fonte": "Dead Cells res.pak atlas fxLevelFire: fxLHFire1/fxLHFire1",
+    "fps": 24.0,
+    "frames": 40,
+    "h": 146,
+    "strip": "res://assets/rea/subsolo/vfx/fogo_strip.png",
+    "uso": "chama em laço, máscara branco e preto (desenhar aditivo e tingido de laranja)",
+    "w": 148
+   },
+   "fumaca": {
+    "evidencia": "docs/rea/subsolo_vfx_evidence.json",
+    "fonte": "Dead Cells res.pak atlas fxCommon: fxDistillerySmoke/fxDistillerySmoke",
+    "fps": 20.0,
+    "frames": 14,
+    "h": 54,
+    "strip": "res://assets/rea/subsolo/vfx/fumaca_strip.png",
+    "uso": "fumaça que sobe (tingir de cinza no jogo)",
+    "w": 100
+   },
+   "luz_emergencia": {
+    "evidencia": "docs/rea/subsolo_vfx_evidence.json",
+    "fonte": "Dead Cells res.pak atlas fxCommon: fxFireHalo0",
+    "fps": 1.0,
+    "frames": 1,
+    "h": 36,
+    "strip": "res://assets/rea/subsolo/vfx/luz_emergencia_strip.png",
+    "uso": "halo para a luz de emergência (tingido de vermelho no jogo)",
+    "w": 36
+   }
+  }
  }
 }

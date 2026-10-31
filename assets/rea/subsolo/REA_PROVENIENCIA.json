@@ -1,0 +1,74 @@
+{
+ "arquivos": {
+  "catalogo_subsolo.json": "54560cc781307a1fc5de38652423799dabd5f091a86485dd76f4c31c50fbf759",
+  "sons/curto.ogg": "fa7683fb17ea0f4ada7e61062dc3f58cd52c571cee286f2ecd33feea1a06b70a",
+  "sons/desabamento.ogg": "50d0664bf1e939085e59041383801f809a47fc9654cfd138ea6ff1b69cb3ee14",
+  "sons/explosao.ogg": "0c637a1fb3de2e443b5dae11b3306607af8b9052ba47e5ac3c451e7e0616e833",
+  "sons/faisca.ogg": "31f783559a5896abc9cfea3726adfd21f8018f29b7082000c0918e5110acac7f",
+  "sons/fogo_loop.ogg": "81fa480e2bae41b0e2959e5c57e14f68b21c2cf54434e9f266cb82b760374e27",
+  "vfx/curto_eletrico_strip.png": "afb95caf63bda00c2065327492d69fc42d0a68056838500cf2e4c76192f71fd1",
+  "vfx/explosao_a_strip.png": "83c14c7c160ab18a777efb0b8f6b7b19d52594a534bfdd1cde199c5ab9a65aa6",
+  "vfx/explosao_b_strip.png": "51e7f1d3c9d8e18cab99d6325ebba98b8b023cbec97532fbac2c976213f96dbe",
+  "vfx/faisca_a_strip.png": "493f279c0a110de16e80db639df87f5a54fd56ada45e1063b3d34a5e202a5b46",
+  "vfx/faisca_b_strip.png": "9cd4f2fb4c532d6f25a2049578ec34b3701d7c39a6c5cace258f079ee1847367",
+  "vfx/fogo_strip.png": "52281f61484b89118e7abf76a47d2b667758caf10d92a9e482f41789212fa0a3",
+  "vfx/fumaca_strip.png": "7e80c66ba18169330e42a873adf3bf8e1bc336eeffd80cc32f8438e060929070",
+  "vfx/luz_emergencia_strip.png": "34d697725cc3df5e38b6ed39310bccb8574c7ebcf6faf61ee767db03f844bd65"
+ },
+ "evidencias": [
+  "ev_a814ddcd68d8e292ee7f6337c225296bd730ef597e1d20e5b3705ec8ac8d32f8",
+  "ev_75896fc5c1998906a1fd4957a6487a7fb5571517ef17cfcd3dda093ceafc5ffc"
+ ],
+ "ferramenta": "tools/subsolo/extrair_vfx.py (atlas e sons do res.pak lidos pelo projeto; identidade do res.pak provada pelo REA)",
+ "fontes": {
+  "curto_eletrico": {
+   "atlas": "fxCommon",
+   "quadros": "collectorElectricA/collectorElectricA"
+  },
+  "explosao_a": {
+   "atlas": "fxCommon",
+   "quadros": "explosion"
+  },
+  "explosao_b": {
+   "atlas": "fxAdele",
+   "quadros": "fxAtkexplosion_end/FXAtkExplosion"
+  },
+  "faisca_a": {
+   "atlas": "fxCommon",
+   "quadros": "DLCPurple/particlesSparks"
+  },
+  "faisca_b": {
+   "atlas": "fxCommon",
+   "quadros": "collectorElectricB/collectorElectricB"
+  },
+  "fogo": {
+   "atlas": "fxLevelFire",
+   "quadros": "fxLHFire1/fxLHFire1"
+  },
+  "fumaca": {
+   "atlas": "fxCommon",
+   "quadros": "fxDistillerySmoke/fxDistillerySmoke"
+  },
+  "luz_emergencia": {
+   "atlas": "fxCommon",
+   "quadros": "fxFireHalo0"
+  },
+  "som:curto": {
+   "caminho": "sfx/env/trap_electric_loop.wav"
+  },
+  "som:desabamento": {
+   "caminho": "sfx/hero/stomp_floorbreak.wav"
+  },
+  "som:explosao": {
+   "caminho": "sfx/env/explode.wav"
+  },
+  "som:faisca": {
+   "caminho": "sfx/env/trap_electric_tp.wav"
+  },
+  "som:fogo_loop": {
+   "caminho": "sfx/weapon/fire_spell2_loop.wav"
+  }
+ },
+ "origem": "/home/samuel/Downloads/Dead.Cells.Gamdie.com/Dead Cells/res.pak",
+ "origem_sha256": "d675bb57e410038ee461ef909dc7370991b7e2b7f73b5398eee16b369c80624f"
+}
