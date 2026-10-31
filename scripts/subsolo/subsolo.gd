@@ -5,9 +5,13 @@ extends Node
 
 const Mapa := preload("res://scripts/subsolo/subsolo_mapa.gd")
 const DcAssets := preload("res://scripts/world/dc_assets.gd")
+const Puzzles := preload("res://scripts/subsolo/subsolo_puzzles.gd")
+const ALCANCE_E := 50.0
 const CHAO_PADRAO := 570.0
 
 signal area_entrada(id)
+## o 3º puzzle do hub: sobrecarga, a fuga começa (exatamente uma vez)
+signal fuga_iniciada
 
 var game: Node
 var sacrificio: Node
@@ -23,6 +27,12 @@ var _chao_original := CHAO_PADRAO
 var _plataformas := []  # as entradas de game.active_platforms desta área, na ordem do JSON
 var _colapsadas := {}
 var _forja_avisou := false
+var _npcs_originais := []
+var _hub_avisado := false
+## os puzzles de energia do hub (criados ao começar o Subsolo e mantidos até sair dele)
+var hub: Puzzles.Hub
+var puzzles := {}
+var _piscar := {}  # chave do objeto → [cor, tempo restante]
 
 
 func setup(g: Node, s: Node) -> void:
@@ -56,6 +66,8 @@ func entrar(id: String, spawn_x := -1.0) -> void:
 		return
 	if area_id == "":
 		_chao_original = game.ground_y
+		_npcs_originais = game.active_npcs.duplicate(true)
+		_novos_puzzles()
 	_area = a
 	area_id = id
 	_t_area = 0.0
@@ -66,12 +78,14 @@ func entrar(id: String, spawn_x := -1.0) -> void:
 	_plataformas.clear()
 	_colapsadas.clear()
 	_forja_avisou = false
+	_hub_avisado = _hub_avisado and id == "hub"
 	for p in a["plataformas"]:
 		var ent := {"tipo": "subsolo", "x": float(p["x"]), "top_y": float(p["top_y"]), "half_w": float(p["half_w"])}
 		game.active_platforms.append(ent)
 		_plataformas.append(ent)
 	sacrificio.world_h = float(a["altura"])
 	var usa_dc := bool(a.get("usa_dc_world", false))
+	game.active_npcs = _npcs_originais.duplicate(true) if usa_dc else []
 	game.dc_world.visible = usa_dc
 	_cena.visible = not usa_dc
 	var sp: Array = a["spawn"]
@@ -91,6 +105,8 @@ func parar() -> void:
 	area_id = ""
 	_area = {}
 	requisitos.clear()
+	hub = null
+	puzzles.clear()
 	_cena.visible = false
 	sacrificio.world_h = 720.0
 	game.ground_y = _chao_original
@@ -118,7 +134,93 @@ func _process(delta: float) -> void:
 		reiniciar_no_checkpoint()
 	_colapsos()
 	_falas()
+	if area_id == "hub":
+		for k in _piscar.keys():
+			_piscar[k][1] -= delta
+			if _piscar[k][1] <= 0.0:
+				_piscar.erase(k)
+		_cena.queue_redraw()
 	_checar_saida()
+
+
+func _novos_puzzles() -> void:
+	var cfg: Dictionary = Mapa.area("hub").get("puzzles", {})
+	hub = Puzzles.Hub.new()
+	puzzles = {
+		"energia": Puzzles.Energia.new(cfg.get("energia", {}).get("sequencia", [])),
+		"resfriamento": Puzzles.Resfriamento.new(cfg.get("resfriamento", {}).get("alvo", [])),
+		"backups": Puzzles.Backups.new(int(cfg.get("backups", {}).get("n", 0))),
+	}
+	requisitos.clear()
+
+
+## Os objetos com que se interage no hub: disjuntores, válvulas, módulos de backup e baias.
+func objetos_do_hub() -> Array:
+	var r := []
+	for ala in Mapa.area("hub").get("alas", []):
+		var x := float(ala["x"])
+		match String(ala["id"]):
+			"energia":
+				for i in 3:
+					r.append({"tipo": "disjuntor", "idx": i, "x": x + (i - 1) * 60.0})
+			"resfriamento":
+				for i in 4:
+					r.append({"tipo": "valvula", "idx": i, "x": x + (i - 1.5) * 60.0})
+			"backups":
+				for i in int(puzzles["backups"].n):
+					r.append({"tipo": "modulo", "idx": i, "x": x - 120.0 + i * 50.0})
+					r.append({"tipo": "baia", "idx": i, "x": x + 40.0 + i * 60.0})
+	return r
+
+
+func _objeto_perto() -> Dictionary:
+	var melhor := {}
+	var dist := ALCANCE_E
+	for o in objetos_do_hub():
+		var d := absf(float(o["x"]) - game.player.position.x)
+		if d <= dist:
+			dist = d
+			melhor = o
+	return melhor
+
+
+## [E]: usa o objeto do hub mais perto do jogador. Devolve true se consumiu o [E].
+func interagir() -> bool:
+	if area_id != "hub" or hub == null:
+		return false
+	var o := _objeto_perto()
+	if o.is_empty():
+		return false
+	var chave := "%s%d" % [o["tipo"], o["idx"]]
+	var ala := ""
+	var resultado := ""
+	match String(o["tipo"]):
+		"disjuntor":
+			ala = "energia"
+			resultado = puzzles["energia"].apertar(int(o["idx"]))
+		"valvula":
+			ala = "resfriamento"
+			puzzles["resfriamento"].alternar(int(o["idx"]))
+			resultado = "completo" if puzzles["resfriamento"].resolvido() else "ok"
+		"modulo":
+			ala = "backups"
+			resultado = "ok" if puzzles["backups"].pegar(int(o["idx"])) else "errou"
+		"baia":
+			ala = "backups"
+			resultado = puzzles["backups"].entregar(int(o["idx"]))
+	_piscar[chave] = [Color(0.95, 0.28, 0.12) if resultado in ["errou", "errado", "nada"] else Color(0.35, 1.0, 0.55), 0.5]
+	if ala != "" and puzzles[ala].resolvido() and hub.registrar(ala):
+		requisitos["hub_completo"] = true
+		fuga_iniciada.emit()
+	elif ala != "" and puzzles[ala].resolvido():
+		hub.registrar(ala)
+	_cena.queue_redraw()
+	return true
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_E and interagir():
+		get_viewport().set_input_as_handled()
 
 
 func _colapsos() -> void:
@@ -131,6 +233,9 @@ func _colapsos() -> void:
 
 
 func _falas() -> void:
+	if area_id == "hub" and not _hub_avisado:
+		_hub_avisado = true
+		sacrificio._say("Mestre Forja", "Religa as três alas, uma de cada vez! O Núcleo só aguenta se tudo voltar.", 4.0)
 	if area_id == "corredor_racks" and not _forja_avisou and game.player.position.x > 700.0:
 		_forja_avisou = true
 		sacrificio._say("Mestre Forja", "Estagiário! Os racks estão em curto. Vai pelas passarelas e não toca nos cabos!", 4.0)
@@ -211,4 +316,65 @@ func _desenhar() -> void:
 			_cena.draw_rect(Rect2(r.position + Vector2(0, 3), Vector2(r.size.x, 4.0)), Color(0.95, 0.28, 0.12, 0.8))
 	var s: Dictionary = _area.get("saida", {})
 	if String(s.get("tipo", "")) == "porta":
-		_cena.draw_rect(Rect2(float(s["x"]) - 30.0, gy - 130.0, 60.0, 130.0), Color(0.95, 0.28, 0.12, 0.35))
+		var aberta: bool = String(s.get("requer", "")) == "" or bool(requisitos.get(String(s.get("requer", "")), false))
+		_cena.draw_rect(Rect2(float(s["x"]) - 30.0, gy - 130.0, 60.0, 130.0), Color(0.35, 1.0, 0.55, 0.35) if aberta else Color(0.95, 0.28, 0.12, 0.35))
+	if area_id == "hub" and hub != null:
+		_desenhar_hub(gy, w, h)
+
+
+const CORES_MODULO := [Color(0.25, 0.85, 0.9), Color(1.0, 0.25, 0.85), Color(1.0, 0.82, 0.38)]
+
+
+func _desenhar_hub(gy: float, w: float, h: float) -> void:
+	var t := Time.get_ticks_msec() / 1000.0
+	for ala in _area.get("alas", []):
+		var x := float(ala["x"])
+		var id := String(ala["id"])
+		var pronta: bool = hub.ligada(id)
+		_cena.draw_rect(Rect2(x - 150.0, gy - 190.0, 300.0, 190.0), Color(0.07, 0.11, 0.13))
+		_cena.draw_rect(Rect2(x - 150.0, gy - 190.0, 300.0, 4.0), Color(0.35, 1.0, 0.55, 0.9) if pronta else Color(0.95, 0.28, 0.12, 0.7))
+	var seq: Array = puzzles["energia"].sequencia
+	for o in objetos_do_hub():
+		var chave := "%s%d" % [o["tipo"], o["idx"]]
+		var x := float(o["x"])
+		var pisca = _piscar.get(chave)
+		match String(o["tipo"]):
+			"disjuntor":
+				var i := int(o["idx"])
+				_cena.draw_rect(Rect2(x - 15.0, gy - 70.0, 30.0, 70.0), Color(0.12, 0.16, 0.18))
+				var feito: bool = puzzles["energia"].resolvido() or seq.slice(0, puzzles["energia"].progresso()).has(i)
+				_cena.draw_rect(Rect2(x - 8.0, gy - 58.0 + (0.0 if feito else 26.0), 16.0, 24.0), Color(0.35, 1.0, 0.55) if feito else Color(0.5, 0.55, 0.58))
+				# a luz de cima pisca na vez dele: a ordem certa
+				var slot := seq.find(i)
+				var ciclo := fmod(t, 6.0)
+				var acesa: bool = slot >= 0 and ciclo >= slot * 1.5 and ciclo < slot * 1.5 + 0.8 and not puzzles["energia"].resolvido()
+				_cena.draw_circle(Vector2(x, gy - 110.0), 9.0, Color(1.0, 0.82, 0.38) if acesa else Color(0.2, 0.22, 0.24))
+			"valvula":
+				var i := int(o["idx"])
+				var aberta: bool = puzzles["resfriamento"].abertas().has(i)
+				var centro := Vector2(x, gy - 70.0)
+				_cena.draw_arc(centro, 18.0, 0.0, TAU, 20, Color(0.25, 0.85, 0.9) if aberta else Color(0.5, 0.55, 0.58), 4.0)
+				var ang := t * 3.0 if aberta else 0.0
+				for k in 3:
+					_cena.draw_line(centro, centro + Vector2(18.0, 0.0).rotated(ang + k * TAU / 3.0), Color(0.7, 0.75, 0.78), 3.0)
+				var alvo: bool = puzzles["resfriamento"].alvo.has(i)
+				_cena.draw_rect(Rect2(x - 6.0, gy - 130.0, 12.0, 12.0), Color(1.0, 0.82, 0.38) if alvo else Color(0.2, 0.22, 0.24))
+			"modulo":
+				var i := int(o["idx"])
+				if puzzles["backups"].entregues().has(i) or puzzles["backups"].carregando() == i:
+					continue
+				_cena.draw_rect(Rect2(x - 12.0, gy - 26.0, 24.0, 26.0), CORES_MODULO[i % 3])
+			"baia":
+				var i := int(o["idx"])
+				var cheia: bool = puzzles["backups"].entregues().has(i)
+				var r := Rect2(x - 22.0, gy - 90.0, 44.0, 90.0)
+				_cena.draw_rect(r, CORES_MODULO[i % 3] * Color(1, 1, 1, 0.5) if cheia else Color(0.09, 0.13, 0.15))
+				_cena.draw_rect(r, CORES_MODULO[i % 3], false, 2.0)
+		if pisca != null:
+			var base := Rect2(x - 26.0, gy - 130.0, 52.0, 134.0)
+			_cena.draw_rect(base, Color(pisca[0], 0.25 * float(pisca[1]) * 2.0))
+	var c: int = puzzles["backups"].carregando()
+	if c >= 0:
+		var p: Vector2 = game.player.position
+		_cena.draw_rect(Rect2(p.x - 10.0, p.y - 120.0, 20.0, 20.0), CORES_MODULO[c % 3])
+	_cena.draw_rect(Rect2(0, 0, w, h), Color(0.0, 0.0, 0.0, 0.5 - 0.15 * float(hub.religadas())))

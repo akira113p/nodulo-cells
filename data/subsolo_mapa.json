@@ -563,7 +563,40 @@
     1100,
     2100,
     3100
-   ]
+   ],
+   "alas": [
+    {
+     "id": "energia",
+     "x": 700
+    },
+    {
+     "id": "resfriamento",
+     "x": 1600
+    },
+    {
+     "id": "backups",
+     "x": 2480
+    }
+   ],
+   "puzzles": {
+    "energia": {
+     "sequencia": [
+      2,
+      0,
+      1
+     ]
+    },
+    "resfriamento": {
+     "alvo": [
+      0,
+      2,
+      3
+     ]
+    },
+    "backups": {
+     "n": 3
+    }
+   }
   },
   {
    "id": "fuga",
