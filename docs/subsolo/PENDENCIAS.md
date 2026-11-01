@@ -1,11 +1,13 @@
 # Pendências do Subsolo (assets e elenco)
 
-## Dark Souls: sem personagens (arquivo truncado)
-`DARK.SOULS.Prepare.To.Die.Edition.v1.1.zip` (em Downloads) tem 413 MiB de 1,7 GB. O 7z recupera `DARKSOULS.exe`, `DATA.exe` e
-429 MB do `dvdbnd0.bdt`: 4.855 blocos DCX decodificados, entre eles 1.933 texturas TPF e 45 pacotes BND3 com modelos de mapa
-(`sNNNNN.flver`). Não há nenhum personagem (`cXXXX`: Solaire c5260, Artorias c4100, Siegmeyer c5280); eles ficam em outros
-`.bdt` com índices `.bhd5` que não estão no arquivo. **O que fazer:** refazer o download completo e rodar de novo a
-Tarefa 11 do plano (`tools/subsolo/recuperar_darksouls.py`). Nada foi inventado no lugar.
+## Dark Souls: extraído, mas sem Solaire, Artorias e Siegmeyer
+A cópia completa (`~/Downloads/DARK.SOULS.Prepare.To.Die.Edition.v1.1`, 3,7 GB, `dvdbnd0..3.bdt/.bhd5`) foi lida de ponta a ponta
+(`tools/subsolo/extrair_darksouls.py`: o índice BHD5 usa o hash `h*37+c` do caminho em minúsculas). O índice só lista modelos
+(`chrbnd`: FLVER + TPF) de **9 criaturas** (c2232, c2520, c2680, c2731, c2780, c2790, c2900, c3421, c3491). Nenhum personagem
+humano (Solaire, Artorias, Siegmeyer) tem modelo nesta cópia; do c5270 só sobraram texturas e animações. Os modelos extraídos estão em
+`assets/rea/subsolo_darksouls` (`.glb` em T-pose, pois as animações são Havok `.hkx`, ainda sem leitor); duas viraram referências no
+jogo (o demônio c2232 no poço B e a besta c3421 no corredor dos racks). **O que fazer:** se existir outra cópia com os
+personagens, apontar o caminho e rodar o extrator de novo. As vozes (FSB4 em `dvdbnd1`) ainda não foram extraídas.
 
 ## ULTRAKILL: extração e animação (Resolvido)
 - **V1:** as texturas `v1colour_tex` (256×256) e `v1_wingcolour_tex` (128×128) foram extraídas de `models.bundle` e embutidas no `v1.glb` junto com o `AnimationClip` real de 60 nós de `animations.bundle`.

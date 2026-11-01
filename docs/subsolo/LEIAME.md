@@ -90,6 +90,17 @@ Fotos: `tools/subsolo/fotos_referencias.gd`.
   pacote, então o balão traz o texto e o áudio é o grunhido real.
 - Fotos: `tools/subsolo/fotos_colisao2.gd`.
 
+## Rodada 4
+
+- **Itens interativos:** a chuva virou jogo. TNT, Bob-omb, etiqueta e bomba inteligente explodem e machucam (com sombra vermelha de aviso
+  no chão); bigorna, blocos e táxi machucam ao cair em cima; casco desliza e machuca ao encostar; tomate, coração, maçã dourada,
+  diamante e afins curam; a estrela dá 6 s de invulnerabilidade (escudo elétrico); caixa e cápsula quebram e soltam outro item; Pokébola
+  solta um Pokémon. A barra do HUD é a vida do Subsolo (`docs/subsolo/ganchos_overlay.patch`); a 0 volta ao checkpoint.
+- **Efeitos de verdade:** rasgos animados (vórtice, anel e poeira de estrelas), explosões, impactos e escudo vêm de folhas de pixel CC0
+  do OpenGameArt (`assets/externos/oga_cc0`, licenças em `assets/externos/LICENCAS.md`).
+- **Faixa de mundo:** o mundo que invade (Minecraft ou End) ocupa uma faixa do cenário com fronteira tremendo, sem cobrir o estagiário.
+- **Dark Souls:** duas criaturas extraídas do jogo ficam na penumbra, respirando (ver `PENDENCIAS.md`).
+
 ## Atalhos de teste
 
 ```bash
