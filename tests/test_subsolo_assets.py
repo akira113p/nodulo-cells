@@ -145,5 +145,44 @@ class Elenco2D(unittest.TestCase):
             self.assertEqual(hashlib.sha256((ELENCO / rel).read_bytes()).hexdigest(), sha, rel)
 
 
+GTA = ROOT / "assets/rea/subsolo_gta"
+
+
+class Gta(unittest.TestCase):
+    def test_quatro_personagens_3d_com_animacao_real_do_ped_ifp(self):
+        cat = json.loads((GTA / "catalogo_gta.json").read_text())
+        self.assertEqual(set(cat["personagens"]), {"cj", "sweet", "ryder", "smoke"})
+        for pid, p in cat["personagens"].items():
+            js = ler_glb(GTA / p["glb"])
+            self.assertTrue(js["meshes"] and js["skins"], pid)
+            nomes = {a["name"] for a in js.get("animations", [])}
+            self.assertIn(p["gesto"]["clipe"], nomes, pid)
+            self.assertIn(p["idle"], nomes, pid)
+            self.assertIn("ped.ifp", p["gesto"]["origem"], pid)
+            self.assertTrue((ROOT / p["evidencia"]).is_file(), pid)
+
+    def test_proveniencia_com_hash_e_evidencia_do_rea(self):
+        prov = json.loads((GTA / "REA_PROVENIENCIA.json").read_text())
+        exportadas = evidencias_exportadas()
+        for ev in prov["evidencias"]:
+            self.assertIn(ev, exportadas, ev)
+        for rel, sha in prov["arquivos"].items():
+            self.assertEqual(hashlib.sha256((GTA / rel).read_bytes()).hexdigest(), sha, rel)
+
+
+class DarkSouls(unittest.TestCase):
+    def test_inventario_coerente_e_sem_personagem_inventado(self):
+        inv = json.loads((ROOT / "docs/subsolo/darksouls_inventario.json").read_text())
+        v = inv["varredura"]
+        tipos = {k: n for k, n in v["tipos_dos_blocos"].items() if k not in ("erro", "dcx_outro")}
+        self.assertEqual(sum(tipos.values()), v["blocos_dcx_decodificados"])
+        self.assertLess(inv["bytes_do_zip"], 1_000_000_000)  # o arquivo está truncado
+        achou = any(v["personagens"].values())
+        em_elenco = [c["id"] for c in json.loads((ELENCO / "elenco.json").read_text()) if c["jogo"] == "Dark Souls"]
+        self.assertEqual(bool(em_elenco), achou, "Dark Souls só entra no elenco se o inventário achou personagens")
+        pend = (ROOT / "docs/subsolo/PENDENCIAS.md").read_text()
+        self.assertTrue(achou or "Dark Souls" in pend)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Foto de um .glb (de frente, luz suave) para conferir o modelo extraído. Precisa de janela. Uso:
-##   godot --path . --script res://tools/subsolo/foto_glb.gd -- <arquivo.glb> <saida.png>
+##   godot --path . --script res://tools/subsolo/foto_glb.gd -- <arquivo.glb> <saida.png> [animação]
 
 
 func _initialize() -> void:
@@ -27,6 +27,14 @@ func _run() -> void:
 		return
 	var cena := doc.generate_scene(st)
 	root.add_child(cena)
+	if args.size() > 2:
+		var ap := cena.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		if ap != null and ap.has_animation(args[2]):
+			ap.play(args[2])
+			ap.seek(0.3, true)
+			ap.pause()
+		elif ap != null:
+			print("animações: ", ap.get_animation_list())
 	var acc := [null]
 	_aabb(cena, acc)
 	var box: AABB = acc[0]

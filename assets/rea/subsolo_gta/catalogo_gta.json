@@ -1,0 +1,57 @@
+{
+ "personagens": {
+  "cj": {
+   "evidencia": "docs/rea/subsolo_gta_evidence.json",
+   "formato": "3d",
+   "gesto": {
+    "clipe": "IDLE_tired",
+    "duracao": 1.0,
+    "origem": "GTA SA anim/ped.ifp: 'IDLE_tired' (já convertida no cj_fire_cameo.glb)"
+   },
+   "glb": "cj/cj.glb",
+   "idle": "IDLE_tired",
+   "jogo": "GTA San Andreas",
+   "nome": "CJ"
+  },
+  "ryder": {
+   "evidencia": "docs/rea/subsolo_gta_evidence.json",
+   "formato": "3d",
+   "gesto": {
+    "clipe": "IDLE_tired",
+    "duracao": 1.0,
+    "origem": "GTA SA anim/ped.ifp: 'IDLE_tired' (as animações reais do ped, no .glb)"
+   },
+   "glb": "ryder/ryder.glb",
+   "idle": "IDLE_stance",
+   "jogo": "GTA San Andreas",
+   "nome": "Ryder"
+  },
+  "smoke": {
+   "evidencia": "docs/rea/subsolo_gta_evidence.json",
+   "formato": "3d",
+   "gesto": {
+    "clipe": "IDLE_tired",
+    "duracao": 1.0,
+    "origem": "GTA SA anim/ped.ifp: 'IDLE_tired' (as animações reais do ped, no .glb)"
+   },
+   "glb": "smoke/smoke.glb",
+   "idle": "Idlestance_fat",
+   "jogo": "GTA San Andreas",
+   "nome": "Big Smoke"
+  },
+  "sweet": {
+   "evidencia": "docs/rea/subsolo_gta_evidence.json",
+   "formato": "3d",
+   "gesto": {
+    "clipe": "IDLE_tired",
+    "duracao": 1.0,
+    "origem": "GTA SA anim/ped.ifp: 'IDLE_tired' (as animações reais do ped, no .glb)"
+   },
+   "glb": "sweet/sweet.glb",
+   "idle": "IDLE_stance",
+   "jogo": "GTA San Andreas",
+   "nome": "Sweet"
+  }
+ },
+ "sons": {}
+}

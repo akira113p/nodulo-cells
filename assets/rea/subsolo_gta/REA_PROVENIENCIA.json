@@ -1,0 +1,35 @@
+{
+ "arquivos": {
+  "catalogo_gta.json": "1ee0f0dc526c38377fd2b35b1a86ee56a0e2f40317f83673e308027cdba978b6",
+  "cj/cj.anim.json": "22cb4e8fdf455bac88147d7b44db92bf88ad929f187a6dc56b3e8fb133f35c39",
+  "cj/cj.glb": "db28a0a489aef1a548aa05eec1cdbcb3ae64fe879b85dcb645f7c8d3df154499",
+  "ryder/ryder.anim.json": "b345f4fc533103a534eb2199ba30cd0fc0a09cbfbec03e192d2cb3f13a2d1791",
+  "ryder/ryder.glb": "19011e0477cad4d133fc9377356d45a7bb3d9529dd70808d2a31e412d49814d3",
+  "smoke/smoke.anim.json": "dc610e0e22ec7e9eccf83d3ac49821abcab2b00f32b9205ba86502e8aa07c78e",
+  "smoke/smoke.glb": "743bb88d22c4f1b276446f594afc920a79d06c94096415e917ce8e2e93000a69",
+  "sweet/sweet.anim.json": "b345f4fc533103a534eb2199ba30cd0fc0a09cbfbec03e192d2cb3f13a2d1791",
+  "sweet/sweet.glb": "335551787167367e750a45f895de9b6a67e9c921f86f4d95804a069ac353859d"
+ },
+ "evidencias": [
+  "ev_7f87f7cc60f003db9d69d950145db786dcff14372f14ee2f516bfe81c0d6496f",
+  "ev_551e0b9740bbb4db7569dcce53bc2bf6b5952daafa27ccd73f39862923092245",
+  "ev_0a25dbd534b404ca2fe70cca2a408b08cf0d4ceb2172a4d2524d517a4abc052a",
+  "ev_b7f00ab3e78b116c80a2e2a9f130e49355328223ad71473055c86ae37c648248",
+  "ev_80ad94b49374b8a95ce2271a7b6f376d8fd0a096d1fe94fea08e6eff09947985",
+  "ev_8fce24a784e69ac84f778cb1728b1506203a1dd025cebfa20442d33fbfc5035c"
+ ],
+ "ferramenta": "tools/subsolo/extrair_gta_elenco.py (DFF/TXD/IFP convertidos com Blender + INU Tools; identidade dos arquivos provada pelo REA)",
+ "fontes": {
+  "anim/ped.ifp": {
+   "sha256": "f7483f49080a0f833dc73ef09aa2224f99a9e90757fa5c2b7db5505cbef33eac"
+  },
+  "models/gta3.img": {
+   "sha256": "ff7c6608d3e2590be660803fbd13a782bfee4896345cf04af5017805040c0b4f"
+  },
+  "models/player.img": {
+   "sha256": "bd6d43c065fd7767958c5c363e67fdaa92f203d7c766419524d9f220eec98256"
+  }
+ },
+ "origem": "/home/samuel/Documents/Codex/2026-10-25/cha/work/gta_sa_thirore_extracted",
+ "origem_sha256": "ff7c6608d3e2590be660803fbd13a782bfee4896345cf04af5017805040c0b4f"
+}

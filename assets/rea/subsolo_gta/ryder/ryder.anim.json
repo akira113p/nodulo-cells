@@ -1,0 +1,20 @@
+{
+ "fonte": "GTA San Andreas anim/ped.ifp",
+ "fps": 30,
+ "animacoes": {
+  "IDLE_stance": {
+   "frames": [
+    0.0,
+    45.0
+   ],
+   "segundos": 1.5
+  },
+  "IDLE_tired": {
+   "frames": [
+    0.0,
+    30.0
+   ],
+   "segundos": 1.0
+  }
+ }
+}

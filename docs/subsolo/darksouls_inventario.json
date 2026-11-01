@@ -1,0 +1,32 @@
+{
+ "arquivo": "DARK.SOULS.Prepare.To.Die.Edition.v1.1.zip",
+ "bytes_do_zip": 432943104,
+ "bdt_recuperados": {
+  "dvdbnd0.bdt": 429085567
+ },
+ "bhd5_encontrados": [],
+ "aviso_7z": [
+  "ERROR: Data Error : DARK.SOULS.Prepare.To.Die.Edition.v1.1/DATA/dvdbnd0.bdt"
+ ],
+ "varredura": {
+  "blocos_dcx_decodificados": 4855,
+  "tipos_dos_blocos": {
+   "binario": 2825,
+   "TPF\u0000": 1933,
+   "BND3": 45,
+   "ELD\u0000": 26,
+   "EVD\u0000": 26,
+   "erro": 1
+  },
+  "extensoes_nos_pacotes": {
+   "tpf": 266,
+   "flver": 190
+  },
+  "personagens": {
+   "Solaire": [],
+   "Artorias": [],
+   "Siegmeyer": []
+  }
+ },
+ "conclusao": "nenhum personagem (cXXXX) no que foi recuperado; falta o download completo (os índices .bhd5 e os outros .bdt)"
+}
