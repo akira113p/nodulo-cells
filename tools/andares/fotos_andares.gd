@@ -79,7 +79,24 @@ func _triagem() -> void:
 
 
 func _riscos() -> void:
-	pass
+	game.load_room(_sala("crise"), 400.0)
+	await _esperar(20)
+	game.andares.iniciar("crise", Callable())
+	await _esperar(30)
+	await _foto("riscos_1_carta")
+	var tela = game.andares.tela
+	tela.responder(String(tela.cartas[tela.i]["destino"]))
+	await _esperar(8)
+	await _foto("riscos_2_voando")
+	await _esperar(24)
+	var c: Dictionary = tela.cartas[tela.i]
+	tela.responder("plano" if String(c["destino"]) != "plano" else "escalar")
+	await _esperar(40)
+	await _foto("riscos_3_erro")
+	for k in 4:
+		tela.responder(String(tela.cartas[tela.i]["destino"]))
+	await _esperar(20)
+	await _foto("riscos_4_fim")
 
 
 func _duelo() -> void:

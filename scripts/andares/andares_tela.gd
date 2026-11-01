@@ -19,6 +19,7 @@ var fx: Node2D
 var _c: Node2D
 var _boxes := {}
 var _tremor := 0.0
+var _desl := Vector2.ZERO  # deslocamento do tremor neste quadro (as subclasses que giram o desenho o somam)
 var _clarao := Color(0, 0, 0, 0)
 
 
@@ -49,8 +50,8 @@ func _desenhar_tela(_canvas: CanvasItem) -> void:
 
 func _ao_desenhar() -> void:
 	_c.draw_rect(Rect2(Vector2.ZERO, VP), Color(0.02, 0.03, 0.06, 0.78))
-	var desl := Vector2(sin(t * 61.0), cos(t * 53.0)) * 6.0 * _tremor
-	_c.draw_set_transform(desl, 0.0, Vector2.ONE)
+	_desl = Vector2(sin(t * 61.0), cos(t * 53.0)) * 6.0 * _tremor
+	_c.draw_set_transform(_desl, 0.0, Vector2.ONE)
 	_desenhar_tela(_c)
 	_c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if _clarao.a > 0.0:

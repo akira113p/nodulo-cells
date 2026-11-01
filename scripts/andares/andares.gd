@@ -6,6 +6,7 @@ extends Node
 
 const Dados := preload("res://scripts/andares/desafio_dados.gd")
 const TriagemTela := preload("res://scripts/andares/andares_triagem.gd")
+const RiscosTela := preload("res://scripts/andares/andares_riscos.gd")
 
 ## sala → desafio que abre antes da luta
 const ANTES_DA_LUTA := {"seguranca": "triagem", "crise": "riscos"}
@@ -63,6 +64,8 @@ func _nova_tela(tipo: String) -> Node:
 	match tipo:
 		"triagem":
 			return TriagemTela.new()
+		"riscos":
+			return RiscosTela.new()
 	return null
 
 
