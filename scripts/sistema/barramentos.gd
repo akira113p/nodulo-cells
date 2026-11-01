@@ -1,10 +1,12 @@
 extends RefCounted
 ## Os buses de áudio do jogo (criados em tempo de execução; o projeto não tem default_bus_layout.tres): Musica e Efeitos sob o
-## Master, um limitador no Master e um passa-baixa desligado na Musica (liga enquanto o elevador viaja).
+## Master, um limitador no Master, um passa-baixa desligado na Musica (liga enquanto o elevador viaja) e um reverb nos Efeitos que
+## dá o tamanho da sala de cada andar (data/musica_andares.json, "reverb").
 
 const MUSICA := "Musica"
 const EFEITOS := "Efeitos"
 const PASSA_BAIXA := 0  # índice do efeito na Musica
+const REVERB := 0  # índice do efeito nos Efeitos
 
 
 ## Cria o que faltar; pode ser chamado quantas vezes quiser.
@@ -31,6 +33,15 @@ static func garantir() -> void:
 		lp.cutoff_hz = 900.0
 		AudioServer.add_bus_effect(m, lp)
 		AudioServer.set_bus_effect_enabled(m, PASSA_BAIXA, false)
+	var e := AudioServer.get_bus_index(EFEITOS)
+	if AudioServer.get_bus_effect_count(e) == 0:
+		var rv := AudioEffectReverb.new()
+		rv.room_size = 0.4
+		rv.damping = 0.5
+		rv.dry = 1.0
+		rv.wet = 0.0
+		AudioServer.add_bus_effect(e, rv)
+		AudioServer.set_bus_effect_enabled(e, REVERB, false)
 
 
 static func definir_volume(nome: String, linear: float) -> void:
@@ -51,6 +62,27 @@ static func passa_baixa(ligado: bool) -> void:
 	var m := AudioServer.get_bus_index(MUSICA)
 	if m >= 0 and AudioServer.get_bus_effect_count(m) > PASSA_BAIXA:
 		AudioServer.set_bus_effect_enabled(m, PASSA_BAIXA, ligado)
+
+
+## Põe o tamanho da sala (0 a 1) e a parte "molhada" (0 a 0,5) do reverb dos Efeitos; molhado 0 desliga o efeito.
+static func reverb(sala: float, umido: float) -> void:
+	var e := AudioServer.get_bus_index(EFEITOS)
+	if e < 0 or AudioServer.get_bus_effect_count(e) <= REVERB:
+		return
+	var rv := AudioServer.get_bus_effect(e, REVERB)
+	if rv is AudioEffectReverb:
+		(rv as AudioEffectReverb).room_size = clampf(sala, 0.0, 1.0)
+		(rv as AudioEffectReverb).wet = clampf(umido, 0.0, 0.5)
+	AudioServer.set_bus_effect_enabled(e, REVERB, umido > 0.001)
+
+
+## O reverb em uso: {sala, umido, ligado}.
+static func reverb_atual() -> Dictionary:
+	var e := AudioServer.get_bus_index(EFEITOS)
+	if e < 0 or AudioServer.get_bus_effect_count(e) <= REVERB:
+		return {"sala": 0.0, "umido": 0.0, "ligado": false}
+	var rv := AudioServer.get_bus_effect(e, REVERB) as AudioEffectReverb
+	return {"sala": rv.room_size, "umido": rv.wet, "ligado": AudioServer.is_bus_effect_enabled(e, REVERB)}
 
 
 static func passa_baixa_ligado() -> bool:

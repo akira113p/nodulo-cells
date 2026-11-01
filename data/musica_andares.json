@@ -2,6 +2,7 @@
   "volume_db": -13.0,
   "fade": 1.4,
   "duck_db": -9.0,
+  "tensao_pitch": 0.04,
   "faixas": {
     "saguao": "res://assets/rea/dc_musica/recepcao.ogg",
     "salao": "res://assets/rea/dc_musica/open_space.ogg",
@@ -13,5 +14,14 @@
   "duelo": {
     "intro": "res://assets/rea/dc_musica/colecionador_intro.ogg",
     "loop": "res://assets/rea/dc_musica/colecionador_loop.ogg"
+  },
+  "reverb": {
+    "saguao": {"sala": 0.55, "umido": 0.14},
+    "salao": {"sala": 0.7, "umido": 0.12},
+    "laboratorio": {"sala": 0.3, "umido": 0.08},
+    "seguranca": {"sala": 0.45, "umido": 0.16},
+    "crise": {"sala": 0.6, "umido": 0.16},
+    "gabinete": {"sala": 0.85, "umido": 0.22},
+    "datacenter": {"sala": 0.9, "umido": 0.25}
   }
 }
