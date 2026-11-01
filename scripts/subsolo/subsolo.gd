@@ -9,6 +9,7 @@ const Puzzles := preload("res://scripts/subsolo/subsolo_puzzles.gd")
 const Fuga := preload("res://scripts/subsolo/subsolo_fuga.gd")
 const Diretor := preload("res://scripts/subsolo/subsolo_diretor.gd")
 const Vfx := preload("res://scripts/subsolo/subsolo_vfx.gd")
+const SubsoloAssets := preload("res://scripts/subsolo/subsolo_assets.gd")
 const SONS := "res://assets/rea/subsolo/sons/"
 const ALCANCE_E := 50.0
 const CHAO_PADRAO := 570.0
@@ -52,8 +53,8 @@ var _cenas_vistas := {}
 ## os VFX (acima do jogador) e o relógio das faíscas dos racks
 var vfx: Node2D
 var _t_faisca := 1.0
-var _t_chama := 0.0
 var _tocador: AudioStreamPlayer
+var arte := SubsoloAssets.new()
 
 
 func setup(g: Node, s: Node) -> void:
@@ -75,6 +76,7 @@ func setup(g: Node, s: Node) -> void:
 	_tocador.volume_db = -6.0
 	add_child(_tocador)
 	_diretor.carregar()
+	arte.carregar()
 
 
 ## Áreas 1–6 (a 7ª, "final", usa o corredor do dc_sacrificio).
@@ -180,6 +182,8 @@ func entrar(id: String, spawn_x := -1.0) -> void:
 	_explosoes_vistas.clear()
 	fuga = Fuga.new(a, game.player.run_speed, 7) if id == "fuga" else null
 	_t_fuga = 0.0
+	vfx.definir_parede_fogo(fuga != null, fuga.fogo_x(0.0) if fuga != null else 0.0, float(a["altura"]))
+	vfx.definir_avisos_explosao([])
 	for p in a["plataformas"]:
 		var ent := {"tipo": "subsolo", "x": float(p["x"]), "top_y": float(p["top_y"]), "half_w": float(p["half_w"])}
 		game.active_platforms.append(ent)
@@ -228,6 +232,8 @@ func parar() -> void:
 	hub = null
 	puzzles.clear()
 	fuga = null
+	vfx.definir_parede_fogo(false, 0.0, 720.0)
+	vfx.definir_avisos_explosao([])
 	_cena.visible = false
 	vfx.luz_emergencia(false)
 	sacrificio.world_h = 720.0
@@ -273,11 +279,12 @@ func _process(delta: float) -> void:
 	_colapsos(delta)
 	if fuga != null:
 		_t_fuga += delta
+		vfx.parede_fogo(fuga.fogo_x(_t_fuga), float(_area["altura"]), _t_fuga)
+		vfx.definir_avisos_explosao(_avisos_da_fuga())
 		_aplicar_colapsos()
 		_explosoes_da_fuga()
 		if fuga.atingido(pl.position, _t_fuga):
 			reiniciar_no_checkpoint()
-		_cena.queue_redraw()
 	_falas()
 	_efeitos(delta)
 	if area_id == "hub":
@@ -423,6 +430,21 @@ func _explosoes_da_fuga() -> void:
 			tocar_som("explosao", -3.0)
 
 
+func _avisos_da_fuga() -> Array:
+	var avisos := []
+	if fuga == null:
+		return avisos
+	for e in fuga.explosoes():
+		var tempo := float(e["t"]) - _t_fuga
+		if tempo > 0.0 and tempo < Fuga.AVISO_EXPLOSAO:
+			avisos.append({
+				"pos": Vector2(float(e["x"]), float(e["y"])),
+				"raio": float(e["raio"]),
+				"alpha": 0.18 + 0.25 * (1.0 - tempo),
+			})
+	return avisos
+
+
 func _ao_fuga_iniciada() -> void:
 	if sacrificio.phase == "subsolo":
 		tocar_cena("explosao")
@@ -447,14 +469,6 @@ func _efeitos(delta: float) -> void:
 			var base := float(pr.get("y", gy))
 			vfx.curto(Vector2(float(pr["x"]), base - 90.0 * float(pr.get("s", 1.0))))
 			tocar_som("faisca", -14.0)
-	if fuga != null:
-		_t_chama -= delta
-		if _t_chama <= 0.0:
-			_t_chama = 0.12
-			var fx := fuga.fogo_x(_t_fuga)
-			vfx.fogo(Vector2(fx + randf_range(-30.0, 80.0), randf_range(340.0, 700.0)), randf_range(1.2, 2.0))
-			if randf() < 0.4:
-				vfx.fumaca(Vector2(fx + randf_range(-60.0, 120.0), randf_range(200.0, 500.0)))
 
 
 func _falas() -> void:
@@ -495,6 +509,63 @@ func _prop(nome: String, x: float, base_y: float, escala: float, cor: Color) -> 
 	_cena.draw_texture_rect(t, Rect2(Vector2(x - tam.x * 0.5, base_y - tam.y), tam), false, cor)
 
 
+func _asset_rect(id: String, ret: Rect2, cor := Color.WHITE, repetir := false) -> void:
+	var tex := arte.texture(id)
+	if tex != null and ret.size.x > 0.0 and ret.size.y > 0.0:
+		_cena.draw_texture_rect(tex, ret, repetir, cor)
+
+
+func _asset_no_chao(id: String, x: float, base_y: float, escala := 2.0, cor := Color.WHITE) -> void:
+	var e := arte.entry(id)
+	if e.is_empty():
+		return
+	var tam := Vector2(float(e["w"]), float(e["h"])) * escala
+	_asset_rect(id, Rect2(Vector2(x - tam.x * 0.5, base_y - tam.y), tam), cor)
+
+
+func _desenhar_kit(w: float, h: float, gy: float, vertical: bool) -> void:
+	var visual := arte.perfil(_area)
+	var perfil := String(visual.get("perfil", "entrada_tecnica"))
+	var acento := Color(String(visual.get("acento", "49b7bd")))
+	var teto := 90.0 if not vertical else 0.0
+	var parede_h := maxf(0.0, minf(gy, h) - teto)
+	_asset_rect("wall_panel", Rect2(0.0, teto, w, parede_h), Color(0.72, 0.82, 0.9, 0.52), true)
+
+	# Grandes janelas técnicas quebram a repetição dos painéis sem disputar com o caminho jogável.
+	if not vertical:
+		var janela_x := 220.0
+		while janela_x < w - 160.0:
+			_asset_rect("glass_panel", Rect2(janela_x, 150.0, 176.0, 128.0), Color(acento, 0.36), true)
+			_cena.draw_rect(Rect2(janela_x - 5.0, 145.0, 186.0, 138.0), Color(acento, 0.34), false, 5.0)
+			janela_x += 720.0 if perfil != "corredor_servidores" else 960.0
+
+	# Estrutura pesada: vigas no teto e sob as passarelas, sempre atrás do jogador.
+	var viga_x := 0.0
+	while viga_x < w:
+		_asset_rect("support_beam", Rect2(viga_x, 76.0, 192.0, 64.0), Color(0.72, 0.82, 0.92, 0.72))
+		viga_x += 384.0
+	for p in _area.get("plataformas", []):
+		var px := float(p["x"])
+		var py := float(p["top_y"]) + 14.0
+		_asset_rect("support_beam", Rect2(px - 72.0, py, 144.0, 48.0), Color(0.72, 0.84, 0.92, 0.86))
+
+	# Silhuetas específicas de cada setor.
+	if perfil in ["poco_carga", "resfriamento", "setor_queimado"]:
+		var tubo_x := 180.0
+		while tubo_x < w:
+			_asset_no_chao("pipe_cluster", tubo_x, minf(gy, h - 70.0), 2.0, Color(0.72, 0.8, 0.88, 0.66))
+			tubo_x += 520.0
+	if perfil in ["entrada_tecnica", "hub_operacoes", "resfriamento"]:
+		var vent_x := 420.0
+		while vent_x < w:
+			_asset_no_chao("vent_unit", vent_x, 210.0, 2.0, Color(0.76, 0.88, 0.94, 0.72))
+			vent_x += 760.0
+	if perfil == "setor_queimado":
+		_cena.draw_rect(Rect2(0.0, teto, w, parede_h), Color(0.24, 0.07, 0.035, 0.23))
+	if perfil == "resfriamento":
+		_cena.draw_rect(Rect2(0.0, teto, w, parede_h), Color(0.05, 0.22, 0.28, 0.16))
+
+
 func _desenhar() -> void:
 	if _area.is_empty():
 		return
@@ -504,12 +575,8 @@ func _desenhar() -> void:
 	var gy := float(_area["ground_y"])
 	var vertical := h > 720.0
 	_cena.draw_rect(Rect2(0, 0, w, h + 100.0), Color("0b1417"))
-	# parede de fundo em painéis e pilares de concreto
-	var painel := Color("0f1b1f")
-	var x := 0.0
-	while x < w:
-		_cena.draw_rect(Rect2(x + 3.0, 0, 154.0, h), painel)
-		x += 160.0
+	_desenhar_kit(w, h, gy, vertical)
+	# pilares de concreto por cima do kit industrial
 	for px in _area.get("pilares", []):
 		_cena.draw_rect(Rect2(float(px) - 26.0, 0, 52.0, h), Color("1a2a2f"))
 		_cena.draw_rect(Rect2(float(px) - 26.0, 0, 6.0, h), Color(0.16, 0.62, 0.66, 0.25))
@@ -526,11 +593,15 @@ func _desenhar() -> void:
 			_prop("lamp_linear", float(l[0]), float(l[1]) + 9.0 * DcAssets.S, 1.0, Color(1.1, 1.1, 1.15))
 	var ambiente := Color(0.62, 0.74, 0.78)
 	for pr in _area.get("props", []):
-		_prop(String(pr["o"]), float(pr["x"]), float(pr.get("y", gy)), float(pr.get("s", 1.0)), ambiente)
+		if String(pr["o"]) == "server_rack":
+			_asset_no_chao("server_rack", float(pr["x"]), float(pr.get("y", gy)), 2.0 * float(pr.get("s", 1.0)), ambiente)
+		else:
+			_prop(String(pr["o"]), float(pr["x"]), float(pr.get("y", gy)), float(pr.get("s", 1.0)), ambiente)
 	if bool(_area.get("abismo", false)):
 		_cena.draw_rect(Rect2(0, h - 160.0, w, 260.0), Color(0.5, 0.12, 0.05, 0.55))
 	else:
-		_cena.draw_rect(Rect2(0, gy, w, maxf(80.0, h - gy + 100.0)), Color("111d21"))
+		_cena.draw_rect(Rect2(0, gy, w, maxf(80.0, h - gy + 100.0)), Color("0b111d"))
+		_asset_rect("floor_tile", Rect2(0.0, gy, w, maxf(80.0, h - gy + 100.0)), Color(0.8, 0.9, 0.96, 0.84), true)
 		_cena.draw_rect(Rect2(0, gy - 2.0, w, 3.0), Color(0.16, 0.62, 0.66, 0.8))
 	var lista: Array = _area["plataformas"]
 	for i in lista.size():
@@ -538,7 +609,8 @@ func _desenhar() -> void:
 			continue
 		var p: Dictionary = lista[i]
 		var r := Rect2(float(p["x"]) - float(p["half_w"]), float(p["top_y"]), float(p["half_w"]) * 2.0, 14.0)
-		_cena.draw_rect(r, Color("2a3f45"))
+		_cena.draw_rect(r, Color("172534"))
+		_asset_rect("platform_edge", r, Color(0.78, 0.9, 0.96, 0.94), true)
 		_cena.draw_rect(Rect2(r.position, Vector2(r.size.x, 3.0)), Color(0.16, 0.62, 0.66, 0.9))
 		if p.has("colapsa_em"):
 			_cena.draw_rect(Rect2(r.position + Vector2(0, 3), Vector2(r.size.x, 4.0)), Color(0.95, 0.28, 0.12, 0.8))
@@ -548,23 +620,6 @@ func _desenhar() -> void:
 		_cena.draw_rect(Rect2(float(s["x"]) - 30.0, gy - 130.0, 60.0, 130.0), Color(0.35, 1.0, 0.55, 0.35) if aberta else Color(0.95, 0.28, 0.12, 0.35))
 	if area_id == "hub" and hub != null:
 		_desenhar_hub(gy, w, h)
-	if fuga != null:
-		_desenhar_fuga(h)
-
-
-func _desenhar_fuga(h: float) -> void:
-	var fx := fuga.fogo_x(_t_fuga)
-	var t := Time.get_ticks_msec() / 1000.0
-	if fx > 0.0:
-		_cena.draw_rect(Rect2(minf(0.0, fx - 700.0), 0, fx - minf(0.0, fx - 700.0), h), Color(0.55, 0.12, 0.04, 0.75))
-		for k in 14:
-			var y := float(k) * h / 14.0
-			var lingua := 120.0 + 70.0 * sin(t * 6.0 + k * 1.7)
-			_cena.draw_rect(Rect2(fx - 10.0, y, lingua, h / 14.0 + 1.0), Color(1.0, 0.55 - 0.02 * k, 0.1, 0.55))
-	for e in fuga.explosoes():
-		var tempo := float(e["t"]) - _t_fuga
-		if tempo > 0.0 and tempo < Fuga.AVISO_EXPLOSAO:
-			_cena.draw_circle(Vector2(float(e["x"]), float(e["y"])), float(e["raio"]), Color(0.95, 0.2, 0.1, 0.18 + 0.25 * (1.0 - tempo)))
 
 
 const CORES_MODULO := [Color(0.25, 0.85, 0.9), Color(1.0, 0.25, 0.85), Color(1.0, 0.82, 0.38)]

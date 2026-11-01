@@ -1,0 +1,264 @@
+test_does_not_overwrite_an_existing_file_by_default (test_extract_gta_img.GtaImgExtractorTests.test_does_not_overwrite_an_existing_file_by_default) ... ok
+test_reads_directory_and_extracts_exact_names_case_insensitively (test_extract_gta_img.GtaImgExtractorTests.test_reads_directory_and_extracts_exact_names_case_insensitively) ... ok
+test_rejects_an_entry_that_would_escape_the_output_directory (test_extract_gta_img.GtaImgExtractorTests.test_rejects_an_entry_that_would_escape_the_output_directory) ... ok
+test_five_flashes_per_second_fail (test_flash_analyzer.FlashAnalyzerTest.test_five_flashes_per_second_fail) ... /home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tools/glitch/flash_analyzer.py:54: ResourceWarning: unclosed file <_io.BufferedReader name=3>
+  for fps, buf in frames(path):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_saturated_red_is_flagged (test_flash_analyzer.FlashAnalyzerTest.test_saturated_red_is_flagged) ... /home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tools/glitch/flash_analyzer.py:54: ResourceWarning: unclosed file <_io.BufferedReader name=3>
+  for fps, buf in frames(path):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_two_flashes_per_second_pass (test_flash_analyzer.FlashAnalyzerTest.test_two_flashes_per_second_pass) ... /home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tools/glitch/flash_analyzer.py:54: ResourceWarning: unclosed file <_io.BufferedReader name=3>
+  for fps, buf in frames(path):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_loading_screens_are_real_and_large (test_rea_gta.ReaGtaTest.test_loading_screens_are_real_and_large) ... /home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadsc0_loadsc0.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadsc10_loadsc10.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadsc11_loadsc11.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadsc12_loadsc12.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadsc13_loadsc13.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadsc14_loadsc14.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadsc1_loadsc1.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadsc2_loadsc2.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadsc3_loadsc3.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadsc4_loadsc4.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadsc5_loadsc5.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadsc6_loadsc6.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadsc7_loadsc7.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadsc8_loadsc8.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadsc9_loadsc9.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadscs_eax.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadscs_loadsc0.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadscs_loadsc1.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadscs_loadsc10.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadscs_loadsc11.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadscs_loadsc12.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadscs_loadsc13.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadscs_loadsc14.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadscs_loadsc2.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadscs_loadsc3.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadscs_loadsc4.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadscs_loadsc5.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadscs_loadsc6.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadscs_loadsc7.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadscs_loadsc8.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadscs_loadsc9.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadscs_nvidia.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadscs_title_pc_eu.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_gta.py:17: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/gta/telas/loadscs_title_pc_us.png'>
+  self.assertTrue(all(Image.open(t).width >= 256 for t in telas))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_provenance_names_every_txd (test_rea_gta.ReaGtaTest.test_provenance_names_every_txd) ... ok
+test_every_provenance_cites_exported_rea_evidence (test_rea_proveniencia.ReaProvenienciaTest.test_every_provenance_cites_exported_rea_evidence) ... ok
+test_every_rea_file_matches_its_hash (test_rea_proveniencia.ReaProvenienciaTest.test_every_rea_file_matches_its_hash) ... ok
+test_no_hand_drawn_worlds (test_rea_proveniencia.ReaProvenienciaTest.test_no_hand_drawn_worlds) ... ok
+test_boss_swfs_are_the_ones_rea_already_analyzed (test_rea_ssf2.ReaSsf2Test.test_boss_swfs_are_the_ones_rea_already_analyzed) ... ok
+test_collision_only_symbol_is_an_error (test_rea_ssf2.ReaSsf2Test.test_collision_only_symbol_is_an_error) ... ok
+test_ganondorf_has_warlock_punch_damage (test_rea_ssf2.ReaSsf2Test.test_ganondorf_has_warlock_punch_damage) ... ok
+test_glyphs_come_from_the_swf_font (test_rea_ssf2.ReaSsf2Test.test_glyphs_come_from_the_swf_font) ... ok
+test_hit_effects_are_animated (test_rea_ssf2.ReaSsf2Test.test_hit_effects_are_animated) ... ok
+test_hud_font_has_every_digit_from_the_game (test_rea_ssf2.ReaSsf2Test.test_hud_font_has_every_digit_from_the_game) ... ok
+test_items_and_pokemon_are_real_and_not_empty (test_rea_ssf2.ReaSsf2Test.test_items_and_pokemon_are_real_and_not_empty) ... ok
+test_match_pieces_are_strips (test_rea_ssf2.ReaSsf2Test.test_match_pieces_are_strips) ... /home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_ssf2.py:100: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/ssf2/partida/shield1_strip.png'>
+  img = Image.open(self.rea.OUT / "partida" / f"{nome}_strip.png")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_ssf2.py:100: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/ssf2/partida/shield1_hit_strip.png'>
+  img = Image.open(self.rea.OUT / "partida" / f"{nome}_strip.png")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.12/unittest/case.py:589: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/ssf2/partida/countdownTimer_strip.png'>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_match_sounds_have_audio (test_rea_ssf2.ReaSsf2Test.test_match_sounds_have_audio) ... ok
+test_meta_knight_has_shuttle_loop_and_cape_damage (test_rea_ssf2.ReaSsf2Test.test_meta_knight_has_shuttle_loop_and_cape_damage) ... ok
+test_missing_tar_names_the_path (test_rea_ssf2.ReaSsf2Test.test_missing_tar_names_the_path) ... ok
+test_punch_files_are_in_provenance (test_rea_ssf2.ReaSsf2Test.test_punch_files_are_in_provenance) ... ok
+test_rea_evidence_is_about_the_swfs_we_read (test_rea_ssf2.ReaSsf2Test.test_rea_evidence_is_about_the_swfs_we_read)
+Cada ID em evidencias_colisao.json foi exportado pelo REA sobre o mesmo SWF que carregar() lê. ... ok
+test_resources_match_engine_manifest (test_rea_ssf2.ReaSsf2Test.test_resources_match_engine_manifest) ... ok
+test_sound_export_is_deterministic (test_rea_ssf2.ReaSsf2Test.test_sound_export_is_deterministic) ... ok
+test_ssf2_backgrounds_exist (test_rea_ssf2.ReaSsf2Test.test_ssf2_backgrounds_exist) ... /home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_ssf2.py:112: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/ssf2/fundos/1.png'>
+  self.assertTrue(all(Image.open(f).width >= 480 for f in fundos))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_ssf2.py:112: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/ssf2/fundos/3.png'>
+  self.assertTrue(all(Image.open(f).width >= 480 for f in fundos))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_ssf2.py:112: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/ssf2/fundos/7.png'>
+  self.assertTrue(all(Image.open(f).width >= 480 for f in fundos))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_rea_ssf2.py:112: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/ssf2/fundos/10.png'>
+  self.assertTrue(all(Image.open(f).width >= 480 for f in fundos))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_stats_have_weight (test_rea_ssf2.ReaSsf2Test.test_stats_have_weight) ... ok
+test_unknown_sound_is_an_error (test_rea_ssf2.ReaSsf2Test.test_unknown_sound_is_an_error) ... ok
+test_warlock_punch_is_the_real_clip (test_rea_ssf2.ReaSsf2Test.test_warlock_punch_is_the_real_clip) ... ok
+test_warlock_punch_sounds_have_audio (test_rea_ssf2.ReaSsf2Test.test_warlock_punch_sounds_have_audio) ... ok
+test_agarre (test_ssf2_luta_assets.Chefes.test_agarre) ... ok
+test_caixas_de_dano_no_stand (test_ssf2_luta_assets.Chefes.test_caixas_de_dano_no_stand) ... ok
+test_evidencia (test_ssf2_luta_assets.Chefes.test_evidencia) ... ok
+test_linha_do_tempo (test_ssf2_luta_assets.Chefes.test_linha_do_tempo) ... ok
+test_maos (test_ssf2_luta_assets.Chefes.test_maos) ... ok
+test_quadros_de_acerto (test_ssf2_luta_assets.Chefes.test_quadros_de_acerto) ... ok
+test_rotulos_e_grades (test_ssf2_luta_assets.Chefes.test_rotulos_e_grades) ... ok
+test_sons (test_ssf2_luta_assets.Chefes.test_sons) ... ok
+test_stats (test_ssf2_luta_assets.Chefes.test_stats) ... ok
+test_caixas_medidas (test_ssf2_luta_assets.Estagiario.test_caixas_medidas) ... ok
+test_escala_do_mario (test_ssf2_luta_assets.Estagiario.test_escala_do_mario) ... ok
+test_evidencia (test_ssf2_luta_assets.Estagiario.test_evidencia) ... ok
+test_linha_do_mario (test_ssf2_luta_assets.Estagiario.test_linha_do_mario) ... ok
+test_maos_do_mario (test_ssf2_luta_assets.Estagiario.test_maos_do_mario) ... ok
+test_numeros_do_mario (test_ssf2_luta_assets.Estagiario.test_numeros_do_mario) ... ok
+test_rotulos_e_quadros (test_ssf2_luta_assets.Estagiario.test_rotulos_e_quadros) ... ok
+test_so_a_roupa_social (test_ssf2_luta_assets.Estagiario.test_so_a_roupa_social) ... ok
+test_toque_do_mario (test_ssf2_luta_assets.Estagiario.test_toque_do_mario) ... ok
+test_arquivos_existem (test_ssf2_luta_assets.Extras.test_arquivos_existem) ... ok
+test_conteudo (test_ssf2_luta_assets.Extras.test_conteudo) ... ok
+test_efeitos_dos_scripts (test_ssf2_luta_assets.Extras.test_efeitos_dos_scripts) ... ok
+test_fonte_texto (test_ssf2_luta_assets.Extras.test_fonte_texto) ... ok
+test_grades (test_ssf2_luta_assets.Extras.test_grades) ... ok
+test_musicas (test_ssf2_luta_assets.Extras.test_musicas) ... ok
+test_placar (test_ssf2_luta_assets.Extras.test_placar) ... ok
+test_sons_do_estagiario (test_ssf2_luta_assets.Extras.test_sons_do_estagiario) ... ok
+test_sons_dos_scripts_do_estagiario (test_ssf2_luta_assets.Extras.test_sons_dos_scripts_do_estagiario) ... ok
+test_animacao_propria_por_golpe (test_ssf2_luta_assets.GolpesNovos.test_animacao_propria_por_golpe) ... ok
+test_brilho_da_carga (test_ssf2_luta_assets.GolpesNovos.test_brilho_da_carga) ... ok
+test_carregados_cobrem_a_fonte (test_ssf2_luta_assets.GolpesNovos.test_carregados_cobrem_a_fonte) ... ok
+test_evidencia_das_fontes_novas (test_ssf2_luta_assets.GolpesNovos.test_evidencia_das_fontes_novas) ... ok
+test_golpes_carregados_do_ssf2 (test_ssf2_luta_assets.GolpesNovos.test_golpes_carregados_do_ssf2) ... ok
+test_rajada_do_meta_knight (test_ssf2_luta_assets.GolpesNovos.test_rajada_do_meta_knight) ... ok
+test_sem_arma_desenhada (test_ssf2_luta_assets.GolpesNovos.test_sem_arma_desenhada) ... ok
+test_sons_e_efeitos_dos_golpes_novos (test_ssf2_luta_assets.GolpesNovos.test_sons_e_efeitos_dos_golpes_novos) ... ok
+test_ataque_padrao (test_ssf2_luta_assets.Motor.test_ataque_padrao) ... ok
+test_constantes (test_ssf2_luta_assets.Motor.test_constantes) ... ok
+test_evidencia (test_ssf2_luta_assets.Motor.test_evidencia) ... ok
+test_fontes (test_ssf2_luta_assets.Motor.test_fontes) ... ok
+test_personagem (test_ssf2_luta_assets.Motor.test_personagem) ... ok
+test_stale (test_ssf2_luta_assets.Motor.test_stale) ... ok
+test_borda (test_ssf2_luta_assets.Palco.test_borda) ... ok
+test_camadas (test_ssf2_luta_assets.Palco.test_camadas) ... ok
+test_camadas_sem_colisao_invisivel (test_ssf2_luta_assets.Palco.test_camadas_sem_colisao_invisivel) ... ok
+test_entradas_no_chao (test_ssf2_luta_assets.Palco.test_entradas_no_chao) ... ok
+test_espessura_das_plataformas (test_ssf2_luta_assets.Palco.test_espessura_das_plataformas) ... ok
+test_evidencia (test_ssf2_luta_assets.Palco.test_evidencia) ... ok
+test_gaveta_solida (test_ssf2_luta_assets.Palco.test_gaveta_solida) ... ok
+test_gavetas_abertas (test_ssf2_luta_assets.Palco.test_gavetas_abertas) ... ok
+test_limites (test_ssf2_luta_assets.Palco.test_limites) ... ok
+test_tipos (test_ssf2_luta_assets.Palco.test_tipos) ... ok
+test_determinismo (test_ssf2_luta_assets.Proveniencia.test_determinismo) ... skipped 'rodar com SSF2_DETERMINISMO=1 (lento)'
+test_evidencias (test_ssf2_luta_assets.Proveniencia.test_evidencias) ... ok
+test_importacao_em_dia (test_ssf2_luta_assets.Proveniencia.test_importacao_em_dia) ... ok
+test_todo_arquivo_com_hash (test_ssf2_luta_assets.Proveniencia.test_todo_arquivo_com_hash) ... ok
+test_badge_is_on_every_frame (test_ssf2_office.Ssf2OfficeTest.test_badge_is_on_every_frame) ... ok
+test_every_employee_has_office_clothes (test_ssf2_office.Ssf2OfficeTest.test_every_employee_has_office_clothes) ... ok
+test_arquivos_existem_e_tiras_batem (test_subsolo_assets.Vfx.test_arquivos_existem_e_tiras_batem) ... /home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_subsolo_assets.py:45: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/subsolo/vfx/curto_eletrico_strip.png'>
+  img = Image.open(png)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_subsolo_assets.py:45: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/subsolo/vfx/explosao_a_strip.png'>
+  img = Image.open(png)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_subsolo_assets.py:45: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/subsolo/vfx/explosao_b_strip.png'>
+  img = Image.open(png)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_subsolo_assets.py:45: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/subsolo/vfx/faisca_a_strip.png'>
+  img = Image.open(png)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_subsolo_assets.py:45: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/subsolo/vfx/faisca_b_strip.png'>
+  img = Image.open(png)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_subsolo_assets.py:45: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/subsolo/vfx/fogo_strip.png'>
+  img = Image.open(png)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/tests/test_subsolo_assets.py:45: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/subsolo/vfx/fumaca_strip.png'>
+  img = Image.open(png)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.12/unittest/case.py:589: ResourceWarning: unclosed file <_io.BufferedReader name='/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells/assets/rea/subsolo/vfx/luz_emergencia_strip.png'>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_catalogo_tem_os_nomes_minimos (test_subsolo_assets.Vfx.test_catalogo_tem_os_nomes_minimos) ... ok
+test_fonte_e_evidencia_de_cada_item (test_subsolo_assets.Vfx.test_fonte_e_evidencia_de_cada_item) ... ok
+test_nenhuma_tela_de_carregamento (test_subsolo_assets.Vfx.test_nenhuma_tela_de_carregamento) ... ok
+test_proveniencia_com_hash_e_evidencia_do_rea (test_subsolo_assets.Vfx.test_proveniencia_com_hash_e_evidencia_do_rea) ... ok
+test_build_rejects_a_tampered_vendor_payload (test_subsolo_vendor_assets.SubsoloNormalizedAssets.test_build_rejects_a_tampered_vendor_payload) ... ok
+test_fire_assets_have_enough_animation_frames (test_subsolo_vendor_assets.SubsoloNormalizedAssets.test_fire_assets_have_enough_animation_frames) ... ok
+test_manifest_schema_and_pixel_contract (test_subsolo_vendor_assets.SubsoloNormalizedAssets.test_manifest_schema_and_pixel_contract) ... ok
+test_output_is_byte_deterministic (test_subsolo_vendor_assets.SubsoloNormalizedAssets.test_output_is_byte_deterministic) ... ok
+test_all_approved_free_packages_are_closed_and_documented (test_subsolo_vendor_assets.SubsoloVendorAssets.test_all_approved_free_packages_are_closed_and_documented) ... ok
+test_lock_has_no_unrecorded_payload_files (test_subsolo_vendor_assets.SubsoloVendorAssets.test_lock_has_no_unrecorded_payload_files) ... ok
+test_lock_hashes_match_every_admitted_byte (test_subsolo_vendor_assets.SubsoloVendorAssets.test_lock_hashes_match_every_admitted_byte) ... ok
+test_glow_filter_is_15_bytes (test_swf_filtros.SwfFiltrosTest.test_glow_filter_is_15_bytes) ... ok
+test_two_glows_then_blend (test_swf_filtros.SwfFiltrosTest.test_two_glows_then_blend) ... ok
+
+----------------------------------------------------------------------
+Ran 102 tests in 22.012s
+
+OK (skipped=1)

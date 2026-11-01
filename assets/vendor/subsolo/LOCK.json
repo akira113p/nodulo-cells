@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "accessed": "2026-10-31",
+  "packages": {
+    "industrial_punk": {
+      "author": "GiMiCkO",
+      "license": "CC0-1.0",
+      "source_url": "https://gimicko.itch.io/industrial-punk",
+      "files": {
+        "IndustrialPunk_AssetPack.zip": "1f1c9a7196c26e748885fdbf1ad2e7774f9010f367e411b3fb749f307b29c52e"
+      }
+    },
+    "0x72_industrial": {
+      "author": "0x72",
+      "license": "CC0-1.0",
+      "source_url": "https://0x72.itch.io/16x16-industrial-tileset",
+      "files": {
+        "industrial.v1.png": "ae49dbed0001a4ce8da9544ff517db985c8bf60b5f981d69c46e9d31aaac3467",
+        "industrial.v2.png": "1656866a86ee6c40f9bb0b03ab22493c2aae067db6eaba011a9efe30aa37a290",
+        "particle_example.love": "fc6a526c4d8dc54c438593c58067c1ee0a6d14d5b44c284e56fda5b9aaaa19da"
+      }
+    },
+    "stealthix_fires": {
+      "author": "Stealthix",
+      "license": "CC0-1.0",
+      "source_url": "https://stealthix.itch.io/animated-fires",
+      "files": {
+        "Fires.zip": "c716e8f46c85b2df8a102fd7c8db4003ee11b97a66bfe679af56809c91de9f71",
+        "Fires-Black.zip": "d877756dcc113f08be98319bd8efdf47f447202b28fc1ea4e9201ed9f5c0a9e0"
+      }
+    },
+    "devkidd_fire_v3": {
+      "author": "Devkidd",
+      "license": "LicenseRef-Devkidd-Game-Use",
+      "source_url": "https://devkidd.itch.io/pixel-fire-asset-pack-3",
+      "source_sha256": "00c8e33bed9d5b0a82ca062027521cf434ce1b1f642bd3db718eb4aa09b9470c",
+      "redistribution": "not-permitted",
+      "files": {}
+    },
+    "ben_hickling_fire": {
+      "author": "Ben Hickling",
+      "license": "CC0-1.0",
+      "source_url": "https://opengameart.org/content/animated-fire",
+      "files": {
+        "fire1_64.png": "c3dba736f2866e5abd7008f5aae4f548c0a8ebaf61894f75071fe337d2c5b1bc",
+        "fire2_64.png": "79ee9fcb1594b29e6d2cb02f03fc28a808190a52b03f760bcfe8f8a7523ac011",
+        "fire3_64.png": "8903339fad97f126e906370f062546a2ad24fbaee31bedd18c2d9aff3bf1753f",
+        "fire4_64.png": "6f1645f4bffc7babf9593f681eec3c0a833fd580703118a188be36040f51e0c8",
+        "fire5_64.png": "1552ac6f792fb912ccbacfe1abedbe6c39d9128bedadc6c6099940334dbfd9eb",
+        "fire6_64.png": "464502989ca93c4beaee626f5c8a78ffbf99dce19eca0cd1891b0f95ee5f8d1f",
+        "fire7_64.png": "bdd62cb67e2a5488e5fc8506ab1569db58f7742bdf5c67f2043500b180177951",
+        "fire8_64.png": "ac8043b91efc828223150f3394c0064ee87ae34bf969522e7d0d14444a6ce189"
+      }
+    }
+  }
+}

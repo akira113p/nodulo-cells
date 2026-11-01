@@ -1,0 +1,126 @@
+{
+  "assets": {
+    "fire_embers": {
+      "columns": 10,
+      "fps": 18,
+      "frames": 60,
+      "h": 9,
+      "path": "fire_embers.png",
+      "role": "hazard_embers",
+      "rows": 6,
+      "source": "stealthix_fires",
+      "w": 68
+    },
+    "fire_wall_primary": {
+      "columns": 16,
+      "fps": 12,
+      "frames": 16,
+      "h": 54,
+      "path": "fire_wall_primary.png",
+      "role": "hazard_front",
+      "rows": 1,
+      "source": "devkidd_fire_v3",
+      "w": 32
+    },
+    "fire_wall_secondary": {
+      "columns": 10,
+      "fps": 15,
+      "frames": 60,
+      "h": 64,
+      "path": "fire_wall_secondary.png",
+      "role": "hazard_body",
+      "rows": 6,
+      "source": "ben_hickling_fire",
+      "w": 64
+    },
+    "floor_tile": {
+      "columns": 1,
+      "fps": 0,
+      "frames": 1,
+      "h": 32,
+      "path": "floor_tile.png",
+      "role": "floor_fill",
+      "rows": 1,
+      "source": "industrial_punk",
+      "w": 32
+    },
+    "glass_panel": {
+      "columns": 1,
+      "fps": 0,
+      "frames": 1,
+      "h": 32,
+      "path": "glass_panel.png",
+      "role": "glass_fill",
+      "rows": 1,
+      "source": "industrial_punk",
+      "w": 32
+    },
+    "pipe_cluster": {
+      "columns": 1,
+      "fps": 0,
+      "frames": 1,
+      "h": 32,
+      "path": "pipe_cluster.png",
+      "role": "pipe_detail",
+      "rows": 1,
+      "source": "industrial_punk",
+      "w": 48
+    },
+    "platform_edge": {
+      "columns": 1,
+      "fps": 0,
+      "frames": 1,
+      "h": 32,
+      "path": "platform_edge.png",
+      "role": "platform_edge",
+      "rows": 1,
+      "source": "0x72_industrial",
+      "w": 96
+    },
+    "server_rack": {
+      "columns": 1,
+      "fps": 0,
+      "frames": 1,
+      "h": 48,
+      "path": "server_rack.png",
+      "role": "server_detail",
+      "rows": 1,
+      "source": "industrial_punk",
+      "w": 32
+    },
+    "support_beam": {
+      "columns": 1,
+      "fps": 0,
+      "frames": 1,
+      "h": 32,
+      "path": "support_beam.png",
+      "role": "support",
+      "rows": 1,
+      "source": "0x72_industrial",
+      "w": 96
+    },
+    "vent_unit": {
+      "columns": 1,
+      "fps": 0,
+      "frames": 1,
+      "h": 32,
+      "path": "vent_unit.png",
+      "role": "vent_detail",
+      "rows": 1,
+      "source": "industrial_punk",
+      "w": 32
+    },
+    "wall_panel": {
+      "columns": 1,
+      "fps": 0,
+      "frames": 1,
+      "h": 32,
+      "path": "wall_panel.png",
+      "role": "wall_fill",
+      "rows": 1,
+      "source": "industrial_punk",
+      "w": 32
+    }
+  },
+  "version": 1
+}

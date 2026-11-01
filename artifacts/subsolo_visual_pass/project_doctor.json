@@ -1,0 +1,56 @@
+{
+  "collision_inventory": [],
+  "findings": [],
+  "inventory": {
+    "binary_resources": 0,
+    "binary_scenes": 0,
+    "collision_geometry_nodes": 0,
+    "collision_objects": 0,
+    "files": 5786,
+    "scripts": 171,
+    "shaders": 27,
+    "text_resources": 0,
+    "text_scenes": 4
+  },
+  "limitations": [
+    "Conventional generated, VCS, editor, dependency, or root output directories were not scanned: .git, .godot",
+    "Directories containing .gdignore were not scanned: _arquivo_the_office, assets/models/gta_fusao/source_local, assets/vendor/subsolo, docs/glitch, tools/intro/mocap/dados",
+    "Static inspection cannot observe runtime-created geometry, runtime layer changes, animation tracks, imported collision, physics timing, or engine behavior."
+  ],
+  "project": {
+    "autoloads": [],
+    "config_version": 5,
+    "godot_features": [
+      "4.3"
+    ],
+    "input_actions": [
+      "combat_primary",
+      "combat_secondary",
+      "combat_skill_1",
+      "combat_skill_2"
+    ],
+    "main_scene": "res://scenes/main.tscn",
+    "mobile_renderer": null,
+    "name": "N\u00f3dulo Cells - Onboarding de Estagi\u00e1rios (GAME ON)",
+    "physics_layers": {
+      "2d": {},
+      "3d": {}
+    },
+    "renderer": null,
+    "resolved_main_scene": "res://scenes/main.tscn",
+    "root": "/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells"
+  },
+  "schema_version": 1,
+  "summary": {
+    "errors": 0,
+    "info": 0,
+    "total": 0,
+    "warnings": 0
+  },
+  "tool": {
+    "focus": "all",
+    "mode": "read-only static analysis",
+    "name": "Godot Clarity Project Doctor",
+    "version": "0.1.0"
+  }
+}

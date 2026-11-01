@@ -1,0 +1,8 @@
+License terms recorded on the official source page on 2026-10-31:
+
+- The assets are free to use in personal or commercial projects.
+- Attribution is appreciated but not required.
+- The assets may not be resold, redistributed or repackaged as standalone
+  files, including modified versions.
+
+Source: https://devkidd.itch.io/pixel-fire-asset-pack-3

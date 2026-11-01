@@ -4,6 +4,7 @@ extends Node2D
 ## segundo e respeita o "Reduzir efeitos" (`reduzido`).
 
 const CATALOGO := "res://assets/rea/catalogo.json"
+const SubsoloAssets := preload("res://scripts/subsolo/subsolo_assets.gd")
 const FLASHES_POR_SEGUNDO := 3
 ## efeitos desenhados com a base no ponto (o resto, com o centro)
 const BASE := ["fogo", "explosao_a", "fumaca"]
@@ -26,6 +27,14 @@ var _nucleo_carga := 0.0
 var _nucleo_acc := 0.0
 var _aditiva: Node2D
 var _normal: Node2D
+var _arte := SubsoloAssets.new()
+var _parede_ativa := false
+var _parede_x := 0.0
+var _parede_altura := 720.0
+var _parede_tempo := 0.0
+var _parede_amostra: Dictionary = {}
+var _parede_reduzida := false
+var _avisos_explosao: Array = []
 
 
 func _ready() -> void:
@@ -42,6 +51,74 @@ func _ready() -> void:
 	_aditiva.draw.connect(func(): _desenhar(_aditiva, true))
 	add_child(_aditiva)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_arte.carregar()
+
+
+func definir_parede_fogo(ativa: bool, x: float, altura: float) -> void:
+	_parede_ativa = ativa
+	_parede_x = x
+	_parede_altura = maxf(altura, 1.0)
+	_parede_amostra = amostra_parede(_parede_altura, _parede_tempo) if ativa else {}
+	_parede_reduzida = reduzido
+	_normal.queue_redraw()
+	_aditiva.queue_redraw()
+
+
+func parede_fogo(x: float, altura: float, tempo: float) -> void:
+	_parede_x = x
+	_parede_altura = maxf(altura, 1.0)
+	_parede_tempo = tempo
+	if _parede_ativa:
+		_parede_amostra = amostra_parede(_parede_altura, _parede_tempo)
+		_parede_reduzida = reduzido
+		_normal.queue_redraw()
+		_aditiva.queue_redraw()
+
+
+func definir_avisos_explosao(avisos: Array) -> void:
+	_avisos_explosao = avisos.duplicate(true)
+	if not _avisos_explosao.is_empty():
+		_normal.queue_redraw()
+
+
+func parede_fogo_x() -> float:
+	return _parede_x
+
+
+func parede_fogo_ativa() -> bool:
+	return _parede_ativa
+
+
+## Descrição pura da composição: usada pelo desenho e pelos testes de continuidade.
+func amostra_parede(altura: float, tempo: float) -> Dictionary:
+	var primarias := []
+	var secundarias := []
+	var brasas := []
+	var passo := 38.0
+	var quantidade := int(ceil((altura + 36.0) / passo)) + 1
+	var tick := int(floor(tempo * 12.0))
+	for i in quantidade:
+		var y := -18.0 + i * passo
+		primarias.append({
+			"y": y,
+			"dx": -9.0 + 11.0 * sin(i * 1.71 + tempo * 2.3),
+			"frame": posmod(tick + i * 7, 16),
+			"escala": 1.15 + 0.18 * sin(i * 2.17 + tempo * 1.7),
+		})
+		if i % (4 if reduzido else 2) == 0:
+			secundarias.append({
+				"y": y + 17.0,
+				"dx": -30.0 + 9.0 * cos(i * 1.31 + tempo),
+				"frame": posmod(int(floor(tempo * 15.0)) + i * 11, 60),
+				"escala": 2.3,
+			})
+		if not reduzido and i % 3 == 0:
+			brasas.append({
+				"y": y + 10.0,
+				"dx": 22.0 + float(posmod(i * 19 + tick, 54)),
+				"frame": posmod(int(floor(tempo * 18.0)) + i * 13, 60),
+			})
+	return {"primarias": primarias, "secundarias": secundarias, "brasas": brasas}
 
 
 func textura(nome: String) -> Texture2D:
@@ -147,12 +224,17 @@ func _process(delta: float) -> void:
 			_nucleo_acc -= 1.0
 			var d := Vector2.from_angle(randf_range(0.0, TAU)) * randf_range(40.0, 150.0) * (0.6 + _nucleo_carga)
 			_novo("faisca_b" if randf() < 0.5 else "curto_eletrico", _nucleo_pos + d, randf_range(0.8, 1.6), Color(1.0, 0.9, 0.6, 1.0), -1.0, d * 0.4)
-	if not _ativos.is_empty() or _luz_ligada:
+	if not _ativos.is_empty() or _luz_ligada or _parede_ativa or not _avisos_explosao.is_empty():
 		_aditiva.queue_redraw()
 		_normal.queue_redraw()
 
 
 func _desenhar(c: Node2D, aditivo: bool) -> void:
+	if not aditivo:
+		for aviso in _avisos_explosao:
+			c.draw_circle(aviso["pos"], float(aviso["raio"]), Color(0.95, 0.2, 0.1, float(aviso["alpha"])))
+	if _parede_ativa:
+		_desenhar_parede(c, aditivo)
 	for a in _ativos:
 		var nome := String(a["n"])
 		if (nome == "fumaca") == aditivo:
@@ -179,3 +261,62 @@ func _desenhar(c: Node2D, aditivo: bool) -> void:
 		if halo != null:
 			for l in _luzes:
 				c.draw_texture_rect(halo, Rect2((l as Vector2) - Vector2(160.0, 160.0), Vector2(320.0, 320.0)), false, Color(1.0, 0.2, 0.15, 0.5 * pulso))
+
+
+func _regiao_quadro(e: Dictionary, frame: int) -> Rect2:
+	var colunas := int(e.get("columns", 1))
+	var w := float(e["w"])
+	var h := float(e["h"])
+	return Rect2(float(frame % colunas) * w, float(frame / colunas) * h, w, h)
+
+
+func _desenhar_parede(c: Node2D, aditivo: bool) -> void:
+	if _parede_amostra.is_empty() or _parede_reduzida != reduzido:
+		_parede_amostra = amostra_parede(_parede_altura, _parede_tempo)
+		_parede_reduzida = reduzido
+	var amostra := _parede_amostra
+	if not aditivo:
+		# Rastro queimado e calor local; nenhuma faixa opaca cobre a tela.
+		c.draw_rect(Rect2(_parede_x - 280.0, 0.0, 280.0, _parede_altura), Color(0.16, 0.025, 0.015, 0.18))
+		c.draw_rect(Rect2(_parede_x - 105.0, 0.0, 120.0, _parede_altura), Color(0.65, 0.12, 0.025, 0.12))
+		var e := _arte.entry("fire_wall_primary")
+		var tex := _arte.texture("fire_wall_primary")
+		if tex != null:
+			for chama in amostra["primarias"]:
+				# Três profundidades compartilham o mesmo quadro: volume sem criar nós.
+				for camada in 3:
+					var escala := float(chama["escala"]) * (1.42 - camada * 0.14)
+					var tam := Vector2(float(e["w"]), float(e["h"])) * escala
+					var deslocamento := -42.0 + camada * 32.0
+					var p := Vector2(_parede_x + float(chama["dx"]) + deslocamento, float(chama["y"]) + camada * 4.0)
+					var quadro := posmod(int(chama["frame"]) + camada * 5, int(e["frames"]))
+					var alpha := 0.58 + camada * 0.18
+					c.draw_texture_rect_region(tex, Rect2(p - Vector2(tam.x * 0.5, tam.y * 0.72), tam), _regiao_quadro(e, quadro), Color(1.0, 0.9, 0.8, alpha))
+		if not reduzido:
+			var fuma := textura("fumaca")
+			var fm: Dictionary = _meta.get("fumaca", {})
+			if fuma != null and not fm.is_empty():
+				var fw := float(fm["w"])
+				var fh := float(fm["h"])
+				for i in range(0, (amostra["primarias"] as Array).size(), 5):
+					var quadro := posmod(int(_parede_tempo * float(fm["fps"])) + i, int(fm["frames"]))
+					var y := float(amostra["primarias"][i]["y"])
+					c.draw_texture_rect_region(fuma, Rect2(_parede_x - 78.0, y - 82.0, fw * 1.35, fh * 1.35), Rect2(quadro * fw, 0.0, fw, fh), Color(0.32, 0.3, 0.34, 0.28))
+		return
+
+	# Camada aditiva: miolo quente, pequenas chamas e brasas alguns pixels à frente.
+	c.draw_rect(Rect2(_parede_x - 72.0, 0.0, 132.0, _parede_altura), Color(1.0, 0.24, 0.035, 0.09))
+	var se := _arte.entry("fire_wall_secondary")
+	var stex := _arte.texture("fire_wall_secondary")
+	if stex != null:
+		for chama in amostra["secundarias"]:
+			var escala := float(chama["escala"])
+			var tam := Vector2(float(se["w"]), float(se["h"])) * escala
+			var p := Vector2(_parede_x + float(chama["dx"]), float(chama["y"]))
+			c.draw_texture_rect_region(stex, Rect2(p - tam * 0.5, tam), _regiao_quadro(se, int(chama["frame"])), Color(1.0, 0.58, 0.2, 0.72))
+	var be := _arte.entry("fire_embers")
+	var btex := _arte.texture("fire_embers")
+	if btex != null:
+		for brasa in amostra["brasas"]:
+			var p := Vector2(_parede_x + float(brasa["dx"]), float(brasa["y"]))
+			c.draw_texture_rect_region(btex, Rect2(p, Vector2(float(be["w"]), float(be["h"])) * 0.7), _regiao_quadro(be, int(brasa["frame"])), Color(1.0, 0.74, 0.28, 0.72))

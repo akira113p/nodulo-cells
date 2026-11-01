@@ -1,0 +1,32 @@
+== tests/test_subsolo_puzzles.gd ==
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SUBSOLO_PUZZLES ok
+== tests/test_subsolo_fuga.gd ==
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SUBSOLO_FUGA ok
+== tests/test_subsolo_fluxo.gd ==
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SUBSOLO_FLUXO ok
+== tests/test_subsolo_vfx.gd ==
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SUBSOLO_VFX ok
+== tests/test_subsolo_diretor.gd ==
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SUBSOLO_DIRETOR ok
+== tests/test_subsolo_mapa.gd ==
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SUBSOLO_MAPA ok
+== tests/test_subsolo_visual_assets.gd ==
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SUBSOLO_VISUAL_ASSETS ok
+== tests/test_subsolo_fire_wall.gd ==
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SUBSOLO_FIRE_WALL ok
