@@ -11,6 +11,7 @@ const Diretor := preload("res://scripts/subsolo/subsolo_diretor.gd")
 const Vfx := preload("res://scripts/subsolo/subsolo_vfx.gd")
 const SubsoloAssets := preload("res://scripts/subsolo/subsolo_assets.gd")
 const Homenagem := preload("res://scripts/subsolo/subsolo_homenagem.gd")
+const Referencias := preload("res://scripts/subsolo/subsolo_referencias.gd")
 const SONS := "res://assets/rea/subsolo/sons/"
 const ALCANCE_E := 50.0
 const CHAO_PADRAO := 570.0
@@ -56,6 +57,8 @@ var vfx: Node2D
 var _t_faisca := 1.0
 var _tocador: AudioStreamPlayer
 var arte := SubsoloAssets.new()
+## referências de outros universos espalhadas pelas áreas (props, mensagens, aparições, sons)
+var referencias: Node2D
 
 
 func setup(g: Node, s: Node) -> void:
@@ -73,6 +76,10 @@ func setup(g: Node, s: Node) -> void:
 	vfx.z_index = 6
 	add_child(vfx)
 	vfx.flash.connect(func(i): _flash_vfx(i))
+	referencias = Referencias.new()
+	referencias.name = "Referencias"
+	referencias.z_index = -5
+	add_child(referencias)
 	_tocador = AudioStreamPlayer.new()
 	_tocador.volume_db = -6.0
 	add_child(_tocador)
@@ -201,6 +208,7 @@ func entrar(id: String, spawn_x := -1.0) -> void:
 	game.player.velocity = Vector2.ZERO
 	checkpoint = game.player.position
 	_cena.queue_redraw()
+	referencias.area(id)
 	vfx.luz_emergencia(id == "antecamara")
 	var luzes := []
 	for l in a.get("lamps", []):
@@ -236,6 +244,7 @@ func parar() -> void:
 	vfx.definir_parede_fogo(false, 0.0, 720.0)
 	vfx.definir_avisos_explosao([])
 	_cena.visible = false
+	referencias.area("")
 	vfx.luz_emergencia(false)
 	sacrificio.world_h = 720.0
 	game.ground_y = _chao_original
@@ -247,6 +256,7 @@ func parar() -> void:
 func reiniciar_no_checkpoint() -> void:
 	game.player.position = checkpoint
 	game.player.velocity = Vector2.ZERO
+	referencias.morreu()
 	sacrificio.flash = 0.25
 	sacrificio.flash_color = Color(1.0, 0.45, 0.2)
 	if fuga != null:
@@ -270,6 +280,7 @@ func _process(delta: float) -> void:
 		return
 	_t_area += delta
 	var pl = game.player
+	referencias.avancar(delta, pl.position)
 	if _cena_id == "":
 		if area_id == "final" and sacrificio.phase == "corredor":
 			# corredor de honra: a câmera abre e vai um pouco à frente dele, sem tirar o controle

@@ -1,7 +1,8 @@
 extends SceneTree
 
 # O Subsolo jogado por API: chegada do elevador, antecâmara → corredor dos racks → poço A, colapso por tempo,
-# checkpoint, reinício, voz do Mestre Forja e a saída ao trocar de andar.
+# checkpoint, reinício, voz do Mestre Forja e a saída ao trocar de andar; e o percurso inteiro (elevador → áreas 1-6 → final →
+# despedida → corte 3D → epílogo) com o tempo mínimo medido, sem interface falsa, e o custo por quadro dos efeitos.
 
 const MAIN_SCENE := preload("res://scenes/main.tscn")
 const Mapa := preload("res://scripts/subsolo/subsolo_mapa.gd")
@@ -25,7 +26,7 @@ func _run() -> void:
 	game._cancel_gta_cameo()
 	s = game.sacrificio
 	sub = s.subsolo
-	for secao in ["_chegada", "_transicoes", "_colapso", "_checkpoint", "_voz_do_forja", "_mudar_de_sala"]:
+	for secao in ["_chegada", "_transicoes", "_colapso", "_checkpoint", "_voz_do_forja", "_mudar_de_sala", "_percurso_completo", "_fps"]:
 		var r = await call(secao)
 		if r != true:
 			expect(false, "seção %s não terminou (erro de script?)" % secao)
@@ -136,6 +137,149 @@ func _mudar_de_sala() -> bool:
 	expect(sub.area_id == "" and game.dc_world.visible and s.world_h == 720.0, "trocar de andar encerra o Subsolo")
 	expect(game.ground_y == 570.0 and game.player.ground_y == 570.0, "o chão volta ao normal")
 	expect(not sub._cena.visible, "a camada das áreas some")
+	return true
+
+
+func _objeto(tipo: String, idx: int) -> Dictionary:
+	for o in sub.objetos_do_hub():
+		if String(o["tipo"]) == tipo and int(o["idx"]) == idx:
+			return o
+	return {}
+
+
+func _usar(tipo: String, idx: int) -> void:
+	var o := _objeto(tipo, idx)
+	game.player.position = Vector2(float(o["x"]), float(game.ground_y))
+	game.player.velocity = Vector2.ZERO
+	sub.interagir()
+
+
+## textura de interface falsa (tela de carregamento do GTA, cursor, janelas falsas) em qualquer nó do jogo
+func _interface_falsa(n: Node) -> String:
+	var ruins := ["loadsc", "cursor_ghost", "fake_", "bsod"]
+	for prop in ["texture", "texture_normal"]:
+		var t = n.get(prop) if prop in n else null
+		if t is Texture2D:
+			for r in ruins:
+				if String((t as Texture2D).resource_path).contains(r):
+					return String((t as Texture2D).resource_path)
+	for c in n.get_children():
+		var r := _interface_falsa(c)
+		if r != "":
+			return r
+	return ""
+
+
+func _passo(sec: float) -> void:
+	for i in int(sec / 0.05):
+		s._process(0.05)
+		game.player.update_player(0.05, game.room_width, game.active_platforms, game.is_player_control_frozen())
+
+
+## Percurso completo por API: cada área se cruza por sua saída real; o tempo mínimo soma o que é inevitável (andar, quedas,
+## as cenas curtas, a fuga, a despedida, a cena 3D e o epílogo).
+func _percurso_completo() -> bool:
+	var run_speed: float = game.player.run_speed
+	var minimo := 0.0
+	game.completed_missions["aprovacao_diretor"] = true
+	game.completed_missions.erase("nucleo_salvo")
+	s.phase = "descer"
+	game.load_room(_idx("datacenter"), 170.0)
+	var visitadas := []
+	var fugas := []
+	sub.fuga_iniciada.connect(func(): fugas.append(1))
+	var dist_andada := 0.0
+	var ordem: Array = Mapa.carregar()["ordem"]
+	for i in ordem.size() - 1:
+		var id := String(ordem[i])
+		expect(sub.area_id == id, "o percurso está na área %s (%s)" % [id, sub.area_id])
+		visitadas.append(sub.area_id)
+		var a: Dictionary = Mapa.area(id)
+		if sub.cena_atual() != "":
+			minimo += sub._diretor.duracao(sub.cena_atual())
+			sub.pular_cena()
+		if id == "hub":
+			var seq: Array = a["puzzles"]["energia"]["sequencia"]
+			for k in seq:
+				_usar("disjuntor", int(k))
+			for k in int(a["puzzles"]["backups"]["n"]):
+				_usar("modulo", k)
+				_usar("baia", k)
+			for v in a["puzzles"]["resfriamento"]["alvo"]:
+				_usar("valvula", int(v))
+			# o hub é jogo de procurar, não de correr: a primeira jogada gasta uns 90 s (estimativa, ver LEIAME)
+			minimo += 90.0
+		var sp: Array = a["spawn"]
+		var saida: Dictionary = a["saida"]
+		match String(saida["tipo"]):
+			"porta":
+				dist_andada += absf(float(saida["x"]) - float(sp[0]))
+				game.player.position = Vector2(float(saida["x"]) + 5.0, game.player.position.y)
+			"queda":
+				var altura := absf(float(saida["y"]) - float(sp[1]))
+				minimo += sqrt(2.0 * altura / 1500.0)
+				game.player.position = Vector2(640.0, float(saida["y"]))
+		game.player.velocity = Vector2.ZERO
+		await _frames(4)
+	minimo += dist_andada / run_speed
+	expect(fugas.size() == 1, "a fuga é iniciada uma só vez no percurso (%d)" % fugas.size())
+	expect(visitadas == ["antecamara", "corredor_racks", "poco_a", "hub", "fuga", "poco_b"], "passou pelas 6 áreas em ordem (%s)" % str(visitadas))
+	expect(sub.area_id == "final" and s.phase == "corredor", "a última área é o corredor até o Núcleo (%s / %s)" % [sub.area_id, s.phase])
+	if sub.cena_atual() != "":
+		minimo += sub._diretor.duracao(sub.cena_atual())
+		sub.pular_cena()
+	expect(s.homenagem.modo_atual == "corredor", "o corredor de honra está montado")
+	# o corredor de honra é percorrido andando; depois a despedida
+	minimo += (2155.0 - 170.0) / run_speed
+	game.player.position.x = 1000.0
+	await _frames(4)
+	game.player.position.x = 2160.0
+	# a despedida espera o fim de qualquer distorção em andamento
+	for i in 120:
+		_passo(0.5)
+		if s.phase == "despedida":
+			break
+	expect(s.phase == "despedida", "a despedida começa na porta (%s px=%s dlg=%s glitch=%s)" % [s.phase, game.player.position.x, game.dialogue_active, s._glitch_on() and s.glitch.blocks_farewell()])
+	var pedidos := [0]
+	s.request_3d.connect(func(_f, _uv): pedidos[0] += 1)
+	_passo(21.0)
+	minimo += s.BREAK_T
+	expect(s.phase == "corte" and pedidos[0] == 1, "a despedida quebra para o 3D uma vez (%s / %d)" % [s.phase, pedidos[0]])
+	minimo += 146.0  # a cena 3D da efetivação (timeline de 146 s)
+	game.loki_cutscene.stop_cutscene()
+	expect(s.phase == "epilogo" and s.homenagem.modo_atual == "epilogo", "o 3D devolve ao epílogo com o elenco (%s)" % s.phase)
+	_passo(21.0)
+	_passo(5.0)
+	minimo += 36.6
+	expect(s.phase == "fim", "o epílogo termina na cartela (%s)" % s.phase)
+	s.skip()
+	expect(s.phase == "" and bool(game.completed_missions.get("nucleo_salvo", false)) and game.game_won, "o final fecha o jogo e salva o banco")
+	expect(_interface_falsa(game) == "", "nenhuma interface falsa durante o percurso (%s)" % _interface_falsa(game))
+	print("SUBSOLO_PERCURSO tempo minimo (inevitavel): %.1f min; a primeira jogada com tentativas fica ~1,5x" % (minimo / 60.0))
+	expect(minimo >= 5.0 * 60.0 and minimo <= 12.0 * 60.0, "o tempo mínimo fica entre 5 e 12 min (%.1f)" % (minimo / 60.0))
+	return true
+
+
+func _fps() -> bool:
+	sub.entrar("fuga")
+	sub.vfx.fogo(Vector2(500, 500), 1.5)
+	for i in 3:
+		sub.vfx.explosao(Vector2(600 + i * 120, 500), 1.3)
+	for i in 12:
+		sub.vfx.faisca(Vector2(700, 400), 5.0)
+	sub.vfx.definir_nucleo(Vector2(900, 450))
+	sub.vfx.nucleo(1.3)
+	var orfaos_antes := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+	var t0 := Time.get_ticks_usec()
+	for i in 180:
+		s._process(1.0 / 60.0)
+		sub.vfx._process(1.0 / 60.0)
+		game.player.update_player(1.0 / 60.0, game.room_width, game.active_platforms, false)
+	var ms := float(Time.get_ticks_usec() - t0) / 1000.0 / 180.0
+	expect(ms <= 18.0, "custo por quadro com os VFX no pior caso: %.2f ms (limite 18)" % ms)
+	expect(sub.vfx.contagem() <= sub.vfx.limite_particulas, "partículas dentro do teto (%d)" % sub.vfx.contagem())
+	expect(int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) <= orfaos_antes, "nenhum nó órfão novo")
+	sub.vfx.nucleo(0.0)
 	return true
 
 

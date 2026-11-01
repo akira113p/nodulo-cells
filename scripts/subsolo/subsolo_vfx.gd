@@ -5,6 +5,7 @@ extends Node2D
 
 const CATALOGO := "res://assets/rea/catalogo.json"
 const SubsoloAssets := preload("res://scripts/subsolo/subsolo_assets.gd")
+const GTA_FIREBALL := preload("res://assets/sprites/gta_fx/fireball6.png")
 const FLASHES_POR_SEGUNDO := 3
 ## efeitos desenhados com a base no ponto (o resto, com o centro)
 const BASE := ["fogo", "explosao_a", "fumaca"]
@@ -304,10 +305,22 @@ func _desenhar_parede(c: Node2D, aditivo: bool) -> void:
 		_parede_amostra = amostra_parede(_parede_altura, _parede_tempo)
 		_parede_reduzida = reduzido
 	var amostra := _parede_amostra
+	var halo := textura("luz_emergencia")
+	var fogo_dc := textura("fogo")
+	var fm_fogo: Dictionary = _meta.get("fogo", {})
 	if not aditivo:
-		# Rastro queimado e calor local; nenhuma faixa opaca cobre a tela.
-		c.draw_rect(Rect2(_parede_x - 280.0, 0.0, 280.0, _parede_altura), Color(0.16, 0.025, 0.015, 0.18))
-		c.draw_rect(Rect2(_parede_x - 105.0, 0.0, 120.0, _parede_altura), Color(0.65, 0.12, 0.025, 0.12))
+		# Calor local e línguas de fogo traseiras com texturas reais (GTA SA effects.fxp + halos do Dead Cells), sem draw_rect.
+		if halo != null:
+			for i in range(0, (amostra["primarias"] as Array).size(), 2):
+				var cy := float(amostra["primarias"][i]["y"])
+				c.draw_texture_rect(halo, Rect2(_parede_x - 300.0, cy - 120.0, 320.0, 240.0), false, Color(0.22, 0.04, 0.02, 0.28))
+		if GTA_FIREBALL != null:
+			for i in range(0, (amostra["primarias"] as Array).size(), 2 if reduzido else 1):
+				var ch: Dictionary = amostra["primarias"][i]
+				var esc := float(ch["escala"]) * 3.1
+				var tam_gta := Vector2(32.0, 32.0) * esc
+				var pos_gta := Vector2(_parede_x + float(ch["dx"]) - 58.0, float(ch["y"]))
+				c.draw_texture_rect(GTA_FIREBALL, Rect2(pos_gta - tam_gta * 0.5, tam_gta), false, Color(0.92, 0.32, 0.08, 0.52))
 		var e := _arte.entry("fire_wall_primary")
 		var tex := _arte.texture("fire_wall_primary")
 		if tex != null:
@@ -327,14 +340,31 @@ func _desenhar_parede(c: Node2D, aditivo: bool) -> void:
 			if fuma != null and not fm.is_empty():
 				var fw := float(fm["w"])
 				var fh := float(fm["h"])
-				for i in range(0, (amostra["primarias"] as Array).size(), 5):
+				for i in range(0, (amostra["primarias"] as Array).size(), 4):
 					var quadro := posmod(int(_parede_tempo * float(fm["fps"])) + i, int(fm["frames"]))
 					var y := float(amostra["primarias"][i]["y"])
-					c.draw_texture_rect_region(fuma, Rect2(_parede_x - 78.0, y - 82.0, fw * 1.35, fh * 1.35), Rect2(quadro * fw, 0.0, fw, fh), Color(0.32, 0.3, 0.34, 0.28))
+					c.draw_texture_rect_region(fuma, Rect2(_parede_x - 86.0, y - 82.0, fw * 1.45, fh * 1.45), Rect2(quadro * fw, 0.0, fw, fh), Color(0.32, 0.3, 0.34, 0.34))
 		return
 
-	# Camada aditiva: miolo quente, pequenas chamas e brasas alguns pixels à frente.
-	c.draw_rect(Rect2(_parede_x - 72.0, 0.0, 132.0, _parede_altura), Color(1.0, 0.24, 0.035, 0.09))
+	# Camada aditiva: chamas volumétricas do Dead Cells (fogo_strip.png) + bolas de fogo do GTA SA (fireball6.png) + chamas secundárias e brasas.
+	if fogo_dc != null and not fm_fogo.is_empty():
+		var dw := float(fm_fogo["w"])
+		var dh := float(fm_fogo["h"])
+		var dframes := int(fm_fogo["frames"])
+		var dfps := float(fm_fogo["fps"])
+		for i in range(0, (amostra["primarias"] as Array).size(), 2 if reduzido else 1):
+			var ch: Dictionary = amostra["primarias"][i]
+			var qd := posmod(int(_parede_tempo * dfps) + i * 5, dframes)
+			var esc := float(ch["escala"]) * 0.92
+			var dtam := Vector2(dw, dh) * esc
+			var dp := Vector2(_parede_x + float(ch["dx"]) - 18.0, float(ch["y"]) + 18.0)
+			c.draw_texture_rect_region(fogo_dc, Rect2(dp - Vector2(dtam.x * 0.5, dtam.y * 0.78), dtam), Rect2(qd * dw, 0.0, dw, dh), Color(1.0, 0.48, 0.12, 0.68))
+	if GTA_FIREBALL != null:
+		for i in range(0, (amostra["primarias"] as Array).size(), 3 if reduzido else 2):
+			var ch: Dictionary = amostra["primarias"][i]
+			var tam_g := Vector2(88.0, 88.0) * float(ch["escala"])
+			var pg := Vector2(_parede_x + float(ch["dx"]) - 10.0, float(ch["y"]))
+			c.draw_texture_rect(GTA_FIREBALL, Rect2(pg - tam_g * 0.5, tam_g), false, Color(1.0, 0.62, 0.18, 0.55))
 	var se := _arte.entry("fire_wall_secondary")
 	var stex := _arte.texture("fire_wall_secondary")
 	if stex != null:

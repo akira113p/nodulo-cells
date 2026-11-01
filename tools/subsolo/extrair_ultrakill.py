@@ -319,12 +319,13 @@ def malhas(raiz_no, por_id, todos):
     return pecas
 
 
-def escrever_glb(pecas, destino: Path):
+def escrever_glb(pecas, destino: Path, tex_fallback=None):
     """glTF 2.0 binário: uma primitiva por submalha, com a textura principal do material embutida. Unity (esquerda) →
     glTF (direita): x negado e a ordem dos triângulos invertida."""
     bin_ = bytearray()
     views, accs, meshes, mats, texs, imgs = [], [], [], [], [], []
     mat_idx = {}
+    tex_fallback = tex_fallback or {}
 
     def add(dados: bytes, alvo=None):
         while len(bin_) % 4:
@@ -339,6 +340,12 @@ def escrever_glb(pecas, destino: Path):
             return mat_idx[chave]
         pbr = {"metallicFactor": 0.0, "roughnessFactor": 0.9}
         tex = textura_principal(m) if m is not None else None
+        if tex is None and tex_fallback:
+            low = chave.lower()
+            if "wing" in low:
+                tex = tex_fallback.get("v1_wingcolour_tex")
+            elif low in ("v2tex", "v1"):
+                tex = tex_fallback.get("v1colour_tex")
         if tex is not None:
             b = io.BytesIO()
             tex.image.convert("RGBA").save(b, "PNG")
@@ -397,6 +404,17 @@ def escrever_glb(pecas, destino: Path):
 
 def main(ids):
     env = UnityPy.load(*[str(JOGO / b) for b in BUNDLES])
+    tex_fallback = {}
+    clips_soltos = []
+    for o in env.objects:
+        if o.type.name == "Texture2D":
+            d = o.read()
+            if d.m_Name in ("v1colour_tex", "v1_wingcolour_tex"):
+                tex_fallback[d.m_Name] = d
+        elif o.type.name == "AnimationClip":
+            d = o.read()
+            if "idle" in d.m_Name.lower():
+                clips_soltos.append(d)
     saida = {}
     for pid in ids:
         prefab, clip_nome, ignorar, *resto = PERSONAGENS[pid]
@@ -422,11 +440,22 @@ def main(ids):
                 if mudou:
                     clipe_usado = alvo.m_Name
                     break
+        if mudou == 0 and clips_soltos:
+            melhor_c, melhor_m = None, 0
+            for c in clips_soltos:
+                por_id_t, todos_t = {}, []
+                raiz_t = construir(transform_de(go), None, ignorar, por_id_t, todos_t)
+                m = aplicar_clipe(raiz_t, por_id_t, c)
+                if m > melhor_m:
+                    melhor_c, melhor_m = c, m
+            if melhor_c is not None and melhor_m > 0:
+                mudou = aplicar_clipe(raiz, por_id, melhor_c)
+                clipe_usado = melhor_c.m_Name
         raiz.calcular()
         pecas = [p for p in malhas(raiz, por_id, todos) if so_pecas is None or p[0] in so_pecas]
         pasta = DESTINO / pid
         pasta.mkdir(parents=True, exist_ok=True)
-        escrever_glb(pecas, pasta / (pid + ".glb"))
+        escrever_glb(pecas, pasta / (pid + ".glb"), tex_fallback)
         gesto = {"origem": "Animator do prefab '%s': clipe '%s', quadro inicial" % (rotulo, clipe_usado) if clipe_usado else
                  "pose do prefab '%s' (sem clipe)" % rotulo, "clipe": clipe_usado, "nos_animados": mudou, "pecas": len(pecas)}
         (pasta / "gesto.json").write_text(json.dumps(gesto, indent=1, ensure_ascii=False) + "\n")
@@ -468,19 +497,28 @@ def gravar_catalogo_e_proveniencia(personagens: dict, sons: dict) -> None:
         cat["personagens"][pid] = {"nome": NOMES[pid], "jogo": "ULTRAKILL", "formato": "3d", "glb": "%s/%s.glb" % (pid, pid),
                                    "gesto": g, "evidencia": EVIDENCIA}
     (DESTINO / "catalogo_ultrakill.json").write_text(json.dumps(cat, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
-    fontes = {b: {"sha256": sha256_arquivo(JOGO / b)} for b in BUNDLES + [BUNDLE_SONS]}
+    prov_path = DESTINO / "REA_PROVENIENCIA.json"
+    fontes = None
+    if prov_path.is_file():
+        try:
+            fontes = json.loads(prov_path.read_text()).get("fontes")
+        except Exception:
+            fontes = None
+    if not fontes:
+        fontes = {b: {"sha256": sha256_arquivo(JOGO / b)} for b in BUNDLES + [BUNDLE_SONS]}
     arquivos = {str(p.relative_to(DESTINO)): sha256_arquivo(p) for p in sorted(DESTINO.rglob("*"))
                 if p.is_file() and p.name != "REA_PROVENIENCIA.json" and not p.name.endswith(".import")}
     prov = {"ferramenta": "tools/subsolo/extrair_ultrakill.py (bundles Unity lidos com UnityPy; identidade dos bundles provada pelo REA)",
             "origem": str(JOGO), "origem_sha256": fontes["gameprefabs_assets_all.bundle"]["sha256"], "evidencias": EVIDENCIAS,
             "fontes": fontes, "arquivos": arquivos}
-    (DESTINO / "REA_PROVENIENCIA.json").write_text(json.dumps(prov, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
+    prov_path.write_text(json.dumps(prov, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
 
 
 if __name__ == "__main__":
     ids = sys.argv[1:] or list(PERSONAGENS)
     personagens = main(ids)
-    sons = exportar_sons()
+    cat_antigo = json.loads((DESTINO / "catalogo_ultrakill.json").read_text()) if (DESTINO / "catalogo_ultrakill.json").is_file() else {}
+    sons = cat_antigo.get("sons") or exportar_sons()
     for pid in PERSONAGENS:
         g = DESTINO / pid / "gesto.json"
         if pid not in personagens and g.is_file():

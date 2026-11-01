@@ -84,22 +84,42 @@ func _run() -> void:
 		var caixa: AABB
 		var tem := false
 		var faixas := {}
+		var rot_base := GIRO_GTA if String(p["jogo"]) == "GTA San Andreas" else GIRO
+		modelo.rotation_degrees.y = rot_base
+		var esc_base := no.scale
 		for tipo in tipos:
 			var anim: String = tipos[tipo]
 			var n := 1
 			var dur := 0.0
+			var proc_3d := false
 			if ap != null and ap.has_animation(anim):
 				dur = ap.get_animation(anim).length
 				n = clampi(int(ceil(dur * FPS)), 1, 24)
 			elif ap != null and tipo == "gesto":
 				faixas[tipo] = faixas["idle"]
 				continue
+			else:
+				# Modelos 3D com pose assada (ULTRAKILL): gera tira animada de respiração (idle, 12 quadros)
+				# e reverência/saudação solene (gesto, 15 quadros) para não ficarem congelados em 1 quadro.
+				proc_3d = true
+				n = 15 if tipo == "gesto" else 12
+				dur = float(n) / FPS
 			var imgs: Array[Image] = []
 			for k in n:
 				if ap != null and ap.has_animation(anim):
 					ap.play(anim)
 					ap.seek(dur * float(k) / float(n), true)
 					ap.pause()
+				elif proc_3d:
+					var u := float(k) / float(n)
+					if tipo == "idle":
+						var resp := sin(u * TAU) * 0.024
+						no.scale = Vector3(esc_base.x * (1.0 - resp * 0.4), esc_base.y * (1.0 + resp), esc_base.z * (1.0 - resp * 0.4))
+						modelo.rotation_degrees = Vector3(sin(u * TAU) * 1.6, rot_base + cos(u * TAU) * 2.2, 0.0)
+					else:
+						var arco := sin(u * PI)
+						no.scale = Vector3(esc_base.x, esc_base.y * (1.0 - arco * 0.03), esc_base.z)
+						modelo.rotation_degrees = Vector3(arco * 16.0, rot_base - arco * 8.0, 0.0)
 				await process_frame
 				await process_frame
 				if not tem:
@@ -135,4 +155,16 @@ func _run() -> void:
 	var f := FileAccess.open(ProjectSettings.globalize_path(SAIDA + "catalogo_billboards.json"), FileAccess.WRITE)
 	f.store_string(JSON.stringify(catalogo, " ", true) + "\n")
 	f.close()
+	var prov_arq := ProjectSettings.globalize_path(SAIDA + "REA_PROVENIENCIA.json")
+	if FileAccess.file_exists(prov_arq):
+		var prov = JSON.parse_string(FileAccess.get_file_as_string(prov_arq))
+		if prov is Dictionary and prov.has("arquivos"):
+			var arqs: Dictionary = prov["arquivos"]
+			for rel in arqs.keys():
+				var p_abs := ProjectSettings.globalize_path(SAIDA + String(rel))
+				if FileAccess.file_exists(p_abs):
+					arqs[rel] = FileAccess.get_sha256(p_abs)
+			var fp := FileAccess.open(prov_arq, FileAccess.WRITE)
+			fp.store_string(JSON.stringify(prov, " ", true) + "\n")
+			fp.close()
 	quit(0)

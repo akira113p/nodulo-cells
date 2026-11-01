@@ -295,3 +295,12 @@ navegador (intranet), terminal e pop-ups de humor, com os sons do Windows 11 (`a
 As 5 tarefas + os 3 pergaminhos concluem `notebook_configurado`, que libera o elevador. Tudo em `scripts/win11/`;
 detalhes, ganchos do `game.gd` e como regravar o vídeo em `docs/win11/LEIAME.md`. Design e plano em
 `docs/superpowers/specs/2026-10-31-computador-win11-design.md` e `docs/superpowers/plans/2026-10-31-computador-win11.md`.
+
+## SUBSOLO — DATA CENTER REFEITO (fase 7)
+
+(2026-10-31) O Data Center é um percurso de 7 áreas (antecâmara, corredor dos racks, poço A, hub com 3 puzzles de energia,
+fuga com incêndio e desabamento, poço B, corredor final) com câmera guiada, cenas curtas e VFX/sons extraídos pelo REA
+(`assets/rea/subsolo*`). O final ganhou o corredor de honra, a despedida, a cena 3D e o epílogo com o elenco dos jogos
+extraídos (Dead Cells, SSF2, GTA SA, Minecraft, ULTRAKILL); dentro do Núcleo só o estagiário. Saíram a tela de carregamento do
+GTA, a seta e as janelas falsas da distorção. Tudo em `scripts/subsolo/`; mapa, puzzles, atalhos e tempo em
+`docs/subsolo/LEIAME.md`; pendências (Dark Souls truncado, ganchos em patch) em `docs/subsolo/PENDENCIAS.md`.

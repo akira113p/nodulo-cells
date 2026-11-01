@@ -56,22 +56,22 @@
   }
  },
  "arquivos": {
-  "catalogo_billboards.json": "774a494d766307a0c33d5142e1fd40e34947a93de0367e53d2961581da473a7f",
+  "catalogo_billboards.json": "7b11b4a8072dd78a893e2b71298421200591431925845fc8cda12fc9376d4799",
   "cj/gesto_strip.png": "a7226509e488620b9e97c56eb74fae7fa10b4b023fd4d8e40ae6808ed7baf61d",
   "cj/idle_strip.png": "a7226509e488620b9e97c56eb74fae7fa10b4b023fd4d8e40ae6808ed7baf61d",
-  "gabriel/gesto_strip.png": "ac5b390d19e2e532cea795db17e334f1e982d20be8363db3b4169256cc588269",
-  "gabriel/idle_strip.png": "ac5b390d19e2e532cea795db17e334f1e982d20be8363db3b4169256cc588269",
-  "minos_prime/gesto_strip.png": "e412c3c631e836e4db7219029fe50d4cd9549e0ef97bb2010e2381a0b753501d",
-  "minos_prime/idle_strip.png": "e412c3c631e836e4db7219029fe50d4cd9549e0ef97bb2010e2381a0b753501d",
+  "gabriel/gesto_strip.png": "f2fe77e4b24697b79181336e19f64279cf11b4f7072bca45350df942106cb08f",
+  "gabriel/idle_strip.png": "aebf74c04065bb9a8ec7a20ea38547232ed4694355fa3b2bc28a2f91738e8dd3",
+  "minos_prime/gesto_strip.png": "50eba35640032d0b3c3812cc65c852e94f63b6c39b3f587985b661b42d31e2cd",
+  "minos_prime/idle_strip.png": "facf3d27f40b04fe23b7a9e792ec88dca7397640ecfb00d5e4d039d4efc15864",
   "ryder/gesto_strip.png": "31c170b18fd477d73960738274f4d2b09dc02c00599a0c700eb0b8107a4eaf4b",
   "ryder/idle_strip.png": "1951476bf77d426f2099136a4e3116ac933e7a827cc9da46711b2a23f1b1fdee",
   "smoke/gesto_strip.png": "34146a4cfb1174b8acdbc440d1778462af0b08e693b37daa23ba227f95532c24",
   "smoke/idle_strip.png": "90337c0662172fb36ecd21c2153125ebc410788966d55f67cd93d044bd39c7e9",
   "sweet/gesto_strip.png": "d264317a72ebc7f4623ee38159d1b6c58e7d868cd37e13d0a0b7c55173c7c17e",
   "sweet/idle_strip.png": "bdaed4b271c974e43f5f234332ba52d649a27958b92ace6bc5af6a09bf8f96ab",
-  "v1/gesto_strip.png": "9465c403bd193de6e50f1fe311afdb663c7e504d591e3d27eba1db03c3d8d0c7",
-  "v1/idle_strip.png": "9465c403bd193de6e50f1fe311afdb663c7e504d591e3d27eba1db03c3d8d0c7",
-  "v2/gesto_strip.png": "e57e814f5d2fb7c7107126d66b11961e0baa621f534db1f7a8adc77d49ba68f2",
-  "v2/idle_strip.png": "e57e814f5d2fb7c7107126d66b11961e0baa621f534db1f7a8adc77d49ba68f2"
+  "v1/gesto_strip.png": "3f6983c098364df1901f625c9a779f7ef522b52cc5fe4d188866d0d17241d550",
+  "v1/idle_strip.png": "815c88a05002c226562767b8947de8c5e00a7318b3d3c12d9fad5d90cdb40a0e",
+  "v2/gesto_strip.png": "8ff2eff8594e70cd7d6fde6d39983464dc73ee325521c536da14f2a97ee7b6ac",
+  "v2/idle_strip.png": "c454a9e6bae3cd8f597093eb0abbca4f4e61fa90d2097972c85b08cbd5423dc2"
  }
 }

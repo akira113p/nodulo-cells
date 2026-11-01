@@ -13,12 +13,21 @@ var _tipo := "idle"
 var _tempo := 0.0
 var _espera := -1.0
 var _gestando := false
+var _corpo: Node3D
+var _corpo_pos0 := Vector3.ZERO
+var _corpo_esc0 := Vector3.ONE
+var _corpo_rot0 := Vector3.ZERO
 
 
 func configurar_modelo(ap: AnimationPlayer, idle: String, gesto: String) -> void:
 	_anim = ap
 	_idle = idle
 	_gesto = gesto
+	if get_child_count() > 0 and get_child(0) is Node3D:
+		_corpo = get_child(0) as Node3D
+		_corpo_pos0 = _corpo.position
+		_corpo_esc0 = _corpo.scale
+		_corpo_rot0 = _corpo.rotation
 	if _anim == null:
 		return
 	for nome in [_idle, _gesto]:
@@ -82,7 +91,22 @@ func _process(dt: float) -> void:
 				_sprite.frame = q
 		else:
 			_sprite.frame = q % n
-	elif _gestando and _anim != null and not _anim.is_playing():
-		_gestando = false
-		if _idle != "" and _anim.has_animation(_idle):
-			_anim.play(_idle)
+	elif _anim != null:
+		if _gestando and not _anim.is_playing():
+			_gestando = false
+			if _idle != "" and _anim.has_animation(_idle):
+				_anim.play(_idle)
+	elif _corpo != null:
+		# Modelos 3D com pose assada (ULTRAKILL): respiração contínua e reverência ao gestar.
+		var fase := _tempo * TAU * 0.85 + atraso * 3.1
+		var resp := sin(fase) * 0.022
+		var reverencia := 0.0
+		if _gestando:
+			var dur_gesto := 1.25
+			if _tempo >= dur_gesto:
+				_gestando = false
+			else:
+				var u := _tempo / dur_gesto
+				reverencia = sin(u * PI) * deg_to_rad(18.0)
+		_corpo.scale = Vector3(_corpo_esc0.x * (1.0 - resp * 0.4), _corpo_esc0.y * (1.0 + resp), _corpo_esc0.z * (1.0 - resp * 0.4))
+		_corpo.rotation = _corpo_rot0 + Vector3(reverencia, sin(fase * 0.5) * 0.035, 0.0)
