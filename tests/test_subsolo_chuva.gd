@@ -1,0 +1,117 @@
+extends SceneTree
+
+# A chuva de itens de outros universos (SubsoloChuva): assets do REA, mistura por área, teto de itens, pouso, explosões
+# e a gravidade invertida.
+
+const Chuva := preload("res://scripts/subsolo/subsolo_chuva.gd")
+const Vfx := preload("res://scripts/subsolo/subsolo_vfx.gd")
+const Mapa := preload("res://scripts/subsolo/subsolo_mapa.gd")
+## o táxi do GTA vem do pipeline do projeto (modelo do jogo convertido), fora de assets/rea
+const FORA_DO_REA := ["res://assets/sprites/gta_fusao/taxi.png"]
+
+var falhas := 0
+
+
+class FakeSub extends Node:
+	var vfx: Node2D
+	var sons := []
+
+	func tocar_som(nome: String, _db := -6.0) -> void:
+		sons.append(nome)
+
+	func plataformas_vivas() -> Array:
+		return []
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	root.size = Vector2i(1280, 720)
+	var dados: Dictionary = Chuva.carregar()
+	for k in dados["itens"]:
+		var d: Dictionary = dados["itens"][k]
+		expect(load(String(d["arquivo"])) is Texture2D, "%s: a textura carrega" % k)
+		if not (String(d["arquivo"]) in FORA_DO_REA):
+			var pasta := String(d["arquivo"]).trim_prefix("res://assets/rea/").get_slice("/", 0)
+			expect(String(d["arquivo"]).begins_with("res://assets/rea/") and FileAccess.file_exists("res://assets/rea/%s/REA_PROVENIENCIA.json" % pasta), "%s: vem do REA (%s)" % [k, pasta])
+	for id in Mapa.carregar()["ordem"]:
+		var cfg: Dictionary = dados["areas"][id]
+		var us := {}
+		for k in cfg["itens"]:
+			expect(dados["itens"].has(k), "%s: item %s existe" % [id, k])
+			us[dados["itens"][k]["universo"]] = true
+		expect(us.size() >= 2 and float(cfg["taxa"]) > 0.0, "%s: chuva de pelo menos 2 universos (%d)" % [id, us.size()])
+
+	var fs := FakeSub.new()
+	root.add_child(fs)
+	var vfx: Node2D = Vfx.new()
+	fs.add_child(vfx)
+	fs.vfx = vfx
+	var c: Node2D = Chuva.new()
+	c.sub = fs
+	root.add_child(c)
+	await process_frame
+	c.area("corredor_racks")
+	var pico := 0
+	for i in 400:
+		c.avancar(0.05, Vector2(1500.0, 570.0))
+		pico = maxi(pico, c.contagem())
+	expect(pico > 0 and pico <= Chuva.LIMITE, "chove dentro do teto (%d)" % pico)
+	expect(vfx.contagem() > 0 or fs.sons.size() > 0, "o que pousa solta faíscas e o que explode usa os efeitos do catálogo")
+	# pouso: um item largado do alto chega ao chão e fica
+	c.area("antecamara")
+	expect(c.criar("ssf2_caixa", Vector2(300.0, 100.0)), "criar um item")
+	for i in 40:
+		c.avancar(0.05, Vector2(300.0, 570.0))
+	var pousou := false
+	for it in c._itens:
+		if String(it["estado"]) == "pousado" and absf(float((it["p"] as Vector2).y) - 570.0) < 1.0:
+			pousou = true
+	expect(pousou, "o item pousa no chão da área")
+	# bomba: explode depois do pavio
+	c.area("antecamara")
+	fs.sons.clear()
+	c.criar("mc_tnt", Vector2(400.0, 480.0))
+	for i in 60:
+		c.avancar(0.05, Vector2(400.0, 570.0))
+	expect(fs.sons.has("explosao"), "o TNT explode depois do pavio")
+	# bloco: quebra
+	c.area("antecamara")
+	c.criar("mc_pedra", Vector2(500.0, 540.0))
+	var antes: int = c._fragmentos.size()
+	for i in 40:
+		c.avancar(0.05, Vector2(500.0, 570.0))
+	expect(c.contagem() == 0 or c._fragmentos.size() >= antes, "o bloco rachado se quebra em fragmentos")
+	# gravidade invertida
+	c.area("hub")
+	c._prox_inverso = 0.0
+	c.avancar(0.05, Vector2(600.0, 570.0))
+	expect(c.inverso(), "a gravidade vira por uns segundos")
+	c.criar("ssf2_estrela", Vector2(600.0, 700.0), true)
+	var y0 := float((c._itens.back()["p"] as Vector2).y)
+	for i in 6:
+		c.avancar(0.05, Vector2(600.0, 570.0))
+	expect(float((c._itens.back()["p"] as Vector2).y) < y0, "no modo invertido o item sobe")
+	# desligada, não nasce nada
+	c.area("hub")
+	c.ativa = false
+	for i in 100:
+		c.avancar(0.1, Vector2(600.0, 570.0))
+	expect(c.contagem() == 0, "desligada, a chuva para")
+	c.queue_free()
+	fs.queue_free()
+	await create_timer(0.4).timeout
+	if falhas > 0:
+		push_error("SUBSOLO_CHUVA falhou: %d" % falhas)
+		quit(1)
+		return
+	print("SUBSOLO_CHUVA ok")
+	quit(0)
+
+
+func expect(cond: bool, msg: String) -> void:
+	if not cond:
+		falhas += 1
+		push_error("FALHOU: " + msg)

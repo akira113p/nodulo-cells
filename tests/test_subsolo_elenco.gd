@@ -3,9 +3,9 @@ extends SceneTree
 # O elenco da homenagem (SubsoloElenco): os personagens 2D e 3D extraídos via REA carregam e têm gesto real.
 
 const Elenco := preload("res://scripts/subsolo/subsolo_elenco.gd")
-const ESPERADOS_2D := ["mario", "link", "samus", "kirby", "pikachu", "donkey_kong", "meta_knight", "ganondorf", "colecionador",
-		"guilhermina", "mestre_forja", "lia", "decapitado", "steve"]
-const ESPERADOS_3D := ["gabriel", "v2", "minos_prime", "v1", "cj", "sweet", "ryder", "smoke"]
+const ESPERADOS_2D := ["mario", "luigi", "link", "samus", "kirby", "pikachu", "donkey_kong", "meta_knight", "ganondorf", "sonic", "fox",
+		"falco", "bowser", "steve"]
+const ESPERADOS_3D := ["gabriel", "v2", "minos_prime", "cj", "sweet", "smoke"]
 
 var falhas := 0
 
@@ -21,7 +21,7 @@ func _run() -> void:
 		ids.append(String(p["id"]))
 	for id in ESPERADOS_2D + ESPERADOS_3D:
 		expect(id in ids, "%s está no elenco" % id)
-	expect(todos.size() >= 22, "pelo menos 22 personagens (%d)" % todos.size())
+	expect(todos.size() == 20, "20 personagens (%d)" % todos.size())
 	for p in todos:
 		var id := String(p["id"])
 		expect(String(p["gesto"].get("origem", "")) != "", "%s tem a origem do gesto" % id)
@@ -42,8 +42,11 @@ func _run() -> void:
 				var no: Node = (cena as PackedScene).instantiate()
 				expect(_tem_malha(no), "%s: tem malha" % id)
 				no.free()
-	expect(Elenco.por_jogo("Dead Cells").size() == 5 and Elenco.por_jogo("Super Smash Flash 2").size() == 8, "contagem por jogo")
-	expect(Elenco.por_jogo("Minecraft").size() == 1 and Elenco.por_jogo("ULTRAKILL").size() == 4 and Elenco.por_jogo("GTA San Andreas").size() == 4, "Minecraft, ULTRAKILL e GTA SA")
+	expect(Elenco.por_jogo("Dead Cells").is_empty() and Elenco.por_jogo("Super Smash Flash 2").size() == 13, "Dead Cells saiu; Smash tem 13")
+	expect(Elenco.por_jogo("Minecraft").size() == 1 and Elenco.por_jogo("ULTRAKILL").size() == 3 and Elenco.por_jogo("GTA San Andreas").size() == 3, "Minecraft, ULTRAKILL e GTA SA")
+	for p in Elenco.por_jogo("Super Smash Flash 2"):
+		expect((p["vozes"] as Array).size() >= 2 and load(String(p["nome_som"])) is AudioStream, "%s tem as vozes reais e o anúncio do nome" % p["id"])
+	expect(Elenco.carregar(true).size() > todos.size(), "o elenco completo ainda existe nos arquivos")
 	expect(Elenco.por_jogo("Dark Souls").is_empty(), "Dark Souls fora do elenco enquanto o arquivo estiver truncado")
 	# ninguém usa a skin do estagiário
 	for p in todos:

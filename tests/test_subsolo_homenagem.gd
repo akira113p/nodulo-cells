@@ -31,18 +31,20 @@ func _run() -> void:
 
 	for m in ["corredor", "despedida", "epilogo"]:
 		_layout(h, m)
-	expect(not ("mestre_forja" in _ids(h.posicoes("corredor"))), "o Forja não duplica no corredor")
-	expect(_ids(h.posicoes("corredor")).size() == ids_elenco.size() - 1, "corredor: todo o elenco, menos o Forja")
+	for id in ["mestre_forja", "colecionador", "guilhermina", "lia", "decapitado", "ryder", "v1"]:
+		expect(not (id in ids_elenco), "%s saiu do elenco" % id)
+	expect(_ids(h.posicoes("corredor")).size() == ids_elenco.size(), "corredor: o elenco inteiro")
 	expect(_ids(h.posicoes("despedida")).size() == ids_elenco.size(), "despedida: o elenco inteiro")
-	for id in ["colecionador", "guilhermina", "mestre_forja"]:
-		expect(not (id in _ids(h.posicoes("epilogo"))), "%s já está no epílogo (NPC)" % id)
-	for jogo in ["Dead Cells", "Super Smash Flash 2", "GTA San Andreas", "Minecraft", "ULTRAKILL"]:
+	for id in ["sonic", "fox", "falco", "bowser", "luigi"]:
+		expect(id in ids_elenco, "%s entrou no elenco" % id)
+	for jogo in ["Super Smash Flash 2", "GTA San Andreas", "Minecraft", "ULTRAKILL"]:
 		var achou := false
 		for p in elenco:
 			if String(p["jogo"]) == jogo and String(p["id"]) in _ids(h.posicoes("despedida")):
 				achou = true
 		expect(achou, "%s está na despedida" % jogo)
 
+	await _fala(h)
 	await _gestos(h)
 	await _despedida(h)
 	var c: Dictionary = Homenagem.camera(1300.0, 570.0)
@@ -90,6 +92,26 @@ func _layout(h: Node2D, m: String) -> void:
 			var folga := float(b["x"]) - float(a["x"])
 			var minimo := (Homenagem.largura_corpo(String(a["id"])) + Homenagem.largura_corpo(String(b["id"]))) * 0.5 * 0.8
 			expect(folga > minimo, "%s %s: %s e %s não se sobrepõem (%.0f > %.0f)" % [m, lado, a["id"], b["id"], folga, minimo])
+
+
+func _fala(h: Node2D) -> void:
+	h.modo("corredor")
+	h.mostrar_todos()
+	var ditas := []
+	h.fala_dita.connect(func(id): ditas.append(id))
+	var mx := float(h.membro("mario")["x"])
+	h.passar(mx)
+	expect(ditas.size() >= 1 and ditas[0] == "mario" and h.falando("mario"), "o Mario fala ao passar (%s)" % str(ditas))
+	for _i in 40:
+		h.avancar(0.05, mx, 570.0)
+	expect("luigi" in ditas and h.falando("luigi"), "o Luigi responde ao Mario (%s)" % str(ditas))
+	for _i in 100:
+		h.avancar(0.05, 100.0, 570.0)
+	expect(not h.falando("mario") and not h.falando("luigi"), "o balão some depois de uns segundos")
+	expect(not h.falar("sonic") == false, "qualquer um com fala pode falar")
+	var vozes: Array = h.membro("donkey_kong")["item"].get("vozes", [])
+	expect(vozes.size() >= 2 and load(String(vozes[0])) is AudioStream, "o Donkey Kong tem as vozes reais do SSF2")
+	h.modo("")
 
 
 func _gestos(h: Node2D) -> void:

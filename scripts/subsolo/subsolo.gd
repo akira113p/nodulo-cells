@@ -12,6 +12,7 @@ const Vfx := preload("res://scripts/subsolo/subsolo_vfx.gd")
 const SubsoloAssets := preload("res://scripts/subsolo/subsolo_assets.gd")
 const Homenagem := preload("res://scripts/subsolo/subsolo_homenagem.gd")
 const Referencias := preload("res://scripts/subsolo/subsolo_referencias.gd")
+const Chuva := preload("res://scripts/subsolo/subsolo_chuva.gd")
 const SONS := "res://assets/rea/subsolo/sons/"
 const ALCANCE_E := 50.0
 const CHAO_PADRAO := 570.0
@@ -59,6 +60,8 @@ var _tocador: AudioStreamPlayer
 var arte := SubsoloAssets.new()
 ## referências de outros universos espalhadas pelas áreas (props, mensagens, aparições, sons)
 var referencias: Node2D
+## a colisão das realidades: itens de outros universos caindo das rachaduras do teto
+var chuva: Node2D
 
 
 func setup(g: Node, s: Node) -> void:
@@ -80,6 +83,12 @@ func setup(g: Node, s: Node) -> void:
 	referencias.name = "Referencias"
 	referencias.z_index = -5
 	add_child(referencias)
+	referencias.vfx = vfx
+	chuva = Chuva.new()
+	chuva.name = "Chuva"
+	chuva.z_index = 4
+	chuva.sub = self
+	add_child(chuva)
 	_tocador = AudioStreamPlayer.new()
 	_tocador.volume_db = -6.0
 	add_child(_tocador)
@@ -98,6 +107,11 @@ func _flash_vfx(i: float) -> void:
 
 
 ## Toca um som do catálogo do REA (assets/rea/subsolo/sons).
+## as plataformas desta área que ainda não caíram (onde a chuva de itens pousa)
+func plataformas_vivas() -> Array:
+	return game.active_platforms.filter(func(p): return String(p.get("tipo", "")) == "subsolo")
+
+
 func tocar_som(nome: String, db := -6.0) -> void:
 	var s = load(SONS + nome + ".ogg")
 	if s == null:
@@ -209,6 +223,7 @@ func entrar(id: String, spawn_x := -1.0) -> void:
 	checkpoint = game.player.position
 	_cena.queue_redraw()
 	referencias.area(id)
+	chuva.area(id)
 	vfx.luz_emergencia(id == "antecamara")
 	var luzes := []
 	for l in a.get("lamps", []):
@@ -245,6 +260,7 @@ func parar() -> void:
 	vfx.definir_avisos_explosao([])
 	_cena.visible = false
 	referencias.area("")
+	chuva.area("")
 	vfx.luz_emergencia(false)
 	sacrificio.world_h = 720.0
 	game.ground_y = _chao_original
@@ -281,6 +297,8 @@ func _process(delta: float) -> void:
 	_t_area += delta
 	var pl = game.player
 	referencias.avancar(delta, pl.position)
+	chuva.ativa = _cena_id == "" and sacrificio.phase in ["subsolo", "corredor"]
+	chuva.avancar(delta, pl.position)
 	if _cena_id == "":
 		if area_id == "final" and sacrificio.phase == "corredor":
 			# corredor de honra: a câmera abre e vai um pouco à frente dele, sem tirar o controle

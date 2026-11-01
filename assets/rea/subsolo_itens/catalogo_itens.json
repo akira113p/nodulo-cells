@@ -1,0 +1,72 @@
+{
+ "smashball": {
+  "arquivo": "smashball.png",
+  "frames": 3,
+  "fps": 15.0,
+  "w": 36,
+  "h": 36
+ },
+ "supermushroom": {
+  "arquivo": "supermushroom.png",
+  "frames": 3,
+  "fps": 15.0,
+  "w": 30,
+  "h": 25
+ },
+ "starman": {
+  "arquivo": "starman.png",
+  "frames": 4,
+  "fps": 15.0,
+  "w": 40,
+  "h": 33
+ },
+ "pokeball": {
+  "arquivo": "pokeball.png",
+  "frames": 3,
+  "fps": 15.0,
+  "w": 16,
+  "h": 21
+ },
+ "fireFlower": {
+  "arquivo": "fireFlower.png",
+  "frames": 3,
+  "fps": 15.0,
+  "w": 29,
+  "h": 28
+ },
+ "greenShell": {
+  "arquivo": "greenShell.png",
+  "frames": 3,
+  "fps": 15.0,
+  "w": 27,
+  "h": 27
+ },
+ "redShell": {
+  "arquivo": "redShell.png",
+  "frames": 3,
+  "fps": 15.0,
+  "w": 27,
+  "h": 27
+ },
+ "maximumtomato": {
+  "arquivo": "maximumtomato.png",
+  "frames": 3,
+  "fps": 15.0,
+  "w": 30,
+  "h": 24
+ },
+ "heartContainer": {
+  "arquivo": "heartContainer.png",
+  "frames": 3,
+  "fps": 15.0,
+  "w": 32,
+  "h": 27
+ },
+ "homerunbat": {
+  "arquivo": "homerunbat.png",
+  "frames": 3,
+  "fps": 15.0,
+  "w": 10,
+  "h": 67
+ }
+}

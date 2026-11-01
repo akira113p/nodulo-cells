@@ -1,0 +1,22 @@
+{
+ "mario": {"texto": "Let's-a go! Eu entro no Núcleo!", "voz": 0, "resposta": "luigi"},
+ "luigi": {"texto": "Mamma mia... eu vou? Vai você, Mario!", "voz": 0},
+ "link": {"texto": "...Hyah! (ele só aponta a espada para a porta)", "voz": 0},
+ "samus": {"texto": "Sem drama. Eu resolvo sozinha.", "voz": 0},
+ "kirby": {"texto": "Poyo! Eu engulo o Núcleo inteiro!", "voz": 0},
+ "pikachu": {"texto": "Pika pika! (Eu aguento a descarga!)", "voz": 0},
+ "donkey_kong": {"texto": "Só entro se tiver banana lá dentro!", "voz": 0},
+ "meta_knight": {"texto": "Ninguém precisa se sacrificar. Eu vou.", "voz": 0},
+ "ganondorf": {"texto": "Esse poder devia ser meu.", "voz": 0},
+ "sonic": {"texto": "Rápido demais! Entro, resolvo e saio antes de você piscar.", "voz": 0},
+ "fox": {"texto": "Eu cuido disso. Falco, cobre minha retaguarda.", "voz": 0, "resposta": "falco"},
+ "falco": {"texto": "Eu não cubro ninguém, Fox.", "voz": 0},
+ "bowser": {"texto": "GWAHAHA! Eu entro e o Núcleo vira meu!", "voz": 0},
+ "steve": {"texto": "Hmm. (ele só quer minerar)", "voz": -1},
+ "cj": {"texto": "Aqui vamos nós de novo...", "voz": -1},
+ "sweet": {"texto": "Eu falei que ia dar problema.", "voz": -1},
+ "smoke": {"texto": "Só entro depois do lanche!", "voz": -1},
+ "v2": {"texto": "Eu faço melhor que o V1.", "voz": -1},
+ "gabriel": {"texto": "Mortais... decidam logo.", "voz": -1},
+ "minos_prime": {"texto": "Eu sou o julgamento. Eu entro.", "voz": -1}
+}

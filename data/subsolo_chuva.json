@@ -1,0 +1,182 @@
+{
+ "itens": {
+  "mc_pedra": {
+   "universo": "Minecraft",
+   "arquivo": "res://assets/rea/minecraft_blocos/assets/minecraft/textures/block/stone.png",
+   "escala": 4.05,
+   "tipo": "bloco"
+  },
+  "mc_terra": {
+   "universo": "Minecraft",
+   "arquivo": "res://assets/rea/minecraft_blocos/assets/minecraft/textures/block/dirt.png",
+   "escala": 4.05,
+   "tipo": "bloco"
+  },
+  "mc_grama": {
+   "universo": "Minecraft",
+   "arquivo": "res://assets/rea/minecraft_blocos/assets/minecraft/textures/block/grass_block_side.png",
+   "escala": 4.05,
+   "tipo": "bloco"
+  },
+  "mc_tnt": {
+   "universo": "Minecraft",
+   "arquivo": "res://assets/rea/minecraft/assets/minecraft/textures/block/tnt_side.png",
+   "escala": 3.9,
+   "tipo": "bomba",
+   "pavio": 1.4,
+   "raio": 0.7
+  },
+  "mc_diamante": {
+   "universo": "Minecraft",
+   "arquivo": "res://assets/rea/minecraft/assets/minecraft/textures/item/diamond.png",
+   "escala": 3.25,
+   "tipo": "item"
+  },
+  "ssf2_caixa": {
+   "universo": "Super Smash Flash 2",
+   "arquivo": "res://assets/rea/ssf2/itens/crate.png",
+   "escala": 1.82,
+   "tipo": "item"
+  },
+  "ssf2_bobomb": {
+   "universo": "Super Smash Flash 2",
+   "arquivo": "res://assets/rea/ssf2/itens/bobomb.png",
+   "escala": 2.34,
+   "tipo": "bomba",
+   "pavio": 1.6,
+   "raio": 0.6
+  },
+  "ssf2_capsula": {
+   "universo": "Super Smash Flash 2",
+   "arquivo": "res://assets/rea/ssf2/itens/capsule.png",
+   "escala": 2.34,
+   "tipo": "item"
+  },
+  "ssf2_bumper": {
+   "universo": "Super Smash Flash 2",
+   "arquivo": "res://assets/rea/ssf2/itens/bumper.png",
+   "escala": 2.34,
+   "tipo": "item"
+  },
+  "ssf2_cogumelo": {
+   "universo": "Super Smash Flash 2",
+   "arquivo": "res://assets/rea/subsolo_itens/supermushroom.png",
+   "quadros": 3,
+   "escala": 2.6,
+   "tipo": "item"
+  },
+  "ssf2_estrela": {
+   "universo": "Super Smash Flash 2",
+   "arquivo": "res://assets/rea/subsolo_itens/starman.png",
+   "quadros": 4,
+   "escala": 2.6,
+   "tipo": "item"
+  },
+  "ssf2_pokebola": {
+   "universo": "Super Smash Flash 2",
+   "arquivo": "res://assets/rea/subsolo_itens/pokeball.png",
+   "quadros": 3,
+   "escala": 2.86,
+   "tipo": "item"
+  },
+  "ssf2_casco": {
+   "universo": "Super Smash Flash 2",
+   "arquivo": "res://assets/rea/subsolo_itens/greenShell.png",
+   "quadros": 3,
+   "escala": 2.6,
+   "tipo": "item"
+  },
+  "ssf2_tomate": {
+   "universo": "Super Smash Flash 2",
+   "arquivo": "res://assets/rea/subsolo_itens/maximumtomato.png",
+   "quadros": 3,
+   "escala": 2.6,
+   "tipo": "item"
+  },
+  "gta_taxi": {
+   "universo": "GTA San Andreas",
+   "arquivo": "res://assets/sprites/gta_fusao/taxi.png",
+   "escala": 0.9,
+   "tipo": "carro",
+   "raro": true,
+   "regiao": [
+    0,
+    1068,
+    219,
+    89
+   ]
+  }
+ },
+ "areas": {
+  "antecamara": {
+   "taxa": 0.66,
+   "itens": [
+    "mc_pedra",
+    "ssf2_caixa",
+    "mc_terra",
+    "ssf2_cogumelo"
+   ]
+  },
+  "corredor_racks": {
+   "taxa": 1.04,
+   "itens": [
+    "mc_tnt",
+    "ssf2_bobomb",
+    "mc_grama",
+    "ssf2_capsula",
+    "mc_pedra",
+    "ssf2_bumper"
+   ]
+  },
+  "poco_a": {
+   "taxa": 1.33,
+   "itens": [
+    "mc_diamante",
+    "ssf2_estrela",
+    "mc_terra",
+    "ssf2_pokebola",
+    "mc_pedra"
+   ]
+  },
+  "hub": {
+   "taxa": 0.95,
+   "itens": [
+    "gta_taxi",
+    "ssf2_tomate",
+    "mc_grama",
+    "ssf2_casco",
+    "mc_tnt"
+   ]
+  },
+  "fuga": {
+   "taxa": 1.71,
+   "itens": [
+    "ssf2_bobomb",
+    "mc_tnt",
+    "mc_pedra",
+    "ssf2_casco",
+    "gta_taxi",
+    "ssf2_estrela"
+   ]
+  },
+  "poco_b": {
+   "taxa": 1.33,
+   "itens": [
+    "mc_pedra",
+    "ssf2_pokebola",
+    "mc_grama",
+    "ssf2_cogumelo",
+    "mc_diamante"
+   ]
+  },
+  "final": {
+   "taxa": 0.47,
+   "x_max": 850,
+   "itens": [
+    "ssf2_caixa",
+    "mc_terra",
+    "ssf2_estrela"
+   ]
+  }
+ }
+}

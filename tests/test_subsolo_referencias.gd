@@ -27,7 +27,7 @@ func _run() -> void:
 		expect(not vistos.has(r["id"]), "id único: %s" % r["id"])
 		vistos[r["id"]] = true
 		universos[r["universo"]] = true
-		expect(String(r["tipo"]) in ["prop", "texto", "aparicao", "som"], "%s: tipo válido" % r["id"])
+		expect(String(r["tipo"]) in ["prop", "texto", "aparicao", "som", "olhos", "herobrine", "corrida", "creeper", "portal_end"], "%s: tipo válido" % r["id"])
 		var a: Dictionary = Mapa.area(String(r["area"]))
 		expect(not a.is_empty(), "%s: a área existe" % r["id"])
 		if a.is_empty():
@@ -52,11 +52,23 @@ func _run() -> void:
 		var us := {}
 		for r in da_area:
 			us[r["universo"]] = true
-		expect(da_area.size() >= 2 and da_area.size() <= 4, "%s: 2 a 4 referências (%d)" % [id, da_area.size()])
+		expect(da_area.size() >= 2 and da_area.size() <= 5, "%s: 2 a 5 referências (%d)" % [id, da_area.size()])
 		expect(us.size() >= 3, "%s: mistura de pelo menos 3 universos (%d)" % [id, us.size()])
-	for u in ["Dark Souls", "ULTRAKILL", "Minecraft", "GTA San Andreas", "Super Smash Flash 2", "Dead Cells"]:
+	for u in ["Dark Souls", "ULTRAKILL", "Minecraft", "GTA San Andreas", "Super Smash Flash 2"]:
 		expect(universos.has(u), "%s aparece" % u)
 	expect(String(dados["morte"]["texto"]) == "VOCÊ MORREU", "a morte tem o texto")
+	expect(not JSON.stringify(dados).contains("Dead Cells") and not JSON.stringify(dados).contains("TLauncher") and not JSON.stringify(dados).contains("Instalando"), "sem Dead Cells nem a mensagem de instalar o Minecraft")
+	var tipos := {}
+	for r in lista:
+		tipos[r["tipo"]] = true
+	for t in ["herobrine", "olhos", "creeper", "portal_end", "corrida"]:
+		expect(tipos.has(t), "tem referência do tipo %s" % t)
+	for arq in ["herobrine.png", "steve.png"]:
+		expect(load("res://assets/rea/subsolo_minecraft/entity/player/wide/" + arq) is Texture2D, "%s carrega" % arq)
+	var hero := Image.load_from_file(ProjectSettings.globalize_path("res://assets/rea/subsolo_minecraft/entity/player/wide/herobrine.png"))
+	var st := Image.load_from_file(ProjectSettings.globalize_path("res://assets/rea/subsolo_minecraft/entity/player/wide/steve.png"))
+	expect(hero.get_pixel(10, 12) == Color.WHITE and hero.get_pixel(13, 12) == Color.WHITE and st.get_pixel(10, 12) != Color.WHITE, "o Herobrine é o Steve com os olhos brancos")
+	expect(hero.get_pixel(20, 20) == st.get_pixel(20, 20), "o resto da skin do Herobrine é igual à do Steve")
 
 	await _jogo()
 	Elenco.carregar()
@@ -106,6 +118,50 @@ func _jogo() -> void:
 	for i in 10:
 		n.avancar(0.1, Vector2(380.0, 570.0))
 	expect(n.alfa_de("ante_ds_escuridao") > longe and n.alfa_de("ante_ds_escuridao") > 0.8, "a mensagem acende quando ele chega")
+	# Herobrine: aparece de longe, parado, e some num quadro quando se chega perto; não volta
+	var vfx: Node2D = preload("res://scripts/subsolo/subsolo_vfx.gd").new()
+	root.add_child(vfx)
+	n.vfx = vfx
+	n.area("poco_a")
+	for i in 10:
+		n.avancar(0.1, Vector2(860.0, 900.0))
+	expect(n.alfa_de("pa_mc_herobrine") > 0.9, "o Herobrine aparece ao longe")
+	n.avancar(0.1, Vector2(860.0, 1300.0))
+	expect(n.alfa_de("pa_mc_herobrine") == 0.0, "chegando perto ele some")
+	for i in 10:
+		n.avancar(0.1, Vector2(860.0, 900.0))
+	expect(n.alfa_de("pa_mc_herobrine") == 0.0, "e não volta")
+	# Smash Ball estoura ao toque
+	n.area("poco_b")
+	var bolas: int = vfx.contagem()
+	n.avancar(0.1, Vector2(1140.0, 120.0))
+	expect(n.alfa_de("pb_ssf2_smashball") == 0.0 and vfx.contagem() > bolas, "a Smash Ball estoura ao toque")
+	# Sonic cruza a tela uma vez
+	n.area("fuga")
+	n.avancar(0.1, Vector2(1100.0, 470.0))
+	for i in 30:
+		n.avancar(0.1, Vector2(1100.0, 470.0))
+	expect(bool(n._item("fuga_ssf2_sonic")["feito"]), "o Sonic cruza a tela e acaba")
+	# Creeper: perto, incha e explode
+	n.area("antecamara")
+	for i in 10:
+		n.avancar(0.1, Vector2(800.0, 570.0))
+	expect(n.alfa_de("ante_mc_creeper") > 0.9, "o Creeper aparece")
+	var antes_c: int = vfx.contagem()
+	for i in 30:
+		n.avancar(0.1, Vector2(1200.0, 570.0))
+	expect(bool(n._item("ante_mc_creeper")["feito"]) and vfx.contagem() > antes_c, "o Creeper explode com o efeito do catálogo")
+	# portal do End: os olhos entram, acende e o Steve sai
+	n.area("hub")
+	n.avancar(0.1, Vector2(100.0, 570.0))
+	expect(float(n._item("hub_mc_portal_end")["seq"]) < 0.0, "o portal espera")
+	for i in 20:
+		n.avancar(0.1, Vector2(2300.0, 570.0))
+	expect(float(n._item("hub_mc_portal_end")["seq"]) > 1.5, "o portal começa a se montar quando ele chega")
+	for i in 120:
+		n.avancar(0.1, Vector2(2300.0, 570.0))
+	expect(float(n._item("hub_mc_portal_end")["seq"]) > 8.2, "o Steve já saiu do portal")
+	vfx.queue_free()
 	# a morte
 	expect(not n.morrendo(), "sem morte no começo")
 	n.morreu()

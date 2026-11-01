@@ -1,0 +1,322 @@
+{
+ "mario": {
+  "dat": "DAT357",
+  "vozes": [
+   {
+    "arquivo": "mario/0.ogg",
+    "som": "mario_tauntSide",
+    "duracao": 0.702
+   },
+   {
+    "arquivo": "mario/1.ogg",
+    "som": "mario_win2",
+    "duracao": 0.842
+   },
+   {
+    "arquivo": "mario/2.ogg",
+    "som": "mario_grunt2",
+    "duracao": 0.287
+   }
+  ],
+  "nome": {
+   "arquivo": "mario/nome.ogg",
+   "som": "narrator_mario",
+   "duracao": 1.51
+  }
+ },
+ "luigi": {
+  "dat": "DAT118",
+  "vozes": [
+   {
+    "arquivo": "luigi/0.ogg",
+    "som": "luigi_taunt2",
+    "duracao": 1.494
+   },
+   {
+    "arquivo": "luigi/1.ogg",
+    "som": "luigi_win",
+    "duracao": 0.637
+   },
+   {
+    "arquivo": "luigi/2.ogg",
+    "som": "luigi_grunt2",
+    "duracao": 0.267
+   }
+  ],
+  "nome": {
+   "arquivo": "luigi/nome.ogg",
+   "som": "narrator_luigi",
+   "duracao": 1.509
+  }
+ },
+ "link": {
+  "dat": "DAT370",
+  "vozes": [
+   {
+    "arquivo": "link/0.ogg",
+    "som": "link_grunt1",
+    "duracao": 0.243
+   },
+   {
+    "arquivo": "link/1.ogg",
+    "som": "link_victory",
+    "duracao": 9.482
+   },
+   {
+    "arquivo": "link/2.ogg",
+    "som": "link_hurt",
+    "duracao": 0.588
+   }
+  ],
+  "nome": {
+   "arquivo": "link/nome.ogg",
+   "som": "narrator_link",
+   "duracao": 1.055
+  }
+ },
+ "samus": {
+  "dat": "DAT323",
+  "vozes": [
+   {
+    "arquivo": "samus/0.ogg",
+    "som": "samus_victory",
+    "duracao": 5.897
+   },
+   {
+    "arquivo": "samus/1.ogg",
+    "som": "samus_gun_close",
+    "duracao": 0.209
+   }
+  ],
+  "nome": {
+   "arquivo": "samus/nome.ogg",
+   "som": "narrator_samus",
+   "duracao": 1.277
+  }
+ },
+ "kirby": {
+  "dat": "DAT117",
+  "vozes": [
+   {
+    "arquivo": "kirby/0.ogg",
+    "som": "kirby_taunt_brawl",
+    "duracao": 1.0
+   },
+   {
+    "arquivo": "kirby/1.ogg",
+    "som": "kirbytauntstar",
+    "duracao": 0.568
+   },
+   {
+    "arquivo": "kirby/2.ogg",
+    "som": "kirby_grunt1",
+    "duracao": 0.349
+   }
+  ],
+  "nome": {
+   "arquivo": "kirby/nome.ogg",
+   "som": "narrator_kirby",
+   "duracao": 0.986
+  }
+ },
+ "pikachu": {
+  "dat": "DAT362",
+  "vozes": [
+   {
+    "arquivo": "pikachu/0.ogg",
+    "som": "pika_taunt",
+    "duracao": 1.608
+   },
+   {
+    "arquivo": "pikachu/1.ogg",
+    "som": "pika_win1",
+    "duracao": 0.738
+   },
+   {
+    "arquivo": "pikachu/2.ogg",
+    "som": "pika_grunt1",
+    "duracao": 0.447
+   }
+  ],
+  "nome": {
+   "arquivo": "pikachu/nome.ogg",
+   "som": "narrator_pikachu",
+   "duracao": 1.463
+  }
+ },
+ "donkey_kong": {
+  "dat": "DAT114",
+  "vozes": [
+   {
+    "arquivo": "donkey_kong/0.ogg",
+    "som": "dk_taunt2",
+    "duracao": 0.779
+   },
+   {
+    "arquivo": "donkey_kong/1.ogg",
+    "som": "DKVictory",
+    "duracao": 6.426
+   },
+   {
+    "arquivo": "donkey_kong/2.ogg",
+    "som": "dk_grunt1",
+    "duracao": 0.416
+   }
+  ],
+  "nome": {
+   "arquivo": "donkey_kong/nome.ogg",
+   "som": "narrator_donkeykong",
+   "duracao": 1.568
+  }
+ },
+ "meta_knight": {
+  "dat": "DAT162",
+  "vozes": [
+   {
+    "arquivo": "meta_knight/0.ogg",
+    "som": "mk_taunt",
+    "duracao": 0.618
+   },
+   {
+    "arquivo": "meta_knight/1.ogg",
+    "som": "mk_victory",
+    "duracao": 9.091
+   },
+   {
+    "arquivo": "meta_knight/2.ogg",
+    "som": "mk_grunt1",
+    "duracao": 0.229
+   }
+  ],
+  "nome": {
+   "arquivo": "meta_knight/nome.ogg",
+   "som": "narrator_metaknight",
+   "duracao": 1.3
+  }
+ },
+ "ganondorf": {
+  "dat": "DAT230",
+  "vozes": [
+   {
+    "arquivo": "ganondorf/0.ogg",
+    "som": "ganondorf_taunt1",
+    "duracao": 0.924
+   },
+   {
+    "arquivo": "ganondorf/1.ogg",
+    "som": "ganondorf_attackvc1",
+    "duracao": 0.682
+   },
+   {
+    "arquivo": "ganondorf/2.ogg",
+    "som": "ganondorf_victory",
+    "duracao": 7.506
+   }
+  ],
+  "nome": {
+   "arquivo": "ganondorf/nome.ogg",
+   "som": "narrator_ganondorf",
+   "duracao": 1.234
+  }
+ },
+ "sonic": {
+  "dat": "DAT35",
+  "vozes": [
+   {
+    "arquivo": "sonic/0.ogg",
+    "som": "sonic_taunt1",
+    "duracao": 0.983
+   },
+   {
+    "arquivo": "sonic/1.ogg",
+    "som": "sonic_win1",
+    "duracao": 2.026
+   },
+   {
+    "arquivo": "sonic/2.ogg",
+    "som": "sonic_grunt1",
+    "duracao": 0.211
+   }
+  ],
+  "nome": {
+   "arquivo": "sonic/nome.ogg",
+   "som": "narrator_sonic",
+   "duracao": 1.205
+  }
+ },
+ "fox": {
+  "dat": "DAT325",
+  "vozes": [
+   {
+    "arquivo": "fox/0.ogg",
+    "som": "fox_taunt",
+    "duracao": 0.676
+   },
+   {
+    "arquivo": "fox/1.ogg",
+    "som": "victory",
+    "duracao": 6.008
+   },
+   {
+    "arquivo": "fox/2.ogg",
+    "som": "fox_grunt1",
+    "duracao": 0.149
+   }
+  ],
+  "nome": {
+   "arquivo": "fox/nome.ogg",
+   "som": "narrator_fox",
+   "duracao": 1.115
+  }
+ },
+ "falco": {
+  "dat": "DAT198",
+  "vozes": [
+   {
+    "arquivo": "falco/0.ogg",
+    "som": "falco_taunt",
+    "duracao": 0.814
+   },
+   {
+    "arquivo": "falco/1.ogg",
+    "som": "falco_win",
+    "duracao": 1.495
+   },
+   {
+    "arquivo": "falco/2.ogg",
+    "som": "falco_grunt1",
+    "duracao": 0.143
+   }
+  ],
+  "nome": {
+   "arquivo": "falco/nome.ogg",
+   "som": "narrator_falco",
+   "duracao": 0.932
+  }
+ },
+ "bowser": {
+  "dat": "DAT222",
+  "vozes": [
+   {
+    "arquivo": "bowser/0.ogg",
+    "som": "bowser_sspec_vc",
+    "duracao": 0.123
+   },
+   {
+    "arquivo": "bowser/1.ogg",
+    "som": "bowser_grunt1",
+    "duracao": 0.38
+   },
+   {
+    "arquivo": "bowser/2.ogg",
+    "som": "bowser_jump_vc",
+    "duracao": 0.173
+   }
+  ],
+  "nome": {
+   "arquivo": "bowser/nome.ogg",
+   "som": "narrator_bowser",
+   "duracao": 1.326
+  }
+ }
+}

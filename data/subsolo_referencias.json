@@ -42,16 +42,6 @@
    "escala": 2.0
   },
   {
-   "id": "racks_mc_tlauncher",
-   "area": "corredor_racks",
-   "universo": "Minecraft",
-   "tipo": "texto",
-   "estilo": "terminal",
-   "x": 1500,
-   "dy": -150,
-   "texto": "TLauncher: baixando Minecraft 1.8.9... 99%"
-  },
-  {
    "id": "racks_uk_surto",
    "area": "corredor_racks",
    "universo": "ULTRAKILL",
@@ -76,7 +66,7 @@
    "universo": "Minecraft",
    "tipo": "prop",
    "arquivo": "res://assets/rea/minecraft/assets/minecraft/textures/item/diamond.png",
-   "plataforma": 6,
+   "plataforma": 8,
    "x": 840,
    "escala": 3.0
   },
@@ -127,16 +117,6 @@
    "x": 170,
    "arquivo": "res://assets/rea/ssf2/sons/narrator_go.ogg",
    "db": -6.0
-  },
-  {
-   "id": "fuga_dc_decapitado",
-   "area": "fuga",
-   "universo": "Dead Cells",
-   "tipo": "aparicao",
-   "personagem": "decapitado",
-   "plataforma": 5,
-   "x": 2020,
-   "ver": 700
   },
   {
    "id": "fuga_ds_correr",
@@ -216,6 +196,84 @@
    "estilo": "mensagem",
    "x": 1650,
    "texto": "Descanse, estagiário."
+  },
+  {
+   "id": "racks_mc_herobrine_log",
+   "area": "corredor_racks",
+   "universo": "Minecraft",
+   "tipo": "texto",
+   "estilo": "terminal",
+   "x": 1500,
+   "dy": -150,
+   "texto": "mundo 'Steve_01' alterado por: <null>"
+  },
+  {
+   "id": "racks_mc_olhos",
+   "area": "corredor_racks",
+   "universo": "Minecraft",
+   "tipo": "olhos",
+   "x": 2000,
+   "dy": -130,
+   "some_em": 300,
+   "ver": 1000
+  },
+  {
+   "id": "pa_mc_herobrine",
+   "area": "poco_a",
+   "universo": "Minecraft",
+   "tipo": "herobrine",
+   "plataforma": 6,
+   "x": 860,
+   "ver": 1100,
+   "some_em": 330
+  },
+  {
+   "id": "ante_mc_creeper",
+   "area": "antecamara",
+   "universo": "Minecraft",
+   "tipo": "creeper",
+   "x": 1300,
+   "ver": 900
+  },
+  {
+   "id": "hub_mc_portal_end",
+   "area": "hub",
+   "universo": "Minecraft",
+   "tipo": "portal_end",
+   "x": 2760,
+   "ver": 780
+  },
+  {
+   "id": "fuga_ssf2_sonic",
+   "area": "fuga",
+   "universo": "Super Smash Flash 2",
+   "tipo": "corrida",
+   "plataforma": 1,
+   "x": 1500,
+   "ver": 1100
+  },
+  {
+   "id": "fuga_mc_creeper",
+   "area": "fuga",
+   "universo": "Minecraft",
+   "tipo": "creeper",
+   "plataforma": 6,
+   "x": 2400,
+   "ver": 800
+  },
+  {
+   "id": "pb_ssf2_smashball",
+   "area": "poco_b",
+   "universo": "Super Smash Flash 2",
+   "tipo": "prop",
+   "arquivo": "res://assets/rea/subsolo_itens/smashball.png",
+   "quadros": 3,
+   "plataforma": 12,
+   "x": 1140,
+   "escala": 2.4,
+   "flutua": 10,
+   "dy": 60,
+   "toque": "estoura"
   }
  ]
 }

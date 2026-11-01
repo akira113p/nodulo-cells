@@ -1,0 +1,25 @@
+{
+ "arquivos": {
+  "block/end_portal_frame_eye.png": "0dd58da09b154ba6d1e0d6e953f3064ed941f927a8e2544e3ae29744f9b3416b",
+  "block/end_portal_frame_side.png": "32d21a1d65a184d20843670d9928464c73fa5a929663a79591f75fd56dc666e7",
+  "block/end_portal_frame_top.png": "9f2b9eeee9b8b6d4cf01e3c8ab60f52ccd492886e6832cd8ff5628703f31b134",
+  "block/obsidian.png": "d9c7dc812d8e8b995e22caff2b10c1fc663b5e127a94c20a7476cfd88af2cd82",
+  "entity/creeper/creeper.png": "e5f1cbe223f6838049e4632b250cad7b70c1d30e9717ad7bfe32912731887283",
+  "entity/end_portal/end_portal.png": "af82f34eea41a02dbb2824425fe9606f6cc629a94a5434395ed2a7cbd608d143",
+  "entity/player/wide/herobrine.png": "407f4fd1de582321a50e389466f2726b0f7fae972711d2f815009cf43416c3aa",
+  "entity/player/wide/steve.png": "06628f9cef88520da742ab280a01677ce17c99717f964ed89ed791673121094c",
+  "environment/end_sky.png": "4e3ac7408ad60efc9be391172f09436a1bfe2e0c278dab24665d47e7ff75f61e",
+  "item/ender_eye.png": "95843c3a2fc9bf92359f304617cc9a3905d955796c53dd3c8f6958a04dff3c82"
+ },
+ "evidencias": [
+  "ev_e98d78076e3431494910079fe2cf721b82a9b90f7d6505714c51ed248d0fcd31"
+ ],
+ "ferramenta": "tools/subsolo/extrair_minecraft_portal.py (jar do Minecraft; herobrine.png = steve.png com os pixels dos olhos em branco)",
+ "fontes": {
+  "Minecraft 26.3.jar": {
+   "sha256": "4508d006323f24fa02876310c192d739af56516eb259000ac50f0909a68c9a2d"
+  }
+ },
+ "origem": "/home/samuel/.minecraft/versions/26.3/26.3.jar",
+ "origem_sha256": "4508d006323f24fa02876310c192d739af56516eb259000ac50f0909a68c9a2d"
+}

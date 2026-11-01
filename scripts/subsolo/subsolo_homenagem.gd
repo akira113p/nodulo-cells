@@ -11,34 +11,35 @@ const DOOR_X := 2480.0
 const MARGEM_PORTA := 60.0
 const HONRA_X0 := 900.0
 const HONRA_X1 := 1700.0
-const DESPEDIDA_X0 := 1880.0
-const DESPEDIDA_X1 := 2240.0
+const DESPEDIDA_X0 := 1700.0
+const DESPEDIDA_X1 := 2250.0
 const EPILOGO_X0 := 1760.0
 const EPILOGO_X1 := 2300.0
 const DISTANCIA_GESTO := 120.0
 const DISTANCIA_REARMA := 200.0
 const APARECE_ANTES := 560.0
-const FRIO := Color(0.80, 0.90, 1.0)
+const FRIO := Color(0.92, 0.97, 1.0)
 
 ## o Mestre Forja já está no corredor (NPC do jogo) e, junto com o Colecionador e a Guilhermina, no epílogo
 const FORA_DO_CORREDOR := ["mestre_forja"]
 const FORA_DO_EPILOGO := ["colecionador", "guilhermina", "mestre_forja"]
-const ORDEM_JOGOS := ["Dead Cells", "Super Smash Flash 2", "GTA San Andreas", "Minecraft", "ULTRAKILL", "Dark Souls"]
+const ORDEM_JOGOS := ["Super Smash Flash 2", "GTA San Andreas", "Minecraft", "ULTRAKILL"]
+const DISCUSSAO := "res://data/subsolo_discussao.json"
+const FALA_DURACAO := 3.6
 
 ## altura de palco (px na tela, do pé à cabeça): humanos ~150-175, os pequenos do Smash 80-90, os gigantes acima. Uma
 ## tabela só, para a hierarquia visual não depender do tamanho do quadro de cada jogo.
 const ALTURAS := {
-	"mario": 150.0, "link": 150.0, "samus": 160.0, "kirby": 82.0, "pikachu": 84.0, "donkey_kong": 200.0, "meta_knight": 90.0,
-	"ganondorf": 185.0, "colecionador": 175.0, "guilhermina": 150.0, "mestre_forja": 170.0, "lia": 150.0, "decapitado": 120.0,
-	"steve": 150.0, "v1": 165.0, "v2": 175.0, "gabriel": 200.0, "minos_prime": 260.0, "cj": 165.0, "sweet": 165.0,
-	"ryder": 165.0, "smoke": 190.0,
+	"mario": 92.0, "luigi": 104.0, "link": 104.0, "samus": 114.0, "kirby": 54.0, "pikachu": 58.0, "donkey_kong": 140.0, "meta_knight": 62.0,
+	"ganondorf": 136.0, "sonic": 84.0, "fox": 96.0, "falco": 106.0, "bowser": 150.0, "steve": 105.0, "v2": 120.0, "gabriel": 140.0,
+	"minos_prime": 190.0, "cj": 108.0, "sweet": 108.0, "smoke": 124.0,
 }
-const ALTURA_PADRAO := 150.0
+const ALTURA_PADRAO := 105.0
 ## fração da altura que o corpo ocupa em largura (para o espaçamento)
 const CORPO := 0.42
 ## fileiras por modo: [deslocamento y, escala de profundidade]
 const FILEIRAS := {
-	"corredor": [[-6.0, 1.0], [-26.0, 0.9]],
+	"corredor": [[-4.0, 1.0], [-22.0, 0.93], [-40.0, 0.86]],
 	"despedida": [[0.0, 1.0], [-12.0, 0.95], [-24.0, 0.9], [-36.0, 0.85], [-48.0, 0.8]],
 	"epilogo": [[-34.0, 0.9], [-52.0, 0.84], [-70.0, 0.78]],
 }
@@ -47,6 +48,7 @@ const FAIXA := {
 }
 
 signal gesto_iniciado(id: String)
+signal fala_dita(id: String)
 
 var chao_y := 570.0
 var modo_atual := ""
@@ -54,6 +56,9 @@ var _membros := {}  # id -> estado
 var _ordem: Array = []
 var _t := 0.0
 var _player_x := 0.0
+var _discussao := {}
+var _falas: Array = []   # [{id, texto, t}]
+var _agenda: Array = []  # [{t, id}] respostas marcadas
 
 
 ## Prepara os membros (sem carregar texturas: só quando um modo é ligado).
@@ -65,6 +70,7 @@ func montar(elenco: Array) -> void:
 			"item": it, "x": 0.0, "y": 0.0, "lado": "", "prof": 1.0, "alfa": 0.0, "alfa_alvo": 0.0, "atraso": 0.0,
 			"tempo": randf() * 3.0, "gesto_t": -1.0, "armado": true, "olha": 1, "tex": {},
 		}
+	_discussao = JSON.parse_string(FileAccess.get_file_as_string(DISCUSSAO)) if FileAccess.file_exists(DISCUSSAO) else {}
 	_ordem = _membros.keys()
 	_ordem.sort_custom(func(a, b): return _chave(a) < _chave(b))
 
@@ -212,9 +218,50 @@ func passar(px: float) -> Array:
 			m["armado"] = false
 			if gesto(id):
 				iniciou.append(id)
+				falar(id)
 		elif d > DISTANCIA_REARMA:
 			m["armado"] = true
 	return iniciou
+
+
+## O personagem fala a sua frase da discussão (balão + a voz real do SSF2, se ele tiver); a "resposta" vem 1,8 s depois.
+func falar(id: String) -> bool:
+	if not _discussao.has(id) or not _membros.has(id):
+		return false
+	for f in _falas:
+		if f["id"] == id:
+			return false
+	var d: Dictionary = _discussao[id]
+	_falas.append({"id": id, "texto": String(d["texto"]), "t": 0.0})
+	if _falas.size() > 3:
+		_falas.remove_at(0)
+	var vozes: Array = _membros[id]["item"].get("vozes", [])
+	var i := int(d.get("voz", -1))
+	if i >= 0 and i < vozes.size():
+		_tocar(String(vozes[i]))
+	if d.has("resposta") and _membros.has(String(d["resposta"])):
+		_agenda.append({"t": 1.8, "id": String(d["resposta"])})
+	fala_dita.emit(id)
+	return true
+
+
+func falando(id: String) -> bool:
+	for f in _falas:
+		if f["id"] == id:
+			return true
+	return false
+
+
+func _tocar(arquivo: String) -> void:
+	var st := load(arquivo) as AudioStream
+	if st == null:
+		return
+	var p := AudioStreamPlayer.new()
+	p.stream = st
+	p.volume_db = -5.0
+	add_child(p)
+	p.finished.connect(p.queue_free)
+	p.play()
 
 
 ## Todos olham para o estagiário (a despedida): -1 esquerda, 1 direita.
@@ -232,6 +279,17 @@ func avancar(dt: float, px: float, chao: float) -> void:
 	if modo_atual == "":
 		return
 	olhar_para(px)
+	for i in range(_falas.size() - 1, -1, -1):
+		_falas[i]["t"] = float(_falas[i]["t"]) + dt
+		if float(_falas[i]["t"]) > FALA_DURACAO:
+			_falas.remove_at(i)
+	for i in range(_agenda.size() - 1, -1, -1):
+		_agenda[i]["t"] = float(_agenda[i]["t"]) - dt
+		if float(_agenda[i]["t"]) <= 0.0:
+			var alvo := String(_agenda[i]["id"])
+			_agenda.remove_at(i)
+			gesto(alvo)
+			falar(alvo)
 	for id in _membros:
 		var m: Dictionary = _membros[id]
 		m["tempo"] = float(m["tempo"]) + dt
@@ -295,6 +353,8 @@ func _draw() -> void:
 	for m in vis:
 		_desenhar_membro(m)
 	_desenhar_poeira()
+	for f in _falas:
+		_desenhar_balao(f)
 
 
 func _desenhar_membro(m: Dictionary) -> void:
@@ -313,7 +373,7 @@ func _desenhar_membro(m: Dictionary) -> void:
 	var base := Vector2(float(m["x"]), chao_y + float(m["y"]))
 	var dir := int(m["olha"])
 	# luz fria do corredor: quem está mais ao fundo escurece um pouco
-	var cor := FRIO.lerp(Color(0.55, 0.65, 0.8), (1.0 - float(m["prof"])) * 2.2)
+	var cor := FRIO.lerp(Color(0.7, 0.8, 0.95), (1.0 - float(m["prof"])) * 1.2)
 	cor.a = float(m["alfa"])
 	# poça de luz fria sob os pés
 	draw_set_transform(base, 0.0, Vector2(1.0, 0.22))
@@ -337,3 +397,23 @@ func _desenhar_poeira() -> void:
 		var x := x0 + fx * larg + sin(_t * 0.25 + s) * 14.0
 		var y := chao_y - 20.0 - fy * 260.0 - fposmod(_t * (4.0 + fx * 6.0), 18.0)
 		draw_rect(Rect2(x, y, 2.0, 2.0), Color(0.75, 0.9, 1.0, 0.16 + 0.12 * sin(_t * 0.8 + s)))
+
+
+## balão de fala sobre a cabeça do personagem
+func _desenhar_balao(f: Dictionary) -> void:
+	var m: Dictionary = _membros[f["id"]]
+	if float(m["alfa"]) < 0.3:
+		return
+	var fonte := ThemeDB.fallback_font
+	var tam := 15
+	var t := float(f["t"])
+	var a := clampf(minf(t / 0.2, (FALA_DURACAO - t) / 0.4), 0.0, 1.0)
+	var texto := String(f["texto"])
+	var larg := 230.0
+	var tamanho := fonte.get_multiline_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, larg, tam)
+	var topo := Vector2(float(m["x"]), chao_y + float(m["y"]) - altura(String(f["id"])) * float(m["prof"]) - 26.0)
+	var caixa := Rect2(topo + Vector2(-tamanho.x * 0.5 - 8.0, -tamanho.y - 12.0), tamanho + Vector2(16.0, 12.0))
+	draw_rect(caixa, Color(0.96, 0.97, 1.0, 0.92 * a))
+	draw_rect(caixa, Color(0.1, 0.12, 0.2, a), false, 2.0)
+	draw_colored_polygon(PackedVector2Array([topo + Vector2(-6.0, -1.0), topo + Vector2(6.0, -1.0), topo + Vector2(0.0, 10.0)]), Color(0.96, 0.97, 1.0, 0.92 * a))
+	draw_multiline_string(fonte, caixa.position + Vector2(8.0, tam + 2.0), texto, HORIZONTAL_ALIGNMENT_LEFT, larg, tam, -1, Color(0.08, 0.1, 0.18, a))

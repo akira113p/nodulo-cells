@@ -32,6 +32,9 @@ SSF2 = [  # id, nome, DAT, símbolo, figurino
     ("samus", "Samus", "DAT323", "samus", "samus"), ("kirby", "Kirby", "DAT117", "kirby", "kirby"),
     ("pikachu", "Pikachu", "DAT362", "pikachu", "pikachu"), ("donkey_kong", "Donkey Kong", "DAT114", "dkong", "donkeykong"),
     ("meta_knight", "Meta Knight", "DAT162", "meta_knight", "metaknight"), ("ganondorf", "Ganondorf", "DAT230", "ganondorf", "ganondorf"),
+    ("sonic", "Sonic", "DAT35", "sonicremastered", "sonic"), ("fox", "Fox", "DAT325", "fox", "fox"),
+    ("falco", "Falco", "DAT198", "falco", "falco"), ("bowser", "Bowser", "DAT222", "bowser", "bowser"),
+    ("luigi", "Luigi", "DAT118", "luigi", "luigi"),
 ]
 DEADCELLS = [  # id, nome, entrada do manifesto de NPCs
     ("colecionador", "O Colecionador", "npc_collector"), ("guilhermina", "Guilhermina", "npc_librarian"),
@@ -70,14 +73,17 @@ def ssf2(tar, costumes, saida: list) -> None:
         idle, fps_i, _ = X.render_anim(w, main_id, ("stand", 0, "end"), palette, base_scale)
         sub = sub_rotulo(w, main_id)
         gesto, fps_g, (a, b) = X.render_anim(w, main_id, ("taunt", sub, None), palette, base_scale)
-        box = X.union_bbox(idle + gesto)
+        corrida = None
+        if cid == "sonic":
+            corrida, fps_c, _ = X.render_anim(w, main_id, ("run", 0, "end"), palette, base_scale)
+        box = X.union_bbox(idle + gesto + (corrida or []))
         half = max(X.ORIGIN[0] - box[0], box[2] - X.ORIGIN[0])
         box = (X.ORIGIN[0] - half, box[1], X.ORIGIN[0] + half, max(box[3], X.ORIGIN[1]))
         pasta = DESTINO / "ssf2" / cid
         pasta.mkdir(parents=True, exist_ok=True)
         meta = {"escala": round(X.PX * base_scale / 1.1, 4), "pe": [X.ORIGIN[0] - box[0], X.ORIGIN[1] - box[1]]}
         arq = {}
-        for tipo, frames, fps in (("idle", idle, fps_i), ("gesto", gesto, fps_g)):
+        for tipo, frames, fps in (("idle", idle, fps_i), ("gesto", gesto, fps_g)) + ((("corrida", corrida, fps_c),) if corrida else ()):
             img, fw, fh = X.strip(frames, box)
             img.save(pasta / ("%s_strip.png" % tipo), optimize=True)
             arq[tipo] = {"arquivo": "ssf2/%s/%s_strip.png" % (cid, tipo), "frames": len(frames), "fps": fps, "w": fw, "h": fh}

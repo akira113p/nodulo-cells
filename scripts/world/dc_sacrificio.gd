@@ -293,6 +293,8 @@ func iniciar_corredor() -> void:
 	_alarm_db_goal = -15.0
 	_music_db_goal = -13.0
 	_forja_spoken = false
+	if game != null and game.get("loki_cutscene") != null and game.loki_cutscene.stage == null and _prewarm_frames < 0:
+		_prewarm_frames = 1
 
 
 ## Barras de cinema: 0 = sem, 1 = cheias.
@@ -326,7 +328,7 @@ func _start_farewell() -> void:
 	_music_db_goal = -40.0
 	# ele passa pelo Buddy e para na frente da porta do Núcleo
 	_auto_target = DOOR_X
-	_cam(Vector2((BUDDY_X + DOOR_X) * 0.5 - 230.0, 452.0), 1.1, 1.3)
+	_cam(Vector2((BUDDY_X + DOOR_X) * 0.5 - 300.0, 440.0), 0.95, 1.3)
 	# o elenco aparece do lado de fora da porta, voltado para ele, e responde ao "Obrigado" do Buddy
 	homenagem.modo("despedida")
 	_beats = [
@@ -335,7 +337,7 @@ func _start_farewell() -> void:
 		[5.2, [func(): _face(-1), func(): _gesture("no"), func(): _say("Estagiário", "Não dá tempo. Se o Núcleo apagar, a Nódulo perde tudo.", 3.8)]],
 		[9.4, [func(): _say("Buddy", "Quem entra aí... não volta. Você sabe disso, né?", 3.4), func(): _cam(Vector2(BUDDY_X + 20.0, 452.0), 1.8, 1.0)]],
 		[13.2, [func(): _gesture("yes"), func(): _say("Estagiário", "Sei.", 1.8), func(): _cam(Vector2(DOOR_X - 10.0, 456.0), 1.9, 1.2)]],
-		[15.2, [func(): _say("Buddy", "...Obrigado. Por tudo. Pelos seis meses.", 3.0), func(): _cam(Vector2((BUDDY_X + DOOR_X) * 0.5 - 230.0, 452.0), 1.1, 1.0)]],
+		[15.2, [func(): _say("Buddy", "...Obrigado. Por tudo. Pelos seis meses.", 3.0), func(): _cam(Vector2((BUDDY_X + DOOR_X) * 0.5 - 300.0, 440.0), 0.95, 1.0)]],
 		[15.9, func(): homenagem.todos_gesto(0.14)],
 		[16.9, func(): _cam(Vector2((BUDDY_X + DOOR_X) * 0.5, 452.0), 1.6, 1.4)],
 		# o Núcleo chama: a carga sobe, a câmera aproxima devagar da porta e dele, a sala treme
@@ -612,10 +614,10 @@ func _update_backdrop() -> void:
 	_set_backdrop(want)
 	if not want:
 		return
-	# um quadro novo do 3D a cada dois do jogo (e logo que a antessala aparece, e nas falhas de
+	# um quadro novo do 3D a cada três do jogo (e logo que a antessala aparece, e nas falhas de
 	# dimensão, que são rápidas); entre eles o último fica parado no mesmo lugar do mundo
 	_bd_frame += 1
-	if not fresh and _bd_frame % 2 == 1 and not _flicker and not _flicker_prev:
+	if not fresh and _bd_frame % 3 != 0 and not _flicker and not _flicker_prev:
 		return
 	_flicker_prev = _flicker
 	_bd_rect = _aim_backdrop(r, true)

@@ -124,9 +124,9 @@ ELENCO = ROOT / "assets/rea/subsolo_elenco"
 
 
 class Elenco2D(unittest.TestCase):
-    def test_quatorze_personagens_com_tira_e_gesto(self):
+    def test_dezenove_personagens_com_tira_e_gesto(self):
         el = json.loads((ELENCO / "elenco.json").read_text())
-        self.assertEqual(len(el), 14)
+        self.assertEqual(len(el), 19)  # 13 do Smash, Steve e os 5 do Dead Cells (estes ficam nos arquivos, fora do jogo)
         for c in el:
             for tipo in ("idle", "gesto"):
                 a = c["arquivos"][tipo]

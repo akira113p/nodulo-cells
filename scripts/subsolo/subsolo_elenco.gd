@@ -6,6 +6,10 @@ const ELENCO_2D := "res://assets/rea/subsolo_elenco/"
 const ULTRAKILL := "res://assets/rea/subsolo_ultrakill/"
 const GTA := "res://assets/rea/subsolo_gta/"
 const BILLBOARDS := "res://assets/rea/subsolo_elenco3d/"
+const VOZES := "res://assets/rea/subsolo_vozes/"
+## Dead Cells saiu do elenco (o Mestre Forja segue como NPC do jogo); Ryder e V1 saíram por parecerem repetidos (Sweet e Minos Prime)
+const FORA_JOGOS := ["Dead Cells"]
+const FORA_IDS := ["ryder", "v1"]
 ## o quadro das tiras 3D tem 1,18x a altura do modelo: o pé fica a 354 px do topo e o corpo ocupa 325 px
 const PE_Y_3D := 354.0
 const CONTEUDO_H_3D := 325.0
@@ -15,7 +19,27 @@ static func _json(caminho: String):
 	return JSON.parse_string(FileAccess.get_file_as_string(caminho)) if FileAccess.file_exists(caminho) else null
 
 
-static func carregar() -> Array:
+static func carregar(tudo := false) -> Array:
+	var r := _carregar_tudo()
+	if tudo:
+		return r
+	var vozes = _json(VOZES + "catalogo_vozes.json")
+	var filtrado := []
+	for p in r:
+		if String(p["jogo"]) in FORA_JOGOS or String(p["id"]) in FORA_IDS:
+			continue
+		if vozes is Dictionary and (vozes as Dictionary).has(p["id"]):
+			var v: Dictionary = (vozes[p["id"]] as Dictionary).duplicate(true)
+			p["vozes"] = []
+			for it in v["vozes"]:
+				p["vozes"].append(VOZES + String(it["arquivo"]))
+			if v.get("nome") != null:
+				p["nome_som"] = VOZES + String(v["nome"]["arquivo"])
+		filtrado.append(p)
+	return filtrado
+
+
+static func _carregar_tudo() -> Array:
 	var r := []
 	var d2 = _json(ELENCO_2D + "elenco.json")
 	if d2 is Array:

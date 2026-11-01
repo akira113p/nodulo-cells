@@ -60,6 +60,20 @@ terminais do Minecraft/TLauncher, aparições curtas (Kirby, V2, CJ, O Decapitad
 Para acrescentar uma, basta uma linha no JSON (o teste confere asset, área, plataforma e a regra da porta do Núcleo).
 Fotos: `tools/subsolo/fotos_referencias.gd`.
 
+## Colisão das realidades (rodada 2)
+
+- **Chuva de universos** (`SubsoloChuva`, `data/subsolo_chuva.json`): rachaduras no teto de cada área cospem blocos do Minecraft
+  (que racham e quebram, TNT explode), itens do Smash (Bob-omb explode, cogumelo, estrela, Pokébola, casco, tomate) e o táxi do GTA
+  (explode ao cair); de tempos em tempos a gravidade vira e tudo sobe. Itens extraídos pelo REA em `assets/rea/subsolo_itens`.
+- **Portal do End 2D** no hub: 12 blocos de moldura com os olhos de Ender entrando um a um, superfície estrelada e coluna de
+  luz; o Steve sai andando, para e acena. **Herobrine**: o Steve com os olhos brancos (`tools/subsolo/extrair_minecraft_portal.py`),
+  aparece parado de longe e some quando se chega perto; olhos brancos no escuro dos racks. **Creeper** que incha e explode.
+- **Sonic** cruza a fuga correndo; **Smash Ball** flutua no poço B e estoura ao toque.
+- **Discussão do sacrifício**: no corredor de honra cada lutador do Smash fala a sua frase (balão + voz real do SSF2, extraída por
+  `tools/subsolo/extrair_vozes.py` em `assets/rea/subsolo_vozes`, e `data/subsolo_discussao.json`) e alguns respondem (Mario/Luigi, Fox/Falco).
+- Elenco: sem Dead Cells (nem Ryder e V1, que pareciam repetidos); com Sonic, Fox, Falco, Bowser e Luigi. Alturas de palco novas
+  (o estagiário tem ~105 px).
+
 ## Atalhos de teste
 
 ```bash

@@ -272,6 +272,183 @@
   "evidencia": "docs/rea/ssf2_audio_evidence.json"
  },
  {
+  "id": "sonic",
+  "nome": "Sonic",
+  "jogo": "Super Smash Flash 2",
+  "formato": "2d",
+  "arquivos": {
+   "idle": {
+    "arquivo": "ssf2/sonic/idle_strip.png",
+    "frames": 90,
+    "fps": 15.0,
+    "w": 64,
+    "h": 55
+   },
+   "gesto": {
+    "arquivo": "ssf2/sonic/gesto_strip.png",
+    "frames": 40,
+    "fps": 30.0,
+    "w": 64,
+    "h": 55
+   },
+   "corrida": {
+    "arquivo": "ssf2/sonic/corrida_strip.png",
+    "frames": 25,
+    "fps": 30.0,
+    "w": 64,
+    "h": 55
+   }
+  },
+  "escala": 2.0999,
+  "pe": [
+   32,
+   50
+  ],
+  "gesto": {
+   "origem": "SSF2 DAT35.ssf, símbolo 'sonicremastered': rótulo 'taunt' > 'taunt_neutral' (quadros 91-130)",
+   "clipe": "taunt",
+   "sub_rotulo": "taunt_neutral",
+   "duracao": 1.333
+  },
+  "evidencia": "docs/rea/ssf2_audio_evidence.json"
+ },
+ {
+  "id": "fox",
+  "nome": "Fox",
+  "jogo": "Super Smash Flash 2",
+  "formato": "2d",
+  "arquivos": {
+   "idle": {
+    "arquivo": "ssf2/fox/idle_strip.png",
+    "frames": 34,
+    "fps": 30.0,
+    "w": 52,
+    "h": 52
+   },
+   "gesto": {
+    "arquivo": "ssf2/fox/gesto_strip.png",
+    "frames": 27,
+    "fps": 30.0,
+    "w": 52,
+    "h": 52
+   }
+  },
+  "escala": 2.0999,
+  "pe": [
+   26,
+   50
+  ],
+  "gesto": {
+   "origem": "SSF2 DAT325.ssf, símbolo 'fox': rótulo 'taunt' > 'taunt_neutral' (quadros 0-26)",
+   "clipe": "taunt",
+   "sub_rotulo": "taunt_neutral",
+   "duracao": 0.9
+  },
+  "evidencia": "docs/rea/ssf2_audio_evidence.json"
+ },
+ {
+  "id": "falco",
+  "nome": "Falco",
+  "jogo": "Super Smash Flash 2",
+  "formato": "2d",
+  "arquivos": {
+   "idle": {
+    "arquivo": "ssf2/falco/idle_strip.png",
+    "frames": 61,
+    "fps": 15.0,
+    "w": 66,
+    "h": 88
+   },
+   "gesto": {
+    "arquivo": "ssf2/falco/gesto_strip.png",
+    "frames": 45,
+    "fps": 30.0,
+    "w": 66,
+    "h": 88
+   }
+  },
+  "escala": 1.8182,
+  "pe": [
+   33,
+   86
+  ],
+  "gesto": {
+   "origem": "SSF2 DAT198.ssf, símbolo 'falco': rótulo 'taunt' > 'taunt_neutral' (quadros 0-44)",
+   "clipe": "taunt",
+   "sub_rotulo": "taunt_neutral",
+   "duracao": 1.5
+  },
+  "evidencia": "docs/rea/ssf2_audio_evidence.json"
+ },
+ {
+  "id": "bowser",
+  "nome": "Bowser",
+  "jogo": "Super Smash Flash 2",
+  "formato": "2d",
+  "arquivos": {
+   "idle": {
+    "arquivo": "ssf2/bowser/idle_strip.png",
+    "frames": 113,
+    "fps": 15.0,
+    "w": 124,
+    "h": 90
+   },
+   "gesto": {
+    "arquivo": "ssf2/bowser/gesto_strip.png",
+    "frames": 49,
+    "fps": 30.0,
+    "w": 124,
+    "h": 90
+   }
+  },
+  "escala": 1.8182,
+  "pe": [
+   62,
+   83
+  ],
+  "gesto": {
+   "origem": "SSF2 DAT222.ssf, símbolo 'bowser': rótulo 'taunt' > 'taunt_neutral' (quadros 0-48)",
+   "clipe": "taunt",
+   "sub_rotulo": "taunt_neutral",
+   "duracao": 1.633
+  },
+  "evidencia": "docs/rea/ssf2_audio_evidence.json"
+ },
+ {
+  "id": "luigi",
+  "nome": "Luigi",
+  "jogo": "Super Smash Flash 2",
+  "formato": "2d",
+  "arquivos": {
+   "idle": {
+    "arquivo": "ssf2/luigi/idle_strip.png",
+    "frames": 35,
+    "fps": 15.0,
+    "w": 48,
+    "h": 50
+   },
+   "gesto": {
+    "arquivo": "ssf2/luigi/gesto_strip.png",
+    "frames": 51,
+    "fps": 30.0,
+    "w": 48,
+    "h": 50
+   }
+  },
+  "escala": 2.0908,
+  "pe": [
+   24,
+   49
+  ],
+  "gesto": {
+   "origem": "SSF2 DAT118.ssf, símbolo 'luigi': rótulo 'taunt' > 'taunt_neutral' (quadros 49-99)",
+   "clipe": "taunt",
+   "sub_rotulo": "taunt_neutral",
+   "duracao": 1.7
+  },
+  "evidencia": "docs/rea/ssf2_audio_evidence.json"
+ },
+ {
   "id": "colecionador",
   "nome": "O Colecionador",
   "jogo": "Dead Cells",
