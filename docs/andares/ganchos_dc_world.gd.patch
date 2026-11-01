@@ -1,0 +1,42 @@
+--- a/scripts/world/dc_world.gd
++++ b/scripts/world/dc_world.gd
+@@ -7,6 +7,7 @@
+ 
+ const Assets := preload("res://scripts/world/dc_assets.gd")
+ const Layouts := preload("res://scripts/world/dc_layouts.gd")
++const Regras := preload("res://scripts/ui/dc_ui_regras.gd")
+ const S := 2.0
+ const CEIL := 36.0
+ const WIN_TOP := 84.0
+@@ -1330,7 +1331,6 @@
+ 
+ func _draw_actors(c: CanvasItem) -> void:
+ 	var amb := _ambient()
+-	var shadow := Color(0, 0, 0, 0.4)
+ 	for i in range(game.active_npcs.size()):
+ 		var npc: Dictionary = game.active_npcs[i]
+ 		var r := npc_rect(npc)
+@@ -1347,14 +1347,22 @@
+ 		var hop: float = game.gta_scare_hop(String(npc.get("id", ""))) if not sc.is_empty() else 0.0
+ 		var nx: float = x0 + recoil * reaction * 16.0 + sin(time * 46.0 + float(i) * 1.7) * 2.2 * reaction
+ 		var shadow_k := 1.0 - clampf(hop / 120.0, 0.0, 0.5)
++		# sombra de contato: penumbra larga e um núcleo escuro sob os pés
++		var sombra: Dictionary = Regras.sombra_npc(r)
+ 		c.draw_set_transform(Vector2(nx, game.ground_y), 0.0, Vector2(shadow_k, 0.22 * shadow_k))
+-		c.draw_circle(Vector2.ZERO, r.size.x * 0.34, shadow)
++		c.draw_circle(Vector2.ZERO, float(sombra["rx"]) * 1.15, Color(0, 0, 0, 0.3))
++		c.draw_circle(Vector2.ZERO, float(sombra["rx"]) * 0.7, Color(0, 0, 0, 0.5))
+ 		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+ 		var flip: bool = game.player.position.x < nx
+ 		if reaction > 0.05 and game.gta_cj_x >= 0.0:
+ 			flip = game.gta_cj_x < nx
+ 		var frame := int(time * float(a.get("fps", 8.0)) + float(i) * 3.7)
+ 		c.draw_set_transform(Vector2(nx, game.ground_y - hop), recoil * reaction * 0.08, Vector2.ONE)
++		# luz de contorno: filete quente do lado da luminária mais próxima e frio do lado da cidade
++		var lado: float = Regras.lado_da_luz(x0, layout.get("lamps", []))
++		if lado != 0.0:
++			Assets.draw_anim_frame(c, a, frame, fr[0] + Vector2(2.0 * lado, -reaction * 4.0), fr[1], flip, Color(1.0, 0.72, 0.4, 0.3))
++			Assets.draw_anim_frame(c, a, frame, fr[0] + Vector2(-2.0 * lado, -reaction * 4.0), fr[1], flip, Color(0.4, 0.65, 1.0, 0.24))
+ 		Assets.draw_anim_frame(c, a, frame, fr[0] - Vector2(0, reaction * 4.0), fr[1], flip, amb * Color(1.25, 1.25, 1.25, 1.0))
+ 		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+ 	for it in game.active_items:

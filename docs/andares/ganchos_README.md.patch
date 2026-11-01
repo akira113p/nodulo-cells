@@ -1,0 +1,14 @@
+--- a/README.md
++++ b/README.md
+@@ -7,10 +7,7 @@
+ colapso e alguém precisa entrar no Núcleo para segurá-lo por dentro: o estagiário se oferece, desce ao
+ subsolo e se despede do buddy na antessala do Núcleo — que já é o cenário 3D, renderizado ao vivo em
+ pixel-art atrás dos sprites. O Núcleo chama, o quadro 2D se parte como vidro e a câmera voa para dentro
+-da mesma sala em 3D, com o estagiário como um humano 3D de verdade, até o epílogo de volta ao 2D. Por enquanto o prédio usa só elementos do *Dead Cells*:
+-o escritório é original (pixel art gerada por código), e os colegas de trabalho, efeitos,
+-itens, interface e fontes vêm do *Dead Cells*. Trabalho acadêmico, sem fins lucrativos —
+-veja [CREDITOS.md](CREDITOS.md).
++da mesma sala em 3D, com o estagiário como um humano 3D de verdade, até o epílogo de volta ao 2D. O prédio é um multiverso: o escritório é original (pixel art gerada por código) e os colegas, efeitos, interface e fontes vêm do *Dead Cells*; no 3º e no 4º andar o chefe te desafia numa luta do *Super Smash Flash 2*; o notebook do Open Space é um *Windows 11*; e o Subsolo reúne *Minecraft*, *GTA San Andreas*, *ULTRAKILL*, *Dark Souls* e o elenco do Smash, tudo lido dos arquivos originais com o REA. Trabalho acadêmico, sem fins lucrativos — veja [CREDITOS.md](CREDITOS.md).
+ 
+ ---
+ 

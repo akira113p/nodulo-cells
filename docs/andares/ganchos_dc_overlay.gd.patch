@@ -1,0 +1,101 @@
+--- a/scripts/ui/dc_overlay.gd
++++ b/scripts/ui/dc_overlay.gd
+@@ -5,6 +5,7 @@
+ ## Fica em CanvasLayers próprios para não receber a luz 2D nem o primeiro plano.
+ 
+ const Assets := preload("res://scripts/world/dc_assets.gd")
++const Regras := preload("res://scripts/ui/dc_ui_regras.gd")
+ 
+ const GOLD := Color(1.0, 0.82, 0.38)
+ const TEAL := Color(0.45, 0.92, 0.95)
+@@ -174,20 +175,32 @@
+ 		return
+ 	var px: float = game.player.position.x
+ 	var world = game.dc_world
++	# os rótulos de NPCs próximos se empilham em vez de se cobrirem
++	var rotulos: Array = []
+ 	for npc in game.active_npcs:
+ 		var nx: float = float(npc.get("x", 0.0))
+ 		var d := absf(px - nx)
+ 		if d > 280.0:
+ 			continue
+ 		var r: Rect2 = world.npc_rect(npc)
+-		var a := clampf((280.0 - d) / 80.0, 0.0, 1.0)
+ 		var nome := String(npc.get("nome", ""))
+ 		var cargo := String(npc.get("cargo", ""))
+-		var w := maxf(_text_w("adys_18", nome), _text_w("adys_12", cargo)) + 70.0
+-		var y := r.position.y - 22.0 + sin(time * 2.0 + nx) * 2.0
++		rotulos.append({"nx": nx, "d": d, "nome": nome, "cargo": cargo, "y0": r.position.y - 22.0,
++			"w": maxf(_text_w("adys_18", nome), _text_w("adys_12", cargo)) + 70.0})
++	var caixas: Array = []
++	for rt in rotulos:
++		caixas.append(Rect2(float(rt["nx"]) - float(rt["w"]) * 0.5, float(rt["y0"]) - 26.0, float(rt["w"]), 52.0))
++	var sobe: Array = Regras.empilhar_rotulos(caixas, 4.0)
++	for i in rotulos.size():
++		var rt: Dictionary = rotulos[i]
++		var nx: float = rt["nx"]
++		var d: float = rt["d"]
++		var w: float = rt["w"]
++		var a := clampf((280.0 - d) / 80.0, 0.0, 1.0)
++		var y := float(rt["y0"]) + float(sobe[i]) + sin(time * 2.0 + nx) * 2.0
+ 		_strip(c, Rect2(nx - w * 0.5, y - 26.0, w, 52.0), 0.85 * a)
+-		_text(c, "adys_18", Vector2(nx - w * 0.5, y - 4.0), nome, Color(1, 1, 1, a), HORIZONTAL_ALIGNMENT_CENTER, w)
+-		_text(c, "adys_12", Vector2(nx - w * 0.5, y + 16.0), cargo, Color(TEAL.r, TEAL.g, TEAL.b, a), HORIZONTAL_ALIGNMENT_CENTER, w)
++		_text(c, "adys_18", Vector2(nx - w * 0.5, y - 4.0), String(rt["nome"]), Color(1, 1, 1, a), HORIZONTAL_ALIGNMENT_CENTER, w)
++		_text(c, "adys_12", Vector2(nx - w * 0.5, y + 16.0), String(rt["cargo"]), Color(TEAL.r, TEAL.g, TEAL.b, a), HORIZONTAL_ALIGNMENT_CENTER, w)
+ 		if d < 96.0 and not game.dialogue_active and not game.quiz_active:
+ 			_prompt(c, Vector2(nx, y - 44.0), "E", "Conversar")
+ 	for door in game.active_doors:
+@@ -342,8 +355,8 @@
+ 		if int(salas[i].get("andar", i)) == here + 1:
+ 			return {"titulo": "Fase concluída! Pegue o elevador para o %s" % String(salas[i].get("andar_nome", "próximo andar"))}
+ 	if el != null and el.mission_done("nucleo_salvo"):
+-		return {"titulo": "Fim! O Núcleo está salvo. [L] revê o final completo"}
+-	return {"titulo": "Onboarding completo! [L] cena final: Efetivado"}
++		return {"titulo": "Fim! O Núcleo está salvo." + (" [L] revê o final completo" if atalhos_visiveis() else "")}
++	return {"titulo": "Onboarding completo!" + (" [L] cena final: Efetivado" if atalhos_visiveis() else "")}
+ 
+ 
+ func _draw_objective(c: CanvasItem, vp: Vector2) -> void:
+@@ -356,7 +369,14 @@
+ 	_text(c, "dosis_18", Vector2(x, 50), t, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, w)
+ 
+ 
++## Os atalhos de desenvolvedor ([B] chefe, [L] final) só aparecem com `--debug`; as teclas continuam funcionando.
++func atalhos_visiveis() -> bool:
++	return Regras.atalhos_visiveis(OS.get_cmdline_user_args())
++
++
+ func _draw_hotkeys(c: CanvasItem, vp: Vector2) -> void:
++	if not atalhos_visiveis():
++		return
+ 	var items := [["B", "Chefe"], ["L", "Final"]]
+ 	var x := vp.x - 16.0
+ 	for i in range(items.size() - 1, -1, -1):
+@@ -378,11 +398,11 @@
+ 	var cy := vp.y * 0.24
+ 	var title := String(game.biome_banner_title)
+ 	var w := vp.x * 0.62 * grow
+-	_strip(c, Rect2((vp.x - w) * 0.5, cy - 58.0, w, 112.0), 0.85 * a)
++	# a fase já aparece na faixa do objetivo, em cima: o cartão só traz o nome e o subtítulo do andar
++	_strip(c, Rect2((vp.x - w) * 0.5, cy - 44.0, w, 104.0), 0.85 * a)
+ 	c.draw_rect(Rect2((vp.x - w * 0.8) * 0.5, cy + 22.0, w * 0.8, 2.0), Color(GOLD.r, GOLD.g, GOLD.b, 0.8 * a))
+ 	_text(c, "berylium_48", Vector2(0, cy + 8.0), title, Color(GOLD.r, GOLD.g, GOLD.b, a), HORIZONTAL_ALIGNMENT_CENTER, vp.x)
+ 	_text(c, "adys_18", Vector2(0, cy + 50.0), String(game.biome_banner_sub), Color(0.85, 0.95, 0.95, a), HORIZONTAL_ALIGNMENT_CENTER, vp.x)
+-	_text(c, "adys_12", Vector2(0, cy - 34.0), _phase_label(), Color(TEAL.r, TEAL.g, TEAL.b, a * 0.9), HORIZONTAL_ALIGNMENT_CENTER, vp.x)
+ 
+ 
+ func _draw_toast(c: CanvasItem, vp: Vector2) -> void:
+@@ -456,9 +476,10 @@
+ 	_box(c, "box_collector", r, 10, Color(1, 1, 1, a))
+ 	var empresa := String(game.config.get("meta", {}).get("empresa", "Nódulo"))
+ 	_text(c, "berylium_48", Vector2(r.position.x, r.position.y + 70.0), "Onboarding concluído!", Color(GOLD.r, GOLD.g, GOLD.b, a), HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
+-	_text(c, "dosis_18", Vector2(r.position.x, r.position.y + 118.0), "Você sobreviveu ao primeiro dia no Andar Dead Cells da %s." % empresa, Color(1, 1, 1, a), HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
++	_text(c, "dosis_18", Vector2(r.position.x, r.position.y + 118.0), "Você sobreviveu ao primeiro dia na %s." % empresa, Color(1, 1, 1, a), HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
+ 	_text(c, "dosis_18", Vector2(r.position.x, r.position.y + 152.0), "Prêmio especial: o NOTEBOOK do GAME ON está garantido!", Color(0.6, 1.0, 0.7, a), HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
+-	_text(c, "adys_18", Vector2(r.position.x, r.position.y + 204.0), "[B] Chefe final   •   [L] Cena: Efetivado   •   [E] Continuar", Color(TEAL.r, TEAL.g, TEAL.b, a), HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
++	var rodape := "[B] Chefe final   •   [L] Cena: Efetivado   •   [E] Continuar" if atalhos_visiveis() else "[E] Continuar"
++	_text(c, "adys_18", Vector2(r.position.x, r.position.y + 204.0), rodape, Color(TEAL.r, TEAL.g, TEAL.b, a), HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
+ 
+ 
+ ## Painel do elevador: andares de cima para baixo, com a fase e o que falta liberar.

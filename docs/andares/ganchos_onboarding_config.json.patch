@@ -1,0 +1,48 @@
+--- a/data/onboarding_config.json
++++ b/data/onboarding_config.json
+@@ -1,15 +1,15 @@
+ {
+   "meta": {
+     "empresa": "Nódulo",
+-    "titulo_jogo": "NÓDULO CELLS: Dia 1 no Andar Dead Cells",
++    "titulo_jogo": "NÓDULO CELLS: Dia 1 no prédio onde cada andar é um jogo",
+     "subtitulo": "Onboarding de Estagiários — o escritório onde cada andar é um jogo",
+     "andar_atual": "Prédio da Nódulo",
+     "engine_base": "Assets do Dead Cells (Motion Twin / Evil Empire) extraídos do res.pak com REA + tools/extract_dc_office.py. Uso acadêmico, sem fins lucrativos.",
+     "dica_edicao": "Cada andar é uma fase: termine a fase para o elevador liberar o próximo andar. [F5] recarrega JSON e sprites."
+   },
+   "player": {
+-    "nome": "O Estagiário Decapitado",
+-    "cargo": "Estagiário — Dia 1 no Andar Dead Cells",
++    "nome": "O Estagiário",
++    "cargo": "Estagiário — Dia 1 na Nódulo",
+     "skin_padrao": "estagiario",
+     "pasta_sprites_custom": "res://assets/custom_override/player",
+     "pasta_sprites_office": "res://assets/sprites/skins/beheaded_suit",
+@@ -38,7 +38,7 @@
+   },
+   "cenario": {
+     "manifesto_assets": "res://assets/sprites/dc_office/manifest.json",
+-    "bioma": "Escritório da Nódulo (andar temático do Dead Cells)",
++    "bioma": "Escritório da Nódulo (cada andar é um jogo)",
+     "escala_mundo": 2.0
+   },
+   "missoes_onboarding": [
+@@ -127,7 +127,7 @@
+           "y": 520,
+           "dialogos": [
+             "Seu Moeda: Seu e-mail, o chat da equipe e o acesso ao repositório já estão liberados. Confere tudo hoje mesmo!",
+-            "Seu Moeda: O ponto eletrônico fica do lado do elevador. E o elevador? Cada andar dele é um jogo diferente — por enquanto, só o Dead Cells está aberto.",
++            "Seu Moeda: O ponto eletrônico fica do lado do elevador. E o elevador? Cada andar dele é um jogo diferente. Se aparecer uma moeda esquisita rolando pela copa, juro que não é minha!",
+             "Seu Moeda: Se algum acesso falhar, avise cedo. Problema de acesso descoberto na sexta vira dor de cabeça na segunda!"
+           ]
+         },
+@@ -571,7 +571,7 @@
+           "id": "diretor",
+           "sprite": "npc_collector",
+           "nome": "O Colecionador",
+-          "cargo": "Diretor do Andar Dead Cells",
++          "cargo": "Diretor e colecionador de células",
+           "x": 980,
+           "y": 520,
+           "missao_id": "aprovacao_diretor",
