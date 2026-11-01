@@ -6,6 +6,7 @@ extends Node2D
 ## pixels, ordem de desenho trocada, clones do estagiário, "pop" de escala, móvel que vira outro
 ## objeto e atravessar a parede (só visual). Tudo restaurado no fim; a colisão nunca muda.
 
+const Aranha := preload("res://scripts/glitch/glitch_aranhaverso.gd")
 const CATALOGO := "res://assets/rea/catalogo.json"
 const MISSING_A := Color(1.0, 0.0, 1.0)
 const MISSING_B := Color(0.03, 0.0, 0.03)
@@ -22,6 +23,8 @@ var _ghost_left := 0
 var _ghost_timer := 0.0
 var _ghost_delay := 0.07
 var _had := false
+var _aranha_t := 0.0
+var _mundo_t := 0.0
 
 
 func _ready() -> void:
@@ -118,6 +121,19 @@ func tick(dt: float) -> void:
 	if g == null:
 		return
 	var p: Node2D = g.player
+	# o personagem se parte no estilo Aranhaverso e o mundo rasga, cada vez mais com a intensidade (o roteiro sozinho era tímido)
+	if manager.running:
+		_aranha_t -= dt
+		_mundo_t -= dt
+		var inten: float = manager.intensity
+		if _aranha_t <= 0.0:
+			_aranha_t = Aranha.intervalo(inten)
+			if _rng.randf() < Aranha.chance(inten):
+				manager.request("spider_verse", {"dur": Aranha.duracao(inten, _rng.randf())})
+		if _mundo_t <= 0.0:
+			_mundo_t = lerpf(2.2, 0.7, clampf(inten, 0.0, 1.0))
+			var mundo := ["h_tear", "block_corrupt", "tile_corrupt", "wave_warp", "rgb_split"]
+			manager.request(String(mundo[_rng.randi() % mundo.size()]))
 	# fantasmas: cópias com atraso, usando os rastros do próprio jogador
 	if _ghost_left > 0:
 		_ghost_timer -= dt
@@ -158,7 +174,7 @@ func tick(dt: float) -> void:
 		if d.t > d.life:
 			_dissolve.remove_at(i)
 	var has: bool = not (_missing.is_empty() and _tiles.is_empty() and _morphs.is_empty() and _dissolve.is_empty()) \
-		or manager.amp("clone_npc") > 0.0 or manager.amp("phase_through") > 0.0 or manager.amp("rubber_band") > 0.0
+		or manager.amp("spider_verse") > 0.0 or manager.amp("clone_npc") > 0.0 or manager.amp("phase_through") > 0.0 or manager.amp("rubber_band") > 0.0
 	if has or _had:
 		queue_redraw()
 	_had = has
@@ -207,6 +223,9 @@ func _draw() -> void:
 			else:
 				draw_rect(r, MISSING_A)
 	# clones do estagiário (sem colisão)
+	var sv: float = manager.amp("spider_verse")
+	if sv > 0.0:
+		_draw_aranha(g.player, sv)
 	var a: float = manager.amp("clone_npc")
 	if a > 0.0:
 		var n := int(manager.param("clone_npc", "count", 2))
@@ -220,6 +239,27 @@ func _draw() -> void:
 		_draw_player_copy(g.player, Vector2(-g.player.velocity.x * 0.05, 0.0), Color(1, 0.4, 0.4, 0.5 * a))
 	for d in _dissolve:
 		draw_rect(Rect2(d.p, Vector2(3, 3)), Color(d.col, 1.0 - d.t / d.life))
+
+
+## Aranhaverso: duas cópias (magenta e ciano) em lados opostos e, em parte das fases, o corpo fatiado em faixas que escorregam.
+func _draw_aranha(p: Node2D, a: float) -> void:
+	var split := float(manager.param("spider_verse", "split", 4.0))
+	var fps := float(manager.param("spider_verse", "fps", 10.0))
+	var f := Aranha.fase(manager.clock, fps)
+	var off := Aranha.deslocamento(f, split)
+	_draw_player_copy(p, off, Color(1.0, 0.1, 0.8, 0.6 * a))
+	_draw_player_copy(p, -off, Color(0.1, 0.95, 1.0, 0.6 * a))
+	if Aranha.fatia(f, split):
+		var sp: Sprite2D = p.get("sprite_node")
+		if sp == null or sp.texture == null:
+			return
+		var region: Rect2 = sp.region_rect if sp.region_enabled else Rect2(Vector2.ZERO, sp.texture.get_size())
+		draw_set_transform_matrix(get_global_transform().affine_inverse() * sp.global_transform)
+		for fx in Aranha.faixas(f, region.size.y, split):
+			var src := Rect2(region.position.x, region.position.y + float(fx["y"]), region.size.x, float(fx["h"]))
+			var dst := Rect2(-region.size * 0.5 + sp.offset + Vector2(float(fx["dx"]), float(fx["y"])), src.size)
+			draw_texture_rect_region(sp.texture, dst, src, Color(1.0, 1.0, 1.0, 0.85 * a))
+		draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
 func _draw_player_copy(p: Node2D, off: Vector2, col: Color) -> void:
