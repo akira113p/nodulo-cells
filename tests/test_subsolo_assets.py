@@ -1,8 +1,10 @@
 """Assets do Subsolo extraídos via REA: VFX e sons do res.pak do Dead Cells, o elenco e as pendências (ULTRAKILL,
 Dark Souls). Tudo tem fonte, evidência exportada pelo REA e hash na proveniência; nada com `loadsc`."""
 
+import gzip
 import hashlib
 import json
+import struct
 import unittest
 from pathlib import Path
 
@@ -21,10 +23,11 @@ def catalogo() -> dict:
 def evidencias_exportadas() -> set:
     ids = set()
     for p in (ROOT / "docs/rea").iterdir():
-        if p.suffix == ".json":
+        if p.suffix in (".json", ".gz"):
             try:
-                ids.update(r["evidence_id"] for r in json.loads(p.read_text()).get("records", []))
-            except (ValueError, AttributeError):
+                texto = gzip.open(p, "rt").read() if p.suffix == ".gz" else p.read_text()
+                ids.update(r["evidence_id"] for r in json.loads(texto).get("records", []))
+            except (ValueError, AttributeError, OSError):
                 pass
     return ids
 
@@ -71,6 +74,49 @@ class Vfx(unittest.TestCase):
         for p in SUB.rglob("*"):
             self.assertNotIn("loadsc", p.name.lower())
         self.assertNotIn("loadsc", json.dumps(catalogo()))
+
+
+ULTRA = ROOT / "assets/rea/subsolo_ultrakill"
+
+
+def ler_glb(caminho: Path) -> dict:
+    d = caminho.read_bytes()
+    assert d[:4] == b"glTF" and struct.unpack("<I", d[4:8])[0] == 2
+    tam = struct.unpack("<I", d[12:16])[0]
+    return json.loads(d[20:20 + tam])
+
+
+class Ultrakill(unittest.TestCase):
+    def test_personagens_com_modelo_e_gesto_do_jogo(self):
+        cat = json.loads((ULTRA / "catalogo_ultrakill.json").read_text())
+        self.assertEqual(set(cat["personagens"]), {"gabriel", "v2", "minos_prime", "v1"})
+        for pid, p in cat["personagens"].items():
+            js = ler_glb(ULTRA / p["glb"])
+            self.assertTrue(js["meshes"], pid)
+            self.assertTrue(js["accessors"][js["meshes"][0]["primitives"][0]["attributes"]["POSITION"]]["count"] > 100, pid)
+            self.assertTrue(p["gesto"]["origem"].startswith(("Animator do prefab", "pose do prefab")), pid)
+            self.assertTrue((ROOT / p["evidencia"]).is_file(), pid)
+        for pid in ("gabriel", "minos_prime"):
+            self.assertTrue(cat["personagens"][pid]["gesto"]["clipe"], pid)
+            self.assertGreater(cat["personagens"][pid]["gesto"]["nos_animados"], 10, pid)
+
+    def test_sons_do_jogo(self):
+        cat = json.loads((ULTRA / "catalogo_ultrakill.json").read_text())
+        self.assertGreaterEqual(len(cat["sons"]), 3)
+        for n, m in cat["sons"].items():
+            wav = (ULTRA / m["arquivo"]).read_bytes()
+            self.assertEqual(wav[:4], b"RIFF", n)
+            self.assertIn("AudioClip", m["fonte"], n)
+
+    def test_proveniencia_com_hash_e_evidencia_do_rea(self):
+        prov = json.loads((ULTRA / "REA_PROVENIENCIA.json").read_text())
+        exportadas = evidencias_exportadas()
+        for ev in prov["evidencias"]:
+            self.assertIn(ev, exportadas, ev)
+        for rel, sha in prov["arquivos"].items():
+            self.assertEqual(hashlib.sha256((ULTRA / rel).read_bytes()).hexdigest(), sha, rel)
+        for b, m in prov["fontes"].items():
+            self.assertEqual(len(m["sha256"]), 64, b)
 
 
 if __name__ == "__main__":

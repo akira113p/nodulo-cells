@@ -1,0 +1,88 @@
+{
+ "personagens": {
+  "gabriel": {
+   "evidencia": "docs/rea/subsolo_ultrakill_evidence.json",
+   "formato": "3d",
+   "gesto": {
+    "clipe": "Idle",
+    "nos_animados": 52,
+    "origem": "Animator do prefab 'Gabriel': clipe 'Idle', quadro inicial",
+    "pecas": 3
+   },
+   "glb": "gabriel/gabriel.glb",
+   "jogo": "ULTRAKILL",
+   "nome": "Gabriel"
+  },
+  "minos_prime": {
+   "evidencia": "docs/rea/subsolo_ultrakill_evidence.json",
+   "formato": "3d",
+   "gesto": {
+    "clipe": "Idle",
+    "nos_animados": 27,
+    "origem": "Animator do prefab 'MinosPrime': clipe 'Idle', quadro inicial",
+    "pecas": 6
+   },
+   "glb": "minos_prime/minos_prime.glb",
+   "jogo": "ULTRAKILL",
+   "nome": "Minos Prime"
+  },
+  "v1": {
+   "evidencia": "docs/rea/subsolo_ultrakill_evidence.json",
+   "formato": "3d",
+   "gesto": {
+    "clipe": null,
+    "nos_animados": 0,
+    "origem": "pose do prefab 'v1_combined' (sem clipe)",
+    "pecas": 1
+   },
+   "glb": "v1/v1.glb",
+   "jogo": "ULTRAKILL",
+   "nome": "V1"
+  },
+  "v2": {
+   "evidencia": "docs/rea/subsolo_ultrakill_evidence.json",
+   "formato": "3d",
+   "gesto": {
+    "clipe": "Idle (1)",
+    "nos_animados": 8,
+    "origem": "Animator do prefab 'V2': clipe 'Idle (1)', quadro inicial",
+    "pecas": 1
+   },
+   "glb": "v2/v2.glb",
+   "jogo": "ULTRAKILL",
+   "nome": "V2"
+  }
+ },
+ "sons": {
+  "eletricidade": {
+   "arquivo": "sons/eletricidade.wav",
+   "evidencia": "docs/rea/subsolo_ultrakill_evidence.json",
+   "fonte": "ULTRAKILL sounds.bundle: AudioClip 'ElectricityBig'"
+  },
+  "explosao_funda": {
+   "arquivo": "sons/explosao_funda.wav",
+   "evidencia": "docs/rea/subsolo_ultrakill_evidence.json",
+   "fonte": "ULTRAKILL sounds.bundle: AudioClip 'DeepExplosion02'"
+  },
+  "explosao_grande": {
+   "arquivo": "sons/explosao_grande.wav",
+   "evidencia": "docs/rea/subsolo_ultrakill_evidence.json",
+   "fonte": "ULTRAKILL sounds.bundle: AudioClip 'BigExplosion02'"
+  },
+  "explosao_minos": {
+   "arquivo": "sons/explosao_minos.wav",
+   "evidencia": "docs/rea/subsolo_ultrakill_evidence.json",
+   "fonte": "ULTRAKILL sounds.bundle: AudioClip 'Minos Prime Explosion'"
+  },
+  "fogo": {
+   "arquivo": "sons/fogo.wav",
+   "evidencia": "docs/rea/subsolo_ultrakill_evidence.json",
+   "fonte": "ULTRAKILL sounds.bundle: AudioClip 'FireBig'"
+  },
+  "surto_eletrico": {
+   "arquivo": "sons/surto_eletrico.wav",
+   "evidencia": "docs/rea/subsolo_ultrakill_evidence.json",
+   "fonte": "ULTRAKILL sounds.bundle: AudioClip 'ElectricitySurgeContinuous'"
+  }
+ }
+}
