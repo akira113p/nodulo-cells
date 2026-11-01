@@ -6,6 +6,7 @@ extends Node
 ## e o ambiente de cada andar (servidores, fliperamas, bebedouro, a gravata batendo ao
 ## vento). Observa o estado do jogo a cada quadro, então game.gd não precisa chamar nada.
 
+const Poco := preload("res://scripts/world/dc_elevador_poco.gd")
 const Layouts := preload("res://scripts/world/dc_layouts.gd")
 const ROOT := "res://assets/audio/dc_sfx/"
 const VOLUME := {
@@ -272,6 +273,24 @@ func _watch_elevator() -> void:
 				_loop.stop()
 				play("elev_stop", 0.0)
 				play("elev_bell", 0.0)
+				# cada universo recebe o estagiário com o seu som (o Windows no Open Space, o narrador do SSF2 nas lutas)
+				var jingle: Dictionary = Poco.jingle(int(el.to_floor))
+				if not jingle.is_empty():
+					_tocar_arquivo(String(jingle["arquivo"]), float(jingle["db"]), float(jingle["pitch"]))
+
+
+## Toca um arquivo de áudio qualquer do projeto (mp3 ou ogg importado) uma vez, num tocador que some sozinho.
+func _tocar_arquivo(caminho: String, db: float, pitch: float) -> void:
+	var stream := load(caminho) as AudioStream
+	if stream == null:
+		return
+	var p := AudioStreamPlayer.new()
+	p.stream = stream
+	p.volume_db = db
+	p.pitch_scale = pitch
+	add_child(p)
+	p.finished.connect(p.queue_free)
+	p.play()
 
 
 ## Sons presos aos móveis do andar (o volume cai com a distância até a câmera).

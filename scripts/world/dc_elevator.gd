@@ -7,8 +7,8 @@ extends Node
 
 const DOOR_TIME := 0.5
 const WALK_TIME := 0.35
-const RISE_OUT := 0.7
-const RISE_IN := 0.85
+const RISE_OUT := 1.0
+const RISE_IN := 1.1
 const SHAFT := 980.0
 const NEAR := 70.0
 

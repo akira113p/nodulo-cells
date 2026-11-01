@@ -8,6 +8,7 @@ extends Node2D
 const Assets := preload("res://scripts/world/dc_assets.gd")
 const Layouts := preload("res://scripts/world/dc_layouts.gd")
 const S := 2.0
+const Poco := preload("res://scripts/world/dc_elevador_poco.gd")
 const CEIL := 36.0
 const WIN_TOP := 84.0
 const WIN_BOTTOM := 432.0
@@ -901,8 +902,10 @@ func _draw_shaft(c: CanvasItem) -> void:
 		regions.append(Rect2(v.position.x, top, v.size.x, v.end.y - top))
 	var speed := absf(sin(PI * float(el.travel_progress())))
 	for reg in regions:
-		_tile(c, conc, reg, S, Color(0.24, 0.25, 0.3))
-		c.draw_rect(reg, Color(0.02, 0.03, 0.06, 0.45))
+		_tile(c, conc, reg, S, Color(0.36, 0.38, 0.45))
+		c.draw_rect(reg, Color(0.02, 0.03, 0.06, 0.22))
+		# luz da cabine nas paredes do poço: um brilho quente em volta dos fios, mais forte com a velocidade
+		c.draw_rect(Rect2(ex - 220.0, reg.position.y, 440.0, reg.size.y), Color(1.0, 0.8, 0.5, 0.05 + 0.07 * absf(sin(PI * float(el.travel_progress())))))
 		for dx in [-150.0, 150.0]:
 			c.draw_rect(Rect2(ex + dx - 7.0, reg.position.y, 14.0, reg.size.y), Color(0.3, 0.33, 0.4))
 			c.draw_rect(Rect2(ex + dx - 7.0, reg.position.y, 3.0, reg.size.y), Color(0.55, 0.6, 0.7))
@@ -917,6 +920,24 @@ func _draw_shaft(c: CanvasItem) -> void:
 			var sx: float = ex - 300.0 + _hash(i + 40) * 600.0
 			var sy: float = reg.position.y + fposmod(_hash(i) * 900.0 + time * 1400.0 * speed, maxf(1.0, reg.size.y))
 			c.draw_rect(Rect2(sx, sy, 2.0, 40.0 + 80.0 * speed), Color(0.8, 0.85, 1.0, 0.18 * speed))
+		# fios de aço no meio do poço, com trechos brilhantes que andam e tremem junto com a cabine
+		var tremor: Vector2 = Poco.vibracao(speed, time)
+		var fase: float = Poco.fase_dos_fios(time, speed)
+		for dx in [-18.0, 0.0, 18.0]:
+			var cx: float = ex + dx + tremor.x
+			c.draw_rect(Rect2(cx - 1.5, reg.position.y, 3.0, reg.size.y), Color(0.32, 0.35, 0.42))
+			var yy: float = reg.position.y - fase
+			while yy < reg.end.y:
+				c.draw_rect(Rect2(cx - 1.5, yy, 3.0, 10.0), Color(0.75, 0.8, 0.9, 0.35))
+				yy += 28.0
+		# portas de andar que passam de cada lado: moldura escura com uma fresta de luz quente ou fria
+		for y in Poco.portas_entre(reg.position.y, reg.end.y):
+			var quente: bool = int(floorf(float(y) / Poco.ESPACO)) % 2 == 0
+			for side in [-1.0, 1.0]:
+				var px: float = ex + side * 310.0 + tremor.x
+				c.draw_rect(Rect2(px - 46.0, y + 40.0, 92.0, 160.0), Color(0.09, 0.1, 0.13))
+				c.draw_rect(Rect2(px - 46.0, y + 40.0, 92.0, 160.0), Color(0.25, 0.27, 0.32), false, 3.0)
+				c.draw_rect(Rect2(px - 2.0, y + 46.0, 4.0, 148.0), Color(1.0, 0.82, 0.5, 0.55) if quente else Color(0.5, 0.8, 1.0, 0.5))
 	# lajes de concreto entre os andares
 	for slab in [Rect2(v.position.x, -46.0, v.size.x, 40.0), Rect2(v.position.x, 878.0, v.size.x, 46.0)]:
 		if slab.end.y > v.position.y and slab.position.y < v.end.y:
