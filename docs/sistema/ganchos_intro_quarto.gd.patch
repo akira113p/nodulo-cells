@@ -1,14 +1,16 @@
 --- a/scripts/intro/intro_quarto.gd
 +++ b/scripts/intro/intro_quarto.gd
-@@ -12,6 +12,7 @@
+@@ -12,7 +12,9 @@
  ## no vídeo. Tudo é função do tempo da cena (seek), para os testes e as gravações.
  
  signal finished
 +signal continuar_pedido
  
++const Arquivos := preload("res://scripts/sistema/arquivos.gd")
  const QUARTO := preload("res://assets/models/intro/quarto.glb")
  const OBJETOS := preload("res://assets/models/intro/objetos.glb")
-@@ -38,7 +39,10 @@
+ const HumanScript := preload("res://scripts/efetivado/efetivado_human.gd")
+@@ -38,7 +40,10 @@
  const FADE_AT := BACK + 3.8
  const CARD := FADE_AT + 1.0        # "no dia seguinte"
  const END := CARD + 3.4
@@ -20,7 +22,7 @@
  const CREDITS := [
  	"Nódulo Cells — onboarding de estagiários",
  	"Projeto acadêmico, sem fins comerciais",
-@@ -477,6 +481,7 @@
+@@ -477,6 +482,7 @@
  
  
  func start_menu() -> void:
@@ -28,7 +30,7 @@
  	state = "menu"
  	sel = 0
  	menu_time = 0.0
-@@ -515,10 +520,10 @@
+@@ -515,10 +521,10 @@
  		if event is InputEventKey and event.pressed and not event.echo:
  			var k := (event as InputEventKey).keycode
  			if k in [KEY_UP, KEY_W]:
@@ -41,7 +43,7 @@
  				_click()
  			elif k in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E]:
  				_choose(sel)
-@@ -545,10 +550,22 @@
+@@ -545,10 +551,22 @@
  
  
  func _choose(i: int) -> void:
@@ -65,7 +67,7 @@
  		"Créditos":
  			_sfx_play("menu_ok", -10.0)
  			state = "creditos"
-@@ -584,13 +601,13 @@
+@@ -584,13 +602,13 @@
  			ui.draw_string(small, Vector2(628, y), line, HORIZONTAL_ALIGNMENT_LEFT, -1, ss, Color(0.92, 0.9, 0.84, a))
  			y += 28.0
  		return
@@ -81,3 +83,16 @@
  		_menu_rects.append(Rect2(p + Vector2(-30, -is_), Vector2(260, is_ + 12)))
  	ui.draw_string(small, Vector2(VIEW.x - 380, VIEW.y - 34), "[↑↓] escolher   [Enter] confirmar", HORIZONTAL_ALIGNMENT_LEFT, -1, ss, Color(0.7, 0.68, 0.62, 0.6 * a))
  
+@@ -1225,9 +1243,9 @@
+ 	if not _streams.has(nm):
+ 		var s: AudioStream = null
+ 		for ext in [".ogg", ".wav"]:
+-			var path := ProjectSettings.globalize_path(AUDIO_DIR + nm + ext)
+-			if FileAccess.file_exists(path):
+-				s = AudioStreamOggVorbis.load_from_file(path) if ext == ".ogg" else AudioStreamWAV.load_from_file(path)
++			var path := String(AUDIO_DIR + nm + ext)
++			if Arquivos.existe(path):
++				s = Arquivos.audio(path)
+ 				break
+ 		_streams[nm] = s
+ 	return _streams[nm]

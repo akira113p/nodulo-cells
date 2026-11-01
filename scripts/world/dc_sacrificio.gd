@@ -17,6 +17,7 @@ extends Node2D
 ## pede a cena 3D: o último quadro 2D (que vira os cacos) e o ponto da tela onde a trinca nasce
 signal request_3d(frame: Image, break_uv: Vector2)
 
+const Arquivos := preload("res://scripts/sistema/arquivos.gd")
 const Celulas := preload("res://scripts/andares/celulas_logica.gd")
 const DcAssetsRef := preload("res://scripts/world/dc_assets.gd")
 const GlitchManagerScript := preload("res://scripts/glitch/glitch_manager.gd")
@@ -141,9 +142,9 @@ func _ready() -> void:
 	_alarm_player = AudioStreamPlayer.new()
 	_alarm_player.volume_db = -80.0
 	add_child(_alarm_player)
-	var path := ProjectSettings.globalize_path(AUDIO + "alarme.wav")
-	if FileAccess.file_exists(path):
-		var w := AudioStreamWAV.load_from_file(path)
+	var path := String(AUDIO + "alarme.wav")
+	if Arquivos.existe(path):
+		var w := Arquivos.audio(path) as AudioStreamWAV
 		if w != null:
 			w.loop_mode = AudioStreamWAV.LOOP_FORWARD
 			w.loop_begin = 0
@@ -535,8 +536,8 @@ func _terminal(text: String) -> void:
 
 func _play_sfx(name: String, db := 0.0) -> void:
 	if not _streams.has(name):
-		var path := ProjectSettings.globalize_path(AUDIO + name + ".wav")
-		_streams[name] = AudioStreamWAV.load_from_file(path) if FileAccess.file_exists(path) else null
+		var path := String(AUDIO + name + ".wav")
+		_streams[name] = Arquivos.audio(path)
 	if _streams[name] == null:
 		return
 	_sfx_player.stream = _streams[name]
@@ -550,10 +551,10 @@ func _sfx(name: String, vol := 0.0) -> void:
 
 
 func _play_music(name: String, db: float, from := 0.0) -> void:
-	var path := ProjectSettings.globalize_path(AUDIO + name + ".ogg")
-	if not FileAccess.file_exists(path):
+	var path := String(AUDIO + name + ".ogg")
+	if not Arquivos.existe(path):
 		return
-	var s := AudioStreamOggVorbis.load_from_file(path)
+	var s := Arquivos.audio(path) as AudioStreamOggVorbis
 	if s == null:
 		return
 	s.loop = name == "subsolo_tensao"

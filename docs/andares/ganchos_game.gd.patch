@@ -1,6 +1,14 @@
 --- a/scripts/game.gd
 +++ b/scripts/game.gd
-@@ -20,6 +20,9 @@
+@@ -5,6 +5,7 @@
+ ## Evil Empire, uso acadêmico): cenário 2.5D em scripts/world, interface em scripts/ui.
+ ## - Física do Dead Cells e uma identidade visual fixa para o estagiário.
+ 
++const Arquivos := preload("res://scripts/sistema/arquivos.gd")
+ const PlayerScript = preload("res://scripts/player.gd")
+ const PokemonBattleScript = preload("res://scripts/pokemon_battle.gd")
+ const LokiCutsceneScript = preload("res://scripts/efetivado_cutscene.gd")
+@@ -20,6 +21,9 @@
  const AdminMenuScript = preload("res://scripts/ui/admin_menu.gd")
  const SSF2AndarScript = preload("res://scripts/ssf2/ssf2_andar.gd")
  const Win11AndarScript = preload("res://scripts/win11/win11_andar.gd")
@@ -10,7 +18,7 @@
  
  var config: Dictionary = {}
  var textures: Dictionary = {}
-@@ -38,6 +41,9 @@
+@@ -38,6 +42,9 @@
  var admin_menu: CanvasLayer
  var ssf2_andar: Node  # as lutas do SSF2 nos andares 3 e 4
  var win11_andar: Node  # o notebook Windows 11 do Open Space
@@ -20,7 +28,7 @@
  
  var battle_canvas: CanvasLayer
  var battle_mgr: Node2D = null
-@@ -207,6 +213,24 @@
+@@ -207,6 +214,24 @@
  	add_child(win11_andar)
  	win11_andar.setup(self, player)
  
@@ -45,7 +53,7 @@
  	_init_dust_motes()
  	reload_everything()
  	player.visible = true
-@@ -415,7 +439,8 @@
+@@ -415,7 +440,8 @@
  		or (loki_cutscene != null and loki_cutscene.is_active) \
  		or (sacrificio != null and sacrificio.locks_player()) \
  		or (ssf2_andar != null and ssf2_andar.locks_player()) \
@@ -55,7 +63,28 @@
  
  
  func _is_gta_cameo_overlap() -> bool:
-@@ -509,6 +534,8 @@
+@@ -442,7 +468,7 @@
+ 		})
+ 
+ func _load_json_config() -> Dictionary:
+-	var path := ProjectSettings.globalize_path("res://data/onboarding_config.json")
++	var path := String("res://data/onboarding_config.json")
+ 	if FileAccess.file_exists(path):
+ 		var f := FileAccess.open(path, FileAccess.READ)
+ 		if f != null:
+@@ -452,9 +478,9 @@
+ 	return {}
+ 
+ func _load_tex_disk(res_path: String) -> Texture2D:
+-	var abs_p := ProjectSettings.globalize_path(res_path)
++	var abs_p := String(res_path)
+ 	if FileAccess.file_exists(abs_p):
+-		var img := Image.load_from_file(abs_p)
++		var img := Arquivos.imagem(abs_p)
+ 		if img != null and not img.is_empty():
+ 			return ImageTexture.create_from_image(img)
+ 	if ResourceLoader.exists(res_path):
+@@ -509,6 +535,8 @@
  		ssf2_andar.on_room_loaded(String(room.get("id", "")))
  	if win11_andar != null:
  		win11_andar.on_room_loaded(String(room.get("id", "")))
@@ -64,7 +93,7 @@
  
  func _unhandled_input(event: InputEvent) -> void:
  	if ssf2_andar != null and ssf2_andar.handle_input(event):
-@@ -618,6 +645,8 @@
+@@ -618,6 +646,8 @@
  		return
  	if win11_andar != null and win11_andar.try_interact():
  		return
@@ -73,7 +102,7 @@
  	if dc_fx != null and dc_fx.try_interact():
  		return
  	for npc in active_npcs:
-@@ -658,6 +687,8 @@
+@@ -658,6 +688,8 @@
  			return
  		if dialogue_npc.has("quiz_final"):
  			quiz_data = dialogue_npc["quiz_final"]

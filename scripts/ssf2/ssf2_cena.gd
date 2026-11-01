@@ -192,7 +192,7 @@ static func _ogg(rel: String) -> AudioStreamOggVorbis:
 	if ResourceLoader.exists(caminho):
 		stream = load(caminho) as AudioStreamOggVorbis
 	if stream == null:
-		stream = AudioStreamOggVorbis.load_from_file(ProjectSettings.globalize_path(caminho))
+		stream = AudioStreamOggVorbis.load_from_file(String(caminho))
 	_sons_cache[caminho] = stream
 	return stream
 

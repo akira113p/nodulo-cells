@@ -8,6 +8,8 @@ class_name PokemonBattleManager
 ## - Barra de HP dinâmica, menus clássicos de Pokémon ([1] LUTAR, [2] MOCHILA, etc.),
 ##   sistema de turnos, dano numérico flutuante, trepidação de tela e SFX.
 
+const Arquivos := preload("res://scripts/sistema/arquivos.gd")
+
 signal battle_finished(player_won: bool)
 
 var is_active: bool = false
@@ -63,9 +65,9 @@ func _draw() -> void:
 	draw_battle(vp_size, font)
 
 func _load_tex(path: String) -> Texture2D:
-	var abs_p := ProjectSettings.globalize_path(path)
+	var abs_p := String(path)
 	if FileAccess.file_exists(abs_p):
-		var img := Image.load_from_file(abs_p)
+		var img := Arquivos.imagem(abs_p)
 		if img != null and not img.is_empty():
 			return ImageTexture.create_from_image(img)
 	if ResourceLoader.exists(path):
@@ -77,7 +79,7 @@ func _load_audio_stream(path: String) -> AudioStream:
 		var res = load(path)
 		if res is AudioStream:
 			return res
-	var abs_p := ProjectSettings.globalize_path(path)
+	var abs_p := String(path)
 	if FileAccess.file_exists(abs_p):
 		return AudioStreamOggVorbis.load_from_file(abs_p)
 	return null

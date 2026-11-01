@@ -61,6 +61,7 @@ const SKIN_ORDER: Array[String] = [
 	"beheaded_original"
 ]
 
+const Arquivos := preload("res://scripts/sistema/arquivos.gd")
 const SKIN_LABELS := {
 	"estagiario": "Estagiário (camisa social e gravata)",
 	"beheaded_suit": "Prisioneiro de Terno",
@@ -185,9 +186,9 @@ func _init_tie() -> void:
 		tie_prev_points.append(p)
 
 func _load_external_texture(res_path: String) -> Texture2D:
-	var abs_path := ProjectSettings.globalize_path(res_path)
+	var abs_path := String(res_path)
 	if FileAccess.file_exists(abs_path):
-		var img := Image.load_from_file(abs_path)
+		var img := Arquivos.imagem(abs_path)
 		if img != null and not img.is_empty():
 			return ImageTexture.create_from_image(img)
 	if ResourceLoader.exists(res_path):
@@ -235,7 +236,7 @@ func reload_all_skins() -> void:
 
 ## fps e quadros por animação de uma skin (anim.json ao lado das tiras), se houver.
 func _load_anim_meta(base_dir: String) -> Dictionary:
-	var path := ProjectSettings.globalize_path(base_dir + "/anim.json")
+	var path := String(base_dir + "/anim.json")
 	if not FileAccess.file_exists(path):
 		return {}
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))

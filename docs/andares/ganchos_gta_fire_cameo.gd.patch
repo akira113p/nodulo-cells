@@ -1,0 +1,33 @@
+--- a/scripts/gta_fire_cameo.gd
++++ b/scripts/gta_fire_cameo.gd
+@@ -6,6 +6,7 @@
+ signal door_reaction(active: bool)
+ signal npc_reaction(active: bool, intensity: float)
+ 
++const Arquivos := preload("res://scripts/sistema/arquivos.gd")
+ const Timeline := preload("res://scripts/gta_fire_cameo_timeline.gd")
+ const ACTOR_SCENE := preload("res://scenes/gta_fire_actor_3d.tscn")
+ const GlassShardsScript := preload("res://scripts/gta_glass_shards_3d.gd")
+@@ -544,17 +545,17 @@
+ 	_fire_a = _audio_player("FireLayerA", FIRE_STREAM, -8.0, 0.93, true)
+ 	_fire_b = _audio_player("FireLayerB", FIRE_STREAM, -12.0, 1.08, true)
+ 	for i in range(STEP_COUNT):
+-		var path := ProjectSettings.globalize_path("%ssa_step_%d.wav" % [STEP_DIR, i + 1])
+-		var stream: AudioStream = AudioStreamWAV.load_from_file(path) if FileAccess.file_exists(path) else null
++		var path := String("%ssa_step_%d.wav" % [STEP_DIR, i + 1])
++		var stream: AudioStream = Arquivos.audio(path)
+ 		if stream != null:
+ 			_steps.append(stream)
+ 	_step_player = _audio_player("SAFootsteps", null, -4.0, 1.0, false)
+ 	for key in LEAP_SOUNDS:
+ 		var leap := AudioStreamPlayer.new()
+ 		leap.name = "Leap_" + key
+-		var leap_path := ProjectSettings.globalize_path(STEP_DIR + String(LEAP_SOUNDS[key]))
+-		if FileAccess.file_exists(leap_path):
+-			leap.stream = AudioStreamWAV.load_from_file(leap_path)
++		var leap_path := String(STEP_DIR + String(LEAP_SOUNDS[key]))
++		if Arquivos.existe(leap_path):
++			leap.stream = Arquivos.audio(leap_path)
+ 		add_child(leap)
+ 		_leap_players[key] = leap
+ 	for player in [_scream, _fire_a, _fire_b, _step_player]:

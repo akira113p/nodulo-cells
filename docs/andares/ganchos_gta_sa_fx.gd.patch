@@ -1,0 +1,26 @@
+--- a/scripts/gta_sa_fx.gd
++++ b/scripts/gta_sa_fx.gd
+@@ -9,6 +9,7 @@
+ ## FUN_00539376): força <= 1 -> "fire", <= 2 -> "fire_med", acima disso -> "fire_large".
+ ## GTA San Andreas © Rockstar Games — uso acadêmico (CREDITOS.md).
+ 
++const Arquivos := preload("res://scripts/sistema/arquivos.gd")
+ const DATA_PATH := "res://data/gta_fire_fx.json"
+ const TEXTURE_DIR := "res://assets/sprites/gta_fx/"
+ ## o SA usa Z para cima; o Godot usa Y
+@@ -78,10 +79,12 @@
+ 
+ static func _texture(tex_name: String) -> Texture2D:
+ 	if not _textures.has(tex_name):
+-		var path := ProjectSettings.globalize_path(TEXTURE_DIR + tex_name + ".png")
++		var path := TEXTURE_DIR + tex_name + ".png"
+ 		var tex: Texture2D = null
+-		if FileAccess.file_exists(path):
+-			var img := Image.load_from_file(path)
++		if ResourceLoader.exists(path):
++			tex = load(path) as Texture2D
++		elif FileAccess.file_exists(path):
++			var img := Arquivos.imagem(path)
+ 			if img != null and not img.is_empty():
+ 				img.generate_mipmaps()
+ 				tex = ImageTexture.create_from_image(img)

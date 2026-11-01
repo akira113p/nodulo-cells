@@ -3,6 +3,7 @@ extends RefCounted
 ## Empire, uso acadêmico). Lidos direto do disco, como o resto do jogo, para não
 ## depender da importação do editor.
 
+const Arquivos := preload("res://scripts/sistema/arquivos.gd")
 const ROOT := "res://assets/sprites/dc_office/"
 const FONT_ROOT := "res://assets/fonts/dc/"
 ## Tamanho de um pixel do Dead Cells na tela.
@@ -54,13 +55,7 @@ static func prop(asset_name: String, lit := true) -> Texture2D:
 
 
 static func _load(path: String) -> Texture2D:
-	var abs_path := ProjectSettings.globalize_path(path)
-	if not FileAccess.file_exists(abs_path):
-		return null
-	var img := Image.load_from_file(abs_path)
-	if img == null or img.is_empty():
-		return null
-	return ImageTexture.create_from_image(img)
+	return Arquivos.textura(path)
 
 
 ## Fonte bitmap do Dead Cells (adys_27, berylium_48, dosis_18...).
@@ -68,8 +63,12 @@ static func font(font_name: String) -> Font:
 	if _fonts.has(font_name):
 		return _fonts[font_name]
 	var f: Font = ThemeDB.fallback_font
-	var path := ProjectSettings.globalize_path(FONT_ROOT + font_name + ".fnt")
-	if FileAccess.file_exists(path):
+	var path := String(FONT_ROOT + font_name + ".fnt")
+	if ResourceLoader.exists(path) and load(path) is FontFile:
+		var ff := (load(path) as FontFile).duplicate() as FontFile
+		ff.fixed_size_scale_mode = TextServer.FIXED_SIZE_SCALE_ENABLED
+		f = ff
+	elif FileAccess.file_exists(path):
 		var ff := FontFile.new()
 		if ff.load_bitmap_font(path) == OK:
 			ff.fixed_size_scale_mode = TextServer.FIXED_SIZE_SCALE_ENABLED

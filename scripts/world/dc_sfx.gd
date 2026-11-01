@@ -6,6 +6,7 @@ extends Node
 ## e o ambiente de cada andar (servidores, fliperamas, bebedouro, a gravata batendo ao
 ## vento). Observa o estado do jogo a cada quadro, então game.gd não precisa chamar nada.
 
+const Arquivos := preload("res://scripts/sistema/arquivos.gd")
 const Barramentos := preload("res://scripts/sistema/barramentos.gd")
 const Poco := preload("res://scripts/world/dc_elevador_poco.gd")
 const Layouts := preload("res://scripts/world/dc_layouts.gd")
@@ -67,8 +68,8 @@ func _ready() -> void:
 
 func _stream(name: String, loop := false) -> AudioStream:
 	if not _streams.has(name):
-		var path := ProjectSettings.globalize_path(ROOT + name + ".ogg")
-		var s: AudioStreamOggVorbis = AudioStreamOggVorbis.load_from_file(path) if FileAccess.file_exists(path) else null
+		var path := String(ROOT + name + ".ogg")
+		var s: AudioStreamOggVorbis = Arquivos.audio(path) as AudioStreamOggVorbis
 		if s != null and loop:
 			s.loop = true
 		_streams[name] = s

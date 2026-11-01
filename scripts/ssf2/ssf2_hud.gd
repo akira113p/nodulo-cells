@@ -262,7 +262,7 @@ static func _fonte(caminho: String) -> Font:
 			f = ff
 	if f == null and caminho != "":
 		var ff := FontFile.new()
-		if ff.load_bitmap_font(ProjectSettings.globalize_path(caminho)) == OK:
+		if ff.load_bitmap_font(String(caminho)) == OK:
 			ff.fixed_size_scale_mode = TextServer.FIXED_SIZE_SCALE_ENABLED
 			f = ff
 	if f == null:
