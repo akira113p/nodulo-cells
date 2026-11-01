@@ -313,3 +313,7 @@ elevador com poço, armadilha Pit-fall no Subsolo e atalhos de debug fora do HUD
 `docs/andares/LEIAME.md`. Atenção: o `scripts/game.gd` do git não tem os ganchos das lutas, do notebook, do final nem destes desafios;
 ver "Ganchos que só existem na cópia de trabalho" no LEIAME e o snapshot `refs/backup/wip-2026-11-01`.
 
+## MÚSICA, SISTEMA, TRANSIÇÕES E EXPORTAÇÃO
+
+(2026-11-01, segunda rodada) Trilha por andar do Dead Cells (`assets/rea/dc_musica`, buses Música/Efeitos), menu com Continuar, save automático por andar, pausa, opções, CRT na luta do SSF2, relógio do Dia 1, célula voando até o HUD e a exportação Linux (`build/`, `LEIAME_ENTREGA.md`). Detalhes e o que ficou de fora em `docs/sistema/LEIAME.md`. O jogo exportado lê assets pelo recurso importado (`scripts/sistema/arquivos.gd`), porque o `.pck` não leva PNG/OGG crus.
+
