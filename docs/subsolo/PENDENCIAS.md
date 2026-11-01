@@ -26,3 +26,7 @@ Atualizado para transicionar da fase `subsolo` (após o elevador) para a área `
 
 ## V2: um quadro só
 A animação `Idle (1)` do V2 tira o modelo do quadro nos últimos passos; as tiras dele (`assets/rea/subsolo_elenco3d/v2`) têm só o primeiro quadro.
+
+## Gancho extra no efetivado_cutscene.gd
+Além do que está em `ganchos_efetivado.patch`, `_ensure_stage` precisa de `backdrop_cam.cull_mask = 1` logo depois de `backdrop_cam.current = true`:
+o elenco 3D fica na camada 2 e, sem essa linha, aparece duplicado no fundo vivo da antessala (onde o 2D já tem os sprites).

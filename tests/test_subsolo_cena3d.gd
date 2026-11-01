@@ -36,6 +36,13 @@ func _run() -> void:
 	for p in pos:
 		expect(vistos.has("Elenco_%s" % p["id"]), "%s montado" % p["id"])
 		expect(float(p["altura_m"]) > 0.5 and float(p["altura_m"]) < 4.0, "%s: altura em metros razoável (%.2f)" % [p["id"], p["altura_m"]])
+	# o elenco só existe na camada 2 (o fundo vivo do 2D não o vê)
+	var visuais := 0
+	for n in nos:
+		for c in n.find_children("*", "VisualInstance3D", true, false):
+			visuais += 1
+			expect((c as VisualInstance3D).layers == 2, "%s está só na camada do elenco" % c.name)
+	expect(visuais >= nos.size(), "cada personagem tem corpo visual (%d)" % visuais)
 	# o nó fica visível e anima: um quadro depois o gesto começou
 	await process_frame
 	await create_timer(0.6).timeout

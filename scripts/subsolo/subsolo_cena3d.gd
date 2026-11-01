@@ -51,8 +51,17 @@ static func montar(palco: Node3D, elenco: Array) -> Array[Node3D]:
 			_modelo(ator, it, float(p["altura_m"]))
 		else:
 			_sprite(ator, it, float(p["altura_m"]))
+		_camada_elenco(ator)
 		nos.append(ator)
 	return nos
+
+
+## o elenco vive na camada 2: o fundo vivo do 2D (câmera só da camada 1) não o mostra, para ninguém aparecer duas vezes
+static func _camada_elenco(n: Node) -> void:
+	if n is VisualInstance3D:
+		(n as VisualInstance3D).layers = 2
+	for c in n.get_children():
+		_camada_elenco(c)
 
 
 static func _modelo(ator: Node3D, it: Dictionary, altura_m: float) -> void:
