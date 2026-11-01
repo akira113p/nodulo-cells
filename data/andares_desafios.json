@@ -1,0 +1,177 @@
+{
+  "triagem": {
+    "titulo": "Auditoria de Segurança: caixa de entrada",
+    "instrucao": "O Meta Knight quer ver se você separa o golpe do e-mail de verdade. Marque cada mensagem.",
+    "emails": [
+      {
+        "de": "RH Nódulo <rh@nodulo.com.br>",
+        "assunto": "Checklist do seu primeiro dia",
+        "corpo": "Oi! Segue o checklist do onboarding, que também está na intranet (intranet.nodulo.com.br/onboarding). Qualquer dúvida, fale com o seu buddy.",
+        "anexo": "",
+        "phishing": false,
+        "pistas": [
+          "O endereço é do domínio oficial (nodulo.com.br).",
+          "O link leva à intranet que você já usa.",
+          "Não pede senha, dinheiro nem pressa."
+        ]
+      },
+      {
+        "de": "Suporte TI <ti-suporte@nodulo-seguranca.co>",
+        "assunto": "URGENTE: sua senha expira em 1 hora",
+        "corpo": "Confirme a sua senha agora em http://nodulo-login.co/verificar ou você perderá o acesso ao e-mail e ao repositório.",
+        "anexo": "",
+        "phishing": true,
+        "pistas": [
+          "O domínio (nodulo-seguranca.co) não é o oficial (nodulo.com.br).",
+          "Cria urgência para você agir sem pensar.",
+          "Pede a senha por um link externo: a TI nunca pede a sua senha."
+        ]
+      },
+      {
+        "de": "Seu Moeda <moeda@nodulo.com.br>",
+        "assunto": "Ponto eletrônico: ajuste de quinta",
+        "corpo": "Você esqueceu de bater o ponto na quinta. Faça o ajuste no portal do ponto, o mesmo do crachá, até sexta.",
+        "anexo": "",
+        "phishing": false,
+        "pistas": [
+          "Remetente conhecido, de quem cuida do ponto.",
+          "Domínio oficial e prazo razoável.",
+          "Pede o ajuste no sistema que você já usa, sem link estranho."
+        ]
+      },
+      {
+        "de": "Diretoria <diretoria@nodulo.com.br.promo-premios.net>",
+        "assunto": "Você ganhou um notebook novo!",
+        "corpo": "Parabéns, estagiário! Baixe o anexo e execute para liberar o seu prêmio.",
+        "anexo": "premio_notebook.exe",
+        "phishing": true,
+        "pistas": [
+          "O domínio de verdade termina em promo-premios.net, não em nodulo.com.br.",
+          "Anexo executável (.exe): nunca abra.",
+          "Prêmio bom demais para ser verdade."
+        ]
+      },
+      {
+        "de": "Buddy <veterano@nodulo.com.br>",
+        "assunto": "Almoço e alinhamento",
+        "corpo": "Bora almoçar às 12h30? E não esquece da reunião de alinhamento amanhã às 10h; o convite já está no seu calendário.",
+        "anexo": "",
+        "phishing": false,
+        "pistas": [
+          "É o seu buddy, no domínio oficial.",
+          "O convite está no calendário da empresa, não num link solto.",
+          "Nada de pressa, senha ou dinheiro."
+        ]
+      },
+      {
+        "de": "CEO <ceo@nodulo.com.br>",
+        "assunto": "Preciso de um favor discreto",
+        "corpo": "Estou em reunião e não posso ligar. Compre 5 vales-presente de R$ 500 e me envie os códigos por aqui. Não conte para ninguém.",
+        "anexo": "",
+        "phishing": true,
+        "pistas": [
+          "Mesmo com o domínio certo, o remetente pode ser falsificado.",
+          "Pede dinheiro e sigilo fora de qualquer processo da empresa.",
+          "Confirme por outro canal (ligar ou chat oficial) antes de fazer qualquer coisa."
+        ]
+      }
+    ]
+  },
+  "riscos": {
+    "titulo": "Sala de Crise: quadro de riscos",
+    "cenario": "A entrega do cliente vai atrasar. Coloque cada item no lugar certo antes que o prazo estoure.",
+    "limite": 40,
+    "penalidade": 5,
+    "destinos": {"comunicar": "Comunicar", "plano": "Plano", "escalar": "Escalar"},
+    "explicacoes": {
+      "comunicar": "Avise o time e o cliente cedo.",
+      "plano": "Resolva com um plano e um prazo novo.",
+      "escalar": "Peça ajuda a quem decide ou libera."
+    },
+    "cartas": [
+      {"texto": "O prazo de sexta não fecha: faltam 2 dias de trabalho.", "destino": "comunicar", "porque": "Risco de prazo se avisa assim que aparece, não no dia da entrega."},
+      {"texto": "Já sei qual tarefa atrasou e consigo refazê-la em 1 dia.", "destino": "plano", "porque": "Está ao seu alcance: monte o plano e combine o novo prazo."},
+      {"texto": "O acesso ao ambiente de testes caiu e só a TI libera.", "destino": "escalar", "porque": "Só a TI resolve: escale com o erro e o impacto."},
+      {"texto": "O requisito mudou e ninguém me avisou.", "destino": "comunicar", "porque": "Alinhe as expectativas com o time o quanto antes."},
+      {"texto": "Preciso da aprovação da gerência para trocar de ferramenta.", "destino": "escalar", "porque": "A decisão não é sua: leve o pedido a quem aprova."},
+      {"texto": "Dá para entregar em duas partes: o essencial agora e o resto na semana seguinte.", "destino": "plano", "porque": "Dividir a entrega é um plano que você pode propor."}
+    ]
+  },
+  "duelo": {
+    "titulo": "Duelo do Colecionador",
+    "vidas": 3,
+    "falas": {
+      "inicio": "Antes de assinar a sua efetivação, responda. Cada resposta certa me deixa menos paciente... e cada erro, mais perigoso.",
+      "certo": ["Hm. Correto.", "Interessante... você leu o guia.", "Continue assim e eu perco a pose.", "Argh! Quase sem paciência..."],
+      "errado": ["Errado! Desvie das minhas células!", "Não era essa. Cuidado!", "Pense como um estagiário proativo!"],
+      "derrota": "Suas células acabaram. Respire e tente de novo.",
+      "vitoria": "Está bem. Você entendeu o que importa nos primeiros dias."
+    },
+    "perguntas": [
+      {
+        "tema": "primeiros dias",
+        "pergunta": "Qual é a melhor atitude de um estagiário nos primeiros dias na empresa?",
+        "opcoes": [
+          "Ficar calado com dúvidas por duas semanas para não incomodar ninguém.",
+          "Seguir o guia de onboarding, alinhar expectativas com o buddy e o time e perguntar cedo.",
+          "Tentar resolver tudo sozinho de madrugada, sem avisar ninguém."
+        ],
+        "correta": 1,
+        "explicacao": "Perguntar cedo e alinhar expectativas evita retrabalho e mostra proatividade."
+      },
+      {
+        "tema": "acessos",
+        "pergunta": "Seu acesso ao repositório não funciona na segunda de manhã. O que fazer?",
+        "opcoes": [
+          "Esperar até sexta para ver se melhora.",
+          "Usar o login de um colega só por hoje.",
+          "Avisar o suporte e o buddy já, com a mensagem de erro."
+        ],
+        "correta": 2,
+        "explicacao": "Problema de acesso descoberto cedo se resolve cedo; senha nunca se empresta."
+      },
+      {
+        "tema": "segurança",
+        "pergunta": "Chega um e-mail urgente pedindo a sua senha. E agora?",
+        "opcoes": [
+          "Responder rápido para não perder o acesso.",
+          "Não clicar, confirmar por outro canal e avisar a segurança.",
+          "Encaminhar para o time inteiro, por precaução."
+        ],
+        "correta": 1,
+        "explicacao": "Golpe chega educado e com pressa: confirme por outro canal e reporte."
+      },
+      {
+        "tema": "prazo",
+        "pergunta": "Você vai atrasar uma entrega. Quando avisar?",
+        "opcoes": [
+          "Só no dia da entrega, quando já não houver jeito.",
+          "Se perguntarem, para não alarmar ninguém.",
+          "Assim que perceber o risco, já com uma proposta de plano."
+        ],
+        "correta": 2,
+        "explicacao": "Risco escondido vira crise; risco comunicado vira plano."
+      },
+      {
+        "tema": "buddy",
+        "pergunta": "Para que serve o seu buddy?",
+        "opcoes": [
+          "Para fazer as suas tarefas enquanto você aprende.",
+          "Para tirar dúvidas, mostrar o caminho e alinhar expectativas.",
+          "Para avaliar você em segredo."
+        ],
+        "correta": 1,
+        "explicacao": "O buddy é um guia nos primeiros dias, não um fiscal nem um substituto."
+      }
+    ]
+  },
+  "celulas": [
+    {"missao": "cracha_recepcao", "nome": "Dead Cells", "cor": "#4be3b4"},
+    {"missao": "notebook_configurado", "nome": "Windows", "cor": "#4aa3ff"},
+    {"missao": "celula_dourada", "nome": "Fliperama", "cor": "#ffd23f"},
+    {"missao": "seguranca_aprovada", "nome": "Smash", "cor": "#9b6bff"},
+    {"missao": "crise_resolvida", "nome": "Hyrule", "cor": "#ff5a4f"},
+    {"missao": "aprovacao_diretor", "nome": "Colecionador", "cor": "#ffe6a0"},
+    {"missao": "nucleo_salvo", "nome": "Núcleo", "cor": "#ffffff"}
+  ]
+}
