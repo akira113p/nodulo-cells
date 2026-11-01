@@ -1,21 +1,43 @@
 extends Node
 ## O sistema do jogo: save automático (ao concluir missão, ao chegar num andar e ao coletar item), "Continuar" no menu, a pausa
-## (P ou Esc quando nada está aberto) e as opções salvas. Nunca salva o meio do final do Subsolo. Ganchos em docs/sistema/.
+## (P ou Esc quando nada está aberto), as opções salvas, o controle (gamepad), o tutorial do primeiro dia, a abertura que o jogo lembra
+## de pular, o mosaico que abre o jogo, o azul do notebook e o certificado de efetivação em PNG. Nunca salva o meio do final do
+## Subsolo. Ganchos em docs/sistema/.
 
 const Salvar := preload("res://scripts/sistema/salvar.gd")
 const Opcoes := preload("res://scripts/sistema/opcoes.gd")
 const PausaTela := preload("res://scripts/sistema/pausa.gd")
 const PainelOpcoes := preload("res://scripts/sistema/painel_opcoes.gd")
+const ControlesScript := preload("res://scripts/sistema/controles.gd")
+const TutorialScript := preload("res://scripts/sistema/tutorial.gd")
+const TransicaoScript := preload("res://scripts/sistema/transicao_genero.gd")
+const Certificado := preload("res://scripts/sistema/certificado.gd")
+const Glifos := preload("res://scripts/sistema/glifos.gd")
+const Assets := preload("res://scripts/world/dc_assets.gd")
+
+const TUTORIAL_ESPERA := 1.5  # segundos de recepção livre antes de o tutorial aparecer
 
 var game: Node
 var caminho_opcoes := Opcoes.CAMINHO
 ## Só salva quando o jogo é jogado de verdade (os testes e as gravações, que usam --script, não mexem no save de quem joga).
 var autosave_ativo := not OS.get_cmdline_args().has("--script") and not OS.get_cmdline_args().has("-s")
+## Idem para as opções que o jogo lembra sozinho (abertura vista, tutorial feito), o tutorial e o certificado.
+var grava_opcoes := autosave_ativo
+var tutorial_ativo := autosave_ativo
+var certificado_ativo := autosave_ativo and DisplayServer.get_name() != "headless"
+var opcoes := Opcoes.PADRAO.duplicate()
 var pausa: Node = null
 var painel: Node = null
+var controles: Node = null
+var tutorial: Node = null
+var transicao: CanvasLayer = null
 
 var _assinatura := ""
 var _titulo_ligado: Node = null
+var _pulou_abertura := false
+var _livre_t := 0.0
+var _notebook_antes := false
+var _ganhou_antes := false
 
 
 func _ready() -> void:
@@ -24,7 +46,24 @@ func _ready() -> void:
 
 func setup(g: Node) -> void:
 	game = g
-	Opcoes.aplicar(Opcoes.ler(caminho_opcoes), g)
+	for nome in Assets.manifest().get("fonts", {}):
+		Glifos.remendar(Assets.font(String(nome)))  # o • e os travessões deixam de sair como quadrado
+	controles = ControlesScript.new()
+	add_child(controles)
+	recarregar_opcoes()
+
+
+## Lê as opções do arquivo e as põe para valer (os testes trocam o caminho e chamam isto).
+func recarregar_opcoes() -> void:
+	opcoes = Opcoes.ler(caminho_opcoes)
+	Opcoes.aplicar(opcoes, game)
+
+
+## Chamado por Opcoes.aplicar: guarda as opções em uso e liga ou desliga o controle.
+func opcoes_mudaram(d: Dictionary) -> void:
+	opcoes = d.duplicate()
+	if controles != null:
+		controles.ligado = bool(d.get("controle", true))
 
 
 func estado() -> Dictionary:
@@ -99,19 +138,109 @@ func abrir_opcoes() -> void:
 	add_child(painel)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if game == null:
 		return
 	_ligar_titulo()
+	_pular_abertura_vista()
 	_autosalvar()
+	_checar_tutorial(delta)
+	_checar_notebook()
+	_checar_final()
 
 
-## Quando o menu principal aparece, escuta o pedido de "Continuar".
+## Quando o menu principal aparece, escuta o pedido de "Continuar" e o fim da abertura.
 func _ligar_titulo() -> void:
 	var t = game.title_screen
-	if t != null and t != _titulo_ligado and t.has_signal("continuar_pedido"):
-		_titulo_ligado = t
+	if t == null or t == _titulo_ligado:
+		return
+	_titulo_ligado = t
+	if t.has_signal("continuar_pedido"):
 		t.continuar_pedido.connect(continuar_do_titulo)
+	if t.has_signal("finished"):
+		t.finished.connect(_ao_fim_da_abertura)
+
+
+## Opção "Pular a abertura" ligada: a cena do quarto começa e já escurece para o jogo (o jogo liga a opção sozinho depois da primeira vez).
+func _pular_abertura_vista() -> void:
+	var t = game.title_screen
+	if t == null:
+		_pulou_abertura = false
+	elif not _pulou_abertura and bool(opcoes.get("pular_abertura", false)) and String(t.get("state")) == "cena" and t.has_method("skip"):
+		_pulou_abertura = true
+		t.skip()
+
+
+## A abertura acabou (inteira ou pulada): lembra que foi vista e o jogo aparece em mosaico que vai ficando nítido.
+func _ao_fim_da_abertura() -> void:
+	if not bool(opcoes.get("abertura_vista", false)):
+		_lembrar({"abertura_vista": true, "pular_abertura": true})
+	transicao_genero().tocar("mosaico")
+
+
+## Grava no arquivo de opções o que o jogo aprendeu sozinho (só no jogo de verdade; nos testes, em `grava_opcoes`).
+func _lembrar(mudancas: Dictionary) -> void:
+	for k in mudancas:
+		opcoes[k] = mudancas[k]
+	if grava_opcoes:
+		Opcoes.gravar(opcoes, caminho_opcoes)
+
+
+func transicao_genero() -> CanvasLayer:
+	if transicao == null:
+		transicao = TransicaoScript.new()
+		add_child(transicao)
+	return transicao
+
+
+## Tutorial do primeiro dia: começa quando a recepção está livre há um instante e o jogador ainda não o fez.
+func _checar_tutorial(delta: float) -> void:
+	if tutorial != null or not tutorial_ativo or bool(opcoes.get("tutorial_visto", false)):
+		return
+	_livre_t = _livre_t + delta if game.current_room_idx == 0 and pode_pausar() else 0.0
+	if _livre_t >= TUTORIAL_ESPERA:
+		iniciar_tutorial()
+
+
+func iniciar_tutorial() -> Node:
+	if tutorial == null:
+		tutorial = TutorialScript.new()
+		tutorial.game = game
+		tutorial.terminou.connect(_tutorial_acabou)
+		add_child(tutorial)
+	return tutorial
+
+
+func _tutorial_acabou(_res: Dictionary) -> void:
+	tutorial = null
+	_lembrar({"tutorial_visto": true})
+
+
+## O notebook abre com o véu azul do Windows.
+func _checar_notebook() -> void:
+	var win = game.get("win11_andar")
+	var aberto: bool = win != null and String(win.estado) != "fora"
+	if aberto and not _notebook_antes:
+		transicao_genero().tocar("azul")
+	_notebook_antes = aberto
+
+
+## O final chegou ao fim ("FIM — obrigado por jogar"): gera o certificado de efetivação em PNG.
+func _checar_final() -> void:
+	var ganhou := bool(game.game_won)
+	if ganhou and not _ganhou_antes and certificado_ativo:
+		gerar_certificado()
+	_ganhou_antes = ganhou
+
+
+func gerar_certificado() -> bool:
+	var ok: bool = await Certificado.gerar(self, game)
+	if ok and is_inside_tree():
+		var onde := Certificado.onde()
+		get_tree().create_timer(3.0).timeout.connect(func():  # depois do aviso do fim
+			if is_instance_valid(game):
+				game._show_toast("Certificado de efetivação salvo: %s" % onde, 7.0))
+	return ok
 
 
 func continuar_do_titulo() -> void:
@@ -127,6 +256,8 @@ func continuar_do_titulo() -> void:
 	game.stop_intro_sequence(false)
 	Salvar.aplicar(game, d)
 	_assinatura = Salvar.assinatura(game)
+	if not bool(opcoes.get("tutorial_visto", false)):
+		_lembrar({"tutorial_visto": true})  # quem continua um jogo já sabe jogar
 
 
 func _autosalvar() -> void:

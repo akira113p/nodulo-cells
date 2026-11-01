@@ -3,11 +3,23 @@ extends CanvasLayer
 ##   "crt"   — a luta do SSF2: a tela se fecha num risco e num ponto, como uma TV de tubo desligando, e o narrador diz "Ready?";
 ##   "ficha" — o fliperama: uma ficha cai, brilha e some;
 ##   "azul"  — o notebook: um véu azul do Windows com o círculo de carregamento.
-## A geometria do CRT é pura (`area_crt`) e testada; o resto é desenho.
+## E a abertura do jogo, mais longa que uma troca de gênero:
+##   "mosaico" — do quarto em 3D para o escritório em 2D: a imagem nasce em blocos grandes que vão ficando nítidos.
+## A geometria do CRT e o tamanho do bloco do mosaico são puros (`area_crt`, `bloco_mosaico`) e testados; o resto é desenho.
 
 const Arquivos := preload("res://scripts/sistema/arquivos.gd")
 const DURACAO := {"crt": 0.75, "ficha": 0.8, "azul": 0.6}
+const ABERTURA := {"mosaico": 1.7}
 const PRONTO := "res://assets/rea/ssf2/sons/narrator_ready.ogg"
+const MOSAICO_SHADER := """shader_type canvas_item;
+uniform sampler2D tela : hint_screen_texture, filter_nearest;
+uniform float bloco = 48.0;
+void fragment() {
+	vec2 px = 1.0 / SCREEN_PIXEL_SIZE;
+	vec2 c = (floor(SCREEN_UV * px / bloco) + 0.5) * bloco / px;
+	COLOR = vec4(texture(tela, c).rgb, 1.0);
+}
+"""
 
 signal terminou
 
@@ -15,6 +27,7 @@ var estilo := ""
 var t := 0.0
 var _c: Node2D
 var _som: AudioStreamPlayer
+var _mosaico: ColorRect = null
 
 
 func _ready() -> void:
@@ -28,6 +41,18 @@ func _ready() -> void:
 func tocar(nome: String) -> void:
 	estilo = nome
 	t = 0.0
+	_limpar_mosaico()
+	if nome == "mosaico":
+		_mosaico = ColorRect.new()
+		_mosaico.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_mosaico.set_anchors_preset(Control.PRESET_FULL_RECT)
+		var sh := Shader.new()
+		sh.code = MOSAICO_SHADER
+		var mat := ShaderMaterial.new()
+		mat.shader = sh
+		mat.set_shader_parameter("bloco", bloco_mosaico(0.0))
+		_mosaico.material = mat
+		add_child(_mosaico)
 	if nome == "crt":
 		var s := Arquivos.audio(PRONTO)
 		if s != null:
@@ -39,7 +64,18 @@ func tocar(nome: String) -> void:
 
 
 func duracao() -> float:
-	return float(DURACAO.get(estilo, 0.5))
+	return float(DURACAO.get(estilo, ABERTURA.get(estilo, 0.5)))
+
+
+func _limpar_mosaico() -> void:
+	if _mosaico != null:
+		_mosaico.queue_free()
+		_mosaico = null
+
+
+## O lado do bloco do mosaico no instante `p` (0 a 1): grande no começo, 1 pixel (imagem nítida) no fim.
+static func bloco_mosaico(p: float, maior := 48.0) -> float:
+	return maxf(1.0, lerpf(maior, 1.0, smoothstep(0.1, 0.95, clampf(p, 0.0, 1.0))))
 
 
 func ativa() -> bool:
@@ -68,9 +104,12 @@ func _process(delta: float) -> void:
 		return
 	t += delta
 	_c.queue_redraw()
+	if _mosaico != null:
+		(_mosaico.material as ShaderMaterial).set_shader_parameter("bloco", bloco_mosaico(t / duracao()))
 	if t >= duracao():
 		var antes := estilo
 		estilo = ""
+		_limpar_mosaico()
 		_c.queue_redraw()
 		if antes != "":
 			terminou.emit()

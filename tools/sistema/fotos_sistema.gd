@@ -1,0 +1,109 @@
+extends SceneTree
+## Fotos do sistema do jogo (precisa de janela). Não grava na pasta Imagens nem nas opções de quem joga. Uso:
+##   godot --path . --script res://tools/sistema/fotos_sistema.gd -- <pasta> <certificado|mosaico|tutorial|opcoes>
+
+const MAIN := preload("res://scenes/main.tscn")
+const Certificado := preload("res://scripts/sistema/certificado.gd")
+const Celulas := preload("res://scripts/andares/celulas_logica.gd")
+const Assets := preload("res://scripts/world/dc_assets.gd")
+
+var game: Node
+var pasta := ""
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	pasta = args[0] if args.size() > 0 else "/tmp/sistema"
+	var modo := args[1] if args.size() > 1 else "certificado"
+	DirAccess.make_dir_recursive_absolute(pasta)
+	root.size = Vector2i(1280, 720)
+	game = MAIN.instantiate()
+	root.add_child(game)
+	for i in 5:
+		await process_frame
+	game._cancel_gta_cameo()
+	game.sistema.grava_opcoes = false
+	match modo:
+		"certificado":
+			await _certificado()
+		"mosaico":
+			await _mosaico()
+		"tutorial":
+			await _tutorial()
+		"opcoes":
+			await _opcoes()
+		"glifos":
+			await _glifos()
+	game.queue_free()
+	await create_timer(0.3).timeout
+	quit(0)
+
+
+func _foto(nome: String) -> void:
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png("%s/%s.png" % [pasta, nome])
+
+
+func _certificado() -> void:
+	for c in Celulas.lista():
+		game.completed_missions[String(c["missao"])] = true
+	game.andares.feitos = {"seguranca": {"acertos": 3, "total": 4}, "crise": {"acertos": 5, "total": 6}, "gabinete": {"acertos": 4, "total": 5}}
+	for k in 7:
+		game.dc_elevator._visited[k] = true
+	var d: Dictionary = Certificado.conteudo(game)
+	var img: Image = await Certificado.renderizar(game, d)
+	if img == null:
+		printerr("sem janela: nada renderizado")
+		return
+	img.save_png("%s/certificado.png" % pasta)
+
+
+func _mosaico() -> void:
+	var tr = game.sistema.transicao_genero()
+	tr.tocar("mosaico")
+	tr.set_process(false)
+	for p in [0.05, 0.4, 0.7]:
+		tr.t = float(p) * tr.duracao()
+		tr._process(0.0)
+		await process_frame
+		await _foto("mosaico_%02d" % int(float(p) * 100.0))
+
+
+func _tutorial() -> void:
+	var t = game.sistema.iniciar_tutorial()
+	await create_timer(0.6).timeout
+	t.alimentar({"correr": true}, 0.4)
+	await process_frame
+	await _foto("tutorial_1_correr")
+	t.alimentar({"correr": true}, 0.5)
+	await process_frame
+	await _foto("tutorial_2_muito_bem")
+
+
+## Os caracteres que as fontes bitmap não têm (• › ↑↓ … ★ ✓ ▶) em cada fonte do jogo, para ver que nenhum sai como quadrado.
+func _glifos() -> void:
+	var cl := CanvasLayer.new()
+	cl.layer = 100
+	var n := Node2D.new()
+	n.draw.connect(func():
+		n.draw_rect(Rect2(0, 0, 1280, 720), Color(0.05, 0.06, 0.09))
+		var y := 40.0
+		for nome in ["adys_27", "adys_18", "adys_12", "dosis_27", "dosis_18", "berylium_27", "berylium_48"]:
+			n.draw_string(Assets.font(nome), Vector2(30, y), "%s: a • b – c — d › e ‹ f ↑↓ g → h ▶ ◀ i … j ★ k ✓ l" % nome, HORIZONTAL_ALIGNMENT_LEFT, -1, Assets.font_size(nome), Color.WHITE)
+			y += float(Assets.font_size(nome)) + 26.0)
+	cl.add_child(n)
+	root.add_child(cl)
+	await create_timer(0.3).timeout
+	await _foto("glifos")
+
+
+func _opcoes() -> void:
+	game.sistema.abrir_opcoes()
+	await create_timer(0.4).timeout
+	game.sistema.painel.linha = 5
+	await process_frame
+	await _foto("opcoes")

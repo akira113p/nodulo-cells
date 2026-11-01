@@ -42,6 +42,31 @@ func _run() -> void:
 	expect(not tr.ativa() and avisos[0] == 1, "acaba sozinha e avisa uma vez")
 	tr.queue_free()
 
+	# o mosaico da abertura (quarto 3D → escritório 2D): o bloco só diminui, de grande até 1 pixel, em no máximo 2 s
+	var bloco: float = Transicao.bloco_mosaico(0.0)
+	expect(bloco >= 32.0, "o mosaico começa com blocos grandes (%.0f px)" % bloco)
+	for k in 21:
+		var b: float = Transicao.bloco_mosaico(float(k) / 20.0)
+		expect(b <= bloco + 0.001 and b >= 1.0, "o bloco só diminui (p=%.2f)" % (float(k) / 20.0))
+		bloco = b
+	expect(Transicao.bloco_mosaico(1.0) == 1.0 and Transicao.bloco_mosaico(5.0) == 1.0, "no fim a imagem está nítida")
+	expect(float(Transicao.ABERTURA["mosaico"]) <= 2.0, "a abertura em mosaico leva no máximo 2 s")
+	var mo: CanvasLayer = Transicao.new()
+	root.add_child(mo)
+	await process_frame
+	var fim_mosaico := [0]
+	mo.terminou.connect(func(): fim_mosaico[0] += 1)
+	mo.tocar("mosaico")
+	expect(mo.ativa() and mo._mosaico != null, "o mosaico põe o retângulo com o shader na tela")
+	for i in 100:
+		mo._process(0.02)
+	expect(not mo.ativa() and mo._mosaico == null and fim_mosaico[0] == 1, "e o tira ao acabar, avisando uma vez")
+	mo.tocar("mosaico")
+	mo.tocar("mosaico")
+	await process_frame
+	expect(mo.get_children().filter(func(n): return n is ColorRect).size() == 1, "tocar de novo não deixa retângulo sobrando")
+	mo.queue_free()
+
 	# a luta do SSF2 espera o CRT
 	var game: Node = MAIN_SCENE.instantiate()
 	root.add_child(game)

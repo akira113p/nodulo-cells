@@ -4,8 +4,9 @@ extends "res://scripts/andares/andares_tela.gd"
 
 const Opcoes := preload("res://scripts/sistema/opcoes.gd")
 const LINHAS := [["geral", "Volume geral", "barra"], ["musica", "Música", "barra"], ["efeitos", "Efeitos", "barra"],
-	["tela_cheia", "Tela cheia", "chave"], ["reduzir_efeitos", "Reduzir efeitos", "chave"], ["voltar", "Voltar", "botao"]]
-const PAINEL := Rect2(290, 130, 700, 460)
+	["tela_cheia", "Tela cheia", "chave"], ["reduzir_efeitos", "Reduzir efeitos", "chave"],
+	["pular_abertura", "Pular a abertura", "chave"], ["controle", "Controle (gamepad)", "chave"], ["voltar", "Voltar", "botao"]]
+const PAINEL := Rect2(290, 100, 700, 520)
 
 signal fechado
 
@@ -66,9 +67,9 @@ func _desenhar_tela(c: CanvasItem) -> void:
 	caixa(c, "box_collector", PAINEL, 10, Color(1, 1, 1, 0.98))
 	txt(c, "berylium_27", Vector2(PAINEL.position.x, PAINEL.position.y + 56.0), "OPÇÕES", GOLD, HORIZONTAL_ALIGNMENT_CENTER, PAINEL.size.x)
 	for i in LINHAS.size():
-		var y := PAINEL.position.y + 100.0 + float(i) * 52.0
+		var y := PAINEL.position.y + 96.0 + float(i) * 47.0
 		var sel := i == linha
-		var r := Rect2(PAINEL.position.x + 40.0, y, PAINEL.size.x - 80.0, 42.0)
+		var r := Rect2(PAINEL.position.x + 40.0, y, PAINEL.size.x - 80.0, 40.0)
 		if sel:
 			caixa(c, "box_select", r.grow(2.0), 6)
 		else:
@@ -84,4 +85,4 @@ func _desenhar_tela(c: CanvasItem) -> void:
 			"chave":
 				var ligado := bool(opcoes.get(chave, false))
 				txt(c, "adys_18", Vector2(r.position.x, r.position.y + 28.0), "LIGADO" if ligado else "DESLIGADO", VERDE if ligado else Color(0.7, 0.7, 0.75), HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 14.0)
-	txt(c, "adys_12", Vector2(PAINEL.position.x, PAINEL.end.y - 20.0), "W / S escolhem  •  A / D mudam  •  Esc volta", Color(0.7, 0.78, 0.8), HORIZONTAL_ALIGNMENT_CENTER, PAINEL.size.x)
+	txt(c, "adys_12", Vector2(PAINEL.position.x, PAINEL.end.y - 20.0), "W / S escolhem  •  A / D mudam  •  Esc volta   (controle: direcional, A e Start)", Color(0.7, 0.78, 0.8), HORIZONTAL_ALIGNMENT_CENTER, PAINEL.size.x)

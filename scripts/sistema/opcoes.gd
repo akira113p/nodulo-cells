@@ -1,9 +1,12 @@
 extends RefCounted
-## As opções do jogo, salvas em user://opcoes.cfg: volumes (geral, música, efeitos), tela cheia e "reduzir efeitos".
+## As opções do jogo, salvas em user://opcoes.cfg: volumes (geral, música, efeitos), tela cheia, "reduzir efeitos", "pular abertura",
+## "controle" (gamepad) e dois lembretes que o jogo grava sozinho: a abertura já vista e o tutorial já feito.
 
 const Barramentos := preload("res://scripts/sistema/barramentos.gd")
 const CAMINHO := "user://opcoes.cfg"
-const PADRAO := {"geral": 1.0, "musica": 0.8, "efeitos": 1.0, "tela_cheia": false, "reduzir_efeitos": false}
+const PADRAO := {"geral": 1.0, "musica": 0.8, "efeitos": 1.0, "tela_cheia": false, "reduzir_efeitos": false,
+	"pular_abertura": false, "controle": true, "abertura_vista": false, "tutorial_visto": false}
+const CHAVES := ["tela_cheia", "reduzir_efeitos", "pular_abertura", "controle", "abertura_vista", "tutorial_visto"]
 
 
 ## As opções salvas, com o padrão no que faltar e os volumes sempre entre 0 e 1.
@@ -14,7 +17,7 @@ static func ler(caminho := CAMINHO) -> Dictionary:
 		return d
 	for k in ["geral", "musica", "efeitos"]:
 		d[k] = clampf(float(cfg.get_value("opcoes", k, d[k])), 0.0, 1.0)
-	for k in ["tela_cheia", "reduzir_efeitos"]:
+	for k in CHAVES:
 		d[k] = bool(cfg.get_value("opcoes", k, d[k]))
 	return d
 
@@ -38,3 +41,6 @@ static func aplicar(d: Dictionary, game: Node = null) -> void:
 		var g = game.sacrificio.get("glitch")
 		if g != null and g.has_method("set_reduced"):
 			g.set_reduced(bool(d.get("reduzir_efeitos", false)))
+	var s = game.get("sistema") if game != null else null
+	if s != null and s.has_method("opcoes_mudaram"):
+		s.opcoes_mudaram(d)
