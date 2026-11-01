@@ -413,6 +413,27 @@
    "x": 2950,
    "altura_px": 250,
    "ver": 1100
+  },
+  {
+   "id": "corredor_racks_ssf2_pitfall",
+   "area": "corredor_racks",
+   "universo": "Super Smash Flash 2",
+   "tipo": "armadilha",
+   "x": 1800
+  },
+  {
+   "id": "hub_ssf2_pitfall",
+   "area": "hub",
+   "universo": "Super Smash Flash 2",
+   "tipo": "armadilha",
+   "x": 780
+  },
+  {
+   "id": "final_ssf2_pitfall",
+   "area": "final",
+   "universo": "Super Smash Flash 2",
+   "tipo": "armadilha",
+   "x": 1100
   }
  ]
 }

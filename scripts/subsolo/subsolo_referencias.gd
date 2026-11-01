@@ -83,6 +83,10 @@ func area(id: String) -> void:
 			"bumper":
 				it["alfa"] = 1.0
 				it["pulso"] = 0.0
+			"armadilha":
+				it["alfa"] = 1.0
+				it["armada"] = true
+				it["preso"] = 0.0
 			"alavanca":
 				it["alfa"] = 1.0
 				it["ligada"] = false
@@ -182,6 +186,8 @@ func avancar(dt: float, jogador: Vector2) -> void:
 				_enderman(it, base, d, dt)
 			"bumper":
 				_bumper(it, base, d, dt)
+			"armadilha":
+				_armadilha(it, base, dt)
 			"fenda":
 				_fenda(it, base, dt)
 			"monstro":
@@ -411,6 +417,26 @@ func _bumper(it: Dictionary, base: Vector2, d: float, dt: float) -> void:
 			vfx.faisca(centro, 2.0)
 
 
+## Pit-fall do SSF2 escondido no chão: quem pisa fica enterrado por 1,2 s e perde 8 de vida, uma vez por passagem
+## (a armadilha se rearma quando ele se afasta). Pular por cima não ativa.
+func _armadilha(it: Dictionary, base: Vector2, dt: float) -> void:
+	it["preso"] = maxf(0.0, float(it["preso"]) - dt)
+	var dx := absf(_jogador.x - base.x)
+	if not bool(it["armada"]):
+		if dx > 140.0:
+			it["armada"] = true
+		return
+	if jogador_no != null and dx < 22.0 and absf(_jogador.y - base.y) < 36.0:
+		it["armada"] = false
+		it["preso"] = 1.2
+		_tocar("res://assets/rea/subsolo_minecraft/sons/pedra_quebra.ogg", -6.0)
+		_fx("poeira_estrelas", base + Vector2(0.0, -24.0), 1.1, Color(0.8, 0.7, 0.5, 0.9), false, false, false, 1.0)
+		if sub != null and sub.has_method("prender"):
+			sub.prender(1.2)
+		if sub != null and sub.has_method("dano"):
+			sub.dano(8.0, base)
+
+
 ## Rachadura que mostra outro mundo por 2 s quando o estagiário passa
 func _fenda(it: Dictionary, base: Vector2, dt: float) -> void:
 	if float(it["seq"]) < 0.0:
@@ -489,6 +515,8 @@ func _draw() -> void:
 				_desenhar_enderman(it)
 			"bumper":
 				_desenhar_bumper(it)
+			"armadilha":
+				_desenhar_armadilha(it)
 			"alavanca":
 				_desenhar_alavanca(it)
 			"monstro":
@@ -816,6 +844,20 @@ func _desenhar_enderman(it: Dictionary) -> void:
 		draw_texture_rect_region(olhos, Rect2(-4.0, -46.0, 8.0, 8.0), Rect2(8, 8, 8, 8), Color(1, 1, 1, a))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	draw_circle(base + Vector2(0.0, -140.0), 24.0, Color(0.8, 0.3, 1.0, 0.14 * a))
+
+
+func _desenhar_armadilha(it: Dictionary) -> void:
+	var tex := _textura("res://assets/rea/subsolo_itens/pitfall.png")
+	if tex == null:
+		return
+	var base := _pos(it["r"])
+	var lado := float(tex.get_width()) / 3.0
+	var quadro := 0 if bool(it["armada"]) else 2
+	var tam := Vector2(lado, float(tex.get_height())) * 2.2
+	# armada: só uma pontinha acima do chão (escondida); disparada: aparece inteira e treme enquanto prende
+	var sobe := 0.0 if not bool(it["armada"]) else tam.y * 0.55
+	var tremor := sin(_t * 60.0) * 2.0 if float(it["preso"]) > 0.0 else 0.0
+	draw_texture_rect_region(tex, Rect2(base.x - tam.x * 0.5 + tremor, base.y - tam.y + sobe, tam.x, tam.y - sobe), Rect2(lado * float(quadro), 0.0, lado, float(tex.get_height()) * (1.0 - (0.55 if bool(it["armada"]) else 0.0))))
 
 
 func _desenhar_bumper(it: Dictionary) -> void:

@@ -71,6 +71,7 @@ var vida := 100.0
 var _inv := 0.0          # invulnerável logo depois de apanhar
 var _inv_estrela := 0.0  # invulnerável pela estrela
 signal vida_mudou(v: float)
+var _preso := 0.0  # segundos que a armadilha ainda segura o estagiário
 
 
 func setup(g: Node, s: Node) -> void:
@@ -187,7 +188,12 @@ func tocar_som(nome: String, db := -6.0) -> void:
 
 
 func trava_jogador() -> bool:
-	return _cena_id != ""
+	return _cena_id != "" or _preso > 0.0
+
+
+## A armadilha do chão segura o estagiário parado por alguns segundos.
+func prender(segundos: float) -> void:
+	_preso = maxf(_preso, segundos)
 
 
 func cena_atual() -> String:
@@ -352,6 +358,7 @@ func reiniciar_no_checkpoint() -> void:
 
 
 func _process(delta: float) -> void:
+	_preso = maxf(0.0, _preso - delta)
 	if _cena_id != "":
 		_t_cena += delta / maxf(Engine.time_scale, 0.05)
 		var a := _diretor.amostra(_cena_id, _t_cena, _ancora)

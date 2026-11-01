@@ -27,7 +27,7 @@ func _run() -> void:
 		expect(not vistos.has(r["id"]), "id único: %s" % r["id"])
 		vistos[r["id"]] = true
 		universos[r["universo"]] = true
-		expect(String(r["tipo"]) in ["prop", "texto", "aparicao", "som", "olhos", "herobrine", "corrida", "creeper", "portal_end", "bloco_some", "piramide", "enderman", "bumper", "alavanca", "fenda", "monstro"], "%s: tipo válido" % r["id"])
+		expect(String(r["tipo"]) in ["prop", "texto", "aparicao", "som", "olhos", "herobrine", "corrida", "creeper", "portal_end", "bloco_some", "piramide", "enderman", "bumper", "armadilha", "alavanca", "fenda", "monstro"], "%s: tipo válido" % r["id"])
 		var a: Dictionary = Mapa.area(String(r["area"]))
 		expect(not a.is_empty(), "%s: a área existe" % r["id"])
 		if a.is_empty():
@@ -210,6 +210,26 @@ func _jogo() -> void:
 	ator.set("velocity", Vector2.ZERO)
 	n.avancar(0.1, Vector2(1160.0, 560.0))
 	expect(absf(float(ator.get("velocity").x)) > 300.0 and float(ator.get("velocity").y) < 0.0, "o bumper empurra o estagiário")
+	# Pit-fall: prende o estagiário por 1,2 s e machuca uma vez por passagem; pular por cima não ativa
+	var sub_falso := Node.new()
+	sub_falso.set_script(preload("res://tests/fixtures/sub_falso.gd"))
+	root.add_child(sub_falso)
+	n.sub = sub_falso
+	n.area("corredor_racks")
+	n.avancar(0.1, Vector2(1700.0, 570.0))
+	expect(float(sub_falso.vida) == 100.0 and float(sub_falso.preso) == 0.0, "longe da armadilha nada acontece")
+	n.avancar(0.1, Vector2(1800.0, 480.0))
+	expect(float(sub_falso.vida) == 100.0, "pular por cima da armadilha não a ativa")
+	n.avancar(0.1, Vector2(1800.0, 570.0))
+	expect(float(sub_falso.vida) == 92.0 and is_equal_approx(float(sub_falso.preso), 1.2), "pisar na armadilha tira 8 e prende por 1,2 s")
+	n.avancar(0.1, Vector2(1800.0, 570.0))
+	expect(float(sub_falso.vida) == 92.0, "ela só pega uma vez por passagem")
+	n.avancar(0.1, Vector2(2100.0, 570.0))
+	n.avancar(0.1, Vector2(1800.0, 570.0))
+	expect(float(sub_falso.vida) == 84.0, "depois de se afastar, ela se rearma")
+	n.sub = null
+	sub_falso.queue_free()
+	n.area("hub")
 	# alavanca inverte a gravidade da chuva
 	var chuva: Node2D = preload("res://scripts/subsolo/subsolo_chuva.gd").new()
 	root.add_child(chuva)
