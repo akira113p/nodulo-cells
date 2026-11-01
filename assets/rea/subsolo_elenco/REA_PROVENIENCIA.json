@@ -1,0 +1,60 @@
+{
+ "arquivos": {
+  "deadcells/colecionador/idle_strip.png": "d34615e7b6baf01bdbb9f0dc3de46925b84abe785c870165fa6d28ebc4eb162c",
+  "deadcells/decapitado/idle_strip.png": "3d461eb6cf016a25882d65d0869c370b99c79f2be792cce894dbdba27378ad31",
+  "deadcells/guilhermina/idle_strip.png": "92c47d84455689ac63ffc920ea16247fab1fa6c9878c30e6917bb5adb3a0b970",
+  "deadcells/lia/idle_strip.png": "e88d2af61034b776b20be0e4d68c9970dd085c490f3834da1149fc5b5a58162a",
+  "deadcells/mestre_forja/idle_strip.png": "cfd3a96d2220d8e535cc9d7e6986d54cd1c5f98f1876557b3c6ac489544dae31",
+  "elenco.json": "4524dc4ed4d6b10601bfb0db35f553dc33692ca070ecd9b040b1eb45fd9afcb9",
+  "minecraft/steve/idle_strip.png": "035a0d85b9fcfd15ed37581e352cca6ce47c2d08862ccce3bd594f22a85ee5b0",
+  "ssf2/donkey_kong/gesto_strip.png": "c7597613577983817ac491e5fe05e6998c7d94549653d64951ddfc6aac8809fb",
+  "ssf2/donkey_kong/idle_strip.png": "9d253ca55279af44a17aa87f00487a6a80a3daef4793f7e67ee886ae010bbd7f",
+  "ssf2/ganondorf/gesto_strip.png": "217eee4f80a11f7904e239cd020fb7dbcfc56c7f4a4ca051bea54b2504e8cb9f",
+  "ssf2/ganondorf/idle_strip.png": "ccb6a45c8b09b3f88e45347aa6142f50eddf5fabb35672d1d42d544e65272f98",
+  "ssf2/kirby/gesto_strip.png": "69e451302f1f8d9c5c5688a68df2441c8e0b8ae9d2f7dae16289cb31443dcc32",
+  "ssf2/kirby/idle_strip.png": "4f8eecc93b8a6f94a39c6cdd0750eb2cefbe0102e0d33556cc4812ba89ac894a",
+  "ssf2/link/gesto_strip.png": "af6c36fb71dbdbb2227df7d78c61c2079b88e7c33daf4c3bf0b9f065f8fa5f51",
+  "ssf2/link/idle_strip.png": "06927e4919709b0f423e929a86acff9301fe00a77eaaa13041338825ea51b2ac",
+  "ssf2/mario/gesto_strip.png": "7abf290da7763ebc6028bd3c324ff33a47f9d28eb8b8e4301d58ee4bab7a3a84",
+  "ssf2/mario/idle_strip.png": "7344570e014af412f41fd979e15abb2d06b993a760873511ee6eca9c47cb0c14",
+  "ssf2/meta_knight/gesto_strip.png": "e55292317a6c59e1068a517ebef3144b7e6b6da3418b93c98a5ef6dc647af19a",
+  "ssf2/meta_knight/idle_strip.png": "827cdc0c7fd44fe03638552cd2c6dc9e920ff528bad98b0533bf03dd1d0d880e",
+  "ssf2/pikachu/gesto_strip.png": "d1bf829268e141b799b496e140fb39981eecfef1081cae9ab8b23a2f348f061b",
+  "ssf2/pikachu/idle_strip.png": "2709eeedd7acadf4817630dadadbfc2a085e57c64195f187b512e68a2db3dd8a",
+  "ssf2/samus/gesto_strip.png": "62288bb88896387cf05ca78b6741944583bd554bde1d6242e52b4f16e0786aa2",
+  "ssf2/samus/idle_strip.png": "b3126ecb59b0574f8cdc8d5c1009e45401571f66dccf043938a7889d014d4242"
+ },
+ "evidencias": [
+  "ev_2712c666acf61ee5d5b72b5b6462cdde9d9430ed9848a7900e8ff031196d38ac",
+  "ev_f54638f25ac30e5d2dff750a1e0a54e791fcc231dacb4529178ab55400c4a6df",
+  "ev_a07e5ecfd2c9473c39f1014923616e473617de842156b25b626b31389f7b3ff4",
+  "ev_5a7e1eed89bf99eb37ccfce933c6c049ad9e376cee834f90df270d90354978f5",
+  "ev_800e7117c1012c68070a747ab746607b1927b18241b1adddafb2c569b3d00a6a",
+  "ev_0626f4143aae53172cee03b06de3eff1d86e69316fa7447c3b9c5dc5ef53805d",
+  "ev_f22de0b741136d4e70d4aa5320e60ae9d9520029082d8134eea2fd668f5caada",
+  "ev_490f9d4bc8d1ab265ce0b54f3383e50d8b1c04f05c4abc31a5ec8eb96ea671fc",
+  "ev_b843034618f2287bf1a4291190c35b451297d87e2dd7c14e09a41c8e2f953983",
+  "ev_72b27c85c695af1ba73cf280f68836e5c2240bde04cb215018e2a48eb22459fa",
+  "ev_50d368f1e31cfd7ebdb50dbaf04bd45384ab27a867ed7f6b08bc6fe0bb8c5380",
+  "ev_623594b3235e0509d5b552e08c187df99e8d183fc50af6e95d7a252a4aeb2ea0",
+  "ev_720b052d41918b9ce516c52912c1d92c5bbbb2131a8e679b28465406ba9fc730",
+  "ev_f5f5f935edd2184712e8ae3c00fb546c55bf6967801b8cb924336e1bf17c1418",
+  "ev_a814ddcd68d8e292ee7f6337c225296bd730ef597e1d20e5b3705ec8ac8d32f8",
+  "ev_75896fc5c1998906a1fd4957a6487a7fb5571517ef17cfcd3dda093ceafc5ffc",
+  "ev_e98d78076e3431494910079fe2cf721b82a9b90f7d6505714c51ed248d0fcd31"
+ ],
+ "ferramenta": "tools/subsolo/extrair_elenco.py (SWFs do SSF2, atlas do Dead Cells e a skin do Minecraft lidos pelo projeto; identidades provadas pelo REA)",
+ "fontes": {
+  "Dead Cells res.pak": {
+   "sha256": "d675bb57e410038ee461ef909dc7370991b7e2b7f73b5398eee16b369c80624f"
+  },
+  "Minecraft 26.3.jar": {
+   "sha256": "4508d006323f24fa02876310c192d739af56516eb259000ac50f0909a68c9a2d"
+  },
+  "SSF2BetaLinux.v1.4.0.1.tar": {
+   "sha256": "187dd35b521ec4815fd276664d5dcd5eb17157120b6099a98daf3d67ea6548d0"
+  }
+ },
+ "origem": "/home/samuel/Downloads/SSF2BetaLinux.v1.4.0.1.tar",
+ "origem_sha256": "187dd35b521ec4815fd276664d5dcd5eb17157120b6099a98daf3d67ea6548d0"
+}

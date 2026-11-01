@@ -23,12 +23,13 @@ def catalogo() -> dict:
 def evidencias_exportadas() -> set:
     ids = set()
     for p in (ROOT / "docs/rea").iterdir():
-        if p.suffix in (".json", ".gz"):
-            try:
-                texto = gzip.open(p, "rt").read() if p.suffix == ".gz" else p.read_text()
-                ids.update(r["evidence_id"] for r in json.loads(texto).get("records", []))
-            except (ValueError, AttributeError, OSError):
-                pass
+        if not p.is_file():
+            continue
+        try:
+            texto = gzip.open(p, "rt").read() if p.suffix == ".gz" else p.read_text()
+            ids.update(r["evidence_id"] for r in json.loads(texto).get("records", []))
+        except (ValueError, AttributeError, OSError, UnicodeDecodeError):
+            pass
     return ids
 
 
@@ -117,6 +118,31 @@ class Ultrakill(unittest.TestCase):
             self.assertEqual(hashlib.sha256((ULTRA / rel).read_bytes()).hexdigest(), sha, rel)
         for b, m in prov["fontes"].items():
             self.assertEqual(len(m["sha256"]), 64, b)
+
+
+ELENCO = ROOT / "assets/rea/subsolo_elenco"
+
+
+class Elenco2D(unittest.TestCase):
+    def test_quatorze_personagens_com_tira_e_gesto(self):
+        el = json.loads((ELENCO / "elenco.json").read_text())
+        self.assertEqual(len(el), 14)
+        for c in el:
+            for tipo in ("idle", "gesto"):
+                a = c["arquivos"][tipo]
+                img = Image.open(ELENCO / a["arquivo"])
+                self.assertEqual(img.size, (a["w"] * a["frames"], a["h"]), c["id"])
+            self.assertTrue(c["gesto"]["origem"], c["id"])
+            self.assertTrue((ROOT / c["evidencia"]).is_file(), c["id"])
+        self.assertEqual({c["jogo"] for c in el}, {"Dead Cells", "Super Smash Flash 2", "Minecraft"})
+
+    def test_proveniencia_com_hash_e_evidencia_do_rea(self):
+        prov = json.loads((ELENCO / "REA_PROVENIENCIA.json").read_text())
+        exportadas = evidencias_exportadas()
+        for ev in prov["evidencias"]:
+            self.assertIn(ev, exportadas, ev)
+        for rel, sha in prov["arquivos"].items():
+            self.assertEqual(hashlib.sha256((ELENCO / rel).read_bytes()).hexdigest(), sha, rel)
 
 
 if __name__ == "__main__":

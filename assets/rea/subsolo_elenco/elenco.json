@@ -1,0 +1,472 @@
+[
+ {
+  "id": "mario",
+  "nome": "Mario",
+  "jogo": "Super Smash Flash 2",
+  "formato": "2d",
+  "arquivos": {
+   "idle": {
+    "arquivo": "ssf2/mario/idle_strip.png",
+    "frames": 34,
+    "fps": 15.0,
+    "w": 60,
+    "h": 94
+   },
+   "gesto": {
+    "arquivo": "ssf2/mario/gesto_strip.png",
+    "frames": 37,
+    "fps": 15.0,
+    "w": 60,
+    "h": 94
+   }
+  },
+  "escala": 2.0,
+  "pe": [
+   30,
+   93
+  ],
+  "gesto": {
+   "origem": "SSF2 DAT357.ssf, símbolo 'mario': rótulo 'taunt' > 'taunt_neutral' (quadros 42-114)",
+   "clipe": "taunt",
+   "sub_rotulo": "taunt_neutral",
+   "duracao": 2.467
+  },
+  "evidencia": "docs/rea/ssf2_audio_evidence.json"
+ },
+ {
+  "id": "link",
+  "nome": "Link",
+  "jogo": "Super Smash Flash 2",
+  "formato": "2d",
+  "arquivos": {
+   "idle": {
+    "arquivo": "ssf2/link/idle_strip.png",
+    "frames": 49,
+    "fps": 15.0,
+    "w": 100,
+    "h": 68
+   },
+   "gesto": {
+    "arquivo": "ssf2/link/gesto_strip.png",
+    "frames": 38,
+    "fps": 30.0,
+    "w": 100,
+    "h": 68
+   }
+  },
+  "escala": 2.0,
+  "pe": [
+   50,
+   66
+  ],
+  "gesto": {
+   "origem": "SSF2 DAT370.ssf, símbolo 'link': rótulo 'taunt' > 'taunt_neutral' (quadros 0-37)",
+   "clipe": "taunt",
+   "sub_rotulo": "taunt_neutral",
+   "duracao": 1.267
+  },
+  "evidencia": "docs/rea/ssf2_audio_evidence.json"
+ },
+ {
+  "id": "samus",
+  "nome": "Samus",
+  "jogo": "Super Smash Flash 2",
+  "formato": "2d",
+  "arquivos": {
+   "idle": {
+    "arquivo": "ssf2/samus/idle_strip.png",
+    "frames": 29,
+    "fps": 30.0,
+    "w": 76,
+    "h": 58
+   },
+   "gesto": {
+    "arquivo": "ssf2/samus/gesto_strip.png",
+    "frames": 29,
+    "fps": 30.0,
+    "w": 76,
+    "h": 58
+   }
+  },
+  "escala": 2.1818,
+  "pe": [
+   38,
+   56
+  ],
+  "gesto": {
+   "origem": "SSF2 DAT323.ssf, símbolo 'samus': rótulo 'taunt' > 'taunt_neutral' (quadros 0-28)",
+   "clipe": "taunt",
+   "sub_rotulo": "taunt_neutral",
+   "duracao": 0.967
+  },
+  "evidencia": "docs/rea/ssf2_audio_evidence.json"
+ },
+ {
+  "id": "kirby",
+  "nome": "Kirby",
+  "jogo": "Super Smash Flash 2",
+  "formato": "2d",
+  "arquivos": {
+   "idle": {
+    "arquivo": "ssf2/kirby/idle_strip.png",
+    "frames": 91,
+    "fps": 15.0,
+    "w": 44,
+    "h": 33
+   },
+   "gesto": {
+    "arquivo": "ssf2/kirby/gesto_strip.png",
+    "frames": 31,
+    "fps": 30.0,
+    "w": 44,
+    "h": 33
+   }
+  },
+  "escala": 2.5454,
+  "pe": [
+   22,
+   30
+  ],
+  "gesto": {
+   "origem": "SSF2 DAT117.ssf, símbolo 'kirby': rótulo 'taunt' > 'taunt_neutral' (quadros 0-30)",
+   "clipe": "taunt",
+   "sub_rotulo": "taunt_neutral",
+   "duracao": 1.033
+  },
+  "evidencia": "docs/rea/ssf2_audio_evidence.json"
+ },
+ {
+  "id": "pikachu",
+  "nome": "Pikachu",
+  "jogo": "Super Smash Flash 2",
+  "formato": "2d",
+  "arquivos": {
+   "idle": {
+    "arquivo": "ssf2/pikachu/idle_strip.png",
+    "frames": 61,
+    "fps": 15.0,
+    "w": 58,
+    "h": 41
+   },
+   "gesto": {
+    "arquivo": "ssf2/pikachu/gesto_strip.png",
+    "frames": 50,
+    "fps": 30.0,
+    "w": 58,
+    "h": 41
+   }
+  },
+  "escala": 2.5454,
+  "pe": [
+   29,
+   39
+  ],
+  "gesto": {
+   "origem": "SSF2 DAT362.ssf, símbolo 'pikachu': rótulo 'taunt' > 'taunt_neutral' (quadros 44-93)",
+   "clipe": "taunt",
+   "sub_rotulo": "taunt_neutral",
+   "duracao": 1.667
+  },
+  "evidencia": "docs/rea/ssf2_audio_evidence.json"
+ },
+ {
+  "id": "donkey_kong",
+  "nome": "Donkey Kong",
+  "jogo": "Super Smash Flash 2",
+  "formato": "2d",
+  "arquivos": {
+   "idle": {
+    "arquivo": "ssf2/donkey_kong/idle_strip.png",
+    "frames": 47,
+    "fps": 15.0,
+    "w": 80,
+    "h": 61
+   },
+   "gesto": {
+    "arquivo": "ssf2/donkey_kong/gesto_strip.png",
+    "frames": 32,
+    "fps": 30.0,
+    "w": 80,
+    "h": 61
+   }
+  },
+  "escala": 2.4545,
+  "pe": [
+   40,
+   58
+  ],
+  "gesto": {
+   "origem": "SSF2 DAT114.ssf, símbolo 'dkong': rótulo 'taunt' > 'taunt_neutral' (quadros 32-63)",
+   "clipe": "taunt",
+   "sub_rotulo": "taunt_neutral",
+   "duracao": 1.067
+  },
+  "evidencia": "docs/rea/ssf2_audio_evidence.json"
+ },
+ {
+  "id": "meta_knight",
+  "nome": "Meta Knight",
+  "jogo": "Super Smash Flash 2",
+  "formato": "2d",
+  "arquivos": {
+   "idle": {
+    "arquivo": "ssf2/meta_knight/idle_strip.png",
+    "frames": 123,
+    "fps": 15.0,
+    "w": 106,
+    "h": 85
+   },
+   "gesto": {
+    "arquivo": "ssf2/meta_knight/gesto_strip.png",
+    "frames": 46,
+    "fps": 30.0,
+    "w": 106,
+    "h": 85
+   }
+  },
+  "escala": 2.5454,
+  "pe": [
+   53,
+   78
+  ],
+  "gesto": {
+   "origem": "SSF2 DAT162.ssf, símbolo 'meta_knight': rótulo 'taunt' > 'taunt_neutral' (quadros 0-45)",
+   "clipe": "taunt",
+   "sub_rotulo": "taunt_neutral",
+   "duracao": 1.533
+  },
+  "evidencia": "docs/rea/ssf2_audio_evidence.json"
+ },
+ {
+  "id": "ganondorf",
+  "nome": "Ganondorf",
+  "jogo": "Super Smash Flash 2",
+  "formato": "2d",
+  "arquivos": {
+   "idle": {
+    "arquivo": "ssf2/ganondorf/idle_strip.png",
+    "frames": 57,
+    "fps": 15.0,
+    "w": 140,
+    "h": 116
+   },
+   "gesto": {
+    "arquivo": "ssf2/ganondorf/gesto_strip.png",
+    "frames": 51,
+    "fps": 30.0,
+    "w": 140,
+    "h": 116
+   }
+  },
+  "escala": 1.8182,
+  "pe": [
+   70,
+   111
+  ],
+  "gesto": {
+   "origem": "SSF2 DAT230.ssf, símbolo 'ganondorf': rótulo 'taunt' > 'taunt_neutral' (quadros 0-50)",
+   "clipe": "taunt",
+   "sub_rotulo": "taunt_neutral",
+   "duracao": 1.7
+  },
+  "evidencia": "docs/rea/ssf2_audio_evidence.json"
+ },
+ {
+  "id": "colecionador",
+  "nome": "O Colecionador",
+  "jogo": "Dead Cells",
+  "formato": "2d",
+  "escala": 2.0,
+  "pe": [
+   72,
+   155
+  ],
+  "arquivos": {
+   "idle": {
+    "arquivo": "deadcells/colecionador/idle_strip.png",
+    "frames": 6,
+    "fps": 9,
+    "w": 80,
+    "h": 131
+   },
+   "gesto": {
+    "arquivo": "deadcells/colecionador/idle_strip.png",
+    "frames": 6,
+    "fps": 9,
+    "w": 80,
+    "h": 131
+   }
+  },
+  "gesto": {
+   "origem": "Dead Cells res.pak: animação parada do NPC 'npc_collector' (o jogo não tem gesto de respeito)",
+   "clipe": "idle",
+   "duracao": 0.667
+  },
+  "evidencia": "docs/rea/subsolo_vfx_evidence.json"
+ },
+ {
+  "id": "guilhermina",
+  "nome": "Guilhermina",
+  "jogo": "Dead Cells",
+  "formato": "2d",
+  "escala": 2.0,
+  "pe": [
+   28,
+   80
+  ],
+  "arquivos": {
+   "idle": {
+    "arquivo": "deadcells/guilhermina/idle_strip.png",
+    "frames": 6,
+    "fps": 9,
+    "w": 57,
+    "h": 80
+   },
+   "gesto": {
+    "arquivo": "deadcells/guilhermina/idle_strip.png",
+    "frames": 6,
+    "fps": 9,
+    "w": 57,
+    "h": 80
+   }
+  },
+  "gesto": {
+   "origem": "Dead Cells res.pak: animação parada do NPC 'npc_librarian' (o jogo não tem gesto de respeito)",
+   "clipe": "idle",
+   "duracao": 0.667
+  },
+  "evidencia": "docs/rea/subsolo_vfx_evidence.json"
+ },
+ {
+  "id": "mestre_forja",
+  "nome": "Mestre Forja",
+  "jogo": "Dead Cells",
+  "formato": "2d",
+  "escala": 2.0,
+  "pe": [
+   63,
+   124
+  ],
+  "arquivos": {
+   "idle": {
+    "arquivo": "deadcells/mestre_forja/idle_strip.png",
+    "frames": 6,
+    "fps": 9,
+    "w": 112,
+    "h": 124
+   },
+   "gesto": {
+    "arquivo": "deadcells/mestre_forja/idle_strip.png",
+    "frames": 6,
+    "fps": 9,
+    "w": 112,
+    "h": 124
+   }
+  },
+  "gesto": {
+   "origem": "Dead Cells res.pak: animação parada do NPC 'npc_blacksmith' (o jogo não tem gesto de respeito)",
+   "clipe": "idle",
+   "duracao": 0.667
+  },
+  "evidencia": "docs/rea/subsolo_vfx_evidence.json"
+ },
+ {
+  "id": "lia",
+  "nome": "Lia",
+  "jogo": "Dead Cells",
+  "formato": "2d",
+  "escala": 2.0,
+  "pe": [
+   31,
+   90
+  ],
+  "arquivos": {
+   "idle": {
+    "arquivo": "deadcells/lia/idle_strip.png",
+    "frames": 24,
+    "fps": 12,
+    "w": 62,
+    "h": 90
+   },
+   "gesto": {
+    "arquivo": "deadcells/lia/idle_strip.png",
+    "frames": 24,
+    "fps": 12,
+    "w": 62,
+    "h": 90
+   }
+  },
+  "gesto": {
+   "origem": "Dead Cells res.pak: animação parada do NPC 'npc_gamer' (o jogo não tem gesto de respeito)",
+   "clipe": "idle",
+   "duracao": 2.0
+  },
+  "evidencia": "docs/rea/subsolo_vfx_evidence.json"
+ },
+ {
+  "id": "decapitado",
+  "nome": "O Decapitado",
+  "jogo": "Dead Cells",
+  "formato": "2d",
+  "escala": 2.0,
+  "pe": [
+   16,
+   53
+  ],
+  "arquivos": {
+   "idle": {
+    "arquivo": "deadcells/decapitado/idle_strip.png",
+    "frames": 16,
+    "fps": 12,
+    "w": 33,
+    "h": 53
+   },
+   "gesto": {
+    "arquivo": "deadcells/decapitado/idle_strip.png",
+    "frames": 16,
+    "fps": 12,
+    "w": 33,
+    "h": 53
+   }
+  },
+  "gesto": {
+   "origem": "Dead Cells res.pak: atlas 'beheaded', animação 'idle' (tira original do projeto, tools/extract_and_reskin.py)",
+   "clipe": "idle",
+   "duracao": 1.333
+  },
+  "evidencia": "docs/rea/subsolo_vfx_evidence.json"
+ },
+ {
+  "id": "steve",
+  "nome": "Steve",
+  "jogo": "Minecraft",
+  "formato": "2d",
+  "escala": 0.5,
+  "pe": [
+   64,
+   256
+  ],
+  "arquivos": {
+   "idle": {
+    "arquivo": "minecraft/steve/idle_strip.png",
+    "frames": 1,
+    "fps": 1,
+    "w": 128,
+    "h": 256
+   },
+   "gesto": {
+    "arquivo": "minecraft/steve/idle_strip.png",
+    "frames": 1,
+    "fps": 1,
+    "w": 128,
+    "h": 256
+   }
+  },
+  "gesto": {
+   "origem": "skin do jogo (steve.png): faces da frente montadas; o jogo não tem animação 2D de respeito",
+   "clipe": "pose parada",
+   "duracao": 1.0
+  },
+  "evidencia": "docs/rea/minecraft_26.3_evidence.json.gz"
+ }
+]
