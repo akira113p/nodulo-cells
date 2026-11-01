@@ -75,6 +75,23 @@ Os andares 3 e 4 são lutas do *Super Smash Flash 2* no palco Desk. Tudo foi lid
 - **Dead Cells — © Motion Twin / Evil Empire**: na luta, o estagiário se mexe e golpeia com
   quadros da própria skin social dele (atlas `beheadedTerraria` do `res.pak`), sem roupa nova.
 
+## Subsolo: elenco, vozes e colisão de realidades
+
+Tudo lido dos arquivos originais com o REA; a origem de cada arquivo, com SHA-256, fica no
+`REA_PROVENIENCIA.json` de cada pasta `assets/rea/subsolo*`.
+
+- **Super Smash Flash 2 — © McLeodGaming**: o elenco (Mario, Luigi, Sonic, Fox, Falco, Bowser, Donkey Kong, Kirby e outros),
+  as vozes de cada um, os itens e as peças de partida (`assets/rea/subsolo_elenco`, `subsolo_vozes`, `subsolo_itens`).
+- **GTA San Andreas — © Rockstar Games**: CJ, Sweet e Smoke com os grunhidos de dor do jogo (`assets/rea/subsolo_vozes_gta`).
+- **Minecraft — © Mojang Studios / Microsoft**: as texturas do portal do End, o Enderman, o Herobrine (derivado da pele
+  do Steve extraída) e os sons (`assets/rea/subsolo_minecraft`).
+- **ULTRAKILL — © Hakita / New Blood Interactive**: V1, V2, Gabriel e Minos Prime, com modelos, texturas e clipes de voz
+  (`assets/rea/subsolo_ultrakill`).
+- **Dark Souls: Prepare to Die Edition — © FromSoftware / Bandai Namco**: modelos de 9 criaturas lidos do índice BHD5
+  (`assets/rea/subsolo_darksouls`; evidência em `docs/rea/subsolo_darksouls_evidence.json`).
+- **OpenGameArt, CC0** (`assets/externos/`, licenças em `assets/externos/LICENCAS.md`): Animated Explosions (Luis Zuno),
+  Free Pixel Effects Pack e Free VFX Asset Pack (CodeManu / DavitMasia), usados nas explosões e nos rasgos entre universos.
+
 ## Outras referências
 
 - A participação especial do CJ (*GTA San Andreas*) usa material de © Rockstar Games.
