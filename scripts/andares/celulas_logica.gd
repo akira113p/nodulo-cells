@@ -34,3 +34,10 @@ static func orbita(centro: Vector2, tempo: float, n: int, raio := 62.0) -> Array
 		var a := tempo * 0.9 + float(k) * TAU / float(maxi(n, 1))
 		saida.append(centro + Vector2(cos(a) * raio, sin(a) * raio * 0.36))
 	return saida
+
+
+## Posição de uma célula voando do meio da tela até o HUD: sai de `origem`, faz um arco para cima e chega em `destino` (p de 0 a 1).
+static func voo(origem: Vector2, destino: Vector2, p: float) -> Vector2:
+	p = clampf(p, 0.0, 1.0)
+	var e := 1.0 - pow(1.0 - p, 3.0)
+	return origem.lerp(destino, e) + Vector2(0.0, -90.0 * sin(PI * p))

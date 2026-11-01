@@ -7,6 +7,7 @@ extends Node
 const Assets := preload("res://scripts/world/dc_assets.gd")
 
 const Celulas := preload("res://scripts/andares/celulas_logica.gd")
+const Relogio := preload("res://scripts/sistema/relogio.gd")
 const GOLD := Color(1.0, 0.82, 0.38)
 const TEAL := Color(0.45, 0.92, 0.95)
 const INK := Color(0.08, 0.09, 0.11)
@@ -30,6 +31,8 @@ var _toast_age := 0.0
 var _flash := 0.0
 var _banner_t := 0.0
 var _celulas: Array = []  # as sete células, uma por andar (data/andares_desafios.json)
+var _celulas_vistas: Array = []  # quais células já estavam acesas (só as novas voam até o HUD)
+var _voos: Array = []
 var _banner_title := ""
 var _banner_sub := ""
 
@@ -62,6 +65,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	time += delta
+	for v in _voos.duplicate():
+		v["t"] = float(v["t"]) + delta
+		if float(v["t"]) > 1.1:
+			_voos.erase(v)
 	var world_hidden: bool = game.intro_active \
 		or (game.battle_mgr != null and game.battle_mgr.is_active) \
 		or (game.loki_cutscene != null and game.loki_cutscene.is_active)
@@ -307,10 +314,22 @@ func _draw_status(c: CanvasItem) -> void:
 	if _celulas.is_empty():
 		_celulas = Celulas.lista()
 	var acesas: Array = Celulas.acesas(_celulas, game.completed_missions)
+	if _celulas_vistas.is_empty():
+		_celulas_vistas = acesas.duplicate()  # o que já estava aceso ao abrir o jogo (um save) não voa
+	for k in _celulas.size():
+		if bool(acesas[k]) and not bool(_celulas_vistas[k]):
+			_voos.append({"k": k, "t": 0.0})
+		_celulas_vistas[k] = acesas[k]
 	for k in _celulas.size():
 		var cor := Color.html(String(_celulas[k]["cor"]))
 		var mod := Color(cor.r * 1.5, cor.g * 1.5, cor.b * 1.5, 1.0) if bool(acesas[k]) else Color(0.32, 0.34, 0.4, 0.6)
 		_icon(c, "cell", Vector2(30.0 + float(k) * 24.0, 112.0), 20.0, mod)
+	for v in _voos:
+		var p := clampf(float(v["t"]) / 1.1, 0.0, 1.0)
+		var k := int(v["k"])
+		var cor := Color.html(String(_celulas[k]["cor"]))
+		var pos: Vector2 = Celulas.voo(Vector2(640.0, 300.0), Vector2(30.0 + float(k) * 24.0, 112.0), p)
+		_icon(c, "cell", pos, 26.0 + 30.0 * (1.0 - p), Color(cor.r * 1.7, cor.g * 1.7, cor.b * 1.7, 1.0))
 
 
 func _sala() -> Dictionary:
@@ -322,7 +341,7 @@ func _sala() -> Dictionary:
 func _phase_label() -> String:
 	var room := _sala()
 	var total: int = game.config.get("salas", []).size()
-	return "FASE %d/%d  •  %s" % [int(room.get("fase", 1)), total, String(room.get("andar_nome", "")).to_upper()]
+	return "FASE %d/%d  •  %s  •  %s" % [int(room.get("fase", 1)), total, String(room.get("andar_nome", "")).to_upper(), Relogio.hora_da_fase(int(room.get("fase", 1)))]
 
 
 ## Objetivo da fase (andar) atual; quando acaba, aponta para o elevador.
