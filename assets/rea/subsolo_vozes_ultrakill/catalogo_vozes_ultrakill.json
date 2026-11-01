@@ -1,0 +1,36 @@
+{
+ "gabriel": [
+  {
+   "arquivo": "gabriel/0.ogg",
+   "clipe": "gab_Taunt1"
+  },
+  {
+   "arquivo": "gabriel/1.ogg",
+   "clipe": "gab_Taunt4"
+  },
+  {
+   "arquivo": "gabriel/2.ogg",
+   "clipe": "gab2nd_TauntAngry1"
+  }
+ ],
+ "minos_prime": [
+  {
+   "arquivo": "minos_prime/0.ogg",
+   "clipe": "mp_judgement"
+  },
+  {
+   "arquivo": "minos_prime/1.ogg",
+   "clipe": "mp_judgement2"
+  }
+ ],
+ "v2": [
+  {
+   "arquivo": "v2/0.ogg",
+   "clipe": "SW003_Robot_Voices_Creature_36_Robot_Speaking_Talking_Gibberish_Babbling_Medium_Register_Cute_Constant_Pitch"
+  },
+  {
+   "arquivo": "v2/1.ogg",
+   "clipe": "SW003_Robot_Voices_Creature_24_Robot_Speaking_Talking_Gibberish_Babbling_Low_Register_Constant_Pitch"
+  }
+ ]
+}

@@ -74,6 +74,22 @@ Fotos: `tools/subsolo/fotos_referencias.gd`.
 - Elenco: sem Dead Cells (nem Ryder e V1, que pareciam repetidos); com Sonic, Fox, Falco, Bowser e Luigi. Alturas de palco novas
   (o estagiário tem ~105 px).
 
+## Rodada 3
+
+- **Minecraft:** o Herobrine reaparece sempre mais longe (até 3 vezes) com uma frase de terminal diferente e o som de caverna do
+  jogo; blocos somem do cenário depois que o estagiário se afasta; pirâmide de arenito com lava no fundo do poço A; Enderman que
+  se teletransporta e some quando olham para ele; mais Creepers, avisados pelo chiado do jogo; o portal do End toca os sons dele
+  (olhos de Ender, ativação, passos, sino). Sons do Minecraft instalado em `assets/rea/subsolo_minecraft/sons`.
+- **Cinema:** a invasão da antecâmara (um universo por vez rasga o teto, letterbox); fenda que mostra o End por 2 s na fuga;
+  letterbox e câmera lenta quando o Steve acena; um stinger do universo dono de cada área (`data/subsolo_stingers.json`).
+- **Colisão:** mini-evento de mundo (o piso vira grama ou pedra do End por 10 s), Pokébola que solta um Pokémon, casco que desliza e
+  ricocheteia, bumpers do Smash no hub (empurram, sem dano), alavanca do hub que inverte a gravidade por 6 s, e o Núcleo cospe
+  blocos e itens para fora da porta enquanto carrega.
+- **Vozes:** Gabriel, Minos Prime e a voz robótica do V2 (ULTRAKILL, `tools/subsolo/extrair_vozes_ultrakill.py`) e os grunhidos do
+  banco PAIN_A do GTA SA para CJ, Sweet e Big Smoke (`tools/subsolo/extrair_vozes_gta.py`). O GTA não tem as frases das falas no
+  pacote, então o balão traz o texto e o áudio é o grunhido real.
+- Fotos: `tools/subsolo/fotos_colisao2.gd`.
+
 ## Atalhos de teste
 
 ```bash

@@ -94,6 +94,7 @@ var _streams_in: Array = []
 var _spark_timer := 0.0
 var _dip := 0.0
 var _dip_timer := 2.5
+var _cuspe := 0.0
 var _music: AudioStreamPlayer
 var _alarm_player: AudioStreamPlayer
 var _sfx_player: AudioStreamPlayer
@@ -717,6 +718,12 @@ func _process(delta: float) -> void:
 	# o Núcleo corrompido: arcos, rachaduras e pulso do catálogo de VFX crescem com a carga
 	subsolo.vfx.definir_nucleo(_door_center())
 	subsolo.vfx.nucleo(charge if phase == "despedida" else 0.0)
+	# o Núcleo carregando cospe blocos e itens dos outros universos para fora da porta
+	if phase == "despedida" and charge > 0.3:
+		_cuspe -= dt
+		if _cuspe <= 0.0:
+			_cuspe = lerpf(0.9, 0.3, clampf(charge / 1.3, 0.0, 1.0))
+			subsolo.chuva.cuspir(_door_center() + Vector2(-60.0, 40.0))
 	if homenagem.modo_atual != "":
 		homenagem.avancar(dt, game.player.position.x, game.ground_y)
 	_update_backdrop()

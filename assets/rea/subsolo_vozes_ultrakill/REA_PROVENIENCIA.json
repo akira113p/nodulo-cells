@@ -1,0 +1,34 @@
+{
+ "arquivos": {
+  "catalogo_vozes_ultrakill.json": "f150cb9635e321a6cdeabd926f8c238fb6bfa326ef83df88766a0c58b3def9e2",
+  "gabriel/0.ogg": "cb0ef0dd8feff7e3bcfbe42cd15547e664c8052eb882198f74bbb8e98423d24a",
+  "gabriel/1.ogg": "9e604a268dcdb8a68803586739fe1a1a24c6ef9940c78e269a6ada39061c52a0",
+  "gabriel/2.ogg": "c733c926504c738ca97bdcbe8e82e96b68e3c880cc7395e538ac1ec2cf0df740",
+  "minos_prime/0.ogg": "ae55273ec89a9fab654088b5153ba4a4d552ffd087342a9bb2de25cdd38d6111",
+  "minos_prime/1.ogg": "ea6bf3d366c4534605cfa2d03a868411dd55ec941970dcc634dac0399cdd83b1",
+  "v2/0.ogg": "1f39229e44fc79e232111f9e5f0c1e9a583455ff06d4e9396bc147f5b41a81b3",
+  "v2/1.ogg": "8485b76df1e97e0f4483da192e7f52bba6699f24998a7b850cdb54eddf83938f"
+ },
+ "evidencias": [
+  "ev_6f14ceed61eaa7fcc51c33abcadd08083b924f8206429d5b5ef5b9cb26b3c991",
+  "ev_51079d7d7e63accd9d1f26d0891554cb97f1b63857aac7e3c3a8552664c23660",
+  "ev_6a66f9c916e10aea087ba7a6c3ee782341647b1df9b148a97a7cc3b3e8c73212",
+  "ev_72e6b74400263c8694b7395ef91ae215929b440a84ea0b6bf89fe16b819324ee",
+  "ev_fcdc93f0887ff87de596cae0ec2d81215737290406838f7d7ee66e951d4e5e7f",
+  "ev_25f97ac6656a54d5548640af9b33d8294ba655e71d48dc0bed5c16aff73093ad",
+  "ev_252b78f6e0bab988596cd8ef03c278e542b69c4f2b7ec3a2f984f6ac93890821",
+  "ev_45e58953a1f3a46e129180a2dda131a12c0ee6a63d8fcdfb1dfbdff70acb3536",
+  "ev_62ca3745c1252acd3f5abd9c749c84f8b28ed76ba5b4cfa3f40a967c7d7dc46d",
+  "ev_8f587f681a1394b02042a73ba13da17caef8d7d70aa018082c7a85961719c33e",
+  "ev_c1a3736455a1bfe2ddd7fbeca6d39576a853b2bdde42532ba1f34ac4a416624b",
+  "ev_4c3fccb328cff728b373c969419877be42d732187b0dd586371582616cb92a0f"
+ ],
+ "ferramenta": "tools/subsolo/extrair_vozes_ultrakill.py (AudioClips do sounds.bundle com UnityPy; identidade dos bundles provada pelo REA)",
+ "fontes": {
+  "sounds.bundle": {
+   "sha256": "12f60bd19355095291386a0a072f378e6635d3b0c5bfe422572446c1e4e53bfe"
+  }
+ },
+ "origem": "/home/samuel/Downloads/ULTRAKILL-SteamRIP.com/ULTRAKILL/ULTRAKILL_Data/StreamingAssets/aa/StandaloneWindows64",
+ "origem_sha256": "72f9a2b39388d175848b14bbf1368e8871efeae76b8b608b6b190206dca6f3be"
+}

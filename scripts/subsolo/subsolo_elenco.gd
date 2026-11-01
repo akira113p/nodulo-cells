@@ -7,6 +7,10 @@ const ULTRAKILL := "res://assets/rea/subsolo_ultrakill/"
 const GTA := "res://assets/rea/subsolo_gta/"
 const BILLBOARDS := "res://assets/rea/subsolo_elenco3d/"
 const VOZES := "res://assets/rea/subsolo_vozes/"
+const VOZES_GTA := "res://assets/rea/subsolo_vozes_gta/"
+const VOZES_UK := "res://assets/rea/subsolo_vozes_ultrakill/"
+## os grunhidos reais do banco PAIN_A do GTA SA, divididos entre os três
+const GTA_VOZES := {"cj": [1, 2, 3], "sweet": [4, 5, 6], "smoke": [7, 8, 0]}
 ## Dead Cells saiu do elenco (o Mestre Forja segue como NPC do jogo); Ryder e V1 saíram por parecerem repetidos (Sweet e Minos Prime)
 const FORA_JOGOS := ["Dead Cells"]
 const FORA_IDS := ["ryder", "v1"]
@@ -35,6 +39,15 @@ static func carregar(tudo := false) -> Array:
 				p["vozes"].append(VOZES + String(it["arquivo"]))
 			if v.get("nome") != null:
 				p["nome_som"] = VOZES + String(v["nome"]["arquivo"])
+		if GTA_VOZES.has(p["id"]):
+			p["vozes"] = []
+			for i in GTA_VOZES[p["id"]]:
+				p["vozes"].append(VOZES_GTA + "voz_%d.ogg" % i)
+		var uk = _json(VOZES_UK + "catalogo_vozes_ultrakill.json")
+		if uk is Dictionary and (uk as Dictionary).has(p["id"]):
+			p["vozes"] = []
+			for it in uk[p["id"]]:
+				p["vozes"].append(VOZES_UK + String(it["arquivo"]))
 		filtrado.append(p)
 	return filtrado
 

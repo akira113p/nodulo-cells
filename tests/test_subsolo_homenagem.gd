@@ -111,6 +111,9 @@ func _fala(h: Node2D) -> void:
 	expect(not h.falar("sonic") == false, "qualquer um com fala pode falar")
 	var vozes: Array = h.membro("donkey_kong")["item"].get("vozes", [])
 	expect(vozes.size() >= 2 and load(String(vozes[0])) is AudioStream, "o Donkey Kong tem as vozes reais do SSF2")
+	for id in ["cj", "sweet", "smoke", "v2", "gabriel", "minos_prime"]:
+		var v: Array = h.membro(id)["item"].get("vozes", [])
+		expect(v.size() >= 1 and load(String(v[0])) is AudioStream, "%s tem voz real do jogo dele" % id)
 	h.modo("")
 
 

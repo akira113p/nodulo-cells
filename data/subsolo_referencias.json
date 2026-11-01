@@ -274,6 +274,125 @@
    "flutua": 10,
    "dy": 60,
    "toque": "estoura"
+  },
+  {
+   "id": "racks_mc_herobrine2",
+   "area": "corredor_racks",
+   "universo": "Minecraft",
+   "tipo": "herobrine",
+   "x": 2600,
+   "ver": 1000,
+   "some_em": 350,
+   "max": 3
+  },
+  {
+   "id": "hub_mc_herobrine",
+   "area": "hub",
+   "universo": "Minecraft",
+   "tipo": "herobrine",
+   "x": 420,
+   "ver": 1000,
+   "some_em": 350,
+   "max": 3
+  },
+  {
+   "id": "pb_mc_herobrine",
+   "area": "poco_b",
+   "universo": "Minecraft",
+   "tipo": "herobrine",
+   "plataforma": 3,
+   "x": 900,
+   "ver": 1000,
+   "some_em": 330,
+   "max": 3
+  },
+  {
+   "id": "ante_mc_blocos",
+   "area": "antecamara",
+   "universo": "Minecraft",
+   "tipo": "bloco_some",
+   "arquivo": "res://assets/rea/minecraft_blocos/assets/minecraft/textures/block/stone.png",
+   "x": 700,
+   "n": 3,
+   "escala": 3.3
+  },
+  {
+   "id": "hub_mc_blocos",
+   "area": "hub",
+   "universo": "Minecraft",
+   "tipo": "bloco_some",
+   "arquivo": "res://assets/rea/minecraft_blocos/assets/minecraft/textures/block/stone.png",
+   "x": 1380,
+   "n": 3,
+   "escala": 3.3
+  },
+  {
+   "id": "pa_mc_piramide",
+   "area": "poco_a",
+   "universo": "Minecraft",
+   "tipo": "piramide",
+   "x": 640,
+   "escala": 3.3
+  },
+  {
+   "id": "racks_mc_enderman",
+   "area": "corredor_racks",
+   "universo": "Minecraft",
+   "tipo": "enderman",
+   "x": 1300,
+   "pontos": [
+    1300,
+    1750,
+    2400
+   ],
+   "ver": 1000
+  },
+  {
+   "id": "racks_mc_creeper",
+   "area": "corredor_racks",
+   "universo": "Minecraft",
+   "tipo": "creeper",
+   "x": 2750,
+   "ver": 900
+  },
+  {
+   "id": "pb_mc_creeper",
+   "area": "poco_b",
+   "universo": "Minecraft",
+   "tipo": "creeper",
+   "plataforma": 0,
+   "x": 520,
+   "ver": 800
+  },
+  {
+   "id": "hub_ssf2_bumper1",
+   "area": "hub",
+   "universo": "Super Smash Flash 2",
+   "tipo": "bumper",
+   "x": 1150
+  },
+  {
+   "id": "hub_ssf2_bumper2",
+   "area": "hub",
+   "universo": "Super Smash Flash 2",
+   "tipo": "bumper",
+   "x": 2050
+  },
+  {
+   "id": "hub_mc_alavanca",
+   "area": "hub",
+   "universo": "Minecraft",
+   "tipo": "alavanca",
+   "x": 1850
+  },
+  {
+   "id": "fuga_mc_fenda",
+   "area": "fuga",
+   "universo": "Minecraft",
+   "tipo": "fenda",
+   "plataforma": 3,
+   "x": 1260,
+   "pano": 0
   }
  ]
 }

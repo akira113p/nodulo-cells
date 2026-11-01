@@ -12,6 +12,13 @@ const FORA_DO_REA := ["res://assets/sprites/gta_fusao/taxi.png"]
 var falhas := 0
 
 
+class FakeSac extends Node:
+	var letter := []
+
+	func letterbox_para(v: float) -> void:
+		letter.append(v)
+
+
 class FakeSub extends Node:
 	var vfx: Node2D
 	var sons := []
@@ -94,6 +101,64 @@ func _run() -> void:
 	for i in 6:
 		c.avancar(0.05, Vector2(600.0, 570.0))
 	expect(float((c._itens.back()["p"] as Vector2).y) < y0, "no modo invertido o item sobe")
+	# casco: desliza pelo chão e ricocheteia nas bordas
+	c.area("antecamara")
+	c.criar("ssf2_casco", Vector2(900.0, 500.0))
+	for i in 20:
+		c.avancar(0.05, Vector2(900.0, 570.0))
+	var desliza := false
+	for it in c._itens:
+		if String(it["estado"]) == "desliza":
+			desliza = true
+	expect(desliza, "o casco desliza depois de pousar")
+	var x_ant := 0.0
+	var inverteu := false
+	for i in 200:
+		c.avancar(0.05, Vector2(900.0, 570.0))
+		for it in c._itens:
+			if String(it["estado"]) == "desliza":
+				var vx := float(it["vx"])
+				if x_ant != 0.0 and signf(vx) != signf(x_ant):
+					inverteu = true
+				x_ant = vx
+	expect(inverteu, "o casco ricocheteia na borda da área")
+	# Pokébola: abre e solta um Pokémon
+	c.area("hub")
+	c._dados["areas"]["hub"]["taxa"] = 0.0  # sem outras Pokébolas atrapalhando a conta
+	c.criar("ssf2_pokebola", Vector2(700.0, 540.0))
+	for i in 25:
+		c.avancar(0.05, Vector2(700.0, 570.0))
+	expect(c._criaturas.size() == 1, "a Pokébola solta um Pokémon (%d)" % c._criaturas.size())
+	for i in 80:
+		c.avancar(0.05, Vector2(700.0, 570.0))
+	expect(c._criaturas.is_empty(), "e ele some depois")
+	# mini-evento de mundo: o piso vira grama/pedra do End por uns 10 s
+	c.area("hub")
+	c._prox_mundo = 0.0
+	c.avancar(0.05, Vector2(700.0, 570.0))
+	expect(c.mundo_ativo() != "", "um mundo invade (%s)" % c.mundo_ativo())
+	for i in 260:
+		c.avancar(0.05, Vector2(700.0, 570.0))
+	expect(c.mundo_ativo() == "", "o mundo vai embora depois de 10 s")
+	# a invasão da antecâmara tem letterbox e despeja itens de vários universos
+	var sac := FakeSac.new()
+	root.add_child(sac)
+	c.sacrificio = sac
+	c.area("antecamara")
+	c.invasao()
+	expect(c.invadindo() and sac.letter.back() > 0.0, "a invasão abre o letterbox")
+	var universos := {}
+	for i in 120:
+		c.avancar(0.05, Vector2(600.0, 570.0))
+		for it in c._itens:
+			universos[it["d"]["universo"]] = true
+	expect(universos.size() >= 3, "a invasão despeja itens de pelo menos 3 universos (%d)" % universos.size())
+	expect(not c.invadindo() and sac.letter.back() == 0.0, "a invasão acaba e o letterbox fecha")
+	# o Núcleo cospe itens para a esquerda
+	c.area("final")
+	expect(c.cuspir(Vector2(2480.0, 400.0)), "o Núcleo cospe um item")
+	expect(float((c._itens.back()["v"] as Vector2).x) < 0.0 and float((c._itens.back()["v"] as Vector2).y) < 0.0, "para fora da porta, para a esquerda e para cima")
+	sac.queue_free()
 	# desligada, não nasce nada
 	c.area("hub")
 	c.ativa = false

@@ -77,14 +77,14 @@
    "arquivo": "res://assets/rea/subsolo_itens/pokeball.png",
    "quadros": 3,
    "escala": 2.86,
-   "tipo": "item"
+   "tipo": "pokebola"
   },
   "ssf2_casco": {
    "universo": "Super Smash Flash 2",
    "arquivo": "res://assets/rea/subsolo_itens/greenShell.png",
    "quadros": 3,
    "escala": 2.6,
-   "tipo": "item"
+   "tipo": "casco"
   },
   "ssf2_tomate": {
    "universo": "Super Smash Flash 2",
@@ -105,6 +105,13 @@
     219,
     89
    ]
+  },
+  "ssf2_casco_vermelho": {
+   "universo": "Super Smash Flash 2",
+   "arquivo": "res://assets/rea/subsolo_itens/redShell.png",
+   "quadros": 3,
+   "escala": 2.6,
+   "tipo": "casco"
   }
  },
  "areas": {
@@ -125,7 +132,9 @@
     "mc_grama",
     "ssf2_capsula",
     "mc_pedra",
-    "ssf2_bumper"
+    "ssf2_bumper",
+    "ssf2_casco_vermelho",
+    "ssf2_pokebola"
    ]
   },
   "poco_a": {
@@ -145,7 +154,8 @@
     "ssf2_tomate",
     "mc_grama",
     "ssf2_casco",
-    "mc_tnt"
+    "mc_tnt",
+    "ssf2_pokebola"
    ]
   },
   "fuga": {
@@ -156,7 +166,8 @@
     "mc_pedra",
     "ssf2_casco",
     "gta_taxi",
-    "ssf2_estrela"
+    "ssf2_estrela",
+    "ssf2_casco_vermelho"
    ]
   },
   "poco_b": {
@@ -178,5 +189,15 @@
     "ssf2_estrela"
    ]
   }
- }
+ },
+ "pokemon": [
+  "charizard",
+  "blastoise",
+  "venusaur",
+  "meowth",
+  "mew",
+  "magikarp",
+  "snorlax",
+  "chansey"
+ ]
 }

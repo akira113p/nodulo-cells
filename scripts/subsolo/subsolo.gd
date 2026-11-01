@@ -84,11 +84,16 @@ func setup(g: Node, s: Node) -> void:
 	referencias.z_index = -5
 	add_child(referencias)
 	referencias.vfx = vfx
+	referencias.sub = self
+	referencias.sacrificio = s
+	referencias.jogador_no = g.player
 	chuva = Chuva.new()
 	chuva.name = "Chuva"
 	chuva.z_index = 4
 	chuva.sub = self
+	chuva.sacrificio = s
 	add_child(chuva)
+	referencias.chuva = chuva
 	_tocador = AudioStreamPlayer.new()
 	_tocador.volume_db = -6.0
 	add_child(_tocador)
@@ -107,6 +112,13 @@ func _flash_vfx(i: float) -> void:
 
 
 ## Toca um som do catálogo do REA (assets/rea/subsolo/sons).
+## um som curto do universo "dono" de cada área ao entrar nela (data/subsolo_stingers.json)
+func _stinger(id: String) -> void:
+	var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/subsolo_stingers.json"))
+	if d is Dictionary and (d as Dictionary).has(id):
+		referencias._tocar(String(d[id]["arquivo"]), float(d[id]["db"]))
+
+
 ## as plataformas desta área que ainda não caíram (onde a chuva de itens pousa)
 func plataformas_vivas() -> Array:
 	return game.active_platforms.filter(func(p): return String(p.get("tipo", "")) == "subsolo")
@@ -154,6 +166,8 @@ func _fim_cena() -> void:
 	sacrificio.letterbox_para(0.0)
 	if not ativo():
 		sacrificio.camera_para(Vector2(game.player.position.x, game.player.position.y - 120.0), 1.0, 5.0, 0.0)
+	if id == "entrada" and ativo():
+		chuva.invasao()  # os universos invadem a antecâmara, um de cada vez
 	cena_fim.emit(id)
 
 
@@ -233,6 +247,7 @@ func entrar(id: String, spawn_x := -1.0) -> void:
 		sacrificio.iniciar_corredor()
 	area_entrada.emit(id)
 	if natural:
+		_stinger(id)
 		match id:
 			"antecamara":
 				_tocar_uma_vez("entrada")
@@ -375,6 +390,8 @@ func _objeto_perto() -> Dictionary:
 
 ## [E]: usa o objeto do hub mais perto do jogador. Devolve true se consumiu o [E].
 func interagir() -> bool:
+	if referencias.interagir(game.player.position):
+		return true
 	if area_id != "hub" or hub == null:
 		return false
 	var o := _objeto_perto()

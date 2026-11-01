@@ -12,7 +12,9 @@ DESTINO = ROOT / "assets/rea/subsolo_minecraft"
 BASE = "assets/minecraft/textures/"
 TEXTURAS = ["block/end_portal_frame_top.png", "block/end_portal_frame_side.png", "block/end_portal_frame_eye.png", "block/obsidian.png",
             "entity/end_portal/end_portal.png", "environment/end_sky.png", "item/ender_eye.png", "entity/creeper/creeper.png",
-            "entity/player/wide/steve.png"]
+            "entity/player/wide/steve.png", "entity/enderman/enderman.png", "entity/enderman/enderman_eyes.png", "block/sandstone.png",
+            "block/lava_still.png", "block/grass_block_top.png", "block/lever.png", "block/end_stone.png", "block/netherrack.png",
+            "gui/title/background/panorama_0.png", "gui/title/background/panorama_1.png", "gui/title/background/panorama_2.png"]
 
 
 def sha(p: Path) -> str:
@@ -31,7 +33,7 @@ def main() -> None:
         sk.putpixel((x, 12), (255, 255, 255, 255))
     out = DESTINO / "entity/player/wide/herobrine.png"
     sk.save(out)
-    arquivos = {str(p.relative_to(DESTINO)): sha(p) for p in sorted(DESTINO.rglob("*.png"))}
+    arquivos = {str(p.relative_to(DESTINO)): sha(p) for p in sorted(DESTINO.rglob("*")) if p.is_file() and p.suffix in (".png", ".ogg", ".json") and p.name != "REA_PROVENIENCIA.json"}
     prov = {"ferramenta": "tools/subsolo/extrair_minecraft_portal.py (jar do Minecraft; herobrine.png = steve.png com os pixels dos olhos em branco)",
             "origem": mc["origem"], "origem_sha256": mc["origem_sha256"], "evidencias": mc["evidencias"],
             "fontes": {"Minecraft 26.3.jar": {"sha256": mc["origem_sha256"]}}, "arquivos": arquivos}

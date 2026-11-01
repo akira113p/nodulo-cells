@@ -1,0 +1,54 @@
+{
+ "creeper_pavio": {
+  "chave": "minecraft/sounds/random/fuse.ogg",
+  "hash_sha1": "b9a550ba1e028c027557572aeb928b760864efe4"
+ },
+ "creeper_chiado": {
+  "chave": "minecraft/sounds/mob/creeper/say1.ogg",
+  "hash_sha1": "6fc976d65fc742451db2049a2a38a1007b976bc1"
+ },
+ "enderman_olhar": {
+  "chave": "minecraft/sounds/mob/endermen/stare.ogg",
+  "hash_sha1": "75b6933acfef6d24e2205b01f34d8907c5fb9dad"
+ },
+ "enderman_teleporte": {
+  "chave": "minecraft/sounds/mob/endermen/portal.ogg",
+  "hash_sha1": "15eb7f0940b43b5422524c8f20db44b72b310233"
+ },
+ "portal_ativa": {
+  "chave": "minecraft/sounds/block/end_portal/endportal.ogg",
+  "hash_sha1": "26cd0eda5615a02f1954de91dbf03d30670c031a"
+ },
+ "olho_ender_1": {
+  "chave": "minecraft/sounds/block/end_portal/eyeplace1.ogg",
+  "hash_sha1": "4a005d06d7684a38172f6cc763470e28b511c012"
+ },
+ "olho_ender_2": {
+  "chave": "minecraft/sounds/block/end_portal/eyeplace2.ogg",
+  "hash_sha1": "86e50969063621cfdf9388d207cc20e83195e763"
+ },
+ "olho_ender_3": {
+  "chave": "minecraft/sounds/block/end_portal/eyeplace3.ogg",
+  "hash_sha1": "95a4c1e7dc57e1d8fb1dec2349d7474968ecce30"
+ },
+ "passo_grama_1": {
+  "chave": "minecraft/sounds/step/grass1.ogg",
+  "hash_sha1": "6d68d66730c285e0c866c71b0cfcdf065ad96e42"
+ },
+ "passo_grama_2": {
+  "chave": "minecraft/sounds/step/grass2.ogg",
+  "hash_sha1": "269587652f4143877ba240bba36fadd3fccbe603"
+ },
+ "sino": {
+  "chave": "minecraft/sounds/block/bell/bell_use01.ogg",
+  "hash_sha1": "af7fdeee060b5618460246826695c45b17fdbe3f"
+ },
+ "caverna_1": {
+  "chave": "minecraft/sounds/ambient/cave/cave1.ogg",
+  "hash_sha1": "1058cf72714c48b154e7883cb9d7ec918e0816b3"
+ },
+ "caverna_2": {
+  "chave": "minecraft/sounds/ambient/cave/cave5.ogg",
+  "hash_sha1": "01b9a0d2165d5d0efd9a4e16d311d9b98d71f140"
+ }
+}

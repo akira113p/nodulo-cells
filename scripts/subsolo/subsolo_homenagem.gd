@@ -238,7 +238,7 @@ func falar(id: String) -> bool:
 	var vozes: Array = _membros[id]["item"].get("vozes", [])
 	var i := int(d.get("voz", -1))
 	if i >= 0 and i < vozes.size():
-		_tocar(String(vozes[i]))
+		_tocar(String(vozes[i]), float(d.get("pitch", 1.0)))
 	if d.has("resposta") and _membros.has(String(d["resposta"])):
 		_agenda.append({"t": 1.8, "id": String(d["resposta"])})
 	fala_dita.emit(id)
@@ -252,13 +252,14 @@ func falando(id: String) -> bool:
 	return false
 
 
-func _tocar(arquivo: String) -> void:
+func _tocar(arquivo: String, pitch := 1.0) -> void:
 	var st := load(arquivo) as AudioStream
 	if st == null:
 		return
 	var p := AudioStreamPlayer.new()
 	p.stream = st
 	p.volume_db = -5.0
+	p.pitch_scale = pitch
 	add_child(p)
 	p.finished.connect(p.queue_free)
 	p.play()

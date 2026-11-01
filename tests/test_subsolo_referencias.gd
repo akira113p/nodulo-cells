@@ -27,7 +27,7 @@ func _run() -> void:
 		expect(not vistos.has(r["id"]), "id único: %s" % r["id"])
 		vistos[r["id"]] = true
 		universos[r["universo"]] = true
-		expect(String(r["tipo"]) in ["prop", "texto", "aparicao", "som", "olhos", "herobrine", "corrida", "creeper", "portal_end"], "%s: tipo válido" % r["id"])
+		expect(String(r["tipo"]) in ["prop", "texto", "aparicao", "som", "olhos", "herobrine", "corrida", "creeper", "portal_end", "bloco_some", "piramide", "enderman", "bumper", "alavanca", "fenda"], "%s: tipo válido" % r["id"])
 		var a: Dictionary = Mapa.area(String(r["area"]))
 		expect(not a.is_empty(), "%s: a área existe" % r["id"])
 		if a.is_empty():
@@ -52,7 +52,7 @@ func _run() -> void:
 		var us := {}
 		for r in da_area:
 			us[r["universo"]] = true
-		expect(da_area.size() >= 2 and da_area.size() <= 5, "%s: 2 a 5 referências (%d)" % [id, da_area.size()])
+		expect(da_area.size() >= 2 and da_area.size() <= 10, "%s: 2 a 10 referências (%d)" % [id, da_area.size()])
 		expect(us.size() >= 3, "%s: mistura de pelo menos 3 universos (%d)" % [id, us.size()])
 	for u in ["Dark Souls", "ULTRAKILL", "Minecraft", "GTA San Andreas", "Super Smash Flash 2"]:
 		expect(universos.has(u), "%s aparece" % u)
@@ -162,6 +162,75 @@ func _jogo() -> void:
 		n.avancar(0.1, Vector2(2300.0, 570.0))
 	expect(float(n._item("hub_mc_portal_end")["seq"]) > 8.2, "o Steve já saiu do portal")
 	vfx.queue_free()
+	# Herobrine reaparece mais longe, com outra frase
+	var ator := Node.new()
+	ator.set_script(preload("res://tests/fixtures/ator_falso.gd"))
+	root.add_child(ator)
+	n.jogador_no = ator
+	n.area("corredor_racks")
+	for i in 10:
+		n.avancar(0.1, Vector2(1900.0, 570.0))
+	expect(n.alfa_de("racks_mc_herobrine2") > 0.9, "Herobrine nos racks aparece (%.2f)" % n.alfa_de("racks_mc_herobrine2"))
+	var f1 := String(n._item("racks_mc_herobrine2")["frase"])
+	n.avancar(0.1, Vector2(2500.0, 570.0))
+	var it_h: Dictionary = n._item("racks_mc_herobrine2")
+	expect(float(it_h["alfa"]) == 0.0 and int(it_h["aparicoes"]) == 1 and absf(float(it_h["x"]) - 2500.0) > 700.0, "some perto e reaparece bem mais longe (%.0f)" % float(it_h["x"]))
+	for i in 60:
+		n.avancar(0.1, Vector2(2500.0, 570.0))
+	expect(int(n._item("racks_mc_herobrine2")["aparicoes"]) == 2 and String(n._item("racks_mc_herobrine2")["frase"]) != f1 and f1 != "", "a segunda aparição traz outra frase de terminal")
+	# bloco que some depois que ele se afasta
+	n.area("antecamara")
+	n.avancar(0.1, Vector2(700.0, 570.0))
+	expect(int(n._item("ante_mc_blocos")["falta"]) == 0, "o bloco está lá enquanto ele olha")
+	n.avancar(0.1, Vector2(1700.0, 570.0))
+	expect(int(n._item("ante_mc_blocos")["falta"]) == 1, "depois que ele se afasta, um bloco sumiu")
+	n.avancar(0.1, Vector2(1700.0, 570.0))
+	expect(int(n._item("ante_mc_blocos")["falta"]) == 1, "e só some um por visita")
+	# Enderman: teletransporta quando olham para ele
+	n.area("corredor_racks")
+	ator.set("facing", 1.0)
+	for i in 10:
+		n.avancar(0.1, Vector2(900.0, 570.0))
+	var ponto0: int = int(n._item("racks_mc_enderman")["ponto"])
+	for i in 14:
+		n.avancar(0.1, Vector2(900.0, 570.0))
+	expect(int(n._item("racks_mc_enderman")["ponto"]) > ponto0, "o Enderman some quando olham para ele (%d)" % int(n._item("racks_mc_enderman")["ponto"]))
+	# bumper empurra, sem dano
+	n.area("hub")
+	ator.set("velocity", Vector2.ZERO)
+	n.avancar(0.1, Vector2(1160.0, 560.0))
+	expect(absf(float(ator.get("velocity").x)) > 300.0 and float(ator.get("velocity").y) < 0.0, "o bumper empurra o estagiário")
+	# alavanca inverte a gravidade da chuva
+	var chuva: Node2D = preload("res://scripts/subsolo/subsolo_chuva.gd").new()
+	root.add_child(chuva)
+	chuva.area("hub")
+	n.chuva = chuva
+	expect(not n.interagir(Vector2(100.0, 570.0)), "longe da alavanca o [E] segue")
+	expect(n.interagir(Vector2(1850.0, 570.0)) and chuva.inverso(), "a alavanca inverte a gravidade")
+	chuva.queue_free()
+	# fenda: abre quando ele passa e fecha sozinha
+	n.area("fuga")
+	n.avancar(0.1, Vector2(1000.0, 470.0))
+	expect(float(n._item("fuga_mc_fenda")["seq"]) < 0.0, "a fenda espera")
+	n.avancar(0.1, Vector2(1300.0, 470.0))
+	expect(float(n._item("fuga_mc_fenda")["seq"]) >= 0.0, "a fenda abre")
+	for i in 30:
+		n.avancar(0.1, Vector2(1400.0, 470.0))
+	expect(float(n._item("fuga_mc_fenda")["seq"]) < 0.0 and bool(n._item("fuga_mc_fenda")["feito"]), "e fecha depois de 2 s")
+	# aceno do Steve: câmera lenta e letterbox, restaurados no fim
+	n.area("hub")
+	for i in 100:
+		n.avancar(0.1, Vector2(2300.0, 570.0))
+	expect(n.lenta_ativa() and Engine.time_scale < 1.0, "o aceno do Steve põe câmera lenta")
+	n._lenta_ate = 0
+	n.avancar(0.1, Vector2(2300.0, 570.0))
+	expect(not n.lenta_ativa() and Engine.time_scale == 1.0, "a câmera lenta é restaurada")
+	Engine.time_scale = 1.0
+	# stingers por área
+	var stingers = JSON.parse_string(FileAccess.get_file_as_string("res://data/subsolo_stingers.json"))
+	for id in Mapa.carregar()["ordem"]:
+		expect(stingers.has(id) and load(String(stingers[id]["arquivo"])) is AudioStream, "%s tem o stinger do seu universo" % id)
+	ator.queue_free()
 	# a morte
 	expect(not n.morrendo(), "sem morte no começo")
 	n.morreu()

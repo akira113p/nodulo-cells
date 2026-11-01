@@ -1,0 +1,9 @@
+{
+ "antecamara": {"arquivo": "res://assets/rea/subsolo_minecraft/sons/portal_ativa.ogg", "db": -14.0, "universo": "Minecraft"},
+ "corredor_racks": {"arquivo": "res://assets/rea/subsolo_ultrakill/sons/surto_eletrico.wav", "db": -12.0, "universo": "ULTRAKILL"},
+ "poco_a": {"arquivo": "res://assets/rea/ssf2/sons/crowd_gasp_m.ogg", "db": -10.0, "universo": "Super Smash Flash 2"},
+ "hub": {"arquivo": "res://assets/audio/gta_cameo/cj_vidro.wav", "db": -10.0, "universo": "GTA San Andreas"},
+ "fuga": {"arquivo": "res://assets/rea/ssf2/sons/narrator_ready.ogg", "db": -8.0, "universo": "Super Smash Flash 2"},
+ "poco_b": {"arquivo": "res://assets/rea/subsolo_minecraft/sons/sino.ogg", "db": -10.0, "universo": "Minecraft"},
+ "final": {"arquivo": "res://assets/rea/subsolo_minecraft/sons/caverna_2.ogg", "db": -12.0, "universo": "Minecraft"}
+}

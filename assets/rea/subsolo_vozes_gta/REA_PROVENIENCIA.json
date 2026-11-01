@@ -1,0 +1,33 @@
+{
+ "arquivos": {
+  "catalogo_vozes_gta.json": "c44b48b3cb2c3054ba08c1727576784a54508ed2ac56138c21e665d11a4f5895",
+  "voz_0.ogg": "7b07db1d45d121e86da44f54bc3aead841a09a9fbd2d59c59ee243674847d3ef",
+  "voz_1.ogg": "c7a616e0fd9444aa162e26e40deb245b7aa2f42ffaa43c3ab98e1a80755c5e59",
+  "voz_2.ogg": "54846ec7060d620dfb3ba85e3bfbd751115287e20663f11752d2c4079d8a5a56",
+  "voz_3.ogg": "caa376e1a69a76cff2abba7545df8a7b16acdfc7029858819d1851e3fde98321",
+  "voz_4.ogg": "558313df4d0d7c6d507cf6fe3c7f9cbf1fe2294983b987bdd82cfff46b12d773",
+  "voz_5.ogg": "17225063bd80c6704622e9dfd009e8d82a73eb8d439dd81d5dc0e33c4f47a643",
+  "voz_6.ogg": "8275ab8099331c6ff046d924a95975dc3c75e967a0bd964d309d2673deafb9f1",
+  "voz_7.ogg": "d9ed1e47c5d0a71cf4cd9756371602bd9cd9f3322eede04b535992281db1fddb",
+  "voz_8.ogg": "ccf650c0bbf919b9b9296afd9489ba3ba83d803f4ccb95e40bdf930481620ac4"
+ },
+ "evidencias": [
+  "ev_7f87f7cc60f003db9d69d950145db786dcff14372f14ee2f516bfe81c0d6496f",
+  "ev_551e0b9740bbb4db7569dcce53bc2bf6b5952daafa27ccd73f39862923092245",
+  "ev_0a25dbd534b404ca2fe70cca2a408b08cf0d4ceb2172a4d2524d517a4abc052a",
+  "ev_b7f00ab3e78b116c80a2e2a9f130e49355328223ad71473055c86ae37c648248",
+  "ev_80ad94b49374b8a95ce2271a7b6f376d8fd0a096d1fe94fea08e6eff09947985",
+  "ev_8fce24a784e69ac84f778cb1728b1506203a1dd025cebfa20442d33fbfc5035c"
+ ],
+ "ferramenta": "tools/subsolo/extrair_vozes_gta.py (banco SFX/PAIN_A do GTA SA; identidade do jogo provada pelo REA)",
+ "fontes": {
+  "audio/SFX/PAIN_A": {
+   "sha256": "5b4873832891207c3686e1faf0207b656668e6539964ba8b8bc5331a4eaf1f3c"
+  },
+  "jogo (REA)": {
+   "sha256": "ff7c6608d3e2590be660803fbd13a782bfee4896345cf04af5017805040c0b4f"
+  }
+ },
+ "origem": "/home/samuel/Downloads/GTA San Andreas by thirore/audio/SFX/PAIN_A",
+ "origem_sha256": "5b4873832891207c3686e1faf0207b656668e6539964ba8b8bc5331a4eaf1f3c"
+}

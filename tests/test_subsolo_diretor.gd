@@ -75,6 +75,7 @@ func _esperar(seg: float) -> void:
 
 
 func _trava_e_esc() -> bool:
+	s.phase = "subsolo"
 	sub.entrar("antecamara")
 	sub.tocar_cena("entrada")
 	expect(sub.cena_atual() == "entrada" and sub.trava_jogador() and _preso(), "a cena trava o jogador")
@@ -82,6 +83,11 @@ func _trava_e_esc() -> bool:
 	sub.pular_cena()
 	expect(Engine.time_scale == 1.0, "pular devolve o tempo normal (%.2f)" % Engine.time_scale)
 	expect(not _preso() and sub.cena_atual() == "", "pular destrava o jogador")
+	await _esperar(1.4)
+	# depois da cena de entrada vem a invasão dos universos (letterbox de 0,5 por uns 4,8 s) e só então volta a zero
+	expect(sub.chuva.invadindo() and s.letterbox > 0.3, "pular a entrada dispara a invasão, com letterbox (%.2f)" % s.letterbox)
+	sub.chuva._invasao_t = 99.0
+	sub.chuva.avancar(0.1, game.player.position)
 	await _esperar(1.4)
 	expect(s.letterbox < 0.1, "o letterbox volta a zero (%.2f)" % s.letterbox)
 	expect(is_equal_approx(s.roll_extra, 0.0), "a inclinação da cena some")
