@@ -1,0 +1,83 @@
+--- a/scripts/intro/intro_quarto.gd
++++ b/scripts/intro/intro_quarto.gd
+@@ -12,6 +12,7 @@
+ ## no vídeo. Tudo é função do tempo da cena (seek), para os testes e as gravações.
+ 
+ signal finished
++signal continuar_pedido
+ 
+ const QUARTO := preload("res://assets/models/intro/quarto.glb")
+ const OBJETOS := preload("res://assets/models/intro/objetos.glb")
+@@ -38,7 +39,10 @@
+ const FADE_AT := BACK + 3.8
+ const CARD := FADE_AT + 1.0        # "no dia seguinte"
+ const END := CARD + 3.4
+-const MENU_ITEMS := ["Iniciar", "Créditos", "Sair"]
++const Salvar := preload("res://scripts/sistema/salvar.gd")
++const PainelOpcoes := preload("res://scripts/sistema/painel_opcoes.gd")
++## Os itens do menu mudam: com um save, "Continuar" e "Novo jogo" no lugar de "Iniciar".
++var menu_items: Array = ["Iniciar", "Opções", "Créditos", "Sair"]
+ const CREDITS := [
+ 	"Nódulo Cells — onboarding de estagiários",
+ 	"Projeto acadêmico, sem fins comerciais",
+@@ -477,6 +481,7 @@
+ 
+ 
+ func start_menu() -> void:
++	menu_items = Salvar.itens_do_menu(Salvar.existe())
+ 	state = "menu"
+ 	sel = 0
+ 	menu_time = 0.0
+@@ -515,10 +520,10 @@
+ 		if event is InputEventKey and event.pressed and not event.echo:
+ 			var k := (event as InputEventKey).keycode
+ 			if k in [KEY_UP, KEY_W]:
+-				sel = (sel + MENU_ITEMS.size() - 1) % MENU_ITEMS.size()
++				sel = (sel + menu_items.size() - 1) % menu_items.size()
+ 				_click()
+ 			elif k in [KEY_DOWN, KEY_S]:
+-				sel = (sel + 1) % MENU_ITEMS.size()
++				sel = (sel + 1) % menu_items.size()
+ 				_click()
+ 			elif k in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E]:
+ 				_choose(sel)
+@@ -545,10 +550,22 @@
+ 
+ 
+ func _choose(i: int) -> void:
+-	match MENU_ITEMS[i]:
++	match menu_items[i]:
+ 		"Iniciar":
+ 			_sfx_play("menu_ok", -8.0)
+ 			start_scene()
++		"Continuar":
++			_sfx_play("menu_ok", -8.0)
++			continuar_pedido.emit()
++		"Novo jogo":
++			_sfx_play("menu_ok", -8.0)
++			Salvar.apagar()
++			start_scene()
++		"Opções":
++			_sfx_play("menu_ok", -10.0)
++			var painel := PainelOpcoes.new()
++			painel.game = get_parent()
++			get_tree().root.add_child(painel)
+ 		"Créditos":
+ 			_sfx_play("menu_ok", -10.0)
+ 			state = "creditos"
+@@ -584,13 +601,13 @@
+ 			ui.draw_string(small, Vector2(628, y), line, HORIZONTAL_ALIGNMENT_LEFT, -1, ss, Color(0.92, 0.9, 0.84, a))
+ 			y += 28.0
+ 		return
+-	for i in MENU_ITEMS.size():
++	for i in menu_items.size():
+ 		var p := base + Vector2(10, 92 + i * 42)
+ 		var on := i == sel
+ 		var col := Color(1.0, 0.92, 0.74, a) if on else Color(0.72, 0.7, 0.66, 0.8 * a)
+ 		if on:
+ 			ui.draw_string(item_font, p + Vector2(-26, 0), "›", HORIZONTAL_ALIGNMENT_LEFT, -1, is_, Color(1.0, 0.78, 0.45, a * (0.6 + 0.4 * glow)))
+-		ui.draw_string(item_font, p, MENU_ITEMS[i], HORIZONTAL_ALIGNMENT_LEFT, -1, is_, col)
++		ui.draw_string(item_font, p, menu_items[i], HORIZONTAL_ALIGNMENT_LEFT, -1, is_, col)
+ 		_menu_rects.append(Rect2(p + Vector2(-30, -is_), Vector2(260, is_ + 12)))
+ 	ui.draw_string(small, Vector2(VIEW.x - 380, VIEW.y - 34), "[↑↓] escolher   [Enter] confirmar", HORIZONTAL_ALIGNMENT_LEFT, -1, ss, Color(0.7, 0.68, 0.62, 0.6 * a))
+ 
