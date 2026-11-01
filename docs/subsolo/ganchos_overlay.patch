@@ -1,0 +1,21 @@
+--- a/scripts/ui/dc_overlay.gd
++++ b/scripts/ui/dc_overlay.gd
+@@ -290,11 +290,16 @@
+ 	var bar := Rect2(18, 40, 250, 16)
+ 	c.draw_rect(bar.grow(3.0), Color(0.02, 0.03, 0.03, 0.9))
+ 	c.draw_rect(bar, Color(0.12, 0.2, 0.14))
+-	var fill := Rect2(bar.position, Vector2(bar.size.x, bar.size.y))
++	# no Subsolo a barra é a vida de verdade (explosões machucam, itens de cura recuperam)
++	var pct := 1.0
++	var sac = game.get("sacrificio")
++	if sac != null and sac.get("subsolo") != null and sac.subsolo.ativo():
++		pct = clampf(float(sac.subsolo.vida) / 100.0, 0.0, 1.0)
++	var fill := Rect2(bar.position, Vector2(bar.size.x * pct, bar.size.y))
+ 	c.draw_rect(fill, Color(0.27, 0.72, 0.36))
+ 	c.draw_rect(Rect2(fill.position, Vector2(fill.size.x, 4)), Color(0.55, 0.95, 0.55))
+ 	c.draw_rect(Rect2(fill.position + Vector2(0, fill.size.y - 3), Vector2(fill.size.x, 3)), Color(0.12, 0.42, 0.2))
+-	_text(c, "adys_12", bar.position + Vector2(0, 13), "100 / 100", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, bar.size.x)
++	_text(c, "adys_12", bar.position + Vector2(0, 13), "%d / 100" % int(round(pct * 100.0)), Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, bar.size.x)
+ 	# pergaminhos, célula e café
+ 	var y := 76.0
+ 	_icon(c, "scroll", Vector2(32, y), 26.0)

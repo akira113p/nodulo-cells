@@ -1,0 +1,472 @@
+{
+ "expl_1": {
+  "arquivo": "folhas/expl_1.png",
+  "cols": 8,
+  "rows": 1,
+  "frames": 8,
+  "w": 32,
+  "h": 32,
+  "fps": 14.0,
+  "pacote": "explosions-pack"
+ },
+ "expl_2": {
+  "arquivo": "folhas/expl_2.png",
+  "cols": 8,
+  "rows": 1,
+  "frames": 8,
+  "w": 64,
+  "h": 64,
+  "fps": 14.0,
+  "pacote": "explosions-pack"
+ },
+ "expl_3": {
+  "arquivo": "folhas/expl_3.png",
+  "cols": 16,
+  "rows": 1,
+  "frames": 16,
+  "w": 80,
+  "h": 80,
+  "fps": 14.0,
+  "pacote": "explosions-pack"
+ },
+ "expl_4": {
+  "arquivo": "folhas/expl_4.png",
+  "cols": 12,
+  "rows": 1,
+  "frames": 12,
+  "w": 128,
+  "h": 128,
+  "fps": 14.0,
+  "pacote": "explosions-pack"
+ },
+ "expl_5": {
+  "arquivo": "folhas/expl_5.png",
+  "cols": 22,
+  "rows": 1,
+  "frames": 22,
+  "w": 192,
+  "h": 192,
+  "fps": 14.0,
+  "pacote": "explosions-pack"
+ },
+ "expl_6": {
+  "arquivo": "folhas/expl_6.png",
+  "cols": 8,
+  "rows": 1,
+  "frames": 8,
+  "w": 48,
+  "h": 48,
+  "fps": 14.0,
+  "pacote": "explosions-pack"
+ },
+ "magia": {
+  "arquivo": "folhas/magia.png",
+  "cols": 9,
+  "rows": 9,
+  "frames": 75,
+  "w": 100,
+  "h": 100,
+  "fps": 18.0,
+  "pacote": "free-pixel-effects-pack"
+ },
+ "magia8": {
+  "arquivo": "folhas/magia8.png",
+  "cols": 8,
+  "rows": 8,
+  "frames": 61,
+  "w": 100,
+  "h": 100,
+  "fps": 18.0,
+  "pacote": "free-pixel-effects-pack"
+ },
+ "fogo_azul": {
+  "arquivo": "folhas/fogo_azul.png",
+  "cols": 8,
+  "rows": 8,
+  "frames": 61,
+  "w": 100,
+  "h": 100,
+  "fps": 18.0,
+  "pacote": "free-pixel-effects-pack"
+ },
+ "lancamento": {
+  "arquivo": "folhas/lancamento.png",
+  "cols": 9,
+  "rows": 9,
+  "frames": 73,
+  "w": 100,
+  "h": 100,
+  "fps": 18.0,
+  "pacote": "free-pixel-effects-pack"
+ },
+ "acerto_magico": {
+  "arquivo": "folhas/acerto_magico.png",
+  "cols": 7,
+  "rows": 7,
+  "frames": 41,
+  "w": 100,
+  "h": 100,
+  "fps": 18.0,
+  "pacote": "free-pixel-effects-pack"
+ },
+ "chicote": {
+  "arquivo": "folhas/chicote.png",
+  "cols": 7,
+  "rows": 7,
+  "frames": 46,
+  "w": 100,
+  "h": 100,
+  "fps": 18.0,
+  "pacote": "free-pixel-effects-pack"
+ },
+ "giro_fogo": {
+  "arquivo": "folhas/giro_fogo.png",
+  "cols": 8,
+  "rows": 8,
+  "frames": 61,
+  "w": 100,
+  "h": 100,
+  "fps": 18.0,
+  "pacote": "free-pixel-effects-pack"
+ },
+ "circulo_protecao": {
+  "arquivo": "folhas/circulo_protecao.png",
+  "cols": 8,
+  "rows": 8,
+  "frames": 61,
+  "w": 100,
+  "h": 100,
+  "fps": 18.0,
+  "pacote": "free-pixel-effects-pack"
+ },
+ "fogo_vivo": {
+  "arquivo": "folhas/fogo_vivo.png",
+  "cols": 8,
+  "rows": 8,
+  "frames": 61,
+  "w": 100,
+  "h": 100,
+  "fps": 18.0,
+  "pacote": "free-pixel-effects-pack"
+ },
+ "golpe_arma": {
+  "arquivo": "folhas/golpe_arma.png",
+  "cols": 6,
+  "rows": 6,
+  "frames": 31,
+  "w": 100,
+  "h": 100,
+  "fps": 18.0,
+  "pacote": "free-pixel-effects-pack"
+ },
+ "fogo": {
+  "arquivo": "folhas/fogo.png",
+  "cols": 8,
+  "rows": 8,
+  "frames": 61,
+  "w": 100,
+  "h": 100,
+  "fps": 18.0,
+  "pacote": "free-pixel-effects-pack"
+ },
+ "nebulosa": {
+  "arquivo": "folhas/nebulosa.png",
+  "cols": 8,
+  "rows": 8,
+  "frames": 61,
+  "w": 100,
+  "h": 100,
+  "fps": 18.0,
+  "pacote": "free-pixel-effects-pack"
+ },
+ "turbilhao": {
+  "arquivo": "folhas/turbilhao.png",
+  "cols": 8,
+  "rows": 8,
+  "frames": 61,
+  "w": 100,
+  "h": 100,
+  "fps": 18.0,
+  "pacote": "free-pixel-effects-pack"
+ },
+ "fantasma": {
+  "arquivo": "folhas/fantasma.png",
+  "cols": 8,
+  "rows": 8,
+  "frames": 61,
+  "w": 100,
+  "h": 100,
+  "fps": 18.0,
+  "pacote": "free-pixel-effects-pack"
+ },
+ "carregando": {
+  "arquivo": "folhas/carregando.png",
+  "cols": 11,
+  "rows": 11,
+  "frames": 121,
+  "w": 100,
+  "h": 100,
+  "fps": 18.0,
+  "pacote": "free-pixel-effects-pack"
+ },
+ "sol": {
+  "arquivo": "folhas/sol.png",
+  "cols": 8,
+  "rows": 8,
+  "frames": 61,
+  "w": 100,
+  "h": 100,
+  "fps": 18.0,
+  "pacote": "free-pixel-effects-pack"
+ },
+ "feitico": {
+  "arquivo": "folhas/feitico.png",
+  "cols": 10,
+  "rows": 10,
+  "frames": 91,
+  "w": 100,
+  "h": 100,
+  "fps": 18.0,
+  "pacote": "free-pixel-effects-pack"
+ },
+ "meia_noite": {
+  "arquivo": "folhas/meia_noite.png",
+  "cols": 8,
+  "rows": 8,
+  "frames": 61,
+  "w": 100,
+  "h": 100,
+  "fps": 18.0,
+  "pacote": "free-pixel-effects-pack"
+ },
+ "congelar": {
+  "arquivo": "folhas/congelar.png",
+  "cols": 10,
+  "rows": 10,
+  "frames": 86,
+  "w": 100,
+  "h": 100,
+  "fps": 18.0,
+  "pacote": "free-pixel-effects-pack"
+ },
+ "bolhas_magicas": {
+  "arquivo": "folhas/bolhas_magicas.png",
+  "cols": 8,
+  "rows": 8,
+  "frames": 61,
+  "w": 100,
+  "h": 100,
+  "fps": 18.0,
+  "pacote": "free-pixel-effects-pack"
+ },
+ "impacto": {
+  "arquivo": "folhas/impacto.png",
+  "cols": 6,
+  "rows": 5,
+  "frames": 30,
+  "w": 291,
+  "h": 301,
+  "fps": 30.0,
+  "pacote": "vfx-free-pack"
+ },
+ "golpe_grande": {
+  "arquivo": "folhas/golpe_grande.png",
+  "cols": 6,
+  "rows": 5,
+  "frames": 30,
+  "w": 557,
+  "h": 553,
+  "fps": 30.0,
+  "pacote": "vfx-free-pack"
+ },
+ "golpe_pequeno": {
+  "arquivo": "folhas/golpe_pequeno.png",
+  "cols": 6,
+  "rows": 5,
+  "frames": 30,
+  "w": 532,
+  "h": 528,
+  "fps": 30.0,
+  "pacote": "vfx-free-pack"
+ },
+ "explosao_a": {
+  "arquivo": "folhas/explosao_a.png",
+  "cols": 6,
+  "rows": 5,
+  "frames": 30,
+  "w": 517,
+  "h": 517,
+  "fps": 30.0,
+  "pacote": "vfx-free-pack"
+ },
+ "explosao_b": {
+  "arquivo": "folhas/explosao_b.png",
+  "cols": 6,
+  "rows": 5,
+  "frames": 30,
+  "w": 355,
+  "h": 355,
+  "fps": 30.0,
+  "pacote": "vfx-free-pack"
+ },
+ "kabooms": {
+  "arquivo": "folhas/kabooms.png",
+  "cols": 6,
+  "rows": 5,
+  "frames": 30,
+  "w": 401,
+  "h": 325,
+  "fps": 30.0,
+  "pacote": "vfx-free-pack"
+ },
+ "fogo_pontilhado": {
+  "arquivo": "folhas/fogo_pontilhado.png",
+  "cols": 6,
+  "rows": 5,
+  "frames": 30,
+  "w": 517,
+  "h": 246,
+  "fps": 30.0,
+  "pacote": "vfx-free-pack"
+ },
+ "fogo_rapido": {
+  "arquivo": "folhas/fogo_rapido.png",
+  "cols": 6,
+  "rows": 5,
+  "frames": 30,
+  "w": 173,
+  "h": 193,
+  "fps": 30.0,
+  "pacote": "vfx-free-pack"
+ },
+ "magma": {
+  "arquivo": "folhas/magma.png",
+  "cols": 6,
+  "rows": 5,
+  "frames": 30,
+  "w": 381,
+  "h": 186,
+  "fps": 30.0,
+  "pacote": "vfx-free-pack"
+ },
+ "poeira_estrelas": {
+  "arquivo": "folhas/poeira_estrelas.png",
+  "cols": 6,
+  "rows": 5,
+  "frames": 30,
+  "w": 140,
+  "h": 130,
+  "fps": 30.0,
+  "pacote": "vfx-free-pack"
+ },
+ "vortice": {
+  "arquivo": "folhas/vortice.png",
+  "cols": 6,
+  "rows": 5,
+  "frames": 30,
+  "w": 427,
+  "h": 431,
+  "fps": 30.0,
+  "pacote": "vfx-free-pack"
+ },
+ "anima": {
+  "arquivo": "folhas/anima.png",
+  "cols": 6,
+  "rows": 5,
+  "frames": 30,
+  "w": 437,
+  "h": 437,
+  "fps": 30.0,
+  "pacote": "vfx-free-pack"
+ },
+ "anel_elden": {
+  "arquivo": "folhas/anel_elden.png",
+  "cols": 6,
+  "rows": 5,
+  "frames": 30,
+  "w": 421,
+  "h": 425,
+  "fps": 30.0,
+  "pacote": "vfx-free-pack"
+ },
+ "constelacao": {
+  "arquivo": "folhas/constelacao.png",
+  "cols": 6,
+  "rows": 5,
+  "frames": 30,
+  "w": 299,
+  "h": 313,
+  "fps": 30.0,
+  "pacote": "vfx-free-pack"
+ },
+ "escudo_eletrico": {
+  "arquivo": "folhas/escudo_eletrico.png",
+  "cols": 6,
+  "rows": 5,
+  "frames": 30,
+  "w": 265,
+  "h": 265,
+  "fps": 30.0,
+  "pacote": "vfx-free-pack"
+ },
+ "carregado": {
+  "arquivo": "folhas/carregado.png",
+  "cols": 6,
+  "rows": 5,
+  "frames": 30,
+  "w": 374,
+  "h": 445,
+  "fps": 30.0,
+  "pacote": "vfx-free-pack"
+ },
+ "hipervelocidade": {
+  "arquivo": "folhas/hipervelocidade.png",
+  "cols": 6,
+  "rows": 5,
+  "frames": 30,
+  "w": 517,
+  "h": 515,
+  "fps": 30.0,
+  "pacote": "vfx-free-pack"
+ },
+ "roda": {
+  "arquivo": "folhas/roda.png",
+  "cols": 6,
+  "rows": 5,
+  "frames": 30,
+  "w": 273,
+  "h": 273,
+  "fps": 30.0,
+  "pacote": "vfx-free-pack"
+ },
+ "acordes": {
+  "arquivo": "folhas/acordes.png",
+  "cols": 6,
+  "rows": 5,
+  "frames": 30,
+  "w": 517,
+  "h": 353,
+  "fps": 30.0,
+  "pacote": "vfx-free-pack"
+ },
+ "tentaculos": {
+  "arquivo": "folhas/tentaculos.png",
+  "cols": 6,
+  "rows": 5,
+  "frames": 30,
+  "w": 453,
+  "h": 337,
+  "fps": 30.0,
+  "pacote": "vfx-free-pack"
+ },
+ "minhoca": {
+  "arquivo": "folhas/minhoca.png",
+  "cols": 6,
+  "rows": 5,
+  "frames": 30,
+  "w": 413,
+  "h": 369,
+  "fps": 30.0,
+  "pacote": "vfx-free-pack"
+ }
+}

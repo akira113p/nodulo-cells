@@ -23,8 +23,22 @@ class FakeSub extends Node:
 	var vfx: Node2D
 	var sons := []
 
+	var danos := []
+	var curas := []
+	var estrelas := 0
+
 	func tocar_som(nome: String, _db := -6.0) -> void:
 		sons.append(nome)
+
+	func dano(n: float, _origem := Vector2.ZERO) -> bool:
+		danos.append(n)
+		return true
+
+	func curar(n: float) -> void:
+		curas.append(n)
+
+	func invulneravel(_s: float) -> void:
+		estrelas += 1
 
 	func plataformas_vivas() -> Array:
 		return []
@@ -63,15 +77,17 @@ func _run() -> void:
 	c.area("corredor_racks")
 	var pico := 0
 	for i in 400:
-		c.avancar(0.05, Vector2(1500.0, 570.0))
+		c.avancar(0.05, Vector2(1500.0, 100.0))
 		pico = maxi(pico, c.contagem())
 	expect(pico > 0 and pico <= Chuva.LIMITE, "chove dentro do teto (%d)" % pico)
 	expect(vfx.contagem() > 0 or fs.sons.size() > 0, "o que pousa solta faíscas e o que explode usa os efeitos do catálogo")
+	for k in c._dados["areas"]:
+		c._dados["areas"][k]["taxa"] = 0.0  # nos testes seguintes só cai o que o teste larga
 	# pouso: um item largado do alto chega ao chão e fica
 	c.area("antecamara")
 	expect(c.criar("ssf2_caixa", Vector2(300.0, 100.0)), "criar um item")
 	for i in 40:
-		c.avancar(0.05, Vector2(300.0, 570.0))
+		c.avancar(0.05, Vector2(1200.0, 570.0))
 	var pousou := false
 	for it in c._itens:
 		if String(it["estado"]) == "pousado" and absf(float((it["p"] as Vector2).y) - 570.0) < 1.0:
@@ -81,15 +97,63 @@ func _run() -> void:
 	c.area("antecamara")
 	fs.sons.clear()
 	c.criar("mc_tnt", Vector2(400.0, 480.0))
-	for i in 60:
-		c.avancar(0.05, Vector2(400.0, 570.0))
-	expect(fs.sons.has("explosao"), "o TNT explode depois do pavio")
+	fs.danos.clear()
+	for i in 80:
+		c.avancar(0.05, Vector2(1200.0, 570.0))
+	expect(fs.sons.has("explosao") and fs.danos.is_empty(), "o TNT explode depois do pavio e não machuca quem está longe")
+	# perto da explosão dói
+	c.area("antecamara")
+	c.criar("mc_tnt", Vector2(1200.0, 560.0))
+	for i in 80:
+		c.avancar(0.05, Vector2(1160.0, 570.0))
+	expect(fs.danos.size() >= 1 and float(fs.danos[0]) > 10.0, "o TNT machuca quem está perto (%s)" % str(fs.danos))
+	# uma bigorna que cai em cima dele machuca forte; o bloco comum, pouco
+	fs.danos.clear()
+	c.area("poco_b")
+	c._dados["areas"]["poco_b"]["taxa"] = 0.0
+	c.criar("mc_bigorna", Vector2(700.0, 1300.0))
+	for i in 20:
+		c.avancar(0.05, Vector2(700.0, 1400.0))
+	expect(fs.danos.size() == 1 and float(fs.danos[0]) >= 25.0, "a bigorna machuca (%s)" % str(fs.danos))
+	# cura e estrela ao tocar
+	fs.curas.clear()
+	c.area("antecamara")
+	c._dados["areas"]["antecamara"]["taxa"] = 0.0
+	c.criar("ssf2_tomate", Vector2(840.0, 565.0))
+	c.criar("ssf2_estrela", Vector2(860.0, 565.0))
+	for i in 40:
+		c.avancar(0.05, Vector2(850.0, 570.0))
+	expect(fs.curas.size() >= 1 and fs.estrelas >= 1, "o tomate cura e a estrela dá invulnerabilidade (%s, %d)" % [str(fs.curas), fs.estrelas])
+	# o casco deslizando machuca e acaba
+	fs.danos.clear()
+	c.area("antecamara")
+	c._dados["areas"]["antecamara"]["taxa"] = 0.0
+	c.criar("ssf2_casco", Vector2(700.0, 560.0))
+	for i in 12:
+		c.avancar(0.05, Vector2(1500.0, 100.0))
+	for i in 120:
+		c.avancar(0.05, Vector2(1000.0, 570.0))
+		if not fs.danos.is_empty():
+			break
+	expect(not fs.danos.is_empty(), "o casco que desliza machuca ao encostar")
+	# a caixa quebra ao toque e solta outro item
+	c.area("antecamara")
+	c._dados["areas"]["antecamara"]["taxa"] = 0.0
+	c.criar("ssf2_caixa", Vector2(600.0, 565.0))
+	for i in 6:
+		c.avancar(0.05, Vector2(600.0, 570.0))
+	expect(c._fragmentos.size() > 0 and not c._itens.any(func(it): return it["k"] == "ssf2_caixa"), "a caixa quebra em pedaços")
+	# a sombra de aviso existe para os itens perigosos
+	c.area("antecamara")
+	c.criar("mc_tnt", Vector2(900.0, 200.0))
+	c.avancar(0.05, Vector2(100.0, 570.0))
+	expect(c._itens.back().has("alvo") and absf(float(c._itens.back()["alvo"]) - 570.0) < 1.0, "o item perigoso mostra onde vai cair")
 	# bloco: quebra
 	c.area("antecamara")
 	c.criar("mc_pedra", Vector2(500.0, 540.0))
 	var antes: int = c._fragmentos.size()
 	for i in 40:
-		c.avancar(0.05, Vector2(500.0, 570.0))
+		c.avancar(0.05, Vector2(1200.0, 570.0))
 	expect(c.contagem() == 0 or c._fragmentos.size() >= antes, "o bloco rachado se quebra em fragmentos")
 	# gravidade invertida
 	c.area("hub")
@@ -105,7 +169,7 @@ func _run() -> void:
 	c.area("antecamara")
 	c.criar("ssf2_casco", Vector2(900.0, 500.0))
 	for i in 20:
-		c.avancar(0.05, Vector2(900.0, 570.0))
+		c.avancar(0.05, Vector2(1500.0, 100.0))
 	var desliza := false
 	for it in c._itens:
 		if String(it["estado"]) == "desliza":
@@ -114,7 +178,7 @@ func _run() -> void:
 	var x_ant := 0.0
 	var inverteu := false
 	for i in 200:
-		c.avancar(0.05, Vector2(900.0, 570.0))
+		c.avancar(0.05, Vector2(1700.0, 100.0))
 		for it in c._itens:
 			if String(it["estado"]) == "desliza":
 				var vx := float(it["vx"])

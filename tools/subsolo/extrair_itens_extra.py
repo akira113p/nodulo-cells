@@ -13,7 +13,7 @@ import swf as S  # noqa: E402
 
 ROOT = X.ROOT
 DESTINO = ROOT / "assets/rea/subsolo_itens"
-ITENS = ["smashball", "supermushroom", "starman", "pokeball", "fireFlower", "greenShell", "redShell", "maximumtomato", "heartContainer", "homerunbat"]
+ITENS = ["smashball", "supermushroom", "starman", "pokeball", "fireFlower", "greenShell", "redShell", "maximumtomato", "heartContainer", "homerunbat", "explodingtag", "blastbox", "smartbomb", "freezie", "fan", "starrod", "mrsaturn", "masterball", "motionSensorBomb", "assistTrophy", "pitfall", "dekuNut"]
 
 
 def sha(p: Path) -> str:

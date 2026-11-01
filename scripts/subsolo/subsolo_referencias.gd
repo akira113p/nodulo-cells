@@ -34,6 +34,7 @@ var sub: Node            # DcSubsolo (sons do catálogo)
 var sacrificio: Node     # letterbox e câmera lenta do aceno do Steve
 var jogador_no: Node     # o estagiário (o bumper o empurra)
 var chuva: Node2D        # a gravidade invertida da alavanca
+var fx: Node2D           # efeitos pixel animados (SubsoloFx)
 var _lenta_ate := 0
 var _lenta_ativa := false
 var _camada: CanvasLayer
@@ -218,8 +219,10 @@ func _prop_vivo(it: Dictionary, base: Vector2, d: float, dt: float) -> void:
 		it["feito"] = true
 		it["alfa"] = 0.0
 		if vfx != null:
-			vfx.explosao(base + Vector2(0.0, float(r.get("dy", -40.0))), 0.7)
 			vfx.faisca(base + Vector2(0.0, float(r.get("dy", -40.0))), 4.0)
+			vfx._flash(0.4)
+		_fx("acerto_magico", base + Vector2(0.0, -float(r.get("dy", 40.0))), 1.3, Color(0.7, 0.8, 1.0))
+		_fx("explosao_b", base + Vector2(0.0, -float(r.get("dy", 40.0))), 0.6)
 		_tocar("res://assets/rea/ssf2/sons/starkosound.ogg", -8.0)
 
 
@@ -291,9 +294,13 @@ func _creeper(it: Dictionary, base: Vector2, d: float, dt: float) -> void:
 		it["feito"] = true
 		it["alfa"] = 0.0
 		if vfx != null:
-			vfx.explosao(base, 1.0)
-		if sub != null and sub.has_method("tocar_som"):
-			sub.tocar_som("explosao", -8.0)
+			vfx.faisca(base + Vector2(0.0, -30.0), 4.0)
+			vfx._flash(0.4)
+		_fx("expl_4", base + Vector2(0.0, -70.0), 1.3, Color(0.8, 1.0, 0.8))
+		_fx("explosao_a", base + Vector2(0.0, -50.0), 0.4)
+		_tocar(SONS_MC + "explosao.ogg", -5.0)
+		if jogador_no != null and _jogador.distance_to(base) < 150.0 and sub != null and sub.has_method("dano"):
+			sub.dano(18.0, base)
 
 
 ## Portal do End 2D: os olhos de Ender entram um a um, o portal acende e o Steve sai dele andando
@@ -320,6 +327,10 @@ func _portal(it: Dictionary, base: Vector2, d: float, dt: float) -> void:
 		_cinema_aceno()
 	if antes < 4.8 and float(it["seq"]) >= 4.8 and vfx != null:
 		vfx.faisca(base + Vector2(0.0, -20.0), 3.0)
+
+
+func _fx(nome: String, pos: Vector2, escala := 1.0, cor := Color.WHITE, laco := false, aditivo := true, base := false, vida := -1.0) -> int:
+	return fx.tocar(nome, pos, escala, cor, laco, aditivo, base, vida) if fx != null else -1
 
 
 ## o Steve acena: letterbox e câmera lenta por uns 2,4 s (tempo real)
@@ -402,7 +413,11 @@ func _fenda(it: Dictionary, base: Vector2, dt: float) -> void:
 		if not bool(it["feito"]) and _jogador.x >= float(it["r"]["x"]):
 			it["seq"] = 0.0
 			_tocar("res://assets/rea/subsolo_ultrakill/sons/explosao_funda.wav", -8.0)
-			if sacrificio != null:
+			var centro := Vector2(float(it["r"]["x"]) + 420.0, _pos(it["r"]).y - 190.0)
+			_fx("vortice", centro, 1.1, Color(0.85, 0.6, 1.0, 0.9), false, true, false, 2.2)
+			_fx("anel_elden", centro, 1.0, Color(0.7, 0.5, 1.0, 0.7), false, true, false, 2.0)
+			_fx("anima", centro, 0.75, Color(0.8, 0.7, 1.0, 0.8), false, true, false, 2.0)
+			if sacrificio != null and sacrificio.get("shake") != null:
 				sacrificio.shake = maxf(float(sacrificio.get("shake")), 0.6)
 		return
 	it["seq"] = float(it["seq"]) + dt
@@ -824,8 +839,8 @@ func _desenhar_alavanca(it: Dictionary) -> void:
 ## a janela rachada que mostra outro mundo (o panorama do menu do Minecraft)
 func _desenhar_fenda(it: Dictionary) -> void:
 	var seq := float(it["seq"])
-	if seq < 0.0:
-		return
+	if seq < 0.0 or fx != null:
+		return  # com o SubsoloFx o vórtice animado ao longe faz o trabalho
 	var tex := _textura(MC + "environment/end_sky.png")
 	var estrelas := _textura(MC + "entity/end_portal/end_portal.png")
 	var a := clampf(minf(seq / 0.25, (2.2 - seq) / 0.5), 0.0, 1.0)

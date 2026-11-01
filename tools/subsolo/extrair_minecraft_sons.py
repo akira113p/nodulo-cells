@@ -23,6 +23,13 @@ SONS = {
     "passo_grama_2": ["minecraft/sounds/block/grass/step2.ogg", "minecraft/sounds/step/grass2.ogg"],
     "sino": ["minecraft/sounds/block/bell/bell_use01.ogg"],
     "caverna_1": ["minecraft/sounds/ambient/cave/cave1.ogg", "minecraft/sounds/ambient/cave/cave1.ogg"],
+    "explosao": ["minecraft/sounds/random/explode1.ogg", "minecraft/sounds/entity/generic/explode1.ogg", "minecraft/sounds/entity/generic/explode.ogg"],
+    "explosao_2": ["minecraft/sounds/random/explode2.ogg", "minecraft/sounds/entity/generic/explode2.ogg", "minecraft/sounds/entity/generic/explode1.ogg"],
+    "bigorna": ["minecraft/sounds/random/anvil_land.ogg", "minecraft/sounds/block/anvil/land.ogg"],
+    "xp": ["minecraft/sounds/random/orb.ogg", "minecraft/sounds/entity/experience_orb/pickup1.ogg"],
+    "comer": ["minecraft/sounds/random/eat1.ogg", "minecraft/sounds/entity/generic/eat1.ogg"],
+    "pedra_quebra": ["minecraft/sounds/dig/stone1.ogg", "minecraft/sounds/block/stone/break1.ogg"],
+    "dano": ["minecraft/sounds/damage/hit1.ogg", "minecraft/sounds/entity/player/hurt.ogg", "minecraft/sounds/random/classic_hurt.ogg"],
     "caverna_2": ["minecraft/sounds/ambient/cave/cave5.ogg", "minecraft/sounds/ambient/cave/cave2.ogg"],
 }
 

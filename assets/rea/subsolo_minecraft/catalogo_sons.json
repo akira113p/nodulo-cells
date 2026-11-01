@@ -47,6 +47,34 @@
   "chave": "minecraft/sounds/ambient/cave/cave1.ogg",
   "hash_sha1": "1058cf72714c48b154e7883cb9d7ec918e0816b3"
  },
+ "explosao": {
+  "chave": "minecraft/sounds/random/explode1.ogg",
+  "hash_sha1": "fa85b9e7e54c36c9f9d0249ca739444b5e3bb66c"
+ },
+ "explosao_2": {
+  "chave": "minecraft/sounds/random/explode2.ogg",
+  "hash_sha1": "e55daa373e577f611565d57ec53cd28dcf472f99"
+ },
+ "bigorna": {
+  "chave": "minecraft/sounds/random/anvil_land.ogg",
+  "hash_sha1": "781d4bfc6ee0aff2a61b0d78f0da34610a28aa62"
+ },
+ "xp": {
+  "chave": "minecraft/sounds/random/orb.ogg",
+  "hash_sha1": "8a04a60d5c28fc60df472a877ca57f37eabc78d7"
+ },
+ "comer": {
+  "chave": "minecraft/sounds/random/eat1.ogg",
+  "hash_sha1": "ebf6fcfa3dd26d6f684fd90388221d4ee4a1af1d"
+ },
+ "pedra_quebra": {
+  "chave": "minecraft/sounds/dig/stone1.ogg",
+  "hash_sha1": "4ec831592ae2bcbac1b4047a9f9f72a2de5ca834"
+ },
+ "dano": {
+  "chave": "minecraft/sounds/damage/hit1.ogg",
+  "hash_sha1": "c43077ac1f9ceda7e9e1c152f839baf207833aa8"
+ },
  "caverna_2": {
   "chave": "minecraft/sounds/ambient/cave/cave5.ogg",
   "hash_sha1": "01b9a0d2165d5d0efd9a4e16d311d9b98d71f140"

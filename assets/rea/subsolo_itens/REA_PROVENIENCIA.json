@@ -1,15 +1,26 @@
 {
  "arquivos": {
-  "catalogo_itens.json": "613c7785e0f7ddcb2bb8900eef450c9ccd1dd7388d3f4097f40a88204762f2a3",
+  "assistTrophy.png": "a99f284db04b9acf3fded3d12017c85aa9e5997790e38d8e092a5cbeceb4f2ab",
+  "catalogo_itens.json": "2ca9cf52569a61dfb6cf796a19f18087c86cb216d4673ca7287140a3e9e5ba12",
+  "dekuNut.png": "d74d9c77d85b86a8a5ae74e75bdda5bcd5d45cc082ffaa5a0578c02b86de856c",
+  "explodingtag.png": "2d8c67859d9d83453e44ad4da4a33a642827e9ea10098fffdc6b25706cdd5f8d",
+  "fan.png": "f0a6129501f116c6cde71401670e7fc1f894ff5e1b092f227345220ee46fb66a",
   "fireFlower.png": "cba4f113a2b51a04c520984ac0d0cbf465a4c6c7a3750abebbcd3bf4988a9e16",
+  "freezie.png": "73e457cca38b955b9936a3aee67094f66ce079310d6316a062874b926a99086a",
   "greenShell.png": "df12afabef15a18daaefaa364b38c38d09c62495805a84ceb3d331113db70263",
   "heartContainer.png": "a87d0668d0becfe5745e504973d8ad29cb31b760cd1f0bb71fe43631de353926",
   "homerunbat.png": "d5d170dab93c0e048b323fdff3c6650efbb80a7b75b9c4b8f35fbc5dd6a7e3cf",
+  "masterball.png": "4447ce2a0cd3b269c14b1a80fd925601255c6e28d8c82454501f8b7507d9dfeb",
   "maximumtomato.png": "367cb57c83ef05a909e0ab49fc3f52c127eb814b5453da0ca84ab85191c3843d",
+  "motionSensorBomb.png": "b8530291cf50a27f6c2351cb234460931a074fb8b29fb16420eb7938acab46c9",
+  "mrsaturn.png": "270ea3be9741862a9f455bcc0cb5b1482e3239ec7fe25288901d1f71f9e14382",
+  "pitfall.png": "6ce4fd2fcd54ba836f230dc134d84fbc92b7e29cdd732742d57b564d202e16c5",
   "pokeball.png": "51f95ad5b16341dc6cb0e24582a9ee8db155d7d13d92c564983d4a5125abf4f2",
   "redShell.png": "681240d164dbe5bf54c57f28a5cb7ec885416e8a1d4d9bbc1438488471473be3",
+  "smartbomb.png": "5753f0941a53b6190f7f0ddf8fc01ab8b0a01b16373c47fe649188804ba9fd96",
   "smashball.png": "b30918ec85b0f7b71ff6238e4c05b75cfdb7b3c937b578e9505e51bf682f9dbf",
   "starman.png": "4e9b2b07b89931a7319d3d4376c8f0c5f0ebb8cbf0ac11b91a04d9c3a0fd8ec2",
+  "starrod.png": "ce5762c70cc982ce60b246b4570510f44f39d4ed5ebad529a8cb05519c6f9384",
   "supermushroom.png": "4173dc40acbef9be9691aa56b1bb9f8fa52b15aeef309ca23ae1c05390de4f20"
  },
  "evidencias": [

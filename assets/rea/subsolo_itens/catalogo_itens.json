@@ -68,5 +68,82 @@
   "fps": 15.0,
   "w": 10,
   "h": 67
+ },
+ "explodingtag": {
+  "arquivo": "explodingtag.png",
+  "frames": 3,
+  "fps": 15.0,
+  "w": 54,
+  "h": 40
+ },
+ "smartbomb": {
+  "arquivo": "smartbomb.png",
+  "frames": 3,
+  "fps": 15.0,
+  "w": 23,
+  "h": 32
+ },
+ "freezie": {
+  "arquivo": "freezie.png",
+  "frames": 3,
+  "fps": 15.0,
+  "w": 29,
+  "h": 36
+ },
+ "fan": {
+  "arquivo": "fan.png",
+  "frames": 3,
+  "fps": 15.0,
+  "w": 32,
+  "h": 47
+ },
+ "starrod": {
+  "arquivo": "starrod.png",
+  "frames": 3,
+  "fps": 15.0,
+  "w": 22,
+  "h": 46
+ },
+ "mrsaturn": {
+  "arquivo": "mrsaturn.png",
+  "frames": 4,
+  "fps": 15.0,
+  "w": 28,
+  "h": 39
+ },
+ "masterball": {
+  "arquivo": "masterball.png",
+  "frames": 3,
+  "fps": 15.0,
+  "w": 16,
+  "h": 21
+ },
+ "motionSensorBomb": {
+  "arquivo": "motionSensorBomb.png",
+  "frames": 3,
+  "fps": 15.0,
+  "w": 15,
+  "h": 18
+ },
+ "assistTrophy": {
+  "arquivo": "assistTrophy.png",
+  "frames": 3,
+  "fps": 15.0,
+  "w": 29,
+  "h": 37
+ },
+ "pitfall": {
+  "arquivo": "pitfall.png",
+  "frames": 3,
+  "fps": 15.0,
+  "w": 23,
+  "h": 31
+ },
+ "dekuNut": {
+  "arquivo": "dekuNut.png",
+  "frames": 3,
+  "fps": 15.0,
+  "w": 14,
+  "h": 11
  }
 }

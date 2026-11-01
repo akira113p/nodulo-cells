@@ -4,19 +4,25 @@
    "universo": "Minecraft",
    "arquivo": "res://assets/rea/minecraft_blocos/assets/minecraft/textures/block/stone.png",
    "escala": 4.05,
-   "tipo": "bloco"
+   "tipo": "bloco",
+   "dano_queda": 9,
+   "perigo": true
   },
   "mc_terra": {
    "universo": "Minecraft",
    "arquivo": "res://assets/rea/minecraft_blocos/assets/minecraft/textures/block/dirt.png",
    "escala": 4.05,
-   "tipo": "bloco"
+   "tipo": "bloco",
+   "dano_queda": 7,
+   "perigo": true
   },
   "mc_grama": {
    "universo": "Minecraft",
    "arquivo": "res://assets/rea/minecraft_blocos/assets/minecraft/textures/block/grass_block_side.png",
    "escala": 4.05,
-   "tipo": "bloco"
+   "tipo": "bloco",
+   "dano_queda": 7,
+   "perigo": true
   },
   "mc_tnt": {
    "universo": "Minecraft",
@@ -24,19 +30,24 @@
    "escala": 3.9,
    "tipo": "bomba",
    "pavio": 1.4,
-   "raio": 0.7
+   "raio": 0.7,
+   "dano": 24,
+   "raio_dano": 150,
+   "perigo": true,
+   "som": "explosao"
   },
   "mc_diamante": {
    "universo": "Minecraft",
    "arquivo": "res://assets/rea/minecraft/assets/minecraft/textures/item/diamond.png",
    "escala": 3.25,
-   "tipo": "item"
+   "tipo": "item",
+   "cura": 6
   },
   "ssf2_caixa": {
    "universo": "Super Smash Flash 2",
    "arquivo": "res://assets/rea/ssf2/itens/crate.png",
    "escala": 1.82,
-   "tipo": "item"
+   "tipo": "caixa"
   },
   "ssf2_bobomb": {
    "universo": "Super Smash Flash 2",
@@ -44,13 +55,16 @@
    "escala": 2.34,
    "tipo": "bomba",
    "pavio": 1.6,
-   "raio": 0.6
+   "raio": 0.6,
+   "dano": 16,
+   "raio_dano": 120,
+   "perigo": true
   },
   "ssf2_capsula": {
    "universo": "Super Smash Flash 2",
    "arquivo": "res://assets/rea/ssf2/itens/capsule.png",
    "escala": 2.34,
-   "tipo": "item"
+   "tipo": "capsula"
   },
   "ssf2_bumper": {
    "universo": "Super Smash Flash 2",
@@ -63,14 +77,16 @@
    "arquivo": "res://assets/rea/subsolo_itens/supermushroom.png",
    "quadros": 3,
    "escala": 2.6,
-   "tipo": "item"
+   "tipo": "item",
+   "cura": 12
   },
   "ssf2_estrela": {
    "universo": "Super Smash Flash 2",
    "arquivo": "res://assets/rea/subsolo_itens/starman.png",
    "quadros": 4,
    "escala": 2.6,
-   "tipo": "item"
+   "tipo": "item",
+   "efeito": "estrela"
   },
   "ssf2_pokebola": {
    "universo": "Super Smash Flash 2",
@@ -84,14 +100,16 @@
    "arquivo": "res://assets/rea/subsolo_itens/greenShell.png",
    "quadros": 3,
    "escala": 2.6,
-   "tipo": "casco"
+   "tipo": "casco",
+   "dano_toque": 11
   },
   "ssf2_tomate": {
    "universo": "Super Smash Flash 2",
    "arquivo": "res://assets/rea/subsolo_itens/maximumtomato.png",
    "quadros": 3,
    "escala": 2.6,
-   "tipo": "item"
+   "tipo": "item",
+   "cura": 30
   },
   "gta_taxi": {
    "universo": "GTA San Andreas",
@@ -104,14 +122,161 @@
     1068,
     219,
     89
-   ]
+   ],
+   "dano_queda": 32,
+   "dano": 22,
+   "raio_dano": 210,
+   "perigo": true
   },
   "ssf2_casco_vermelho": {
    "universo": "Super Smash Flash 2",
    "arquivo": "res://assets/rea/subsolo_itens/redShell.png",
    "quadros": 3,
    "escala": 2.6,
-   "tipo": "casco"
+   "tipo": "casco",
+   "dano_toque": 14
+  },
+  "mc_bigorna": {
+   "universo": "Minecraft",
+   "arquivo": "res://assets/rea/subsolo_minecraft/block/anvil.png",
+   "escala": 4.2,
+   "tipo": "bloco",
+   "dano_queda": 30,
+   "perigo": true,
+   "som_impacto": "bigorna"
+  },
+  "mc_areia": {
+   "universo": "Minecraft",
+   "arquivo": "res://assets/rea/subsolo_minecraft/block/sand.png",
+   "escala": 4.0,
+   "tipo": "bloco",
+   "dano_queda": 9,
+   "perigo": true
+  },
+  "mc_obsidiana": {
+   "universo": "Minecraft",
+   "arquivo": "res://assets/rea/subsolo_minecraft/block/obsidian.png",
+   "escala": 4.0,
+   "tipo": "bloco",
+   "dano_queda": 14,
+   "perigo": true
+  },
+  "mc_ouro": {
+   "universo": "Minecraft",
+   "arquivo": "res://assets/rea/subsolo_minecraft/block/gold_block.png",
+   "escala": 3.6,
+   "tipo": "bloco",
+   "dano_queda": 12,
+   "perigo": true
+  },
+  "mc_maca_dourada": {
+   "universo": "Minecraft",
+   "arquivo": "res://assets/rea/subsolo_minecraft/item/golden_apple.png",
+   "escala": 3.2,
+   "tipo": "item",
+   "cura": 18
+  },
+  "mc_esmeralda": {
+   "universo": "Minecraft",
+   "arquivo": "res://assets/rea/subsolo_minecraft/item/emerald.png",
+   "escala": 3.0,
+   "tipo": "item",
+   "cura": 8
+  },
+  "mc_garrafa_xp": {
+   "universo": "Minecraft",
+   "arquivo": "res://assets/rea/subsolo_minecraft/item/experience_bottle.png",
+   "escala": 3.0,
+   "tipo": "item",
+   "cura": 10
+  },
+  "mc_totem": {
+   "universo": "Minecraft",
+   "arquivo": "res://assets/rea/subsolo_minecraft/item/totem_of_undying.png",
+   "escala": 3.2,
+   "tipo": "item",
+   "efeito": "estrela"
+  },
+  "ssf2_coracao": {
+   "universo": "Super Smash Flash 2",
+   "arquivo": "res://assets/rea/subsolo_itens/heartContainer.png",
+   "quadros": 3,
+   "escala": 2.4,
+   "tipo": "item",
+   "cura": 25
+  },
+  "ssf2_etiqueta": {
+   "universo": "Super Smash Flash 2",
+   "arquivo": "res://assets/rea/subsolo_itens/explodingtag.png",
+   "quadros": 3,
+   "escala": 1.8,
+   "tipo": "bomba",
+   "pavio": 1.2,
+   "raio": 0.7,
+   "dano": 15,
+   "raio_dano": 115,
+   "perigo": true
+  },
+  "ssf2_bomba_inteligente": {
+   "universo": "Super Smash Flash 2",
+   "arquivo": "res://assets/rea/subsolo_itens/smartbomb.png",
+   "quadros": 3,
+   "escala": 2.2,
+   "tipo": "bomba",
+   "pavio": 1.5,
+   "raio": 1.0,
+   "dano": 20,
+   "raio_dano": 170,
+   "perigo": true
+  },
+  "ssf2_mina": {
+   "universo": "Super Smash Flash 2",
+   "arquivo": "res://assets/rea/subsolo_itens/motionSensorBomb.png",
+   "quadros": 3,
+   "escala": 2.4,
+   "tipo": "bomba",
+   "pavio": 1.0,
+   "raio": 0.6,
+   "dano": 13,
+   "raio_dano": 100,
+   "perigo": true
+  },
+  "ssf2_masterball": {
+   "universo": "Super Smash Flash 2",
+   "arquivo": "res://assets/rea/subsolo_itens/masterball.png",
+   "quadros": 3,
+   "escala": 2.4,
+   "tipo": "pokebola"
+  },
+  "ssf2_trofeu": {
+   "universo": "Super Smash Flash 2",
+   "arquivo": "res://assets/rea/subsolo_itens/assistTrophy.png",
+   "quadros": 3,
+   "escala": 2.2,
+   "tipo": "capsula"
+  },
+  "ssf2_sr_saturno": {
+   "universo": "Super Smash Flash 2",
+   "arquivo": "res://assets/rea/subsolo_itens/mrsaturn.png",
+   "quadros": 4,
+   "escala": 2.2,
+   "tipo": "item",
+   "cura": 9
+  },
+  "ssf2_gelo": {
+   "universo": "Super Smash Flash 2",
+   "arquivo": "res://assets/rea/subsolo_itens/freezie.png",
+   "quadros": 3,
+   "escala": 2.2,
+   "tipo": "item",
+   "dano_toque": 6
+  },
+  "ssf2_leque": {
+   "universo": "Super Smash Flash 2",
+   "arquivo": "res://assets/rea/subsolo_itens/fan.png",
+   "quadros": 3,
+   "escala": 2.0,
+   "tipo": "item"
   }
  },
  "areas": {
@@ -121,7 +286,10 @@
     "mc_pedra",
     "ssf2_caixa",
     "mc_terra",
-    "ssf2_cogumelo"
+    "ssf2_cogumelo",
+    "mc_areia",
+    "ssf2_capsula",
+    "mc_maca_dourada"
    ]
   },
   "corredor_racks": {
@@ -132,9 +300,12 @@
     "mc_grama",
     "ssf2_capsula",
     "mc_pedra",
-    "ssf2_bumper",
     "ssf2_casco_vermelho",
-    "ssf2_pokebola"
+    "ssf2_pokebola",
+    "ssf2_etiqueta",
+    "mc_obsidiana",
+    "ssf2_caixa",
+    "ssf2_mina"
    ]
   },
   "poco_a": {
@@ -144,7 +315,11 @@
     "ssf2_estrela",
     "mc_terra",
     "ssf2_pokebola",
-    "mc_pedra"
+    "mc_pedra",
+    "mc_bigorna",
+    "ssf2_coracao",
+    "mc_areia",
+    "ssf2_gelo"
    ]
   },
   "hub": {
@@ -155,7 +330,12 @@
     "mc_grama",
     "ssf2_casco",
     "mc_tnt",
-    "ssf2_pokebola"
+    "ssf2_pokebola",
+    "ssf2_masterball",
+    "mc_ouro",
+    "ssf2_bomba_inteligente",
+    "ssf2_caixa",
+    "mc_garrafa_xp"
    ]
   },
   "fuga": {
@@ -167,7 +347,12 @@
     "ssf2_casco",
     "gta_taxi",
     "ssf2_estrela",
-    "ssf2_casco_vermelho"
+    "ssf2_casco_vermelho",
+    "mc_bigorna",
+    "ssf2_etiqueta",
+    "mc_obsidiana",
+    "ssf2_bomba_inteligente",
+    "mc_maca_dourada"
    ]
   },
   "poco_b": {
@@ -177,7 +362,12 @@
     "ssf2_pokebola",
     "mc_grama",
     "ssf2_cogumelo",
-    "mc_diamante"
+    "mc_diamante",
+    "mc_bigorna",
+    "ssf2_capsula",
+    "mc_esmeralda",
+    "mc_totem",
+    "ssf2_coracao"
    ]
   },
   "final": {
@@ -186,7 +376,8 @@
    "itens": [
     "ssf2_caixa",
     "mc_terra",
-    "ssf2_estrela"
+    "ssf2_estrela",
+    "mc_areia"
    ]
   }
  },
@@ -199,5 +390,19 @@
   "magikarp",
   "snorlax",
   "chansey"
+ ],
+ "capsula_sorteio": [
+  "ssf2_cogumelo",
+  "ssf2_tomate",
+  "mc_diamante",
+  "ssf2_bobomb",
+  "ssf2_estrela",
+  "ssf2_coracao"
+ ],
+ "caixa_sorteio": [
+  "ssf2_cogumelo",
+  "mc_diamante",
+  "mc_esmeralda",
+  "ssf2_mina"
  ]
 }

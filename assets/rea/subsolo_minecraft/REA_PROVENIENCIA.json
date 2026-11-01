@@ -1,16 +1,28 @@
 {
  "arquivos": {
+  "block/anvil.png": "2266db251b99f5df98d8f049e3f7dd6cd85e8146b46011f6918995f392721e48",
+  "block/cobblestone.png": "bcda95fdf5afa91747657aa198fc0b69ebf44141de30a718075f74045e9a5def",
+  "block/diamond_block.png": "866b9325ce953fcfdb2cfd95a4096d34b933aa90c8391332d2738bf302732699",
+  "block/emerald_block.png": "00864ae55266a8116038baeb7f877b0bf61012576d06eda4b97e93cb5e533dff",
   "block/end_portal_frame_eye.png": "0dd58da09b154ba6d1e0d6e953f3064ed941f927a8e2544e3ae29744f9b3416b",
   "block/end_portal_frame_side.png": "32d21a1d65a184d20843670d9928464c73fa5a929663a79591f75fd56dc666e7",
   "block/end_portal_frame_top.png": "9f2b9eeee9b8b6d4cf01e3c8ab60f52ccd492886e6832cd8ff5628703f31b134",
   "block/end_stone.png": "1fd05dbb86e8f49c518cabb82f706b71db6e94f03d9fd2b18f053f8e7a01e498",
+  "block/glowstone.png": "1715e4d1e3209d5931f468b96fd67ca280e4ba27ce993aec6f66c57bf8bf369b",
+  "block/gold_block.png": "75d99ac8de448cfbf35a5688b773dac2c517ca696fe87459b63115af3794937b",
   "block/grass_block_top.png": "52f44b64ce884a13dfe35e4b4da2e35898b790dd4d7a5ea536f1b0c0d56d29b4",
+  "block/gravel.png": "bc1558fa64b238fabca4cc957e61c232337d410495784b106676bf73e52e16e0",
   "block/lava_still.png": "9d28ac5d4ac1a9965552e5c8b5e1229a38a5f7216c0250b35d2400dee1f1b8be",
   "block/lever.png": "0ee6f47a1b5b86c8277dc2248d0a717b92e656f8f8d6d9cb89e6c2cb0f39d5c7",
   "block/netherrack.png": "3c0208b749c5393b9bad9d57ed3d830326a02b8cbd8444e96d4d0d277f85625f",
+  "block/oak_planks.png": "65665943ef9c8bcf63fc67d2083ed0c50243f724106d0e4bb1abea5d921b16d3",
   "block/obsidian.png": "d9c7dc812d8e8b995e22caff2b10c1fc663b5e127a94c20a7476cfd88af2cd82",
+  "block/redstone_block.png": "104718f1f17c7016eeff145ca59d16a9ab026cad26de9dfba8a7815ccd8f18ed",
+  "block/sand.png": "3be385d7e4402f24327dacbf7557d622e7d0cef4650e582457d144d90476f106",
   "block/sandstone.png": "5ab8fe2fcc44fa6721be20ead4eac049eb257dd1269795ea0d2e6d611f0d51f1",
-  "catalogo_sons.json": "95b9b58ec920d79a0a9040bf2ab15c8a1454e87636a7388143cf505fc758b832",
+  "block/tnt_side.png": "e895862292492528e8e55d675acb886245485639fd16a4c075f6e64c06404541",
+  "block/tnt_top.png": "e5779ad2c41d1b72cc7f8baea7b5c65f920f97a83b808ee3c643f8c45f31ca41",
+  "catalogo_sons.json": "d73012b721446c56bced923b095a1d0dd67911d99ef56f944f4666fd5cda8424",
   "entity/creeper/creeper.png": "e5f1cbe223f6838049e4632b250cad7b70c1d30e9717ad7bfe32912731887283",
   "entity/end_portal/end_portal.png": "af82f34eea41a02dbb2824425fe9606f6cc629a94a5434395ed2a7cbd608d143",
   "entity/enderman/enderman.png": "ac2a712566f11083a7e7f44ca904088662157144d35e764002be04fc9c34d50c",
@@ -21,20 +33,40 @@
   "gui/title/background/panorama_0.png": "9c8c5c73ad018a2c2cad2a484b9d389a9ee2a6cb1831d8f30f837f65c76b51f0",
   "gui/title/background/panorama_1.png": "9c8c5c73ad018a2c2cad2a484b9d389a9ee2a6cb1831d8f30f837f65c76b51f0",
   "gui/title/background/panorama_2.png": "9c8c5c73ad018a2c2cad2a484b9d389a9ee2a6cb1831d8f30f837f65c76b51f0",
+  "item/apple.png": "e6a57182db6029fff6d02fc774780fcec9f506b74226985445c91e5e7df5d9bb",
+  "item/diamond.png": "fd11635ec666c3febb9e6dd6d3ec49cdfb4d16a2a1d595ebd10e56b302417d08",
+  "item/egg.png": "3bfccf5fcfe66933d591e944f6b08456c8083f5c3898b924da52bfebc41e6322",
+  "item/emerald.png": "7aa1f12ee48666b2c3ae56fd9884ee95bf315795bfd1fd6e4ac3d3811ae3aacb",
   "item/ender_eye.png": "95843c3a2fc9bf92359f304617cc9a3905d955796c53dd3c8f6958a04dff3c82",
+  "item/ender_pearl.png": "ff40529856c82317ce24cec4ba384971f56aec0f8ce3756e059d2eb17f3b310a",
+  "item/experience_bottle.png": "bf824bc91dc620010fed8c7ae9da9f91d4ce7910317b1a056029fd2dad4b3a8c",
+  "item/fire_charge.png": "cf15c4301ec96a22813f17b11e43a2d047e8b65067c7513a76107fef7a485ad2",
+  "item/gold_ingot.png": "e4c1e2ea6d1fa70299163ebff573b4bfda1ef09099bedc4b5789c598f0a65738",
+  "item/golden_apple.png": "a5880840585b9e8bf3e50e8002500d81204028215e341500d30ac31c8f0e96d6",
+  "item/lava_bucket.png": "bd3528401d4bba44e196480194a1becb47a33974df2202d464922cd412183b1a",
+  "item/nether_star.png": "1378e77a3ff64e219a3fa7d5812340a4b4c96c7b2066b728df1940a4f61b89f1",
+  "item/totem_of_undying.png": "5b713e2f41ddb310b024751a66a6ecc80714e4874070b77e2f0905a74788b565",
+  "item/water_bucket.png": "7da2d23c69392bda3c9dd617b7942035bbd03ea348a0ff05ad461a51854f68af",
+  "sons/bigorna.ogg": "7696f2375d33a721531415338b593540cea50e694e89aff837b704f7acb93d1f",
   "sons/caverna_1.ogg": "086721797a2ddcf6ba4b75cb9787a5340f10a5f73190f1310e4d80b3c7d29fb7",
   "sons/caverna_2.ogg": "28fdeb79f5f1167031b56b9ce2057ab9221e4d31fb36c2d904051c5a0c22a85c",
+  "sons/comer.ogg": "b96b9b3586acc8e35fad92395648e03d612534a05f332eb59bfb3ed2ace4e87a",
   "sons/creeper_chiado.ogg": "c1f55a99094a2cb9a342b4f5477b9bc37316c0d36a948d5294a6c5ea253e5e05",
   "sons/creeper_pavio.ogg": "3ce4f8c898d0b388c42e435eb6f71e23bab23dfb51c066ff255b0695b2ebf0f5",
+  "sons/dano.ogg": "d3c5958cbbe957e4c2b33304458663e254e7da8124bce61066c6b4fcd8b4d03c",
   "sons/enderman_olhar.ogg": "2603b2517413e7d2bd8d5b94856f55fd7f6f4cdb4cc6e58d9baf647f7d95b500",
   "sons/enderman_teleporte.ogg": "1c49b72d40de158d74c4c0250dc4b2882f6a2ef56ac2248ebec8e5a068fa601e",
+  "sons/explosao.ogg": "f5951a4f5ece95d595398c3519ab26044c359bc088a0f0684ee6f1b14c02ebc0",
+  "sons/explosao_2.ogg": "cb262b2af5fdfaac7b83cc64790c83cc852506444f382f06ded37e83f105b5a8",
   "sons/olho_ender_1.ogg": "d7c9e0de4dec48e151c9174e8ed6fc5044f29c6aa2f9a4b2cbfbad9e00094a3a",
   "sons/olho_ender_2.ogg": "d0c7290fbd45df5c181bf2c374f14bfa9455d92f7418abcbe2c60eb152ead6a4",
   "sons/olho_ender_3.ogg": "0a3a43474f6d910e1bb0307498444a1a111c4260a211c5c51da13288ba16d7fa",
   "sons/passo_grama_1.ogg": "c1b8f2bc316d7747b8bee882863a0f99c1e098a42e0bb9c845d1a26518e030e0",
   "sons/passo_grama_2.ogg": "569994e55dd74d1afd032b909e596f6a8c1f30b7fb52b51109aac0e712f7a3f7",
+  "sons/pedra_quebra.ogg": "0f066e00a6bc068038713c66075b24fd033816b5c2f5162ef6d747b87e324a14",
   "sons/portal_ativa.ogg": "f6c4eb6e228acf5fe98848ebd23b2ad1a6354b0a1762f86786c4966dcb68de65",
-  "sons/sino.ogg": "20418557fb3b447d76d9a465c1ca665058f572a1f6c1fff6dbe18a714eda1af8"
+  "sons/sino.ogg": "20418557fb3b447d76d9a465c1ca665058f572a1f6c1fff6dbe18a714eda1af8",
+  "sons/xp.ogg": "706f615c548ca86b780611526ec9d785bba62e2c10580cf7ef738a0757f4c093"
  },
  "evidencias": [
   "ev_e98d78076e3431494910079fe2cf721b82a9b90f7d6505714c51ed248d0fcd31"
@@ -45,6 +77,10 @@
    "sha256": "4508d006323f24fa02876310c192d739af56516eb259000ac50f0909a68c9a2d"
   },
   "assets do launcher (objetos por hash)": {
+   "bigorna": {
+    "chave": "minecraft/sounds/random/anvil_land.ogg",
+    "hash_sha1": "781d4bfc6ee0aff2a61b0d78f0da34610a28aa62"
+   },
    "caverna_1": {
     "chave": "minecraft/sounds/ambient/cave/cave1.ogg",
     "hash_sha1": "1058cf72714c48b154e7883cb9d7ec918e0816b3"
@@ -52,6 +88,10 @@
    "caverna_2": {
     "chave": "minecraft/sounds/ambient/cave/cave5.ogg",
     "hash_sha1": "01b9a0d2165d5d0efd9a4e16d311d9b98d71f140"
+   },
+   "comer": {
+    "chave": "minecraft/sounds/random/eat1.ogg",
+    "hash_sha1": "ebf6fcfa3dd26d6f684fd90388221d4ee4a1af1d"
    },
    "creeper_chiado": {
     "chave": "minecraft/sounds/mob/creeper/say1.ogg",
@@ -61,6 +101,10 @@
     "chave": "minecraft/sounds/random/fuse.ogg",
     "hash_sha1": "b9a550ba1e028c027557572aeb928b760864efe4"
    },
+   "dano": {
+    "chave": "minecraft/sounds/damage/hit1.ogg",
+    "hash_sha1": "c43077ac1f9ceda7e9e1c152f839baf207833aa8"
+   },
    "enderman_olhar": {
     "chave": "minecraft/sounds/mob/endermen/stare.ogg",
     "hash_sha1": "75b6933acfef6d24e2205b01f34d8907c5fb9dad"
@@ -68,6 +112,14 @@
    "enderman_teleporte": {
     "chave": "minecraft/sounds/mob/endermen/portal.ogg",
     "hash_sha1": "15eb7f0940b43b5422524c8f20db44b72b310233"
+   },
+   "explosao": {
+    "chave": "minecraft/sounds/random/explode1.ogg",
+    "hash_sha1": "fa85b9e7e54c36c9f9d0249ca739444b5e3bb66c"
+   },
+   "explosao_2": {
+    "chave": "minecraft/sounds/random/explode2.ogg",
+    "hash_sha1": "e55daa373e577f611565d57ec53cd28dcf472f99"
    },
    "olho_ender_1": {
     "chave": "minecraft/sounds/block/end_portal/eyeplace1.ogg",
@@ -89,6 +141,10 @@
     "chave": "minecraft/sounds/step/grass2.ogg",
     "hash_sha1": "269587652f4143877ba240bba36fadd3fccbe603"
    },
+   "pedra_quebra": {
+    "chave": "minecraft/sounds/dig/stone1.ogg",
+    "hash_sha1": "4ec831592ae2bcbac1b4047a9f9f72a2de5ca834"
+   },
    "portal_ativa": {
     "chave": "minecraft/sounds/block/end_portal/endportal.ogg",
     "hash_sha1": "26cd0eda5615a02f1954de91dbf03d30670c031a"
@@ -96,6 +152,10 @@
    "sino": {
     "chave": "minecraft/sounds/block/bell/bell_use01.ogg",
     "hash_sha1": "af7fdeee060b5618460246826695c45b17fdbe3f"
+   },
+   "xp": {
+    "chave": "minecraft/sounds/random/orb.ogg",
+    "hash_sha1": "8a04a60d5c28fc60df472a877ca57f37eabc78d7"
    }
   }
  },

@@ -13,6 +13,7 @@ const SubsoloAssets := preload("res://scripts/subsolo/subsolo_assets.gd")
 const Homenagem := preload("res://scripts/subsolo/subsolo_homenagem.gd")
 const Referencias := preload("res://scripts/subsolo/subsolo_referencias.gd")
 const Chuva := preload("res://scripts/subsolo/subsolo_chuva.gd")
+const Fx := preload("res://scripts/subsolo/subsolo_fx.gd")
 const SONS := "res://assets/rea/subsolo/sons/"
 const ALCANCE_E := 50.0
 const CHAO_PADRAO := 570.0
@@ -62,6 +63,14 @@ var arte := SubsoloAssets.new()
 var referencias: Node2D
 ## a colisão das realidades: itens de outros universos caindo das rachaduras do teto
 var chuva: Node2D
+## efeitos pixel animados (explosões, vórtices, impactos): folhas CC0 do OpenGameArt
+var fx: Node2D
+var _escudo := -1
+## a vida do estagiário no Subsolo (a barra do HUD): itens que explodem machucam, itens de cura recuperam
+var vida := 100.0
+var _inv := 0.0          # invulnerável logo depois de apanhar
+var _inv_estrela := 0.0  # invulnerável pela estrela
+signal vida_mudou(v: float)
 
 
 func setup(g: Node, s: Node) -> void:
@@ -87,8 +96,14 @@ func setup(g: Node, s: Node) -> void:
 	referencias.sub = self
 	referencias.sacrificio = s
 	referencias.jogador_no = g.player
+	fx = Fx.new()
+	fx.name = "Fx"
+	fx.z_index = 5
+	add_child(fx)
 	chuva = Chuva.new()
 	chuva.name = "Chuva"
+	chuva.fx = fx
+	referencias.fx = fx
 	chuva.z_index = 4
 	chuva.sub = self
 	chuva.sacrificio = s
@@ -117,6 +132,41 @@ func _stinger(id: String) -> void:
 	var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/subsolo_stingers.json"))
 	if d is Dictionary and (d as Dictionary).has(id):
 		referencias._tocar(String(d[id]["arquivo"]), float(d[id]["db"]))
+
+
+## Dano ao estagiário (com empurrão e um instante de invulnerabilidade); a 0 de vida volta ao último checkpoint.
+func dano(n: float, origem := Vector2(1.0e9, 0.0)) -> bool:
+	if not ativo() or _inv > 0.0 or _inv_estrela > 0.0:
+		return false
+	vida = maxf(0.0, vida - n)
+	_inv = 0.9
+	var pl = game.player
+	if origem.x < 1.0e8:
+		var dir := 1.0 if pl.position.x >= origem.x else -1.0
+		pl.velocity = Vector2(dir * 280.0, -230.0)
+	sacrificio.flash = maxf(sacrificio.flash, 0.22)
+	sacrificio.flash_color = Color(1.0, 0.2, 0.15)
+	sacrificio.shake = maxf(sacrificio.shake, 0.35)
+	fx.tocar("golpe_pequeno", pl.position + Vector2(0.0, -60.0), 0.34, Color(1.0, 0.75, 0.7))
+	referencias._tocar("res://assets/rea/subsolo_minecraft/sons/dano.ogg", -6.0)
+	vida_mudou.emit(vida)
+	if vida <= 0.0:
+		vida = 100.0
+		reiniciar_no_checkpoint()
+	return true
+
+
+func curar(n: float) -> void:
+	vida = minf(100.0, vida + n)
+	vida_mudou.emit(vida)
+
+
+func invulneravel(segundos: float) -> void:
+	_inv_estrela = maxf(_inv_estrela, segundos)
+
+
+func invulneravel_agora() -> bool:
+	return _inv > 0.0 or _inv_estrela > 0.0
 
 
 ## as plataformas desta área que ainda não caíram (onde a chuva de itens pousa)
@@ -238,6 +288,7 @@ func entrar(id: String, spawn_x := -1.0) -> void:
 	_cena.queue_redraw()
 	referencias.area(id)
 	chuva.area(id)
+	fx.limpar()
 	vfx.luz_emergencia(id == "antecamara")
 	var luzes := []
 	for l in a.get("lamps", []):
@@ -274,8 +325,11 @@ func parar() -> void:
 	vfx.definir_parede_fogo(false, 0.0, 720.0)
 	vfx.definir_avisos_explosao([])
 	_cena.visible = false
+	game.player.modulate = Color.WHITE
+	vida = 100.0
 	referencias.area("")
 	chuva.area("")
+	fx.limpar()
 	vfx.luz_emergencia(false)
 	sacrificio.world_h = 720.0
 	game.ground_y = _chao_original
@@ -312,6 +366,18 @@ func _process(delta: float) -> void:
 	_t_area += delta
 	var pl = game.player
 	referencias.avancar(delta, pl.position)
+	_inv = maxf(0.0, _inv - delta)
+	_inv_estrela = maxf(0.0, _inv_estrela - delta)
+	# o escudo elétrico acompanha o estagiário enquanto a estrela vale
+	if _inv_estrela > 0.0:
+		if _escudo < 0:
+			_escudo = fx.tocar("escudo_eletrico", pl.position + Vector2(0.0, -55.0), 0.55, Color(1.0, 0.95, 0.5), true)
+		else:
+			fx.mover(_escudo, pl.position + Vector2(0.0, -55.0))
+	elif _escudo >= 0:
+		fx.parar(_escudo)
+		_escudo = -1
+	pl.modulate = Color(1.0, 1.0, 1.0, 0.45 + 0.4 * absf(sin(_t_area * 22.0))) if _inv > 0.0 else (Color.from_hsv(fposmod(_t_area * 2.0, 1.0), 0.35, 1.0) if _inv_estrela > 0.0 else Color.WHITE)
 	chuva.ativa = _cena_id == "" and sacrificio.phase in ["subsolo", "corredor"]
 	chuva.avancar(delta, pl.position)
 	if _cena_id == "":
