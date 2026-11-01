@@ -1,0 +1,38 @@
+--- a/scripts/efetivado_cutscene.gd
++++ b/scripts/efetivado_cutscene.gd
+@@ -17,6 +17,8 @@
+ 
+ signal cutscene_finished()
+ 
++const CenaElenco := preload("res://scripts/subsolo/subsolo_cena3d.gd")
++const ElencoDados := preload("res://scripts/subsolo/subsolo_elenco.gd")
+ const StageScript := preload("res://scripts/efetivado/efetivado_stage.gd")
+ const ShardsScript := preload("res://scripts/efetivado/efetivado_shards.gd")
+ const A := preload("res://scripts/efetivado/efetivado_anim.gd")
+@@ -195,6 +197,8 @@
+ 	backdrop_cam.far = 120.0
+ 	backdrop_vp.add_child(backdrop_cam)
+ 	backdrop_cam.current = true
++	# o elenco dos jogos extraídos assiste da antessala, do lado de fora da porta do Núcleo
++	CenaElenco.montar(stage.sets["antessala"], ElencoDados.carregar())
+ 
+ 
+ ## Monta o 3D antes da hora (o subsolo chama ao chegar) e desenha um quadro escondido para
+@@ -787,13 +791,15 @@
+ 	var ante := stage.active as EfetivadoSetAntessala
+ 	ante.set_reader(vt > 11.25)
+ 	ante.set_door_open(opening)
+-	cam_at(W(-1.5, 1.45, 3.7), W(lerpf(0.3, 1.5, A.sr(vt, 9.8, 11.5)), 1.35, -1.1), 42, 0, 0.004)
++	# o elenco dos jogos assiste do lado de fora da porta: a câmera começa com eles e acompanha o estagiário até a porta
++	var seg := A.sr(vt, 9.8, 11.6)
++	cam_at(W(lerpf(-7.2, -1.5, seg), 1.5, lerpf(5.6, 3.7, seg)), W(lerpf(-4.6, lerpf(0.3, 1.5, A.sr(vt, 9.8, 11.5)), seg), 1.3, lerpf(-0.2, -1.1, seg)), lerpf(56.0, 42.0, seg), 0, 0.004)
+ 	stage.lights({
+ 		"hemi": [C(0x3a7a80), C(0x0a1214), 0.6],
+ 		"key": L(Vector3(0.5, 4.0, 2.8), Vector3(1.2, 1, -1), 0xcff4f4, 26, 0.75),
+ 		"fill": L(Vector3(-3, 2, 2), Vector3(0, 1, -1), 0x2f8f94, 12, 0.8),
+ 		"rim": L(Vector3(0.6, 2.2, -2.0), Vector3(2.0, 1.2, -1), 0xffc070, 4 + 22 * opening, 0.8),
+-		"pts": [[W(0, 2.3, -1.6), C(0xffd28a), 1.0 + 7.0 * opening]],
++		"pts": [[W(0, 2.3, -1.6), C(0xffd28a), 1.0 + 7.0 * opening], [W(-5.2, 2.7, 1.8), C(0xbfe6ff), 9.0 * (1.0 - seg)]],
+ 	})
+ 	if opening > 0.0:
+ 		flares.append([W(0, 2.3, -2.0), 0.5 * opening, C(0xffd28a), 0.8])
