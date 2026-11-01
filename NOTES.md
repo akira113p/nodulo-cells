@@ -304,3 +304,12 @@ fuga com incêndio e desabamento, poço B, corredor final) com câmera guiada, c
 extraídos (Dead Cells, SSF2, GTA SA, Minecraft, ULTRAKILL); dentro do Núcleo só o estagiário. Saíram a tela de carregamento do
 GTA, a seta e as janelas falsas da distorção. Tudo em `scripts/subsolo/`; mapa, puzzles, atalhos e tempo em
 `docs/subsolo/LEIAME.md`; pendências (Dark Souls truncado, ganchos em patch) em `docs/subsolo/PENDENCIAS.md`.
+
+## ANDARES DO MEIO, MUNDO VIVO E POLIMENTO
+
+(2026-11-01) Brainstorm do jogo inteiro e rodada de melhorias: triagem de phishing (andar 3), quadro de riscos (andar 4), duelo do
+Colecionador (andar 5), cenário vivo, sete células, mundo vivo dos andares 0–2 (impressora, bebedouro, fliperama, segredos, recorde),
+elevador com poço, armadilha Pit-fall no Subsolo e atalhos de debug fora do HUD. Tudo em `scripts/andares/`, `data/andares_*.json` e
+`docs/andares/LEIAME.md`. Atenção: o `scripts/game.gd` do git não tem os ganchos das lutas, do notebook, do final nem destes desafios;
+ver "Ganchos que só existem na cópia de trabalho" no LEIAME e o snapshot `refs/backup/wip-2026-11-01`.
+

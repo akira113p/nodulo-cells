@@ -113,8 +113,8 @@ func _desenhar_estagiario(c: CanvasItem) -> void:
 		c.draw_rect(Rect2(CAMPO.position + Vector2(float(e["x"]) - 18.0, Arcade.ALTURA - 64.0), Vector2(36, 60)), Color(0.9, 0.9, 0.95))
 		return
 	var lado := float(tex.get_width()) / float(quadros)
-	var tam := Vector2(lado, float(tex.get_height())) * 0.85
-	var pe := CAMPO.position + Vector2(float(e["x"]), Arcade.ALTURA + 6.0)
+	var tam := Vector2(lado, float(tex.get_height())) * 2.0
+	var pe := CAMPO.position + Vector2(float(e["x"]), Arcade.ALTURA + 30.0)
 	var x0 := pe.x - tam.x * 0.5
 	var regiao := Rect2(lado * float(int(t * fps) % quadros), 0.0, lado, float(tex.get_height()))
 	if _cara < 0.0:

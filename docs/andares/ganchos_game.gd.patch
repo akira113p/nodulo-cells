@@ -48,3 +48,21 @@
  
  func _unhandled_input(event: InputEvent) -> void:
  	if ssf2_andar != null and ssf2_andar.handle_input(event):
+@@ -618,6 +629,8 @@
+ 		return
+ 	if win11_andar != null and win11_andar.try_interact():
+ 		return
++	if andares != null and andares.try_interact():
++		return
+ 	if dc_fx != null and dc_fx.try_interact():
+ 		return
+ 	for npc in active_npcs:
+@@ -658,6 +671,8 @@
+ 			return
+ 		if dialogue_npc.has("quiz_final"):
+ 			quiz_data = dialogue_npc["quiz_final"]
++			if andares != null and andares.iniciar_duelo(dialogue_npc):
++				return  # o duelo de perguntas do Colecionador toma o lugar do quiz
+ 			quiz_active = true
+ 		else:
+ 			var mission_id := String(dialogue_npc.get("missao_id", ""))

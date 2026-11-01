@@ -44,6 +44,7 @@ veja [CREDITOS.md](CREDITOS.md).
 
 ---
 
+| `scripts/andares/`, `data/andares_desafios.json`, `data/andares_props.json` | Desafios dos andares 3 a 5 (triagem de phishing, quadro de riscos, duelo do Colecionador), cenário vivo, sete células e o mundo vivo dos andares 0–2 (fliperama, segredos, recordes); ver `docs/andares/LEIAME.md` |
 ## Como mudar o escritório
 
 - **Mover ou trocar móveis:** edite a lista `"decor"` da sala em `scripts/world/dc_layouts.gd`

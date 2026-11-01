@@ -53,7 +53,8 @@ func _run() -> void:
 	expect(h.celulas.size() == 7, "a homenagem guarda as células que giram")
 	h.modo("")
 	h.queue_free()
-	await process_frame
+	Elenco.carregar()  # solta as texturas e vozes do elenco (sem isso o Godot reclama de recursos em uso ao sair)
+	await create_timer(0.3).timeout
 	if falhas > 0:
 		push_error("CELULAS falhou: %d" % falhas)
 		quit(1)
