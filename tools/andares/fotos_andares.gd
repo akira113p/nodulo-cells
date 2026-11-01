@@ -100,7 +100,34 @@ func _riscos() -> void:
 
 
 func _duelo() -> void:
-	pass
+	game.completed_missions.erase("aprovacao_diretor")
+	game.load_room(_sala("gabinete"), 400.0)
+	await _esperar(20)
+	var npc := {}
+	for n in game.active_npcs:
+		if String(n.get("id", "")) == "diretor":
+			npc = n
+	game.player.position = Vector2(float(npc.get("x", 980.0)) - 70.0, game.ground_y)
+	game.quiz_data = npc["quiz_final"]
+	game.andares.iniciar_duelo(npc)
+	await _esperar(45)
+	await _foto("duelo_1_intro")
+	var tela = game.andares.tela
+	tela.comecar()
+	await _esperar(6)
+	await _foto("duelo_2_pergunta")
+	tela.responder(int(tela.e["perguntas"][0]["correta"]))
+	await _esperar(6)
+	await _foto("duelo_3_certo")
+	tela._process(3.0)
+	var errada: int = (int(tela.e["perguntas"][1]["correta"]) + 1) % 3
+	tela.responder(errada)
+	await _esperar(66)
+	await _foto("duelo_4_ataque")
+	await _esperar(34)
+	await _foto("duelo_5_celula")
+	await _esperar(50)
+	await _foto("duelo_6_dano")
 
 
 func _cenario() -> void:

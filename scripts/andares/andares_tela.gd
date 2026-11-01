@@ -15,6 +15,7 @@ const VP := Vector2(1280, 720)
 signal terminou(resultado: Dictionary)
 
 var t := 0.0
+var escurecer := true  # false deixa o cenário visível por trás (o duelo acontece no próprio andar)
 var fx: Node2D
 var _c: Node2D
 var _boxes := {}
@@ -49,7 +50,8 @@ func _desenhar_tela(_canvas: CanvasItem) -> void:
 
 
 func _ao_desenhar() -> void:
-	_c.draw_rect(Rect2(Vector2.ZERO, VP), Color(0.02, 0.03, 0.06, 0.78))
+	if escurecer:
+		_c.draw_rect(Rect2(Vector2.ZERO, VP), Color(0.02, 0.03, 0.06, 0.78))
 	_desl = Vector2(sin(t * 61.0), cos(t * 53.0)) * 6.0 * _tremor
 	_c.draw_set_transform(_desl, 0.0, Vector2.ONE)
 	_desenhar_tela(_c)

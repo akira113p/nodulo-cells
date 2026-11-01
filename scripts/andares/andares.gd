@@ -7,6 +7,7 @@ extends Node
 const Dados := preload("res://scripts/andares/desafio_dados.gd")
 const TriagemTela := preload("res://scripts/andares/andares_triagem.gd")
 const RiscosTela := preload("res://scripts/andares/andares_riscos.gd")
+const DueloTela := preload("res://scripts/andares/andares_duelo.gd")
 
 ## sala → desafio que abre antes da luta
 const ANTES_DA_LUTA := {"seguranca": "triagem", "crise": "riscos"}
@@ -34,7 +35,10 @@ func on_room_loaded(_room_id: String) -> void:
 
 
 func locks_player() -> bool:
-	return estado != "fora"
+	if estado == "fora":
+		return false
+	# no duelo o estagiário se mexe enquanto desvia das células
+	return not (tela != null and tela.has_method("libera_o_jogador") and tela.libera_o_jogador())
 
 
 func pede_desafio(andar: String) -> bool:
@@ -58,6 +62,28 @@ func iniciar(andar: String, ao_terminar: Callable) -> void:
 	tela.terminou.connect(_ao_fim_da_tela)
 	estado = tipo
 	add_child(tela)
+
+
+## O duelo do Colecionador no lugar do quiz antigo. false = não abriu (já concluído ou sem dados): o jogo cai no quiz.
+func iniciar_duelo(npc: Dictionary) -> bool:
+	if estado != "fora" or dados.is_empty() or not dados.has("duelo"):
+		return false
+	if bool(game.completed_missions.get("aprovacao_diretor", false)):
+		return false
+	_andar = "gabinete"
+	tela = DueloTela.new()
+	tela.iniciar(game, npc, dados["duelo"])
+	tela.terminou.connect(_ao_fim_do_duelo)
+	estado = "duelo"
+	add_child(tela)
+	return true
+
+
+func _ao_fim_do_duelo(res: Dictionary) -> void:
+	encerrar()
+	if bool(res.get("venceu", false)):
+		# o mesmo caminho do quiz antigo: conclui a missão, libera o Subsolo e começa o alarme
+		game._answer_quiz(int(game.quiz_data.get("correta", 1)))
 
 
 func _nova_tela(tipo: String) -> Node:
