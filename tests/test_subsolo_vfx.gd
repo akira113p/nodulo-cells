@@ -66,6 +66,60 @@ func _run() -> void:
 	expect(red.flashes_no_ultimo_segundo() == 0 and rec2[0] == 0, "reduzido não tem flash")
 	expect(red.contagem() > 0, "reduzido ainda mostra a explosão")
 
+	# o Núcleo corrompido: mais carga, mais arcos (monótono) e sempre dentro do teto
+	var anterior := -1
+	for carga in [0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.3]:
+		var nv := _novo()
+		nv.definir_nucleo(Vector2(500.0, 400.0))
+		nv.nucleo(carga)
+		for i in 10:
+			nv._process(0.1)
+		expect(nv.contagem() >= anterior and nv.contagem() <= nv.limite_particulas, "nucleo(%.1f): %d arcos (antes %d)" % [carga, nv.contagem(), anterior])
+		anterior = nv.contagem()
+		nv.queue_free()
+	expect(anterior > 10, "no pico o Núcleo solta muitos arcos (%d)" % anterior)
+	expect(Vfx.rachaduras(0.0).is_empty() and Vfx.rachaduras(0.3).size() < Vfx.rachaduras(1.0).size(), "as rachaduras crescem com a carga")
+	for linha in Vfx.rachaduras(1.3):
+		expect((linha as PackedVector2Array).size() >= 4, "cada rachadura é uma linha quebrada")
+
+	# a despedida inteira: no máximo 3 flashes de tela por segundo e a quebra emite request_3d uma vez
+	var jogo := MAIN_SCENE.instantiate()
+	root.add_child(jogo)
+	for i in 3:
+		await process_frame
+	jogo._cancel_gta_cameo()
+	var sac = jogo.sacrificio
+	sac.start_from_datacenter(2150.0)
+	jogo.player.position.x = 2155.0
+	sac._start_farewell()
+	var pedidos := [0]
+	sac.request_3d.connect(func(_f, _uv): pedidos[0] += 1)
+	var picos: Array[float] = []
+	var ultimo := 0.0
+	var t_flicker := 0
+	for i in 440:
+		sac._process(0.05)
+		jogo.player.update_player(0.05, jogo.room_width, jogo.active_platforms, jogo.is_player_control_frozen())
+		sac.subsolo.vfx._process(0.05)
+		if sac.flash > ultimo + 0.15:
+			picos.append(sac.t)
+		ultimo = sac.flash
+		if sac._flicker:
+			t_flicker += 1
+	var pior := 0
+	for p in picos:
+		var n := 0
+		for q in picos:
+			if float(q) >= float(p) and float(q) < float(p) + 1.0:
+				n += 1
+		pior = maxi(pior, n)
+	expect(pior <= 3, "no máximo 3 flashes de tela por segundo na despedida (%d)" % pior)
+	expect(t_flicker > 0 and sac.FLICKERS.size() == 5, "as 5 falhas de dimensão continuam")
+	expect(pedidos[0] == 1 and sac.phase == "corte", "a quebra pede o 3D uma só vez (%d)" % pedidos[0])
+	expect(sac.subsolo.vfx.contagem() > 0 or picos.size() > 0, "o Núcleo e a quebra usam os efeitos do catálogo")
+	jogo.queue_free()
+	await process_frame
+
 	# o corredor final usa os VFX novos
 	var texto := FileAccess.get_file_as_string("res://scripts/world/dc_sacrificio.gd")
 	expect(not texto.contains("_sparks") and not texto.contains("_draw_front"), "o dc_sacrificio não desenha mais faíscas à mão")

@@ -341,6 +341,9 @@ func _start_farewell() -> void:
 		# o Núcleo chama: a carga sobe, a câmera aproxima devagar da porta e dele, a sala treme
 		[CALL_T, [func(): _charge_goal = 1.3, func(): _play_sfx("nucleo_chamado", -2.0), func(): _face(-1),
 			func(): _cam(Vector2(DOOR_X - 30.0, game.ground_y - 150.0), 2.15, 0.55), func(): _music_db_goal = -24.0]],
+		# a quebra: duas explosões do catálogo na porta antes do corte (os flashes têm teto de 3 por segundo no SubsoloVfx)
+		[BREAK_T - 0.75, func(): subsolo.vfx.explosao(Vector2(DOOR_X - 30.0, game.ground_y), 1.0)],
+		[BREAK_T - 0.4, func(): subsolo.vfx.explosao(Vector2(DOOR_X + 10.0, game.ground_y), 1.5)],
 		[BREAK_T, _cut_to_3d],
 	]
 
@@ -709,6 +712,9 @@ func _process(delta: float) -> void:
 	_ramp(_alarm_player, _alarm_db_goal, dt, 18.0)
 	_ramp(_music, _music_db_goal, dt, 9.0)
 	_update_particles(dt)
+	# o Núcleo corrompido: arcos, rachaduras e pulso do catálogo de VFX crescem com a carga
+	subsolo.vfx.definir_nucleo(_door_center())
+	subsolo.vfx.nucleo(charge if phase == "despedida" else 0.0)
 	if homenagem.modo_atual != "":
 		homenagem.avancar(dt, game.player.position.x, game.ground_y)
 	_update_backdrop()

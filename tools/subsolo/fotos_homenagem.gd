@@ -36,9 +36,8 @@ func _run() -> void:
 		_foto("corredor_%d" % int(x))
 	game.player.position.x = 2155.0
 	s._start_farewell()
-	for k in [2.0, 6.0, 8.5, 1.5]:
+	Engine.time_scale = 1.0
+	for k in [16.2, 1.9, 0.9, 0.5]:
 		await create_timer(k).timeout
-		_foto("despedida_%d" % k)
-	await create_timer(1.0).timeout
-	_foto("despedida_gesto")
+		_foto("despedida_%04.1f" % k)
 	quit(0)

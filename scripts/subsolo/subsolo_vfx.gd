@@ -210,6 +210,24 @@ func definir_nucleo(pos: Vector2) -> void:
 	_nucleo_pos = pos
 
 
+## As rachaduras do Núcleo corrompido: linhas quebradas (relativas ao centro) que saem dele e crescem com a carga (0 a 1,3).
+static func rachaduras(carga: float) -> Array:
+	var r := []
+	for i in int(carga * 10.0):
+		var h := fposmod(sin(float(i) * 12.9898) * 43758.5453, 1.0)
+		var ang := TAU * (float(i) + h * 0.6) / maxf(carga * 10.0, 1.0)
+		var dir := Vector2.from_angle(ang)
+		var normal := dir.orthogonal()
+		var comp := (70.0 + 250.0 * minf(carga, 1.3) * (0.6 + 0.4 * h))
+		var linha := PackedVector2Array()
+		for k in 6:
+			var u := float(k) / 5.0
+			var jitter := fposmod(sin(float(i * 7 + k) * 78.233) * 12543.123, 1.0) - 0.5
+			linha.append(dir * (60.0 + comp * u) + normal * jitter * 26.0 * u)
+		r.append(linha)
+	return r
+
+
 func _process(delta: float) -> void:
 	_relogio += delta
 	for i in range(_ativos.size() - 1, -1, -1):
@@ -219,12 +237,12 @@ func _process(delta: float) -> void:
 		if float(a["t"]) >= float(a["dur"]):
 			_ativos.remove_at(i)
 	if _nucleo_carga > 0.02:
-		_nucleo_acc += _nucleo_carga * 24.0 * delta
+		_nucleo_acc += _nucleo_carga * 48.0 * delta
 		while _nucleo_acc >= 1.0:
 			_nucleo_acc -= 1.0
 			var d := Vector2.from_angle(randf_range(0.0, TAU)) * randf_range(40.0, 150.0) * (0.6 + _nucleo_carga)
 			_novo("faisca_b" if randf() < 0.5 else "curto_eletrico", _nucleo_pos + d, randf_range(0.8, 1.6), Color(1.0, 0.9, 0.6, 1.0), -1.0, d * 0.4)
-	if not _ativos.is_empty() or _luz_ligada or _parede_ativa or not _avisos_explosao.is_empty():
+	if not _ativos.is_empty() or _luz_ligada or _parede_ativa or not _avisos_explosao.is_empty() or _nucleo_carga > 0.02:
 		_aditiva.queue_redraw()
 		_normal.queue_redraw()
 
@@ -255,6 +273,17 @@ func _desenhar(c: Node2D, aditivo: bool) -> void:
 		var resta: float = float(a["dur"]) - float(a["t"])
 		cor.a *= clampf(resta / 0.3, 0.0, 1.0)
 		c.draw_texture_rect_region(tex, Rect2(topo, tam), Rect2(f * w, 0.0, w, h), cor)
+	if aditivo and _nucleo_carga > 0.15:
+		# o Núcleo rachando: veios de luz e um anel que pulsa (devagar: menos de um por segundo, nada de flash de tela)
+		var forca := minf(_nucleo_carga, 1.0)
+		var brilho := 0.5 + 0.5 * sin(_relogio * 7.0)
+		for linha in rachaduras(_nucleo_carga):
+			var pts := PackedVector2Array()
+			for p in (linha as PackedVector2Array):
+				pts.append(_nucleo_pos + p)
+			c.draw_polyline(pts, Color(1.0, 0.82, 0.42, 0.5 * forca * (0.6 + 0.4 * brilho)), 2.0)
+		var fase := fposmod(_relogio * 0.8, 1.0)
+		c.draw_arc(_nucleo_pos, 90.0 + fase * 360.0 * forca, 0.0, TAU, 56, Color(1.0, 0.85, 0.5, 0.4 * forca * (1.0 - fase)), 3.0)
 	if aditivo and _luz_ligada:
 		var halo := textura("luz_emergencia")
 		var pulso := 0.55 + 0.45 * sin(_relogio * 4.0)
