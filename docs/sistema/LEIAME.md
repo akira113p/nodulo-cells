@@ -33,6 +33,12 @@ Tudo em `scripts/sistema/` e criado pelo `sistema.gd`: **nenhum gancho novo** no
 - **Fontes** (`glifos.gd`): as fontes bitmap do Dead Cells não têm "•" nem travessão, e o Godot desenhava um quadrado com o código (rótulo da fase, banner de cada andar, rodapés). O `sistema.gd` copia o glifo do ponto médio e o do hífen para o lugar deles em todas as fontes do jogo (que `dc_assets.gd` guarda uma vez só).
 - **Vozes do SSF2 nos balões:** já estão no `dc_sfx.gd` do working tree (outra sessão, `VOICES` com `ssf2_*`), ainda sem commit; não mexi.
 
+## Quarta rodada: elevador, planta e glitch do personagem
+
+- **Elevador** (`elevador_vfx.gd`, criado pelo `sistema.gd`): a viagem dura de 1,5x a 2,8x o tempo antigo conforme os andares cruzados (`Poco.escala_da_viagem`, uns 3 a 6 s). Por cima do poço: linhas de velocidade na cor do universo de destino, faíscas nos trilhos, clarão a cada andar que passa (no máximo 2 por segundo), vinheta, visor neon e onda de luz na chegada. "Reduzir efeitos" corta os clarões e metade da força.
+- **Planta dos andares:** o painel do elevador mostra um corte do prédio com os andares empilhados, a célula de cada universo, a cabine que desliza até o andar escolhido e o que falta para liberar. As teclas são as mesmas (W/S/E/Esc).
+- **Glitch estilo Aranhaverso** (`glitch_aranhaverso.gd`, efeito `spider_verse`): o estagiário se parte em duas cópias, magenta e ciano, que saltam de lugar em poucos quadros por segundo, e às vezes o corpo é fatiado em faixas que escorregam. O `glitch_sprites.gd` passa a pedir esse efeito e um efeito de mundo/tela (rasgo, blocos, piso, ondas, RGB) sozinho, mais vezes e por mais tempo quanto maior a intensidade, em vez de depender só das janelas do roteiro. Sem flashes; no modo Reduzir efeitos a separação cai para 3 px.
+
 ## Exportação
 
 `export_presets.cfg` (preset "Linux") e `tools/baixar_template_linux.py`, que baixa **só** o template Linux de release (74 MB) do pacote oficial de 1,28 GB, por requisições HTTP com Range. Para gerar:
