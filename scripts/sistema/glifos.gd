@@ -5,7 +5,7 @@ extends RefCounted
 ## parecido (…, ★, ✓...) sai da fonte padrão do Godot, só nesses glifos (`fallbacks`). Como `dc_assets.gd` guarda cada fonte uma
 ## vez só, remendar uma vez vale para o jogo inteiro.
 
-const COPIAS := {8226: 183, 8211: 45, 8212: 45, 8250: 62, 8249: 60, 8593: 94, 8595: 118, 8594: 62, 8592: 60, 9654: 62, 9664: 60}  # destino ← origem
+const COPIAS := {8226: 183, 8211: 45, 8212: 45, 8250: 62, 8249: 60, 8593: 94, 8595: 118, 8594: 62, 8592: 60, 9654: 62, 9664: 60, 9650: 94, 9660: 118}  # destino ← origem
 
 
 ## Remenda `fonte` (se for uma FontFile bitmap) e devolve quantos glifos copiou.

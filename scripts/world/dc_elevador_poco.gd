@@ -13,6 +13,11 @@ const JINGLES := {
 }
 
 
+## Quanto a viagem se alonga conforme os andares que cruza: 1 andar = 1,5x, e +0,25x por andar a mais (no máximo 2,8x, uns 6 s).
+static func escala_da_viagem(andares: int) -> float:
+	return clampf(1.5 + 0.25 * float(maxi(andares, 1) - 1), 1.5, 2.8)
+
+
 ## Tremor da cabine e do poço: nada parado, no máximo ~2 px na velocidade máxima.
 static func vibracao(velocidade: float, tempo: float) -> Vector2:
 	return Vector2(sin(tempo * 53.0), cos(tempo * 47.0)) * 1.6 * clampf(velocidade, 0.0, 1.0)

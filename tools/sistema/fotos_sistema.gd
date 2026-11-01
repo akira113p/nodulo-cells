@@ -38,6 +38,10 @@ func _run() -> void:
 			await _opcoes()
 		"glifos":
 			await _glifos()
+		"elevador":
+			await _elevador()
+		"aranha":
+			await _aranha()
 	game.queue_free()
 	await create_timer(0.3).timeout
 	quit(0)
@@ -99,6 +103,44 @@ func _glifos() -> void:
 	root.add_child(cl)
 	await create_timer(0.3).timeout
 	await _foto("glifos")
+
+
+func _elevador() -> void:
+	var el = game.dc_elevator
+	game.completed_missions = {"cracha_recepcao": true, "notebook_configurado": true}
+	el.menu_open = true
+	el.selected = 3
+	await create_timer(0.8).timeout
+	await _foto("elevador_planta")
+	el.menu_open = false
+	el._target = 4
+	el.from_floor = 0
+	el.to_floor = 4
+	el.rise_out = 99.0
+	el.state = "rise_out"
+	for p in [0.2, 0.5]:
+		el.t = float(p) * 2.0 * 99.0 * 0.5
+		await create_timer(0.5).timeout
+		await _foto("elevador_viagem_%02d" % int(float(p) * 100.0))
+	el.state = ""
+
+
+func _aranha() -> void:
+	game._preview_sacrificio()
+	await create_timer(1.5).timeout
+	var g = game.sacrificio.glitch
+	if not g.running:
+		g.start()
+	g.set_intensity(0.8, 0.0)
+	var fx = g.request("spider_verse", {"dur": 8.0, "force": true, "p": {"split": 8.0, "fps": 6.0}})
+	var sp = game.player.get("sprite_node")
+	print("ARANHA sprite_node=", sp, " tex=", sp.texture if sp else null, " vis=", sp.visible if sp else null, " mod=", sp.modulate if sp else null)
+	for nome in ["sprites"]:
+		var nd = g.get(nome)
+		print("ARANHA ", nome, "=", nd, " vis=", nd.visible if nd else null, " amp=", g.amp("spider_verse"), " clock=", g.clock)
+	for k in 4:
+		await create_timer(0.35).timeout
+		await _foto("aranha_%d" % k)
 
 
 func _opcoes() -> void:

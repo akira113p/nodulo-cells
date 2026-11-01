@@ -11,6 +11,7 @@ const RISE_OUT := 1.0
 const RISE_IN := 1.1
 const SHAFT := 980.0
 const NEAR := 70.0
+const Poco := preload("res://scripts/world/dc_elevador_poco.gd")
 
 var game: Node2D
 var menu_open := false
@@ -22,6 +23,9 @@ var player_inside := false
 var from_floor := 0
 var to_floor := 0
 var ding := 0.0
+## A viagem é mais longa quanto mais andares ela cruza (Poco.escala_da_viagem).
+var rise_out := RISE_OUT
+var rise_in := RISE_IN
 var _target := -1
 var _cam_y := 0.0
 var _visited := {}
@@ -148,6 +152,9 @@ func _confirm(idx: int) -> void:
 	_target = idx
 	from_floor = floor_of(game.current_room_idx)
 	to_floor = floor_of(idx)
+	var esc: float = Poco.escala_da_viagem(absi(to_floor - from_floor))
+	rise_out = RISE_OUT * esc
+	rise_in = RISE_IN * esc
 	state = "walk_in"
 	t = 0.0
 
@@ -160,9 +167,9 @@ func travel_fade() -> float:
 ## 0..1 ao longo de toda a subida/descida.
 func travel_progress() -> float:
 	if state == "rise_out":
-		return 0.5 * t / RISE_OUT
+		return 0.5 * t / rise_out
 	if state == "rise_in":
-		return 0.5 + 0.5 * t / RISE_IN
+		return 0.5 + 0.5 * t / rise_in
 	return 0.0
 
 
@@ -218,8 +225,8 @@ func _process(delta: float) -> void:
 				door_open = 0.0
 				game.player.modulate.a = 0.0
 		"rise_out":
-			_cam_y = dir * SHAFT * _ease_in(minf(1.0, t / RISE_OUT))
-			if t >= RISE_OUT:
+			_cam_y = dir * SHAFT * _ease_in(minf(1.0, t / rise_out))
+			if t >= rise_out:
 				game.load_room(_target, float(room_data(_target).get("elevador_x", 200.0)))
 				game.player.modulate.a = 0.0
 				state = "rise_in"
@@ -227,8 +234,8 @@ func _process(delta: float) -> void:
 				_cam_y = -dir * SHAFT
 		"rise_in":
 			game.camera.reset_smoothing()
-			_cam_y = -dir * SHAFT * (1.0 - _ease_out(minf(1.0, t / RISE_IN)))
-			if t >= RISE_IN:
+			_cam_y = -dir * SHAFT * (1.0 - _ease_out(minf(1.0, t / rise_in)))
+			if t >= rise_in:
 				_cam_y = 0.0
 				state = "opening"
 				t = 0.0

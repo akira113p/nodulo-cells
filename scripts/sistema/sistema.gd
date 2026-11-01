@@ -12,6 +12,7 @@ const ControlesScript := preload("res://scripts/sistema/controles.gd")
 const TutorialScript := preload("res://scripts/sistema/tutorial.gd")
 const TransicaoScript := preload("res://scripts/sistema/transicao_genero.gd")
 const Certificado := preload("res://scripts/sistema/certificado.gd")
+const ElevadorVfx := preload("res://scripts/sistema/elevador_vfx.gd")
 const Glifos := preload("res://scripts/sistema/glifos.gd")
 const Assets := preload("res://scripts/world/dc_assets.gd")
 
@@ -30,6 +31,7 @@ var pausa: Node = null
 var painel: Node = null
 var controles: Node = null
 var tutorial: Node = null
+var elevador_vfx: Node = null
 var transicao: CanvasLayer = null
 
 var _assinatura := ""
@@ -50,6 +52,9 @@ func setup(g: Node) -> void:
 		Glifos.remendar(Assets.font(String(nome)))  # o • e os travessões deixam de sair como quadrado
 	controles = ControlesScript.new()
 	add_child(controles)
+	elevador_vfx = ElevadorVfx.new()
+	elevador_vfx.game = g
+	add_child(elevador_vfx)
 	recarregar_opcoes()
 
 
