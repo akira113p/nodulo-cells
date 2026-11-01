@@ -12,6 +12,7 @@ const CenarioScript := preload("res://scripts/andares/andares_cenario.gd")
 const PropsScript := preload("res://scripts/andares/andares_props.gd")
 const ArcadeTela := preload("res://scripts/andares/andares_arcade.gd")
 const PropsLogica := preload("res://scripts/andares/props_logica.gd")
+const Transicao := preload("res://scripts/sistema/transicao_genero.gd")
 
 ## sala → desafio que abre antes da luta
 const ANTES_DA_LUTA := {"seguranca": "triagem", "crise": "riscos"}
@@ -91,6 +92,11 @@ func try_interact() -> bool:
 func iniciar_arcade() -> void:
 	if estado != "fora":
 		return
+	# a ficha cai e brilha por cima do fliperama que se abre
+	var ficha := Transicao.new()
+	add_child(ficha)
+	ficha.tocar("ficha")
+	ficha.terminou.connect(ficha.queue_free)
 	tela = ArcadeTela.new()
 	tela.iniciar(int(Time.get_ticks_msec()), int(props.progresso.get("recorde_arcade", 0)))
 	tela.terminou.connect(_ao_fim_do_arcade)

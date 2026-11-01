@@ -9,12 +9,13 @@ extends Node
 const SSF2Cena := preload("res://scripts/ssf2/ssf2_cena.gd")
 const SSF2Hud := preload("res://scripts/ssf2/ssf2_hud.gd")
 const SSF2Dados := preload("res://scripts/ssf2/ssf2_dados.gd")
+const Transicao := preload("res://scripts/sistema/transicao_genero.gd")
 const DcAssets := preload("res://scripts/world/dc_assets.gd")
 const LUTAS := "res://data/ssf2_lutas.json"
 const RAIZ := "res://assets/rea/ssf2/luta/"
 const PASSO := 1.0 / 30.0
 const PX := 2.0  # px das folhas da luta por px do SSF2
-const CORTE_SEGUNDOS := 0.35  # o escritório some no preto antes do Desk
+const CORTE_SEGUNDOS := 0.75  # o escritório se fecha num ponto (CRT) e some no preto antes do Desk
 const SONS_DA_PROVOCACAO := 3
 
 var game: Node2D
@@ -40,6 +41,7 @@ var _taunt_sons := {}  # quadro → [caminho do som]
 var _tocadores: Array = []
 var _preto: CanvasLayer = null
 var _corte_t := 0.0
+var _crt: Node = null  # a transição de CRT da provocação para a luta
 
 
 func setup(g: Node2D, p: Node2D) -> void:
@@ -221,6 +223,18 @@ func _cortar() -> void:
 	_preto.add_child(r)
 	add_child(_preto)
 	_corte_t = 0.0
+	# a troca de universo tem assinatura: a tela se fecha como uma TV de tubo e o narrador diz "Ready?"
+	_crt = Transicao.new()
+	game.add_child(_crt)  # fora deste nó: os filhos dele são só a cena e o placar da luta
+	_crt.tocar("crt")
+	_crt.terminou.connect(_soltar_crt)
+
+
+func _soltar_crt() -> void:
+	if _crt != null and is_instance_valid(_crt):
+		game.remove_child(_crt)
+		_crt.queue_free()
+	_crt = null
 
 
 func _limpar_provocacao() -> void:
@@ -251,6 +265,7 @@ func _devolver_npc() -> void:
 
 func _nova_partida() -> void:
 	_liberar_luta()
+	_soltar_crt()
 	cena = SSF2Cena.new()
 	add_child(cena)
 	cena.iniciar(String(_dados().get("chefe", "")), nivel_efetivo())
