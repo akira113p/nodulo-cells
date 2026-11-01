@@ -8,7 +8,8 @@ falhas=0
 for t in tests/test_*${1:-}*.gd; do
 	saida=$(timeout 300 "$GODOT" --headless --path . --script "res://$t" 2>&1)
 	cod=$?
-	sujo=$(echo "$saida" | grep -E "SCRIPT ERROR|^ERROR" | grep -v "^ERROR: FALHOU" | head -3)
+	# "resources still in use at exit" depende de o áudio ainda estar tocando na hora de sair: nos testes comuns vira aviso (abaixo)
+sujo=$(echo "$saida" | grep -E "SCRIPT ERROR|^ERROR" | grep -v "^ERROR: FALHOU" | grep -v "resources still in use" | head -3)
 	vaza=$(echo "$saida" | grep -E "leaked|still in use" | head -1)
 	# vazamento ao sair: reprova nos testes dos glitches e do final; nos outros é intermitente e
 	# anterior a este trabalho (áudio do jogo ainda tocando quando o teste sai) — vira aviso

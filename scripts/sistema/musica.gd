@@ -30,6 +30,14 @@ func _ready() -> void:
 	_b = _novo_tocador()
 
 
+func _exit_tree() -> void:
+	for p in [_a, _b]:
+		if p != null:
+			p.stop()
+			p.stream = null
+	_loop_do_duelo = null
+
+
 func setup(g: Node) -> void:
 	game = g
 

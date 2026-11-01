@@ -66,6 +66,18 @@ func _ready() -> void:
 		game.player.slammed_ground.connect(func(_pos): play("stomp"))
 
 
+## Ao sair, para tudo e solta as faixas (sem isso o Godot reclama de recursos em uso, principalmente nos testes).
+func _exit_tree() -> void:
+	for p in _pool:
+		p.stop()
+		p.stream = null
+	for p in [_loop, _flag]:
+		if p != null:
+			p.stop()
+			p.stream = null
+	_streams.clear()
+
+
 func _stream(name: String, loop := false) -> AudioStream:
 	if not _streams.has(name):
 		var path := String(ROOT + name + ".ogg")
