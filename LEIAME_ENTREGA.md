@@ -22,9 +22,12 @@ Onboarding de estagiários num prédio onde cada andar é um jogo. Trabalho acad
 | `P` ou `Esc` | pausa (quando nada está aberto): continuar, opções, reiniciar andar, menu principal |
 | `Esc` | dentro de um desafio, luta ou notebook: sai ou pula |
 | `1` `2` `3` | respostas nos desafios (triagem, quadro de riscos, duelo) |
+| `Tab` | pula o tutorial do primeiro dia |
 | `F1` | menu de admin (pular de andar, para quem for testar) |
 
-O jogo salva sozinho ao concluir uma missão e ao chegar num andar (`~/.local/share/godot/app_userdata/`, pasta `Nódulo Cells…`). "Continuar" aparece no menu quando há save. As opções (volumes, tela cheia, reduzir efeitos) ficam no painel Opções do menu e da pausa.
+**Controle (gamepad):** analógico esquerdo ou direcional = andar (e escolher nos menus); `A` = Espaço (pular, confirmar); `X` = E (conversar, usar); `B` = Shift (rolar); `LB`, `Y` e `RB` = 1, 2 e 3 (respostas dos desafios); `Start` = Esc (pausa, sair). Dá para desligar nas Opções.
+
+O jogo salva sozinho ao concluir uma missão e ao chegar num andar (`~/.local/share/godot/app_userdata/`, pasta `Nódulo Cells…`). "Continuar" aparece no menu quando há save. As opções (volumes, tela cheia, reduzir efeitos, pular a abertura, controle) ficam no painel Opções do menu e da pausa. Depois da primeira vez que a abertura do quarto passa, o jogo a pula sozinho (Opções → "Pular a abertura" desligado para rever). Ao chegar ao fim do jogo ("FIM — obrigado por jogar"), ele gera o certificado de efetivação em PNG (`certificado_efetivacao.png` na mesma pasta do save e, se existir, `Nodulo_Cells_certificado.png` na pasta Imagens).
 
 ## O que tem
 

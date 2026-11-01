@@ -13,13 +13,25 @@ Cada andar toca uma faixa do Dead Cells lida do `res://` do `res.pak` (o mesmo a
 - **Menu:** sem save, Iniciar / Opções / Créditos / Sair; com save, Continuar / Novo jogo / Opções / Créditos / Sair. Continuar pula a abertura e põe o estagiário no elevador do andar salvo.
 - **Save** (`user://save.cfg`, `scripts/sistema/salvar.gd`): andar, missões, itens e pergaminhos, nível do computador e bônus nas lutas, desafios feitos e andares visitados. Salva sozinho ao concluir missão, ao chegar num andar e ao coletar item (só quando o jogo é jogado de verdade: testes e gravações com `--script` não mexem no save). Nunca salva no Data Center nem durante o final; se o diretor aprovou mas o Núcleo não foi salvo, a aprovação é desfeita ao carregar (o duelo se refaz e o alarme recomeça). Save corrompido ou de outra versão vira "sem save".
 - **Pausa** (`P` ou `Esc`, `scripts/sistema/sistema.gd`): só abre quando não há diálogo, quiz, desafio, luta, notebook, elevador, banner de vitória, cena do CJ, abertura nem final. Continuar / Opções / Reiniciar andar / Menu principal.
-- **Opções** (`user://opcoes.cfg`): volume geral, música, efeitos, tela cheia e reduzir efeitos; valem na hora e ficam salvas.
+- **Opções** (`user://opcoes.cfg`): volume geral, música, efeitos, tela cheia, reduzir efeitos, pular a abertura e controle (gamepad); valem na hora e ficam salvas. O arquivo também guarda dois lembretes que o jogo grava sozinho: `abertura_vista` e `tutorial_visto`.
 
 ## Transições e HUD
 
-- **CRT:** a luta do SSF2 começa com a tela se fechando num risco e num ponto (como uma TV de tubo) e o narrador do SSF2 dizendo "Ready?". **Ficha:** o fliperama abre com uma ficha caindo. (Estilo "azul" do notebook existe em `transicao_genero.gd`, sem gancho no notebook, que tem mudanças de outra sessão.)
+- **CRT:** a luta do SSF2 começa com a tela se fechando num risco e num ponto (como uma TV de tubo) e o narrador do SSF2 dizendo "Ready?". **Ficha:** o fliperama abre com uma ficha caindo. **Azul:** o notebook abre com o véu azul do Windows e o círculo de carregamento (o `sistema.gd` observa o estado do notebook; nenhum gancho no notebook). **Mosaico:** quando a abertura do quarto acaba (inteira ou pulada), o escritório 2D aparece em blocos grandes que vão ficando nítidos em 1,7 s (`transicao_genero.gd`, shader sobre a tela; `bloco_mosaico` é pura e testada).
 - **Relógio do Dia 1:** o rótulo da fase mostra a hora do andar (08:50 na chegada, 23:59 no Núcleo).
 - **Célula voando:** ao concluir um andar, a célula dele voa do meio da tela até o HUD.
+
+## Terceira rodada: controle, tutorial, abertura lembrada, certificado e acabamento
+
+Tudo em `scripts/sistema/` e criado pelo `sistema.gd`: **nenhum gancho novo** no `game.gd` nem no menu.
+
+- **Controle (gamepad)** (`controles.gd`): o jogo lê teclas, então o controle vira teclas com `Input.parse_input_event`. Analógico esquerdo e direcional = A/D/W/S; A = Espaço; X = E; B = Shift (rolar); LB, Y e RB = 1, 2 e 3 (respostas dos desafios); Start = Esc (pausa e sair). Histerese no analógico (liga em 0,5, solta em 0,3), duas fontes na mesma tecla não se soltam uma à outra, desligar ou desconectar solta tudo; nenhum botão aperta atalho de depuração (B, L, J, F1, F5). Opção "Controle (gamepad)". Não há tela para remapear teclas.
+- **Tutorial do primeiro dia** (`tutorial.gd`): quatro pedidos no alto da tela, um de cada vez (correr 0,8 s, pulo duplo, rolar, conversar), com "Muito bem!" entre eles; Tab pula. Só começa depois de 1,5 s de recepção livre, some enquanto há diálogo, desafio, luta ou cena e para com a pausa. Quem continua um save já o tem como feito. O progresso (`somar`, `completo`) é lógica pura.
+- **Abertura lembrada:** depois da primeira vez que a cena do quarto acaba (ou é pulada), o jogo liga "Pular a abertura" sozinho; da vez seguinte, "Iniciar" e "Novo jogo" escurecem direto para o jogo (o `sistema.gd` chama `skip()` do menu uma vez). Dá para desligar nas Opções para rever a cena.
+- **Certificado de efetivação** (`certificado.gd`): quando o final chega ao "FIM — obrigado por jogar" (`game_won`), gera `user://certificado_efetivacao.png` (1600 × 1132) e, se existir, `Imagens/Nodulo_Cells_certificado.png`, e avisa na tela 3 s depois. Mostra andares visitados, células reunidas, acertos nos três desafios e a data. Desenha em 800 × 566 com as fontes no tamanho original e amplia 2× sem suavizar (as fontes bitmap só ficam nítidas assim). Só com janela. Foto: `tools/sistema/fotos_sistema.gd -- <pasta> <certificado|mosaico|tutorial|opcoes>` (não grava em Imagens nem nas opções).
+- **Música tensa e reverb:** na triagem e no quadro de riscos (os que têm relógio) a faixa acelera 4% (`tensao_pitch`, sobe e desce em ~1,7 s); o duelo tem faixa própria. Os efeitos ganham reverb do tamanho da sala de cada andar (`data/musica_andares.json`, `reverb`: de 0,3 no Laboratório a 0,9 no Data Center).
+- **Fontes** (`glifos.gd`): as fontes bitmap do Dead Cells não têm "•" nem travessão, e o Godot desenhava um quadrado com o código (rótulo da fase, banner de cada andar, rodapés). O `sistema.gd` copia o glifo do ponto médio e o do hífen para o lugar deles em todas as fontes do jogo (que `dc_assets.gd` guarda uma vez só).
+- **Vozes do SSF2 nos balões:** já estão no `dc_sfx.gd` do working tree (outra sessão, `VOICES` com `ssf2_*`), ainda sem commit; não mexi.
 
 ## Exportação
 
@@ -40,4 +52,4 @@ Para o jogo exportado funcionar foi preciso mudar a leitura de assets: o `.pck` 
 
 ## Não feito
 
-Tutorial jogável e "pular abertura" lembrado (ideias 6 e 7), certificado em PNG (8), gamepad e remapear teclas (5), reverb por sala (13), vozes do SSF2 nos balões (14), abertura 3D→2D em mosaico (16), variação tensa da música nos desafios (11, só o abaixamento e a faixa do duelo) e o gancho do estilo "azul" no notebook.
+Tela para remapear teclas (o controle está feito, a troca de teclas não) e a variação da música por vida ou tempo restante nos desafios (hoje é liga/desliga: acelera 4% enquanto o desafio dura).
