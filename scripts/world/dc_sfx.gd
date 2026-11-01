@@ -6,6 +6,7 @@ extends Node
 ## e o ambiente de cada andar (servidores, fliperamas, bebedouro, a gravata batendo ao
 ## vento). Observa o estado do jogo a cada quadro, então game.gd não precisa chamar nada.
 
+const Barramentos := preload("res://scripts/sistema/barramentos.gd")
 const Poco := preload("res://scripts/world/dc_elevador_poco.gd")
 const Layouts := preload("res://scripts/world/dc_layouts.gd")
 const ROOT := "res://assets/audio/dc_sfx/"
@@ -48,13 +49,17 @@ var _last_voice := ""
 
 
 func _ready() -> void:
+	Barramentos.garantir()
 	for i in range(10):
 		var p := AudioStreamPlayer.new()
+		p.bus = Barramentos.EFEITOS
 		add_child(p)
 		_pool.append(p)
 	_loop = AudioStreamPlayer.new()
+	_loop.bus = Barramentos.EFEITOS
 	add_child(_loop)
 	_flag = AudioStreamPlayer.new()
+	_flag.bus = Barramentos.EFEITOS
 	add_child(_flag)
 	if game != null and game.player.has_signal("slammed_ground"):
 		game.player.slammed_ground.connect(func(_pos): play("stomp"))

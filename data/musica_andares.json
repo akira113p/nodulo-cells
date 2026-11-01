@@ -1,0 +1,17 @@
+{
+  "volume_db": -13.0,
+  "fade": 1.4,
+  "duck_db": -9.0,
+  "faixas": {
+    "saguao": "res://assets/rea/dc_musica/recepcao.ogg",
+    "salao": "res://assets/rea/dc_musica/open_space.ogg",
+    "laboratorio": "res://assets/rea/dc_musica/laboratorio.ogg",
+    "seguranca": "res://assets/rea/dc_musica/seguranca.ogg",
+    "crise": "res://assets/rea/dc_musica/crise.ogg",
+    "gabinete": "res://assets/rea/dc_musica/diretoria.ogg"
+  },
+  "duelo": {
+    "intro": "res://assets/rea/dc_musica/colecionador_intro.ogg",
+    "loop": "res://assets/rea/dc_musica/colecionador_loop.ogg"
+  }
+}

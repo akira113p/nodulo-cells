@@ -1,0 +1,30 @@
+{
+ "ferramenta": "tools/extrair_dc_musica.py (leitor do res.pak do Dead Cells; identidade do jogo provada pelo REA)",
+ "origem": "/home/samuel/Downloads/Dead.Cells.Gamdie.com/Dead Cells/res.pak",
+ "origem_sha256": "d675bb57e410038ee461ef909dc7370991b7e2b7f73b5398eee16b369c80624f",
+ "evidencias": [
+  "ev_9ea5f57261b6b26a196ed3e89679cadb3f8329b2b13fd284ea4cbe9ebe70809f",
+  "ev_b1acc953ff309d2f7361d3f4ea47c21719c9f4376222886943211ec45a9750e7",
+  "ev_f6786478c3af48349d45a6028363e8c68a6f303170997063cc41b75f2d38024a"
+ ],
+ "fontes": {
+  "recepcao": "music/default/bank_shop.ogg",
+  "open_space": "music/cv/bank_loop.ogg",
+  "laboratorio": "music/retro/bank_shop.ogg",
+  "seguranca": "music/retro/clocktower.ogg",
+  "crise": "music/default/dc_eliteloops.ogg",
+  "diretoria": "music/cv/throne.ogg",
+  "colecionador_intro": "music/cv/boss_collector1_intro.ogg",
+  "colecionador_loop": "music/cv/boss_collector1_loop.ogg"
+ },
+ "arquivos": {
+  "recepcao.ogg": "50fad5d8c11a29c420068dde8ea65509b5b739bbf543eb70899b2423a85d6698",
+  "open_space.ogg": "77e7c8a8519f3920a13a8567a377feafbdf010e2f8623a0bb1818962bf8112ba",
+  "laboratorio.ogg": "01ad4f304d0b1e91333a891855ee607c4fa6781da403cadc510266b5cbba508e",
+  "seguranca.ogg": "1c35e41cbc896d3ce1edc78d0bbfd716debf525bed7fbe795ff555f90e71a633",
+  "crise.ogg": "f93b8b5757261d0546a17e495cc4ddc42456547d0b767df296561eda409ff19f",
+  "diretoria.ogg": "c08a6ed1f57d2cd873f45a9bf255335fa606dbe5f95bd452eeb0d6d8cbb7aef8",
+  "colecionador_intro.ogg": "2b4bb2a844112c3276b72bab1c2ae438ba7710b4f71f3bafd83391de5ee0c53f",
+  "colecionador_loop.ogg": "30c3b2c7eb1448aeb7cac8d287b10ab37320662f037b1cffb04e4c0f0548c0af"
+ }
+}

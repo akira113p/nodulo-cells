@@ -80,6 +80,8 @@ Os andares 3 e 4 são lutas do *Super Smash Flash 2* no palco Desk. Tudo foi lid
 Tudo lido dos arquivos originais com o REA; a origem de cada arquivo, com SHA-256, fica no
 `REA_PROVENIENCIA.json` de cada pasta `assets/rea/subsolo*`.
 
+- **Dead Cells — © Motion Twin / Evil Empire**: as trilhas de cada andar (Banco, Torre do Relógio, elite, trono e o chefe Colecionador), lidas
+  do `res.pak` (`assets/rea/dc_musica`, `tools/extrair_dc_musica.py`).
 - **Super Smash Flash 2 — © McLeodGaming**: o elenco (Mario, Luigi, Sonic, Fox, Falco, Bowser, Donkey Kong, Kirby e outros),
   as vozes de cada um, os itens e as peças de partida (`assets/rea/subsolo_elenco`, `subsolo_vozes`, `subsolo_itens`).
 - **GTA San Andreas — © Rockstar Games**: CJ, Sweet e Smoke com os grunhidos de dor do jogo (`assets/rea/subsolo_vozes_gta`).
