@@ -354,8 +354,9 @@ func _draw() -> void:
 	for m in vis:
 		_desenhar_membro(m)
 	_desenhar_poeira()
+	var ocupadas: Array[Rect2] = []
 	for f in _falas:
-		_desenhar_balao(f)
+		_desenhar_balao(f, ocupadas)
 
 
 func _desenhar_membro(m: Dictionary) -> void:
@@ -376,13 +377,19 @@ func _desenhar_membro(m: Dictionary) -> void:
 	# luz fria do corredor: quem está mais ao fundo escurece um pouco
 	var cor := FRIO.lerp(Color(0.7, 0.8, 0.95), (1.0 - float(m["prof"])) * 1.2)
 	cor.a = float(m["alfa"])
-	# poça de luz fria sob os pés
+	# sombra de contato sob os pés, com uma poça de luz fria ao redor
 	draw_set_transform(base, 0.0, Vector2(1.0, 0.22))
-	draw_circle(Vector2.ZERO, altura(id) * 0.32 * float(m["prof"]), Color(0.45, 0.8, 0.9, 0.12 * float(m["alfa"])))
+	draw_circle(Vector2.ZERO, altura(id) * 0.42 * float(m["prof"]), Color(0.45, 0.8, 0.9, 0.10 * float(m["alfa"])))
+	draw_circle(Vector2.ZERO, altura(id) * 0.26 * float(m["prof"]), Color(0.0, 0.0, 0.0, 0.38 * float(m["alfa"])))
 	draw_set_transform(base, 0.0, Vector2(float(dir), 1.0))
 	var dest := Rect2(-pe.x * esc, -pe.y * esc, w * esc, h * esc)
 	var tex: Texture2D = m["tex"][tipo]
-	draw_texture_rect_region(tex, dest, Rect2(float(quadro) * w, 0.0, w, h), cor)
+	var recorte := Rect2(float(quadro) * w, 0.0, w, h)
+	# luz de contorno: o corpo desenhado duas vezes, deslocado 2 px para cada lado, em azul frio (some a "colagem" sobre o cenário)
+	var contorno := Color(0.35, 0.6, 1.0, 0.30 * float(m["alfa"]))
+	draw_texture_rect_region(tex, Rect2(dest.position + Vector2(-2.0, 0.0), dest.size), recorte, contorno)
+	draw_texture_rect_region(tex, Rect2(dest.position + Vector2(2.0, 0.0), dest.size), recorte, Color(1.0, 0.7, 0.4, 0.22 * float(m["alfa"])))
+	draw_texture_rect_region(tex, dest, recorte, cor)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -400,8 +407,26 @@ func _desenhar_poeira() -> void:
 		draw_rect(Rect2(x, y, 2.0, 2.0), Color(0.75, 0.9, 1.0, 0.16 + 0.12 * sin(_t * 0.8 + s)))
 
 
+## o retângulo do balão de fala (sem cobrir os já colocados em `ocupadas`)
+func caixa_do_balao(f: Dictionary, ocupadas: Array[Rect2]) -> Rect2:
+	var m: Dictionary = _membros[f["id"]]
+	var fonte := ThemeDB.fallback_font
+	var tamanho := fonte.get_multiline_string_size(String(f["texto"]), HORIZONTAL_ALIGNMENT_LEFT, 230.0, 15)
+	var topo := Vector2(float(m["x"]), chao_y + float(m["y"]) - altura(String(f["id"])) * float(m["prof"]) - 26.0)
+	var caixa := Rect2(topo + Vector2(-tamanho.x * 0.5 - 8.0, -tamanho.y - 12.0), tamanho + Vector2(16.0, 12.0))
+	# um balão nunca cobre outro: se bater, sobe acima do que já está lá
+	var mexeu := true
+	while mexeu:
+		mexeu = false
+		for o in ocupadas:
+			if o.grow(4.0).intersects(caixa):
+				caixa.position.y = o.position.y - caixa.size.y - 6.0
+				mexeu = true
+	return caixa
+
+
 ## balão de fala sobre a cabeça do personagem
-func _desenhar_balao(f: Dictionary) -> void:
+func _desenhar_balao(f: Dictionary, ocupadas: Array[Rect2]) -> void:
 	var m: Dictionary = _membros[f["id"]]
 	if float(m["alfa"]) < 0.3:
 		return
@@ -410,11 +435,14 @@ func _desenhar_balao(f: Dictionary) -> void:
 	var t := float(f["t"])
 	var a := clampf(minf(t / 0.2, (FALA_DURACAO - t) / 0.4), 0.0, 1.0)
 	var texto := String(f["texto"])
-	var larg := 230.0
-	var tamanho := fonte.get_multiline_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, larg, tam)
-	var topo := Vector2(float(m["x"]), chao_y + float(m["y"]) - altura(String(f["id"])) * float(m["prof"]) - 26.0)
-	var caixa := Rect2(topo + Vector2(-tamanho.x * 0.5 - 8.0, -tamanho.y - 12.0), tamanho + Vector2(16.0, 12.0))
+	var caixa := caixa_do_balao(f, ocupadas)
+	ocupadas.append(caixa)
+	var ponta_x := float(m["x"])
+	var ponta_y := caixa.end.y
 	draw_rect(caixa, Color(0.96, 0.97, 1.0, 0.92 * a))
 	draw_rect(caixa, Color(0.1, 0.12, 0.2, a), false, 2.0)
-	draw_colored_polygon(PackedVector2Array([topo + Vector2(-6.0, -1.0), topo + Vector2(6.0, -1.0), topo + Vector2(0.0, 10.0)]), Color(0.96, 0.97, 1.0, 0.92 * a))
-	draw_multiline_string(fonte, caixa.position + Vector2(8.0, tam + 2.0), texto, HORIZONTAL_ALIGNMENT_LEFT, larg, tam, -1, Color(0.08, 0.1, 0.18, a))
+	# o rabinho aponta para quem fala, mesmo que o balão tenha subido
+	var alvo := Vector2(ponta_x, chao_y + float(m["y"]) - altura(String(f["id"])) * float(m["prof"]) - 18.0)
+	draw_line(Vector2(ponta_x, ponta_y), alvo, Color(0.1, 0.12, 0.2, 0.8 * a), 2.0)
+	draw_colored_polygon(PackedVector2Array([Vector2(ponta_x - 6.0, ponta_y - 1.0), Vector2(ponta_x + 6.0, ponta_y - 1.0), Vector2(ponta_x, ponta_y + 9.0)]), Color(0.96, 0.97, 1.0, 0.92 * a))
+	draw_multiline_string(fonte, caixa.position + Vector2(8.0, tam + 2.0), texto, HORIZONTAL_ALIGNMENT_LEFT, 230.0, tam, -1, Color(0.08, 0.1, 0.18, a))

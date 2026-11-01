@@ -111,6 +111,17 @@ func _fala(h: Node2D) -> void:
 	expect(not h.falar("sonic") == false, "qualquer um com fala pode falar")
 	var vozes: Array = h.membro("donkey_kong")["item"].get("vozes", [])
 	expect(vozes.size() >= 2 and load(String(vozes[0])) is AudioStream, "o Donkey Kong tem as vozes reais do SSF2")
+	# dois balões ao mesmo tempo não se cobrem
+	h.falar("sweet")
+	h.falar("falco")
+	h.falar("kirby")
+	var caixas: Array[Rect2] = []
+	h.avancar(0.1, 100.0, 570.0)
+	for f in h._falas:
+		var r: Rect2 = h.caixa_do_balao(f, caixas)
+		for o in caixas:
+			expect(not o.intersects(r.grow(-1.0)), "o balão de %s não cobre os outros" % f["id"])
+		caixas.append(r)
 	for id in ["cj", "sweet", "smoke", "v2", "gabriel", "minos_prime"]:
 		var v: Array = h.membro(id)["item"].get("vozes", [])
 		expect(v.size() >= 1 and load(String(v[0])) is AudioStream, "%s tem voz real do jogo dele" % id)
