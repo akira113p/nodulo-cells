@@ -9,6 +9,9 @@ const TriagemTela := preload("res://scripts/andares/andares_triagem.gd")
 const RiscosTela := preload("res://scripts/andares/andares_riscos.gd")
 const DueloTela := preload("res://scripts/andares/andares_duelo.gd")
 const CenarioScript := preload("res://scripts/andares/andares_cenario.gd")
+const PropsScript := preload("res://scripts/andares/andares_props.gd")
+const ArcadeTela := preload("res://scripts/andares/andares_arcade.gd")
+const PropsLogica := preload("res://scripts/andares/props_logica.gd")
 
 ## sala → desafio que abre antes da luta
 const ANTES_DA_LUTA := {"seguranca": "triagem", "crise": "riscos"}
@@ -18,6 +21,7 @@ var player: Node2D
 var estado := "fora"  # fora, triagem, riscos, duelo
 var dados := {}
 var tela: Node = null
+var props: Node2D  # adereços com [E], balões dos colegas e o recorde da Célula (andares 0–2)
 var cenario: Node2D  # câmeras de CFTV, TVs de alerta, sirene e células na janela dos andares 3, 4 e 5
 var feitos := {}  # sala → resultado do desafio já concluído (depois de uma derrota na luta ele não se repete)
 
@@ -33,6 +37,10 @@ func setup(g: Node2D, p: Node2D) -> void:
 	cenario.name = "Cenario"
 	add_child(cenario)
 	cenario.setup(g)
+	props = PropsScript.new()
+	props.name = "Props"
+	add_child(props)
+	props.setup(g, self)
 
 
 func on_room_loaded(room_id: String) -> void:
@@ -40,6 +48,8 @@ func on_room_loaded(room_id: String) -> void:
 		encerrar()
 	if cenario != null:
 		cenario.on_room_loaded(room_id)
+	if props != null:
+		props.on_room_loaded(room_id)
 
 
 func locks_player() -> bool:
@@ -70,6 +80,33 @@ func iniciar(andar: String, ao_terminar: Callable) -> void:
 	tela.terminou.connect(_ao_fim_da_tela)
 	estado = tipo
 	add_child(tela)
+
+
+## [E] num adereço dos andares 0–2 (bebedouro, impressora, fliperama, segredos). true = tratou a tecla.
+func try_interact() -> bool:
+	return estado == "fora" and props != null and props.try_interact()
+
+
+## O fliperama do Laboratório: o recorde de pontos fica em user://progresso.cfg.
+func iniciar_arcade() -> void:
+	if estado != "fora":
+		return
+	tela = ArcadeTela.new()
+	tela.iniciar(int(Time.get_ticks_msec()), int(props.progresso.get("recorde_arcade", 0)))
+	tela.terminou.connect(_ao_fim_do_arcade)
+	estado = "arcade"
+	add_child(tela)
+
+
+func _ao_fim_do_arcade(res: Dictionary) -> void:
+	encerrar()
+	var pontos := int(res.get("pontos", 0))
+	if pontos > int(props.progresso.get("recorde_arcade", 0)):
+		props.progresso["recorde_arcade"] = pontos
+		PropsLogica.gravar_progresso(props.progresso, props.caminho_progresso)
+		game._show_toast("Colisão Arcade: %d pontos — novo recorde!" % pontos, 4.0)
+	elif pontos > 0:
+		game._show_toast("Colisão Arcade: %d pontos (recorde: %d)" % [pontos, int(props.progresso.get("recorde_arcade", 0))], 4.0)
 
 
 ## O duelo do Colecionador no lugar do quiz antigo. false = não abriu (já concluído ou sem dados): o jogo cai no quiz.

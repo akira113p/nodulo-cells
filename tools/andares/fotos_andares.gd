@@ -138,4 +138,28 @@ func _cenario() -> void:
 
 
 func _props() -> void:
-	pass
+	game.andares.props.caminho_progresso = "user://progresso_fotos.cfg"
+	game.load_room(_sala("salao"), 1560.0)
+	game.player.position.x = 1630.0
+	await _esperar(40)
+	await _foto("props_1_impressora_aviso")
+	game.andares.try_interact()
+	await _esperar(18)
+	await _foto("props_2_impressora_papeis")
+	game.load_room(_sala("laboratorio"), 900.0)
+	game.player.position.x = 1030.0
+	await _esperar(40)
+	await _foto("props_3_fliperama_aviso")
+	game.andares.try_interact()
+	await _esperar(20)
+	var tela = game.andares.tela
+	for k in 300:
+		tela._atualizar(0.03)
+	await _esperar(4)
+	await _foto("props_4_arcade_jogando")
+	for k in 300:
+		tela._atualizar(0.03)
+	await _esperar(8)
+	await _foto("props_5_arcade_fim")
+	game.andares.encerrar()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://progresso_fotos.cfg"))

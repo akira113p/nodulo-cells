@@ -1,0 +1,26 @@
+{
+  "dicas_impressora": [
+    "A impressora cuspiu: \"Senha não se compartilha, nem com o colega mais simpático.\"",
+    "A impressora cuspiu: \"Dúvida perguntada cedo custa um minuto. Descoberta tarde custa um dia.\"",
+    "A impressora cuspiu: \"Bloqueie a tela ao levantar. Win + L, sempre.\"",
+    "A impressora cuspiu: \"Reunião marcada é compromisso, não sugestão.\"",
+    "A impressora cuspiu: \"Problema de acesso descoberto na sexta vira dor de cabeça na segunda.\"",
+    "A impressora cuspiu: \"Seu buddy existe para isso: pergunte.\""
+  ],
+  "bolhas_rolamento": ["Ei, devagar!", "Aqui não é pista!", "Cuidado com o café!", "Corredor não é arena!", "Eita!"],
+  "paginas": [
+    "Página 1/3 — Diário da Guilhermina: \"Desde que a Nódulo abriu, moedas que não são deste mundo aparecem no balcão. O Seu Moeda guarda todas.\"",
+    "Página 2/3 — Anotação do Mestre Forja: \"O servidor do subsolo guarda cópias de coisas que nunca foram feitas aqui. Ninguém pergunta de onde vêm.\"",
+    "Página 3/3 — Bilhete do Colecionador: \"Cada andar é uma célula. Cada célula é um mundo. Eu só estou organizando a coleção.\""
+  ],
+  "interativos": [
+    {"sala": "saguao", "x": 600, "alcance": 80, "tipo": "bebedouro", "rotulo": "Beber água"},
+    {"sala": "saguao", "x": 445, "alcance": 70, "tipo": "segredo", "pagina": 0, "rotulo": "Olhar atrás"},
+    {"sala": "salao", "x": 1630, "alcance": 90, "tipo": "impressora", "rotulo": "Imprimir"},
+    {"sala": "salao", "x": 1312, "alcance": 70, "tipo": "segredo", "pagina": 1, "rotulo": "Olhar atrás"},
+    {"sala": "laboratorio", "x": 1030, "alcance": 80, "tipo": "fliperama", "rotulo": "Jogar"},
+    {"sala": "laboratorio", "x": 960, "alcance": 55, "tipo": "fora_de_servico", "rotulo": "Em teste"},
+    {"sala": "laboratorio", "x": 1100, "alcance": 55, "tipo": "fora_de_servico", "rotulo": "Em teste"},
+    {"sala": "laboratorio", "x": 790, "alcance": 70, "tipo": "segredo", "pagina": 2, "rotulo": "Olhar embaixo"}
+  ]
+}
