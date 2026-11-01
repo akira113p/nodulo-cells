@@ -1,0 +1,50 @@
+--- a/scripts/game.gd
++++ b/scripts/game.gd
+@@ -20,6 +20,7 @@
+ const AdminMenuScript = preload("res://scripts/ui/admin_menu.gd")
+ const SSF2AndarScript = preload("res://scripts/ssf2/ssf2_andar.gd")
+ const Win11AndarScript = preload("res://scripts/win11/win11_andar.gd")
++const AndaresScript = preload("res://scripts/andares/andares.gd")
+ 
+ var config: Dictionary = {}
+ var textures: Dictionary = {}
+@@ -38,6 +39,7 @@
+ var admin_menu: CanvasLayer
+ var ssf2_andar: Node  # as lutas do SSF2 nos andares 3 e 4
+ var win11_andar: Node  # o notebook Windows 11 do Open Space
++var andares: Node  # os desafios dos andares 3, 4 e 5 (triagem de phishing, quadro de riscos, duelo)
+ 
+ var battle_canvas: CanvasLayer
+ var battle_mgr: Node2D = null
+@@ -207,6 +209,12 @@
+ 	add_child(win11_andar)
+ 	win11_andar.setup(self, player)
+ 
++	# Desafios dos andares 3, 4 e 5 (o último filho: lê as teclas antes dos outros e as segura durante o desafio)
++	andares = AndaresScript.new()
++	andares.name = "Andares"
++	add_child(andares)
++	andares.setup(self, player)
++
+ 	_init_dust_motes()
+ 	reload_everything()
+ 	player.visible = true
+@@ -415,7 +423,8 @@
+ 		or (loki_cutscene != null and loki_cutscene.is_active) \
+ 		or (sacrificio != null and sacrificio.locks_player()) \
+ 		or (ssf2_andar != null and ssf2_andar.locks_player()) \
+-		or (win11_andar != null and win11_andar.locks_player())
++		or (win11_andar != null and win11_andar.locks_player())\
++		or (andares != null and andares.locks_player())
+ 
+ 
+ func _is_gta_cameo_overlap() -> bool:
+@@ -509,6 +518,8 @@
+ 		ssf2_andar.on_room_loaded(String(room.get("id", "")))
+ 	if win11_andar != null:
+ 		win11_andar.on_room_loaded(String(room.get("id", "")))
++	if andares != null:
++		andares.on_room_loaded(String(room.get("id", "")))
+ 
+ func _unhandled_input(event: InputEvent) -> void:
+ 	if ssf2_andar != null and ssf2_andar.handle_input(event):

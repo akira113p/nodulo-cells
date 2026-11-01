@@ -1,0 +1,93 @@
+extends Node
+## Os desafios dos andares do meio: a triagem de phishing (andar 3, antes da luta com o Meta Knight), o quadro de riscos
+## (andar 4, antes da luta com o Ganondorf) e o duelo de perguntas do Colecionador (andar 5, no lugar do quiz antigo).
+## Cada desafio é uma tela modal; enquanto ela está aberta, o escritório não recebe nenhuma tecla e o estagiário fica parado.
+## Os dados estão em data/andares_desafios.json; os ganchos do game.gd, em docs/andares/ganchos_game.gd.patch.
+
+const Dados := preload("res://scripts/andares/desafio_dados.gd")
+const TriagemTela := preload("res://scripts/andares/andares_triagem.gd")
+
+## sala → desafio que abre antes da luta
+const ANTES_DA_LUTA := {"seguranca": "triagem", "crise": "riscos"}
+
+var game: Node2D
+var player: Node2D
+var estado := "fora"  # fora, triagem, riscos, duelo
+var dados := {}
+var tela: Node = null
+var feitos := {}  # sala → resultado do desafio já concluído (depois de uma derrota na luta ele não se repete)
+
+var _andar := ""
+var _ao_terminar := Callable()
+
+
+func setup(g: Node2D, p: Node2D) -> void:
+	game = g
+	player = p
+	dados = Dados.carregar()
+
+
+func on_room_loaded(_room_id: String) -> void:
+	if estado != "fora":
+		encerrar()
+
+
+func locks_player() -> bool:
+	return estado != "fora"
+
+
+func pede_desafio(andar: String) -> bool:
+	return ANTES_DA_LUTA.has(andar) and not feitos.has(andar) and not dados.is_empty()
+
+
+## Abre o desafio da sala; `ao_terminar` recebe o resultado ({acertos, total, bonus, pulado, andar}). Sem desafio a abrir,
+## chama `ao_terminar` na hora com {}.
+func iniciar(andar: String, ao_terminar: Callable) -> void:
+	if estado != "fora":
+		return
+	if not pede_desafio(andar):
+		if ao_terminar.is_valid():
+			ao_terminar.call({})
+		return
+	_andar = andar
+	_ao_terminar = ao_terminar
+	var tipo := String(ANTES_DA_LUTA[andar])
+	tela = _nova_tela(tipo)
+	tela.iniciar(dados[tipo])
+	tela.terminou.connect(_ao_fim_da_tela)
+	estado = tipo
+	add_child(tela)
+
+
+func _nova_tela(tipo: String) -> Node:
+	match tipo:
+		"triagem":
+			return TriagemTela.new()
+	return null
+
+
+func _ao_fim_da_tela(res: Dictionary) -> void:
+	var r := res.duplicate()
+	r["andar"] = _andar
+	if not bool(r.get("pulado", false)):
+		feitos[_andar] = r
+	var volta := _ao_terminar
+	encerrar()
+	if volta.is_valid():
+		volta.call(r)
+
+
+func encerrar() -> void:
+	if tela != null:
+		if tela.get_parent() == self:
+			remove_child(tela)
+		tela.queue_free()
+		tela = null
+	estado = "fora"
+	_ao_terminar = Callable()
+
+
+# as telas (filhas deste nó) leem a tecla antes; o que sobrar não passa daqui
+func _input(event: InputEvent) -> void:
+	if estado != "fora" and event is InputEventKey:
+		get_viewport().set_input_as_handled()

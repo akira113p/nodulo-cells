@@ -59,6 +59,9 @@ func _andar(id: String) -> Dictionary:
 	game.dialogue_active = false
 	game.completed_missions.erase("seguranca_aprovada")
 	game.completed_missions.erase("crise_resolvida")
+	# o desafio do andar (triagem, quadro de riscos) tem o próprio teste; aqui ele já foi feito
+	if game.get("andares") != null:
+		game.andares.feitos[id] = {"bonus": 0, "acertos": 0, "total": 6, "andar": id}
 	game.load_room(_sala(id), 400.0)
 	for npc in game.active_npcs:
 		if String(npc.get("id", "")).begins_with("ssf2_"):

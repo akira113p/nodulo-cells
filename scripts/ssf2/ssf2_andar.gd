@@ -21,6 +21,7 @@ var game: Node2D
 var player: Node2D
 var estado := "fora"  # fora, provocacao, transicao, luta, cartao, volta
 var nivel_atual := {}  # andar → nível do computador (cai um a cada derrota, no mínimo 1)
+var bonus_por_andar := {}  # andar → níveis a menos no computador, ganhos no desafio do andar (triagem, quadro de riscos)
 var andar := ""  # a sala com luta em que o estagiário está ("seguranca", "crise") ou ""
 var cena: CanvasLayer = null
 var hud: CanvasLayer = null
@@ -89,8 +90,25 @@ func fim_do_dialogo(npc: Dictionary) -> bool:
 		return false
 	if not _vencido() and estado == "fora":
 		_npc = npc
-		_comecar_provocacao()
+		var desafios = game.get("andares")
+		if desafios != null and desafios.pede_desafio(andar):
+			desafios.iniciar(andar, _apos_o_desafio)  # a triagem/o quadro de riscos vêm antes da provocação
+		else:
+			_comecar_provocacao()
 	return true
+
+
+## O desafio do andar acabou (ou foi pulado): guarda o bônus e começa a provocação.
+func _apos_o_desafio(resultado: Dictionary) -> void:
+	if andar == "" or estado != "fora":
+		return
+	bonus_por_andar[andar] = int(resultado.get("bonus", bonus_por_andar.get(andar, 0)))
+	_comecar_provocacao()
+
+
+## O nível do computador na luta: o do andar (cai um a cada derrota) menos o bônus do desafio, no mínimo 1.
+func nivel_efetivo() -> int:
+	return maxi(1, int(nivel_atual.get(andar, 5)) - int(bonus_por_andar.get(andar, 0)))
 
 
 ## Da provocação à volta, o escritório não recebe nada.
@@ -235,7 +253,7 @@ func _nova_partida() -> void:
 	_liberar_luta()
 	cena = SSF2Cena.new()
 	add_child(cena)
-	cena.iniciar(String(_dados().get("chefe", "")), int(nivel_atual.get(andar, 5)))
+	cena.iniciar(String(_dados().get("chefe", "")), nivel_efetivo())
 	hud = SSF2Hud.new()
 	add_child(hud)
 	hud.ligar(cena)
