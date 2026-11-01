@@ -1,0 +1,34 @@
+--- a/scripts/world/dc_layouts.gd
++++ b/scripts/world/dc_layouts.gd
+@@ -113,9 +113,15 @@
+ 		"decor": [
+ 			{"o": "elevator_panel", "x": 258, "y": 480, "at": "wall", "z": "mid"},
+ 			{"o": "server_rack", "x": 360, "z": "mid"},
++			{"o": "server_rack", "x": 420, "z": "mid"},
++			{"o": "server_rack", "x": 480, "z": "mid"},
+ 			{"c": "desk_dual", "x": 610, "z": "mid"},
++			{"c": "water_dispenser", "x": 760, "z": "mid"},
+ 			{"c": "whiteboard", "x": 850, "y": 300, "at": "wall", "z": "back"},
+ 			{"c": "file_cabinet", "x": 1230, "z": "mid"},
++			{"c": "clock", "x": 1320, "y": 300, "at": "wall", "z": "back"},
++			{"c": "corkboard", "x": 1410, "y": 360, "at": "wall", "z": "back", "label": "Senha no post-it? Nunca!"},
++			{"c": "plant_big", "x": 1445, "z": "mid"},
+ 		],
+ 	},
+ 	"crise": {
+@@ -127,10 +133,15 @@
+ 		"lamps": [[460, 120, "linear"], [860, 120, "linear"], [1280, 120, "linear"]],
+ 		"decor": [
+ 			{"o": "elevator_panel", "x": 258, "y": 480, "at": "wall", "z": "mid"},
++			{"c": "corkboard", "x": 340, "y": 330, "at": "wall", "z": "back", "label": "Risco escondido vira crise"},
+ 			{"c": "whiteboard", "x": 660, "y": 300, "at": "wall", "z": "back"},
++			{"c": "desk_pc", "x": 560, "z": "mid"},
+ 			{"c": "desk_dual", "x": 820, "z": "mid"},
++			{"c": "file_cabinet", "x": 960, "z": "mid"},
+ 			{"c": "printer", "x": 1050, "y": 499, "z": "mid"},
++			{"c": "water_dispenser", "x": 1245, "z": "mid"},
+ 			{"c": "bookshelf", "x": 1400, "z": "mid"},
++			{"c": "plant_big", "x": 1540, "z": "mid"},
+ 		],
+ 	},
+ 	"gabinete": {

@@ -8,6 +8,7 @@ const Dados := preload("res://scripts/andares/desafio_dados.gd")
 const TriagemTela := preload("res://scripts/andares/andares_triagem.gd")
 const RiscosTela := preload("res://scripts/andares/andares_riscos.gd")
 const DueloTela := preload("res://scripts/andares/andares_duelo.gd")
+const CenarioScript := preload("res://scripts/andares/andares_cenario.gd")
 
 ## sala → desafio que abre antes da luta
 const ANTES_DA_LUTA := {"seguranca": "triagem", "crise": "riscos"}
@@ -17,6 +18,7 @@ var player: Node2D
 var estado := "fora"  # fora, triagem, riscos, duelo
 var dados := {}
 var tela: Node = null
+var cenario: Node2D  # câmeras de CFTV, TVs de alerta, sirene e células na janela dos andares 3, 4 e 5
 var feitos := {}  # sala → resultado do desafio já concluído (depois de uma derrota na luta ele não se repete)
 
 var _andar := ""
@@ -27,11 +29,17 @@ func setup(g: Node2D, p: Node2D) -> void:
 	game = g
 	player = p
 	dados = Dados.carregar()
+	cenario = CenarioScript.new()
+	cenario.name = "Cenario"
+	add_child(cenario)
+	cenario.setup(g)
 
 
-func on_room_loaded(_room_id: String) -> void:
+func on_room_loaded(room_id: String) -> void:
 	if estado != "fora":
 		encerrar()
+	if cenario != null:
+		cenario.on_room_loaded(room_id)
 
 
 func locks_player() -> bool:
