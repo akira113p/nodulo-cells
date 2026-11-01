@@ -1,0 +1,339 @@
+extends Node2D
+## A homenagem ao estagiário: os personagens principais dos jogos extraídos via REA ficam em silêncio e cada um faz o gesto
+## do seu jogo quando ele passa. Três modos: "corredor" (corredor de honra, dois lados, antes da despedida), "despedida" (do
+## lado de fora da porta do Núcleo, voltados para ele) e "epilogo". Nada fica depois de DOOR_X - MARGEM_PORTA: dentro da
+## câmara do Núcleo só existe o estagiário.
+
+const Elenco := preload("res://scripts/subsolo/subsolo_elenco.gd")
+
+## espelham dc_sacrificio.gd (o teste confere)
+const DOOR_X := 2480.0
+const MARGEM_PORTA := 60.0
+const HONRA_X0 := 900.0
+const HONRA_X1 := 1700.0
+const DESPEDIDA_X0 := 1880.0
+const DESPEDIDA_X1 := 2240.0
+const EPILOGO_X0 := 1760.0
+const EPILOGO_X1 := 2300.0
+const DISTANCIA_GESTO := 120.0
+const DISTANCIA_REARMA := 200.0
+const APARECE_ANTES := 560.0
+const FRIO := Color(0.80, 0.90, 1.0)
+
+## o Mestre Forja já está no corredor (NPC do jogo) e, junto com o Colecionador e a Guilhermina, no epílogo
+const FORA_DO_CORREDOR := ["mestre_forja"]
+const FORA_DO_EPILOGO := ["colecionador", "guilhermina", "mestre_forja"]
+const ORDEM_JOGOS := ["Dead Cells", "Super Smash Flash 2", "GTA San Andreas", "Minecraft", "ULTRAKILL", "Dark Souls"]
+
+## altura de palco (px na tela, do pé à cabeça): humanos ~150-175, os pequenos do Smash 80-90, os gigantes acima. Uma
+## tabela só, para a hierarquia visual não depender do tamanho do quadro de cada jogo.
+const ALTURAS := {
+	"mario": 150.0, "link": 150.0, "samus": 160.0, "kirby": 82.0, "pikachu": 84.0, "donkey_kong": 200.0, "meta_knight": 90.0,
+	"ganondorf": 185.0, "colecionador": 175.0, "guilhermina": 150.0, "mestre_forja": 170.0, "lia": 150.0, "decapitado": 120.0,
+	"steve": 150.0, "v1": 165.0, "v2": 175.0, "gabriel": 200.0, "minos_prime": 260.0, "cj": 165.0, "sweet": 165.0,
+	"ryder": 165.0, "smoke": 190.0,
+}
+const ALTURA_PADRAO := 150.0
+## fração da altura que o corpo ocupa em largura (para o espaçamento)
+const CORPO := 0.42
+## fileiras por modo: [deslocamento y, escala de profundidade]
+const FILEIRAS := {
+	"corredor": [[-6.0, 1.0], [-26.0, 0.9]],
+	"despedida": [[0.0, 1.0], [-12.0, 0.95], [-24.0, 0.9], [-36.0, 0.85], [-48.0, 0.8]],
+	"epilogo": [[-34.0, 0.9], [-52.0, 0.84], [-70.0, 0.78]],
+}
+const FAIXA := {
+	"corredor": [HONRA_X0, HONRA_X1], "despedida": [DESPEDIDA_X0, DESPEDIDA_X1], "epilogo": [EPILOGO_X0, EPILOGO_X1],
+}
+
+signal gesto_iniciado(id: String)
+
+var chao_y := 570.0
+var modo_atual := ""
+var _membros := {}  # id -> estado
+var _ordem: Array = []
+var _t := 0.0
+var _player_x := 0.0
+
+
+## Prepara os membros (sem carregar texturas: só quando um modo é ligado).
+func montar(elenco: Array) -> void:
+	_membros.clear()
+	for it in elenco:
+		var id := String(it["id"])
+		_membros[id] = {
+			"item": it, "x": 0.0, "y": 0.0, "lado": "", "prof": 1.0, "alfa": 0.0, "alfa_alvo": 0.0, "atraso": 0.0,
+			"tempo": randf() * 3.0, "gesto_t": -1.0, "armado": true, "olha": 1, "tex": {},
+		}
+	_ordem = _membros.keys()
+	_ordem.sort_custom(func(a, b): return _chave(a) < _chave(b))
+
+
+func _chave(id: String) -> int:
+	var j: int = ORDEM_JOGOS.find(String(_membros[id]["item"]["jogo"]))
+	return (j if j >= 0 else ORDEM_JOGOS.size()) * 1000 + _ordem_no_jogo(id)
+
+
+func _ordem_no_jogo(id: String) -> int:
+	var i := 0
+	for k in _membros:
+		if k == id:
+			return i
+		if _membros[k]["item"]["jogo"] == _membros[id]["item"]["jogo"]:
+			i += 1
+	return i
+
+
+static func altura(id: String) -> float:
+	return float(ALTURAS.get(id, ALTURA_PADRAO))
+
+
+static func largura_corpo(id: String) -> float:
+	return altura(id) * CORPO
+
+
+## Quem participa em cada modo, na ordem em que aparece (por jogo).
+func participantes(nome_modo: String) -> Array:
+	var r := []
+	for id in _ordem:
+		if nome_modo == "corredor" and id in FORA_DO_CORREDOR:
+			continue
+		if nome_modo == "epilogo" and id in FORA_DO_EPILOGO:
+			continue
+		r.append(id)
+	return r
+
+
+## Posições de cada um no modo: [{id, x, lado, y, prof}]. Função pura do modo e do elenco montado.
+func posicoes(nome_modo := "") -> Array:
+	var m := nome_modo if nome_modo != "" else modo_atual
+	if not FILEIRAS.has(m):
+		return []
+	var fil: Array = FILEIRAS[m]
+	var faixa: Array = FAIXA[m]
+	var ids := participantes(m)
+	var por_fila: Array = []
+	for _i in fil.size():
+		por_fila.append([])
+	for i in ids.size():
+		por_fila[i % fil.size()].append(ids[i])
+	var r := []
+	for f in fil.size():
+		var linha: Array = por_fila[f]
+		if linha.is_empty():
+			continue
+		if f % 2 == 1:
+			linha.reverse()  # fila sim, fila não, em sentido contrário: os grandes não se juntam num canto
+		# distribui ao longo da faixa, cada fila deslocada meio passo da anterior
+		var passo := (float(faixa[1]) - float(faixa[0])) / (float(maxi(linha.size(), 2) - 1) + 0.5 * float(mini(f, 1)))
+		for k in linha.size():
+			var x := float(faixa[0]) + passo * (float(k) + 0.5 * float(f % 2))
+			r.append({"id": linha[k], "x": minf(x, float(faixa[1])), "lado": "f%d" % f, "y": float(fil[f][0]), "prof": float(fil[f][1])})
+	return r
+
+
+## Liga um modo ("" desliga): reposiciona e faz cada um aparecer (aos poucos, na ordem do elenco).
+func modo(nome: String) -> void:
+	modo_atual = nome
+	visible = nome != ""
+	for id in _membros:
+		var m: Dictionary = _membros[id]
+		m["alfa_alvo"] = 0.0
+		m["armado"] = true
+		m["gesto_t"] = -1.0
+		m["atraso"] = 0.0
+		m.erase("gesto_espera")
+	if nome == "":
+		for id in _membros:
+			_membros[id]["alfa"] = 0.0
+		return
+	var n := 0
+	for p in posicoes(nome):
+		var m: Dictionary = _membros[p["id"]]
+		_carregar(String(p["id"]))
+		m["x"] = float(p["x"])
+		m["y"] = float(p["y"])
+		m["lado"] = String(p["lado"])
+		m["prof"] = float(p["prof"])
+		m["olha"] = 1
+		m["alfa"] = 0.0
+		if nome != "corredor":
+			m["atraso"] = 0.12 * float(n)
+			m["alfa_alvo"] = 1.0
+		n += 1
+	queue_redraw()
+
+
+## Faz um personagem aparecer (fade); `atraso` em segundos.
+func aparecer(id: String, atraso := 0.0) -> void:
+	if _membros.has(id):
+		_membros[id]["alfa_alvo"] = 1.0
+		_membros[id]["atraso"] = atraso
+
+
+## Mostra todos na hora (testes e cortes secos).
+func mostrar_todos() -> void:
+	for id in participantes(modo_atual):
+		_membros[id]["alfa"] = 1.0
+		_membros[id]["alfa_alvo"] = 1.0
+		_membros[id]["atraso"] = 0.0
+
+
+## Dispara o gesto do personagem; falso se já está no meio de um.
+func gesto(id: String) -> bool:
+	if not _membros.has(id) or float(_membros[id]["gesto_t"]) >= 0.0:
+		return false
+	_membros[id]["gesto_t"] = 0.0
+	gesto_iniciado.emit(id)
+	return true
+
+
+## Todos fazem o gesto, em sequência curta (a despedida e o epílogo).
+func todos_gesto(passo := 0.12) -> void:
+	var n := 0
+	for id in participantes(modo_atual):
+		_membros[id]["gesto_espera"] = passo * float(n)
+		n += 1
+
+
+func membro(id: String) -> Dictionary:
+	return _membros.get(id, {})
+
+
+## O estagiário na posição `px`: quem estiver a DISTANCIA_GESTO faz o gesto, uma vez por passagem (rearma ao se afastar).
+func passar(px: float) -> Array:
+	var iniciou := []
+	for id in participantes(modo_atual):
+		var m: Dictionary = _membros[id]
+		if float(m["alfa"]) < 0.5:
+			continue
+		var d := absf(px - float(m["x"]))
+		if d <= DISTANCIA_GESTO and bool(m["armado"]):
+			m["armado"] = false
+			if gesto(id):
+				iniciou.append(id)
+		elif d > DISTANCIA_REARMA:
+			m["armado"] = true
+	return iniciou
+
+
+## Todos olham para o estagiário (a despedida): -1 esquerda, 1 direita.
+func olhar_para(px: float) -> void:
+	for id in _membros:
+		var m: Dictionary = _membros[id]
+		if absf(px - float(m["x"])) > 20.0:
+			m["olha"] = 1 if px > float(m["x"]) else -1
+
+
+func avancar(dt: float, px: float, chao: float) -> void:
+	_t += dt
+	_player_x = px
+	chao_y = chao
+	if modo_atual == "":
+		return
+	olhar_para(px)
+	for id in _membros:
+		var m: Dictionary = _membros[id]
+		m["tempo"] = float(m["tempo"]) + dt
+		if modo_atual == "corredor" and float(m["alfa_alvo"]) == 0.0 and float(m["x"]) > 0.0 and id in participantes("corredor"):
+			if px >= float(m["x"]) - APARECE_ANTES:
+				m["alfa_alvo"] = 1.0
+		if float(m["atraso"]) > 0.0:
+			m["atraso"] = float(m["atraso"]) - dt
+		elif float(m["alfa_alvo"]) != float(m["alfa"]):
+			m["alfa"] = move_toward(float(m["alfa"]), float(m["alfa_alvo"]), dt / 1.2)
+		if m.has("gesto_espera"):
+			m["gesto_espera"] = float(m["gesto_espera"]) - dt
+			if float(m["gesto_espera"]) <= 0.0:
+				m.erase("gesto_espera")
+				gesto(id)
+		if float(m["gesto_t"]) >= 0.0:
+			m["gesto_t"] = float(m["gesto_t"]) + dt
+			var f: Dictionary = m["item"]["arquivos"]["gesto"]
+			if float(m["gesto_t"]) >= float(f["frames"]) / maxf(float(f["fps"]), 1.0):
+				m["gesto_t"] = -1.0
+	if modo_atual == "corredor" or modo_atual == "despedida":
+		passar(px)
+	queue_redraw()
+
+
+## Câmera guiada pelo corredor de honra: sem tirar o controle, um pouco mais aberta e à frente dele.
+static func camera(px: float, py: float) -> Dictionary:
+	var dentro := clampf(inverse_lerp(HONRA_X0 - 260.0, HONRA_X0, px), 0.0, 1.0) * clampf(inverse_lerp(HONRA_X1 + 220.0, HONRA_X1, px), 0.0, 1.0)
+	return {"foco": Vector2(px + 130.0 * dentro, py - 120.0 - 14.0 * dentro), "zoom": lerpf(1.0, 0.88, dentro), "letterbox": 0.14 * dentro}
+
+
+func _carregar(id: String) -> void:
+	var m: Dictionary = _membros[id]
+	if not (m["tex"] as Dictionary).is_empty():
+		return
+	for tipo in ["idle", "gesto"]:
+		var arq := String(m["item"]["arquivos"][tipo]["arquivo"])
+		if not m["tex"].has(arq):
+			m["tex"][arq] = load(arq) as Texture2D
+		m["tex"][tipo] = m["tex"][arq]
+
+
+func _pe(m: Dictionary, f: Dictionary) -> Vector2:
+	var it: Dictionary = m["item"]
+	if String(it["formato"]) == "3d":
+		return Vector2(float(f["w"]) * 0.5, float(it.get("pe_y", 354.0)))
+	var pe: Array = it.get("pe", [float(f["w"]) * 0.5, float(f["h"])])
+	var px := float(pe[0]) if float(pe[0]) <= float(f["w"]) else float(f["w"]) * 0.5
+	return Vector2(px, float(f["h"]))
+
+
+func _draw() -> void:
+	if modo_atual == "":
+		return
+	var vis := []
+	for id in _membros:
+		var m: Dictionary = _membros[id]
+		if float(m["alfa"]) > 0.01 and not (m["tex"] as Dictionary).is_empty():
+			vis.append(m)
+	vis.sort_custom(func(a, b): return float(a["y"]) < float(b["y"]))
+	for m in vis:
+		_desenhar_membro(m)
+	_desenhar_poeira()
+
+
+func _desenhar_membro(m: Dictionary) -> void:
+	var gesto_ativo := float(m["gesto_t"]) >= 0.0
+	var tipo := "gesto" if gesto_ativo else "idle"
+	var f: Dictionary = m["item"]["arquivos"][tipo]
+	var n := maxi(int(f["frames"]), 1)
+	var fps := maxf(float(f["fps"]), 1.0)
+	var quadro := mini(int(float(m["gesto_t"]) * fps), n - 1) if gesto_ativo else int(float(m["tempo"]) * fps) % n
+	var w := float(f["w"])
+	var h := float(f["h"])
+	var id := String(m["item"]["id"])
+	var conteudo := float(m["item"].get("conteudo_h", h))
+	var esc := altura(id) / conteudo * float(m["prof"])
+	var pe := _pe(m, f)
+	var base := Vector2(float(m["x"]), chao_y + float(m["y"]))
+	var dir := int(m["olha"])
+	# luz fria do corredor: quem está mais ao fundo escurece um pouco
+	var cor := FRIO.lerp(Color(0.55, 0.65, 0.8), (1.0 - float(m["prof"])) * 2.2)
+	cor.a = float(m["alfa"])
+	# poça de luz fria sob os pés
+	draw_set_transform(base, 0.0, Vector2(1.0, 0.22))
+	draw_circle(Vector2.ZERO, altura(id) * 0.32 * float(m["prof"]), Color(0.45, 0.8, 0.9, 0.12 * float(m["alfa"])))
+	draw_set_transform(base, 0.0, Vector2(float(dir), 1.0))
+	var dest := Rect2(-pe.x * esc, -pe.y * esc, w * esc, h * esc)
+	var tex: Texture2D = m["tex"][tipo]
+	draw_texture_rect_region(tex, dest, Rect2(float(quadro) * w, 0.0, w, h), cor)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## poeira parada no ar, só para o corredor ter atmosfera (pontos baratos, sem partículas)
+func _desenhar_poeira() -> void:
+	var faixa: Array = FAIXA[modo_atual]
+	var x0 := float(faixa[0]) - 120.0
+	var larg := float(faixa[1]) - float(faixa[0]) + 240.0
+	for i in 46:
+		var s := float(i) * 12.9898
+		var fx := fposmod(sin(s) * 43758.5453, 1.0)
+		var fy := fposmod(sin(s * 1.7) * 24634.6345, 1.0)
+		var x := x0 + fx * larg + sin(_t * 0.25 + s) * 14.0
+		var y := chao_y - 20.0 - fy * 260.0 - fposmod(_t * (4.0 + fx * 6.0), 18.0)
+		draw_rect(Rect2(x, y, 2.0, 2.0), Color(0.75, 0.9, 1.0, 0.16 + 0.12 * sin(_t * 0.8 + s)))

@@ -20,6 +20,8 @@ signal request_3d(frame: Image, break_uv: Vector2)
 const DcAssetsRef := preload("res://scripts/world/dc_assets.gd")
 const GlitchManagerScript := preload("res://scripts/glitch/glitch_manager.gd")
 const SubsoloScript := preload("res://scripts/subsolo/subsolo.gd")
+const HomenagemScript := preload("res://scripts/subsolo/subsolo_homenagem.gd")
+const ElencoScript := preload("res://scripts/subsolo/subsolo_elenco.gd")
 const AUDIO := "res://assets/audio/sacrificio/"
 ## quem fala -> [família de voz do Dead Cells, quantidade, tom]
 const VOICE := {
@@ -46,6 +48,8 @@ const PETROL := Color(0.16, 0.62, 0.66)
 const GREEN := Color(0.35, 1.0, 0.55)
 
 var game: Node
+## o elenco dos jogos extraídos que presta a homenagem (corredor de honra, despedida, epílogo)
+var homenagem: Node2D
 var phase := ""
 var t := 0.0
 var alarm := 0.0
@@ -151,6 +155,13 @@ func _ready() -> void:
 	subsolo.name = "Subsolo"
 	add_child(subsolo)
 	subsolo.setup(game, self)
+	# o elenco da homenagem fica atrás do estagiário (z -3), acima do cenário do Subsolo
+	homenagem = HomenagemScript.new()
+	homenagem.name = "Homenagem"
+	homenagem.z_index = -3
+	add_child(homenagem)
+	homenagem.montar(ElencoScript.carregar())
+	homenagem.gesto_iniciado.connect(func(_id): _sfx("rune_ping", -17.0))
 
 
 func _glitch_on() -> bool:
@@ -261,6 +272,7 @@ func _end_alarm() -> void:
 func on_room_loaded(room_id: String) -> void:
 	if room_id != "datacenter" and subsolo != null:
 		subsolo.parar()
+		homenagem.modo("")
 	if room_id == "datacenter" and phase == "descer":
 		_begin("subsolo")
 		_alarm_db_goal = -15.0
@@ -277,6 +289,7 @@ func on_room_loaded(room_id: String) -> void:
 ## O Subsolo termina na área final (o corredor até o Núcleo): começa a fase do corredor.
 func iniciar_corredor() -> void:
 	_begin("corredor")
+	homenagem.modo("corredor")
 	_alarm_db_goal = -15.0
 	_music_db_goal = -13.0
 	_forja_spoken = false
@@ -313,14 +326,18 @@ func _start_farewell() -> void:
 	_music_db_goal = -40.0
 	# ele passa pelo Buddy e para na frente da porta do Núcleo
 	_auto_target = DOOR_X
-	_cam(Vector2((BUDDY_X + DOOR_X) * 0.5, 452.0), 1.55, 1.3)
+	_cam(Vector2((BUDDY_X + DOOR_X) * 0.5 - 230.0, 452.0), 1.1, 1.3)
+	# o elenco aparece do lado de fora da porta, voltado para ele, e responde ao "Obrigado" do Buddy
+	homenagem.modo("despedida")
 	_beats = [
 		[1.4, [func(): _face(-1), func(): _say("Buddy", "Você não precisa fazer isso. A gente liga pro suporte, chama alguém de fora...", 3.8)]],
 		[4.6, func(): _play_music("despedida", -9.0, 0.0)],
 		[5.2, [func(): _face(-1), func(): _gesture("no"), func(): _say("Estagiário", "Não dá tempo. Se o Núcleo apagar, a Nódulo perde tudo.", 3.8)]],
 		[9.4, [func(): _say("Buddy", "Quem entra aí... não volta. Você sabe disso, né?", 3.4), func(): _cam(Vector2(BUDDY_X + 20.0, 452.0), 1.8, 1.0)]],
 		[13.2, [func(): _gesture("yes"), func(): _say("Estagiário", "Sei.", 1.8), func(): _cam(Vector2(DOOR_X - 10.0, 456.0), 1.9, 1.2)]],
-		[15.2, [func(): _say("Buddy", "...Obrigado. Por tudo. Pelos seis meses.", 3.0), func(): _cam(Vector2((BUDDY_X + DOOR_X) * 0.5, 452.0), 1.6, 1.0)]],
+		[15.2, [func(): _say("Buddy", "...Obrigado. Por tudo. Pelos seis meses.", 3.0), func(): _cam(Vector2((BUDDY_X + DOOR_X) * 0.5 - 230.0, 452.0), 1.1, 1.0)]],
+		[15.9, func(): homenagem.todos_gesto(0.14)],
+		[16.9, func(): _cam(Vector2((BUDDY_X + DOOR_X) * 0.5, 452.0), 1.6, 1.4)],
 		# o Núcleo chama: a carga sobe, a câmera aproxima devagar da porta e dele, a sala treme
 		[CALL_T, [func(): _charge_goal = 1.3, func(): _play_sfx("nucleo_chamado", -2.0), func(): _face(-1),
 			func(): _cam(Vector2(DOOR_X - 30.0, game.ground_y - 150.0), 2.15, 0.55), func(): _music_db_goal = -24.0]],
@@ -339,6 +356,7 @@ func _cut_to_3d() -> void:
 		var chest: Vector2 = game.player.position + Vector2(0.0, -78.0)
 		uv = (get_viewport().get_canvas_transform() * chest) / get_viewport_rect().size
 	_begin("corte")
+	homenagem.modo("")
 	_play_sfx("ruptura", 0.0)
 	line_alpha = 0.0
 	line = ""
@@ -378,6 +396,7 @@ func _start_epilogue() -> void:
 	terminal.clear()
 	game.player.position.x = DOOR_X
 	game.player.velocity = Vector2.ZERO
+	homenagem.modo("epilogo")
 	game.active_npcs = [
 		_npc("colecionador_ep", "npc_collector", "O Colecionador", DOOR_X - 640.0),
 		_npc("guilhermina_ep", "npc_librarian", "Guilhermina", DOOR_X - 480.0),
@@ -393,6 +412,7 @@ func _start_epilogue() -> void:
 		[3.0, func(): _say("Mestre Forja", "Voltou. Tudo. Até os backups de 2006.", 3.2)],
 		[6.6, func(): _say("Guilhermina", "Ele chegou aqui com crachá de visitante. Faz seis meses.", 3.4)],
 		[10.4, func(): _say("Colecionador", "E agora é o funcionário mais importante da Nódulo. Efetivado. Para sempre.", 4.2)],
+		[13.6, func(): homenagem.todos_gesto(0.16)],
 		[15.0, [func(): _say("Buddy", "...A gente não vai te esquecer, estagiário.", 3.2), func(): _cam(Vector2(DOOR_X - 120.0, 400.0), 1.6, 0.6)]],
 		[18.6, [func(): _terminal("> estagiario: online"), func(): _sfx("ping", -8.0)]],
 		[19.8, [func(): _terminal("> estagiario: pode deixar. eu seguro daqui :)"), func(): _sfx("rune_ping", -4.0), func(): door_glow = 1.0]],
@@ -411,6 +431,7 @@ func _show_end_card() -> void:
 
 func _finish() -> void:
 	_begin("")
+	homenagem.modo("")
 	_fade_goal = 0.0
 	_letter_goal = 0.0
 	_blend_goal = 0.0
@@ -449,6 +470,8 @@ func handle_input(event: InputEvent) -> bool:
 
 func _begin(p: String) -> void:
 	phase = p
+	if homenagem != null and not (p in ["corredor", "despedida", "epilogo", "fim"]):
+		homenagem.modo("")
 	t = 0.0
 	_beats = []
 	_beat_i = 0
@@ -686,6 +709,8 @@ func _process(delta: float) -> void:
 	_ramp(_alarm_player, _alarm_db_goal, dt, 18.0)
 	_ramp(_music, _music_db_goal, dt, 9.0)
 	_update_particles(dt)
+	if homenagem.modo_atual != "":
+		homenagem.avancar(dt, game.player.position.x, game.ground_y)
 	_update_backdrop()
 	if in_datacenter():
 		_back.queue_redraw()

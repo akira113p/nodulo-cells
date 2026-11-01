@@ -1,0 +1,154 @@
+{
+ "cj": {
+  "altura_modelo_m": 1.6,
+  "arquivos": {
+   "gesto": {
+    "arquivo": "cj/gesto_strip.png",
+    "fps": 12.0,
+    "frames": 12.0,
+    "h": 384.0,
+    "w": 256.0
+   },
+   "idle": {
+    "arquivo": "cj/idle_strip.png",
+    "fps": 12.0,
+    "frames": 12.0,
+    "h": 384.0,
+    "w": 256.0
+   }
+  }
+ },
+ "gabriel": {
+  "altura_modelo_m": 8.06,
+  "arquivos": {
+   "gesto": {
+    "arquivo": "gabriel/gesto_strip.png",
+    "fps": 1.0,
+    "frames": 1,
+    "h": 384,
+    "w": 256
+   },
+   "idle": {
+    "arquivo": "gabriel/idle_strip.png",
+    "fps": 1.0,
+    "frames": 1,
+    "h": 384,
+    "w": 256
+   }
+  }
+ },
+ "minos_prime": {
+  "altura_modelo_m": 6.56,
+  "arquivos": {
+   "gesto": {
+    "arquivo": "minos_prime/gesto_strip.png",
+    "fps": 1.0,
+    "frames": 1.0,
+    "h": 384.0,
+    "w": 256.0
+   },
+   "idle": {
+    "arquivo": "minos_prime/idle_strip.png",
+    "fps": 1.0,
+    "frames": 1.0,
+    "h": 384.0,
+    "w": 256.0
+   }
+  }
+ },
+ "ryder": {
+  "altura_modelo_m": 1.75,
+  "arquivos": {
+   "gesto": {
+    "arquivo": "ryder/gesto_strip.png",
+    "fps": 12.0,
+    "frames": 15.0,
+    "h": 384.0,
+    "w": 256.0
+   },
+   "idle": {
+    "arquivo": "ryder/idle_strip.png",
+    "fps": 12.0,
+    "frames": 23.0,
+    "h": 384.0,
+    "w": 256.0
+   }
+  }
+ },
+ "smoke": {
+  "altura_modelo_m": 1.75,
+  "arquivos": {
+   "gesto": {
+    "arquivo": "smoke/gesto_strip.png",
+    "fps": 12.0,
+    "frames": 15.0,
+    "h": 384.0,
+    "w": 256.0
+   },
+   "idle": {
+    "arquivo": "smoke/idle_strip.png",
+    "fps": 12.0,
+    "frames": 24.0,
+    "h": 384.0,
+    "w": 256.0
+   }
+  }
+ },
+ "sweet": {
+  "altura_modelo_m": 1.75,
+  "arquivos": {
+   "gesto": {
+    "arquivo": "sweet/gesto_strip.png",
+    "fps": 12.0,
+    "frames": 15.0,
+    "h": 384.0,
+    "w": 256.0
+   },
+   "idle": {
+    "arquivo": "sweet/idle_strip.png",
+    "fps": 12.0,
+    "frames": 23.0,
+    "h": 384.0,
+    "w": 256.0
+   }
+  }
+ },
+ "v1": {
+  "altura_modelo_m": 1.63,
+  "arquivos": {
+   "gesto": {
+    "arquivo": "v1/gesto_strip.png",
+    "fps": 1.0,
+    "frames": 1.0,
+    "h": 384.0,
+    "w": 256.0
+   },
+   "idle": {
+    "arquivo": "v1/idle_strip.png",
+    "fps": 1.0,
+    "frames": 1.0,
+    "h": 384.0,
+    "w": 256.0
+   }
+  }
+ },
+ "v2": {
+  "altura_modelo_m": 4.39,
+  "arquivos": {
+   "gesto": {
+    "arquivo": "v2/gesto_strip.png",
+    "fps": 1.0,
+    "frames": 1,
+    "h": 384,
+    "w": 256
+   },
+   "idle": {
+    "arquivo": "v2/idle_strip.png",
+    "fps": 1.0,
+    "frames": 1,
+    "h": 384,
+    "w": 256
+   }
+  }
+ }
+}

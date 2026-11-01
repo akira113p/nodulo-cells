@@ -47,6 +47,7 @@ func _initialize() -> void:
 	expect(s.phase == "subsolo" and s.subsolo.area_id == "antecamara", "arriving at the basement starts the first Subsolo area")
 	s.subsolo.entrar("final", 300.0)
 	expect(s.phase == "corredor", "the last area of the Subsolo is the corridor to the Core")
+	expect(s.homenagem.modo_atual == "corredor", "the corridor of honor is on in the last area")
 	game.player.position.x = 900.0
 	_run(s, game, 0.2)
 	expect(s.speaker == "Mestre Forja", "Mestre Forja shouts while the intern passes the racks")
@@ -70,10 +71,19 @@ func _initialize() -> void:
 	_run(s, game, 0.2)
 	expect(s.phase == "despedida", "near the Buddy, in front of the Núcleo door, the farewell begins")
 	expect(game.is_player_control_frozen() and s.letterbox > 0.0, "the farewell is a cinematic")
+	expect(s.homenagem.modo_atual == "despedida", "the cast stands outside the door in the farewell")
+	for p in s.homenagem.posicoes():
+		expect(float(p["x"]) < s.DOOR_X - 60.0, "%s stays outside the Núcleo chamber" % p["id"])
 	_run(s, game, 10.0)
 	expect(s.speaker == "Buddy" or s.speaker == "Estagiário", "the farewell is a conversation")
 	expect(absf(game.player.position.x - s.DOOR_X) < 12.0, "he stops in front of the Núcleo door")
-	_run(s, game, 8.6)
+	_run(s, game, 6.7)
+	var gestando := 0
+	for p in s.homenagem.posicoes():
+		if float(s.homenagem.membro(p["id"])["gesto_t"]) >= 0.0:
+			gestando += 1
+	expect(gestando >= 1, "the cast answers the Buddy's thanks with their gestures (%d)" % gestando)
+	_run(s, game, 1.9)
 	expect(s.charge > 0.5, "the Núcleo calls: the ring lights up and the room shakes")
 	expect(s.camera_zoom > 1.75, "the camera pushes in on him and the door")
 	var flickered := false
@@ -83,6 +93,7 @@ func _initialize() -> void:
 	expect(flickered, "the intern flickers between the 2D sprite and his 3D self")
 	_run(s, game, 1.0)
 	expect(s.phase == "corte", "the 2D scene hands over to 3D")
+	expect(s.homenagem.modo_atual == "", "the 2D cast leaves with the 2D scene")
 	expect(game.loki_cutscene.is_active, "the 3D scene starts on the cut")
 	expect(not game.loki_cutscene.backdrop, "the small backdrop render stops when the 3D takes over")
 	game.loki_cutscene.seek(4.0)
@@ -95,6 +106,9 @@ func _initialize() -> void:
 	game._process(0.0)
 	expect(not game.player.visible, "the intern stays inside the Núcleo during the epilogue")
 	expect(game.active_npcs.size() == 4, "the coworkers gather at the door")
+	expect(s.homenagem.modo_atual == "epilogo", "the cast gathers at the door in the epilogue")
+	for p in s.homenagem.posicoes():
+		expect(float(p["x"]) < s.DOOR_X - 60.0, "%s stays outside the Núcleo in the epilogue" % p["id"])
 	_run(s, game, 21.0)
 	expect(s.terminal.size() >= 2 and String(s.terminal.back()).contains("estagiario"), "the intern answers from inside the database")
 	expect(s.alarm < 0.05 and s.calm > 0.9, "the alarm is gone")
@@ -102,6 +116,7 @@ func _initialize() -> void:
 	expect(s.phase == "fim", "the epilogue ends on the FIM card")
 	s.skip()
 	expect(s.phase == "" and game.game_won, "after the card the game is won and free again")
+	expect(s.homenagem.modo_atual == "", "the cast is gone after the end")
 	game._process(0.0)
 	expect(game.player.visible and not game.is_player_control_frozen(), "control comes back after the end")
 

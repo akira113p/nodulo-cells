@@ -10,6 +10,7 @@ const Fuga := preload("res://scripts/subsolo/subsolo_fuga.gd")
 const Diretor := preload("res://scripts/subsolo/subsolo_diretor.gd")
 const Vfx := preload("res://scripts/subsolo/subsolo_vfx.gd")
 const SubsoloAssets := preload("res://scripts/subsolo/subsolo_assets.gd")
+const Homenagem := preload("res://scripts/subsolo/subsolo_homenagem.gd")
 const SONS := "res://assets/rea/subsolo/sons/"
 const ALCANCE_E := 50.0
 const CHAO_PADRAO := 570.0
@@ -270,7 +271,13 @@ func _process(delta: float) -> void:
 	_t_area += delta
 	var pl = game.player
 	if _cena_id == "":
-		sacrificio.camera_para(Vector2(pl.position.x, pl.position.y - 120.0), 1.0, 5.0, 1.0)
+		if area_id == "final" and sacrificio.phase == "corredor":
+			# corredor de honra: a câmera abre e vai um pouco à frente dele, sem tirar o controle
+			var cam: Dictionary = Homenagem.camera(pl.position.x, pl.position.y)
+			sacrificio.camera_para(cam["foco"], float(cam["zoom"]), 3.0, 1.0)
+			sacrificio.letterbox_para(float(cam["letterbox"]))
+		else:
+			sacrificio.camera_para(Vector2(pl.position.x, pl.position.y - 120.0), 1.0, 5.0, 1.0)
 	for c in _area.get("checkpoints", []):
 		if pl.position.x >= float(c) and float(c) > checkpoint.x and pl.on_ground and float(_area["altura"]) <= 720.0:
 			checkpoint = Vector2(float(c), pl.position.y)

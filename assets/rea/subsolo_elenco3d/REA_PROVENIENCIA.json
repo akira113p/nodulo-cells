@@ -1,0 +1,77 @@
+{
+ "ferramenta": "tools/subsolo/baker_billboards.gd (renderiza os .glb de assets/rea/subsolo_ultrakill e subsolo_gta, extraídos e provados pelo REA, em tiras com fundo transparente)",
+ "origem": "assets/rea/subsolo_ultrakill + assets/rea/subsolo_gta",
+ "origem_sha256": "72f9a2b39388d175848b14bbf1368e8871efeae76b8b608b6b190206dca6f3be",
+ "evidencias": [
+  "ev_0a25dbd534b404ca2fe70cca2a408b08cf0d4ceb2172a4d2524d517a4abc052a",
+  "ev_252b78f6e0bab988596cd8ef03c278e542b69c4f2b7ec3a2f984f6ac93890821",
+  "ev_25f97ac6656a54d5548640af9b33d8294ba655e71d48dc0bed5c16aff73093ad",
+  "ev_45e58953a1f3a46e129180a2dda131a12c0ee6a63d8fcdfb1dfbdff70acb3536",
+  "ev_4c3fccb328cff728b373c969419877be42d732187b0dd586371582616cb92a0f",
+  "ev_51079d7d7e63accd9d1f26d0891554cb97f1b63857aac7e3c3a8552664c23660",
+  "ev_551e0b9740bbb4db7569dcce53bc2bf6b5952daafa27ccd73f39862923092245",
+  "ev_62ca3745c1252acd3f5abd9c749c84f8b28ed76ba5b4cfa3f40a967c7d7dc46d",
+  "ev_6a66f9c916e10aea087ba7a6c3ee782341647b1df9b148a97a7cc3b3e8c73212",
+  "ev_6f14ceed61eaa7fcc51c33abcadd08083b924f8206429d5b5ef5b9cb26b3c991",
+  "ev_72e6b74400263c8694b7395ef91ae215929b440a84ea0b6bf89fe16b819324ee",
+  "ev_7f87f7cc60f003db9d69d950145db786dcff14372f14ee2f516bfe81c0d6496f",
+  "ev_80ad94b49374b8a95ce2271a7b6f376d8fd0a096d1fe94fea08e6eff09947985",
+  "ev_8f587f681a1394b02042a73ba13da17caef8d7d70aa018082c7a85961719c33e",
+  "ev_8fce24a784e69ac84f778cb1728b1506203a1dd025cebfa20442d33fbfc5035c",
+  "ev_b7f00ab3e78b116c80a2e2a9f130e49355328223ad71473055c86ae37c648248",
+  "ev_c1a3736455a1bfe2ddd7fbeca6d39576a853b2bdde42532ba1f34ac4a416624b",
+  "ev_fcdc93f0887ff87de596cae0ec2d81215737290406838f7d7ee66e951d4e5e7f"
+ ],
+ "fontes": {
+  "ultrakill": {
+   "assets_assets_assets/animations.bundle": {
+    "sha256": "129267bdf2667e898f54ccd5bc37f81084d249b20925850daa81cf4f5b3bddb6"
+   },
+   "assets_assets_assets/materials.bundle": {
+    "sha256": "91a4dddc7fe8ba2c5f7f7cb3f0b460ac1440ecaa100b48d86c1f4f9a88075389"
+   },
+   "assets_assets_assets/models.bundle": {
+    "sha256": "9297efbf62d258852a346487a4a213c7094e4cfbe699f2c9be5f3d92d1151802"
+   },
+   "assets_assets_assets/sounds.bundle": {
+    "sha256": "12f60bd19355095291386a0a072f378e6635d3b0c5bfe422572446c1e4e53bfe"
+   },
+   "assets_assets_assets/textures.bundle": {
+    "sha256": "49c9848f7357c1a86565984bb4422bedd71d99135d9f5d357fcea101e2ec42af"
+   },
+   "gameprefabs_assets_all.bundle": {
+    "sha256": "72f9a2b39388d175848b14bbf1368e8871efeae76b8b608b6b190206dca6f3be"
+   }
+  },
+  "gta": {
+   "anim/ped.ifp": {
+    "sha256": "f7483f49080a0f833dc73ef09aa2224f99a9e90757fa5c2b7db5505cbef33eac"
+   },
+   "models/gta3.img": {
+    "sha256": "ff7c6608d3e2590be660803fbd13a782bfee4896345cf04af5017805040c0b4f"
+   },
+   "models/player.img": {
+    "sha256": "bd6d43c065fd7767958c5c363e67fdaa92f203d7c766419524d9f220eec98256"
+   }
+  }
+ },
+ "arquivos": {
+  "catalogo_billboards.json": "774a494d766307a0c33d5142e1fd40e34947a93de0367e53d2961581da473a7f",
+  "cj/gesto_strip.png": "a7226509e488620b9e97c56eb74fae7fa10b4b023fd4d8e40ae6808ed7baf61d",
+  "cj/idle_strip.png": "a7226509e488620b9e97c56eb74fae7fa10b4b023fd4d8e40ae6808ed7baf61d",
+  "gabriel/gesto_strip.png": "ac5b390d19e2e532cea795db17e334f1e982d20be8363db3b4169256cc588269",
+  "gabriel/idle_strip.png": "ac5b390d19e2e532cea795db17e334f1e982d20be8363db3b4169256cc588269",
+  "minos_prime/gesto_strip.png": "e412c3c631e836e4db7219029fe50d4cd9549e0ef97bb2010e2381a0b753501d",
+  "minos_prime/idle_strip.png": "e412c3c631e836e4db7219029fe50d4cd9549e0ef97bb2010e2381a0b753501d",
+  "ryder/gesto_strip.png": "31c170b18fd477d73960738274f4d2b09dc02c00599a0c700eb0b8107a4eaf4b",
+  "ryder/idle_strip.png": "1951476bf77d426f2099136a4e3116ac933e7a827cc9da46711b2a23f1b1fdee",
+  "smoke/gesto_strip.png": "34146a4cfb1174b8acdbc440d1778462af0b08e693b37daa23ba227f95532c24",
+  "smoke/idle_strip.png": "90337c0662172fb36ecd21c2153125ebc410788966d55f67cd93d044bd39c7e9",
+  "sweet/gesto_strip.png": "d264317a72ebc7f4623ee38159d1b6c58e7d868cd37e13d0a0b7c55173c7c17e",
+  "sweet/idle_strip.png": "bdaed4b271c974e43f5f234332ba52d649a27958b92ace6bc5af6a09bf8f96ab",
+  "v1/gesto_strip.png": "9465c403bd193de6e50f1fe311afdb663c7e504d591e3d27eba1db03c3d8d0c7",
+  "v1/idle_strip.png": "9465c403bd193de6e50f1fe311afdb663c7e504d591e3d27eba1db03c3d8d0c7",
+  "v2/gesto_strip.png": "e57e814f5d2fb7c7107126d66b11961e0baa621f534db1f7a8adc77d49ba68f2",
+  "v2/idle_strip.png": "e57e814f5d2fb7c7107126d66b11961e0baa621f534db1f7a8adc77d49ba68f2"
+ }
+}
