@@ -42,6 +42,9 @@ tools/glitch/rodar_testes.sh celulas
 python3 -m unittest tests.test_textos_atuais
 ```
 
+Vídeo de 70 s (sem som) com o elevador, a impressora, a triagem, o quadro de riscos, o duelo e o fliperama: `docs/andares/captures/andares.webm`. Regrava com
+`godot --path . --write-movie /tmp/andares.avi --fixed-fps 30 --script res://tools/andares/gravar_andares.gd` (precisa de janela). Fotos: `tools/andares/fotos_andares.gd -- <pasta> <triagem|riscos|duelo|cenario|props>`.
+
 No jogo: **F1** abre o menu de admin e leva a qualquer andar; fale com o Meta Knight, o Ganondorf e o Colecionador. Com `-- --debug` os atalhos [B] e [L] voltam ao HUD.
 
 ## Ganchos que só existem na cópia de trabalho

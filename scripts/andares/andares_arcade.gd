@@ -114,7 +114,8 @@ func _desenhar_estagiario(c: CanvasItem) -> void:
 		return
 	var lado := float(tex.get_width()) / float(quadros)
 	var tam := Vector2(lado, float(tex.get_height())) * 2.0
-	var pe := CAMPO.position + Vector2(float(e["x"]), Arcade.ALTURA + 30.0)
+	# os pés do estagiário ficam em 76 px do topo do quadro de 150 px: alinha com o chão do campo
+	var pe := Vector2(CAMPO.position.x + float(e["x"]), CAMPO.position.y + Arcade.ALTURA - 6.0 - 76.0 * 2.0 + tam.y)
 	var x0 := pe.x - tam.x * 0.5
 	var regiao := Rect2(lado * float(int(t * fps) % quadros), 0.0, lado, float(tex.get_height()))
 	if _cara < 0.0:

@@ -23,7 +23,7 @@ static func fim(e: Dictionary) -> bool:
 
 
 static func corpo(e: Dictionary) -> Rect2:
-	return Rect2(float(e["x"]) - 24.0, ALTURA - 70.0, 48.0, 64.0)
+	return Rect2(float(e["x"]) - 24.0, ALTURA - 112.0, 48.0, 106.0)
 
 
 static func intervalo(t: float) -> float:
