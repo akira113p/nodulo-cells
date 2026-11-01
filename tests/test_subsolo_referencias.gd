@@ -27,7 +27,7 @@ func _run() -> void:
 		expect(not vistos.has(r["id"]), "id único: %s" % r["id"])
 		vistos[r["id"]] = true
 		universos[r["universo"]] = true
-		expect(String(r["tipo"]) in ["prop", "texto", "aparicao", "som", "olhos", "herobrine", "corrida", "creeper", "portal_end", "bloco_some", "piramide", "enderman", "bumper", "alavanca", "fenda"], "%s: tipo válido" % r["id"])
+		expect(String(r["tipo"]) in ["prop", "texto", "aparicao", "som", "olhos", "herobrine", "corrida", "creeper", "portal_end", "bloco_some", "piramide", "enderman", "bumper", "alavanca", "fenda", "monstro"], "%s: tipo válido" % r["id"])
 		var a: Dictionary = Mapa.area(String(r["area"]))
 		expect(not a.is_empty(), "%s: a área existe" % r["id"])
 		if a.is_empty():
@@ -46,7 +46,10 @@ func _run() -> void:
 		if String(r["tipo"]) == "texto":
 			expect(String(r["texto"]).length() > 3, "%s: tem texto" % r["id"])
 		if String(r["universo"]) == "Dark Souls":
-			expect(String(r["tipo"]) in ["texto", "som"] and not r.has("arquivo") or String(r["tipo"]) == "texto", "%s: Dark Souls só texto" % r["id"])
+			expect(String(r["tipo"]) in ["texto", "som", "monstro"] and not r.has("arquivo"), "%s: Dark Souls é texto ou uma criatura extraída do jogo" % r["id"])
+		if String(r["tipo"]) == "monstro":
+			var catds = JSON.parse_string(FileAccess.get_file_as_string("res://assets/rea/subsolo_darksouls/catalogo_billboards.json"))
+			expect(catds.has(String(r["criatura"])) and load("res://assets/rea/subsolo_darksouls/" + String(catds[String(r["criatura"])]["arquivo"])) is Texture2D, "%s: a criatura do Dark Souls existe" % r["id"])
 	for id in Mapa.carregar()["ordem"]:
 		var da_area := lista.filter(func(r): return String(r["area"]) == String(id))
 		var us := {}
@@ -131,6 +134,13 @@ func _jogo() -> void:
 	for i in 10:
 		n.avancar(0.1, Vector2(860.0, 900.0))
 	expect(n.alfa_de("pa_mc_herobrine") == 0.0, "e não volta")
+	# criatura do Dark Souls: só aparece quando ele chega perto, e não machuca
+	n.area("poco_b")
+	n.avancar(0.1, Vector2(100.0, 1500.0))
+	expect(n.alfa_de("pb_ds_demonio") < 0.05, "o demônio do Dark Souls fica escondido na penumbra de longe")
+	for i in 30:
+		n.avancar(0.1, Vector2(1500.0, 1500.0))
+	expect(n.alfa_de("pb_ds_demonio") > 0.9, "e aparece quando ele chega perto (%.2f)" % n.alfa_de("pb_ds_demonio"))
 	# Smash Ball estoura ao toque
 	n.area("poco_b")
 	var bolas: int = vfx.contagem()

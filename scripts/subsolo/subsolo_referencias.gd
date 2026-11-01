@@ -11,6 +11,7 @@ const MC := "res://assets/rea/subsolo_minecraft/"
 const SKIN_ESCALA := 3.3   # px do jogo por pixel da skin (o Steve fica com ~105 px, a altura do estagiário)
 const GATE_TOPO := 0.3     # o portal do chão é visto de cima, achatado
 const SONS_MC := "res://assets/rea/subsolo_minecraft/sons/"
+const DS := "res://assets/rea/subsolo_darksouls/"
 const FRASES_HEROBRINE := ["mundo 'Steve_01' alterado por: <null>", "bloco removido em (x,y,z): ninguém estava aqui", "jogador 'Herobrine' entrou no servidor", "backup restaurado... com um visitante a mais", "você não está sozinho neste andar", "chunk descarregado: olhe para trás"]
 const DOOR_X := 2480.0
 const DISTANCIA_GESTO := 160.0
@@ -183,6 +184,9 @@ func avancar(dt: float, jogador: Vector2) -> void:
 				_bumper(it, base, d, dt)
 			"fenda":
 				_fenda(it, base, dt)
+			"monstro":
+				var alvo := clampf(1.0 - (absf(jogador.x - base.x) - 300.0) / (float(r.get("ver", 1100.0)) - 300.0), 0.0, 1.0)
+				it["alfa"] = move_toward(float(it["alfa"]), alvo, dt * 1.5)
 	if _lenta_ativa and Time.get_ticks_msec() >= _lenta_ate:
 		_restaurar_lenta()
 	queue_redraw()
@@ -487,6 +491,8 @@ func _draw() -> void:
 				_desenhar_bumper(it)
 			"alavanca":
 				_desenhar_alavanca(it)
+			"monstro":
+				_desenhar_monstro(it)
 	for it in _itens:
 		if String(it["r"]["tipo"]) == "fenda":
 			_desenhar_fenda(it)
@@ -867,3 +873,25 @@ func _desenhar_fenda(it: Dictionary) -> void:
 	borda.append(pts[0])
 	draw_polyline(borda, Color(1.0, 1.0, 1.0, a), 4.0)
 	draw_polyline(borda, Color(0.5, 1.0, 0.8, 0.4 * a), 12.0)
+
+
+## criatura do Dark Souls ao fundo (modelo do próprio jogo, renderizado em um quadro): dorme na penumbra, respirando, e só aparece
+## quando o estagiário chega perto. Decorativa: não ataca.
+func _desenhar_monstro(it: Dictionary) -> void:
+	var r: Dictionary = it["r"]
+	var cat = JSON.parse_string(FileAccess.get_file_as_string(DS + "catalogo_billboards.json"))
+	var info: Dictionary = cat[String(r["criatura"])]
+	var tex := _textura(DS + String(info["arquivo"]))
+	if tex == null:
+		return
+	var a := float(it["alfa"])
+	var h_px := float(r.get("altura_px", 300.0))
+	var esc := h_px / float(info["h"])
+	var respira := 1.0 + 0.014 * sin(_t * 1.1)
+	var tam := Vector2(float(info["w"]), float(info["h"])) * esc
+	var base := _pos(r)
+	draw_texture_rect(tex, Rect2(base.x - tam.x * 0.5, base.y - tam.y * respira, tam.x, tam.y * respira), false, Color(0.62, 0.64, 0.74, 0.88 * a))
+	# os olhos de brasa, no alto da figura
+	for sx in [-0.09, 0.09]:
+		draw_circle(Vector2(base.x + sx * tam.x, base.y - tam.y * 0.74 * respira), 7.0, Color(1.0, 0.45, 0.1, 0.18 * a * (0.7 + 0.3 * sin(_t * 2.3))))
+		draw_rect(Rect2(base.x + sx * tam.x - 2.0, base.y - tam.y * 0.74 * respira - 1.5, 4.0, 3.0), Color(1.0, 0.7, 0.3, 0.9 * a))

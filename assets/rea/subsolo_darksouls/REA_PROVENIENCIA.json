@@ -1,0 +1,32 @@
+{
+ "arquivos": {
+  "c2232/c2232.glb": "5b635aade64f5096bb11f2c1431bb867a07ad0027ba1edf271993be62150a982",
+  "c2232/idle.png": "debecb2aaea410fefb485b06cd2ca2682e141f958be119d305f71dcbe2cf701d",
+  "c2520/c2520.glb": "f0f36656c4697117447ca25d52b59726a58ee4ac0893bceb1d1bc2fb6af6a369",
+  "c2680/c2680.glb": "7d37651f87fe88804c46def57416ab4f06292393017e3822bd690f221a070040",
+  "c2780/c2780.glb": "f4bc5addf109b78abc5a1d22d98cbc672b86f77d0a890d088b5210d74164518b",
+  "c2790/c2790.glb": "1620c5757af47b523678c88520f4f713bc99cd36eaef9e3ddf5bc4848dcae333",
+  "c2900/c2900.glb": "472699aeea61d50941fb998a759858e0c6382ce7b0e2493e30aff0f92d1000f8",
+  "c3421/c3421.glb": "aea31c8f813463028d19c6cb53201e2a644500aadb952f79baaf010bde554b88",
+  "c3421/idle.png": "5e7e967cf2748f3b854a03127cf78764746ff54cb0963a3916226855df4faa36",
+  "catalogo_billboards.json": "fa1ebeb881d46a7128cc492825cd0b970ac9f919ef1831fcc649ab24a0aa032c",
+  "catalogo_darksouls.json": "0b7a67e2e31c2e5af6f6bde96851ad64e27c1f2eb198e2c12d11003ec71018a6"
+ },
+ "evidencias": [
+  "ev_4fa4418df22bebdc96fb70243c12199669eee2ff2688f64aec7b6b1b08708f12",
+  "ev_8940337de335810098b81d92722dc979dc7ae30b4541a2ce72df3d668c0222b1",
+  "ev_90c3ea71d73958fd6a685658b20823674280d020269e3c515924ff2996775bfe",
+  "ev_bb9c68bdad4e7e9823eaf8fbf17d4739cf953271bdbf45ba8617f969f466f7e2"
+ ],
+ "ferramenta": "tools/subsolo/extrair_darksouls.py + baker_ds.gd (índice BHD5 e binders DCX/BND3/FLVER/TPF lidos com soulstruct; identidade dos arquivos provada pelo REA)",
+ "fontes": {
+  "DATA/dvdbnd0.bdt": {
+   "sha256": "5ba004380a984a08acbe7e231a26ebe5aeafba68cf2803ee76d5b73e61cfd41b"
+  },
+  "DATA/dvdbnd0.bhd5": {
+   "sha256": "48f8df35af7dbece0805994fe699e6e8ff99351022d135b0ea49e1a119078107"
+  }
+ },
+ "origem": "/home/samuel/Downloads/DARK.SOULS.Prepare.To.Die.Edition.v1.1/DATA",
+ "origem_sha256": "48f8df35af7dbece0805994fe699e6e8ff99351022d135b0ea49e1a119078107"
+}

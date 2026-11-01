@@ -393,6 +393,26 @@
    "plataforma": 3,
    "x": 1260,
    "pano": 0
+  },
+  {
+   "id": "pb_ds_demonio",
+   "area": "poco_b",
+   "universo": "Dark Souls",
+   "tipo": "monstro",
+   "criatura": "c2232",
+   "x": 1750,
+   "altura_px": 340,
+   "ver": 1300
+  },
+  {
+   "id": "racks_ds_besta",
+   "area": "corredor_racks",
+   "universo": "Dark Souls",
+   "tipo": "monstro",
+   "criatura": "c3421",
+   "x": 2950,
+   "altura_px": 250,
+   "ver": 1100
   }
  ]
 }
