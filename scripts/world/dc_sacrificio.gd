@@ -17,6 +17,7 @@ extends Node2D
 ## pede a cena 3D: o último quadro 2D (que vira os cacos) e o ponto da tela onde a trinca nasce
 signal request_3d(frame: Image, break_uv: Vector2)
 
+const Celulas := preload("res://scripts/andares/celulas_logica.gd")
 const DcAssetsRef := preload("res://scripts/world/dc_assets.gd")
 const GlitchManagerScript := preload("res://scripts/glitch/glitch_manager.gd")
 const SubsoloScript := preload("res://scripts/subsolo/subsolo.gd")
@@ -331,6 +332,7 @@ func _start_farewell() -> void:
 	_auto_target = DOOR_X
 	_cam(Vector2((BUDDY_X + DOOR_X) * 0.5 - 300.0, 440.0), 0.95, 1.3)
 	# o elenco aparece do lado de fora da porta, voltado para ele, e responde ao "Obrigado" do Buddy
+	homenagem.celulas = Celulas.cores_acesas(Celulas.lista(), game.completed_missions)  # as células dos andares giram em volta dele
 	homenagem.modo("despedida")
 	_beats = [
 		[1.4, [func(): _face(-1), func(): _say("Buddy", "Você não precisa fazer isso. A gente liga pro suporte, chama alguém de fora...", 3.8)]],

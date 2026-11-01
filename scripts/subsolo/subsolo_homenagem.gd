@@ -5,6 +5,8 @@ extends Node2D
 ## câmara do Núcleo só existe o estagiário.
 
 const Elenco := preload("res://scripts/subsolo/subsolo_elenco.gd")
+const Assets := preload("res://scripts/world/dc_assets.gd")
+const Celulas := preload("res://scripts/andares/celulas_logica.gd")
 
 ## espelham dc_sacrificio.gd (o teste confere)
 const DOOR_X := 2480.0
@@ -51,6 +53,8 @@ signal gesto_iniciado(id: String)
 signal fala_dita(id: String)
 
 var chao_y := 570.0
+## As cores das células conquistadas nos andares: na despedida elas giram em volta do estagiário.
+var celulas: Array = []
 var modo_atual := ""
 var _membros := {}  # id -> estado
 var _ordem: Array = []
@@ -354,9 +358,29 @@ func _draw() -> void:
 	for m in vis:
 		_desenhar_membro(m)
 	_desenhar_poeira()
+	_desenhar_celulas()
 	var ocupadas: Array[Rect2] = []
 	for f in _falas:
 		_desenhar_balao(f, ocupadas)
+
+
+## As células dos andares concluídos orbitam a cabeça do estagiário enquanto ele se despede.
+func _desenhar_celulas() -> void:
+	if modo_atual != "despedida" or celulas.is_empty():
+		return
+	var tex := Assets.prop("cell", false)
+	var brilho := Assets.tex("fx", "glow_yellow")
+	var pos: Array = Celulas.orbita(Vector2(_player_x, chao_y - 150.0), _t, celulas.size())
+	for k in pos.size():
+		var cor: Color = celulas[k]
+		var p: Vector2 = pos[k]
+		if brilho != null:
+			draw_texture_rect(brilho, Rect2(p - Vector2(30, 30), Vector2(60, 60)), false, Color(cor.r, cor.g, cor.b, 0.55))
+		if tex != null:
+			var tam := Vector2(tex.get_width(), tex.get_height()) * 0.9
+			draw_texture_rect(tex, Rect2(p - tam * 0.5, tam), false, Color(cor.r * 1.5, cor.g * 1.5, cor.b * 1.5, 1.0))
+		else:
+			draw_circle(p, 7.0, cor)
 
 
 func _desenhar_membro(m: Dictionary) -> void:

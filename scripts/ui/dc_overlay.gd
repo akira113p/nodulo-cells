@@ -6,6 +6,7 @@ extends Node
 
 const Assets := preload("res://scripts/world/dc_assets.gd")
 
+const Celulas := preload("res://scripts/andares/celulas_logica.gd")
 const GOLD := Color(1.0, 0.82, 0.38)
 const TEAL := Color(0.45, 0.92, 0.95)
 const INK := Color(0.08, 0.09, 0.11)
@@ -28,6 +29,7 @@ var _toast_shown := ""
 var _toast_age := 0.0
 var _flash := 0.0
 var _banner_t := 0.0
+var _celulas: Array = []  # as sete células, uma por andar (data/andares_desafios.json)
 var _banner_title := ""
 var _banner_sub := ""
 
@@ -301,6 +303,14 @@ func _draw_status(c: CanvasItem) -> void:
 	Assets.draw_anim_frame(c, fl, frame, Vector2(196, y - 20), 1.6)
 	if boost > 0.0:
 		_text(c, "adys_12", Vector2(236, y + 6), "CAFÉ %.0fs" % boost, Color(1.0, 0.65, 0.4))
+	# as sete células: cada andar concluído acende a sua, na cor do universo
+	if _celulas.is_empty():
+		_celulas = Celulas.lista()
+	var acesas: Array = Celulas.acesas(_celulas, game.completed_missions)
+	for k in _celulas.size():
+		var cor := Color.html(String(_celulas[k]["cor"]))
+		var mod := Color(cor.r * 1.5, cor.g * 1.5, cor.b * 1.5, 1.0) if bool(acesas[k]) else Color(0.32, 0.34, 0.4, 0.6)
+		_icon(c, "cell", Vector2(30.0 + float(k) * 24.0, 112.0), 20.0, mod)
 
 
 func _sala() -> Dictionary:
