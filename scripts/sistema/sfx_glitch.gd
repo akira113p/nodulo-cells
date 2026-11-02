@@ -39,7 +39,7 @@ static func escolher(tabela: Dictionary, efeito: String, dur: float, sorteio: fl
 	var clips: Array = e.get("clips", [])
 	if clips.is_empty():
 		return []
-	var db := float(tabela.get("db_base", -11.0)) + lerpf(-6.0, 0.0, clampf(intensidade, 0.0, 1.0)) - (6.0 if reduzido else 0.0)
+	var db := float(tabela.get("db_base", -11.0)) + lerpf(-3.0, 0.0, clampf(intensidade, 0.0, 1.0)) - (6.0 if reduzido else 0.0)
 	var saida: Array = [{"clip": int(clips[mini(int(sorteio * float(clips.size())), clips.size() - 1)]), "atraso": 0.0, "db": db}]
 	if e.has("subida") and dur >= float(e.get("dur_subida", 1.2)):
 		var s := int(e["subida"])

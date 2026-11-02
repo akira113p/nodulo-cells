@@ -38,6 +38,7 @@ var elevador_vfx: Node = null
 var sfx_glitch: Node = null
 var quadrinho: Node = null
 var elevador_subsolo: Array = []
+var _glitch_ligado_antes := false
 var transicao: CanvasLayer = null
 
 var _assinatura := ""
@@ -165,7 +166,22 @@ func _process(delta: float) -> void:
 	_checar_notebook()
 	_checar_final()
 	_glitch_no_subsolo()
+	_esconder_depuracao()
 	_elevador_no_subsolo()
+
+
+## O gerenciador de glitch liga o painel de depuração (texto com FPS, lista de efeitos e eventos) junto com a cena nas versões de depuração, e
+## quem joga com `jogar.sh` (Godot de depuração) via aquilo por cima do jogo inteiro. Some no instante em que a cena liga; F1 ainda mostra, e
+## `--glitch-debug` (argumento do usuário) deixa ligado desde o começo.
+func _esconder_depuracao() -> void:
+	var sac = game.get("sacrificio")
+	var g = sac.glitch if sac != null else null
+	if g == null:
+		return
+	var ligado: bool = g.running
+	if ligado and not _glitch_ligado_antes and g.debug != null and not OS.get_cmdline_user_args().has("--glitch-debug"):
+		g.debug.visible = false
+	_glitch_ligado_antes = ligado
 
 
 ## Cria (uma vez) o elevador que continua no Subsolo, atrás e na frente do estagiário, dentro do mundo.
