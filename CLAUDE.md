@@ -19,4 +19,4 @@ Jogo 2D em Godot 4.7.2 (trabalho de faculdade), pasta de trabalho `/home/samuel/
 
 ## Onde está o resto
 
-`docs/sistema/LEIAME.md` descreve o que foi feito em cada rodada (a sétima e a oitava são o glitch em espaço de mundo, o duelo da Diretoria, o gerador do Subsolo e o labirinto). A memória do projeto, as conversas anteriores, os vídeos e as imagens estão salvos em `~/Documentos/Nodulo_Cells_progresso/` (veja o `PASSAGEM_DE_CONTA.md` lá).
+`docs/sistema/LEIAME.md` descreve o que foi feito em cada rodada (a sétima e a oitava são o glitch em espaço de mundo, o duelo da Diretoria, o gerador do Subsolo e o labirinto). A memória do projeto, as conversas anteriores, os vídeos e as imagens estão salvos em `~/Área de trabalho/Nodulo_Cells_progresso/` (veja o `PASSAGEM_DE_CONTA.md` lá).
