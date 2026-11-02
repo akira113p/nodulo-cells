@@ -1,8 +1,9 @@
 extends Node
-## O som da viagem do elevador por cima dos efeitos do Dead Cells que o dc_sfx já toca (partida, laço, parada, sino): um zumbido grave
-## cujo tom sobe com a velocidade, um "tranco" na arrancada, uma batida de metal a cada andar que passa, um rangido de freio no fim e um
-## sino mais cheio na chegada. Os sons são sintetizados aqui (originais, sem arquivo): as funções `hum`, `tranco`, `clank`, `freio` e
-## `sino` devolvem AudioStreamWAV de 22050 Hz, mono, com pico menor que 0,9. Tudo toca no bus Efeitos; em "Reduzir efeitos" fica 3 dB
+## O som da viagem do elevador por cima dos efeitos do Dead Cells que o dc_sfx já toca (partida, laço, parada, sino): um zumbido de motor
+## (grave com harmônicos até 700 Hz, para ter presença até em caixa de notebook) cujo tom sobe com a velocidade, um "tranco" na arrancada, uma
+## batida de metal e um "whoosh" a cada andar que passa, um rangido de freio no fim, um "clunk" na parada e um acorde de chegada. Os sons são
+## sintetizados aqui (originais, sem arquivo): as funções `hum`, `tranco`, `clank`, `whoosh`, `freio`, `clunk` e `acorde` devolvem
+## AudioStreamWAV de 22050 Hz, mono, com pico menor que 0,9. Tudo toca no bus Efeitos; em "Reduzir efeitos" fica 3 dB
 ## mais baixo. O elevador_vfx.gd cria este nó e chama `tocar` e `zumbido`.
 
 const Barramentos := preload("res://scripts/sistema/barramentos.gd")
@@ -15,13 +16,13 @@ var tocados: Array = []  ## nomes dos sons tocados (os testes olham)
 
 
 func _ready() -> void:
-	_sons = {"tranco": tranco(), "clank": clank(), "freio": freio(), "sino": sino()}
+	_sons = {"tranco": tranco(), "clank": clank(), "whoosh": whoosh(), "freio": freio(), "clunk": clunk(), "acorde": acorde()}
 	_humm = AudioStreamPlayer.new()
 	_humm.bus = Barramentos.EFEITOS
 	_humm.stream = hum()
 	_humm.volume_db = -80.0
 	add_child(_humm)
-	for i in 3:
+	for i in 4:
 		var p := AudioStreamPlayer.new()
 		p.bus = Barramentos.EFEITOS
 		add_child(p)
@@ -52,8 +53,8 @@ func zumbido(velocidade: float, reduzido: bool) -> void:
 		return
 	if not _humm.playing:
 		_humm.play()
-	_humm.pitch_scale = 0.7 + 0.9 * v
-	_humm.volume_db = lerpf(-34.0, -22.0, v) - (3.0 if reduzido else 0.0)
+	_humm.pitch_scale = 0.8 + 1.0 * v
+	_humm.volume_db = lerpf(-20.0, -8.0, v) - (3.0 if reduzido else 0.0)
 
 
 # --- síntese ------------------------------------------------------------------------------------------------
@@ -83,7 +84,8 @@ static func _ruido(rng: RandomNumberGenerator) -> float:
 	return rng.randf() * 2.0 - 1.0
 
 
-## Zumbido de 1 s em laço: 70 Hz e dois harmônicos (ciclos inteiros, então o laço não estala) com um fio de ruído.
+## Zumbido de motor de 1 s em laço: 70 Hz com harmônicos (140, 210, 350 e 700 Hz, ciclos inteiros, então o laço não estala), um sub de
+## 35 Hz e um fio de ruído. Os harmônicos médios são o que se ouve em alto-falante pequeno.
 static func hum() -> AudioStreamWAV:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
@@ -91,7 +93,8 @@ static func hum() -> AudioStreamWAV:
 	s.resize(TAXA)
 	for i in TAXA:
 		var t := float(i) / float(TAXA)
-		s[i] = 0.5 * sin(TAU * 70.0 * t) + 0.25 * sin(TAU * 140.0 * t) + 0.12 * sin(TAU * 210.0 * t) + 0.04 * _ruido(rng)
+		s[i] = 0.45 * sin(TAU * 70.0 * t) + 0.4 * sin(TAU * 140.0 * t) + 0.3 * sin(TAU * 210.0 * t) + 0.22 * sin(TAU * 350.0 * t) + 0.12 * sin(TAU * 700.0 * t) \
+			+ 0.3 * sin(TAU * 35.0 * t) + 0.05 * _ruido(rng)
 	return _wav(s, true)
 
 
@@ -145,13 +148,49 @@ static func freio() -> AudioStreamWAV:
 	return _wav(s)
 
 
-## Sino da chegada: três parciais (1320, 1980 e 3300 Hz) que morrem em tempos diferentes, ataque de 3 ms.
-static func sino() -> AudioStreamWAV:
-	var n := int(1.4 * TAXA)
+## "Whoosh" de um andar passando: ruído por um passa-baixa que abre de 300 a 3000 Hz e fecha de novo, em 0,4 s.
+static func whoosh() -> AudioStreamWAV:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 15
+	var n := int(0.4 * TAXA)
 	var s := PackedFloat32Array()
 	s.resize(n)
+	var y := 0.0
+	for i in n:
+		var t := float(i) / float(n)
+		var corte := lerpf(300.0, 3000.0, sin(PI * t))
+		var a := clampf(TAU * corte / float(TAXA), 0.0, 1.0)
+		y += a * (_ruido(rng) - y)
+		s[i] = y * sin(PI * t)
+	return _wav(s)
+
+
+## Parada: pancada seca que cai de 90 para 45 Hz em 0,25 s, com um clique de metal.
+static func clunk() -> AudioStreamWAV:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 16
+	var n := int(0.3 * TAXA)
+	var s := PackedFloat32Array()
+	s.resize(n)
+	var fase := 0.0
 	for i in n:
 		var t := float(i) / float(TAXA)
-		var ataque := minf(1.0, t / 0.003)
-		s[i] = ataque * (0.5 * sin(TAU * 1320.0 * t) * exp(-t / 0.5) + 0.3 * sin(TAU * 1980.0 * t) * exp(-t / 0.35) + 0.15 * sin(TAU * 3300.0 * t) * exp(-t / 0.2))
+		fase += TAU * lerpf(90.0, 45.0, clampf(t / 0.25, 0.0, 1.0)) / float(TAXA)
+		s[i] = sin(fase) * exp(-t / 0.09) + _ruido(rng) * exp(-t / 0.006) * 0.6 + sin(TAU * 600.0 * t) * exp(-t / 0.03) * 0.3
+	return _wav(s)
+
+
+## Acorde da chegada: três sinos em tríade maior (1047, 1319 e 1568 Hz) com um parcial agudo em cada, entrando com 60 ms de diferença.
+static func acorde() -> AudioStreamWAV:
+	var n := int(1.8 * TAXA)
+	var s := PackedFloat32Array()
+	s.resize(n)
+	var notas := [1047.0, 1319.0, 1568.0]
+	for k in notas.size():
+		var f: float = notas[k]
+		var ini := int(float(k) * 0.06 * float(TAXA))
+		for i in range(ini, n):
+			var t := float(i - ini) / float(TAXA)
+			var ataque := minf(1.0, t / 0.004)
+			s[i] += ataque * (0.4 * sin(TAU * f * t) * exp(-t / 0.7) + 0.15 * sin(TAU * f * 2.0 * t) * exp(-t / 0.3))
 	return _wav(s)

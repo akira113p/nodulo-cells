@@ -111,7 +111,7 @@ func _poco_e_som() -> void:
 		expect(float(a["y"]) > -260.0 and float(a["y"]) < 980.0, "só as portas perto da tela são desenhadas")
 	expect(Vfx.pode_batida(1, 2, 0.3) and not Vfx.pode_batida(1, 2, 0.1) and not Vfx.pode_batida(2, 2, 9.0), "batida só com andar novo e a cada 0,25 s")
 	expect(Vfx.rotulo(0) == "T" and Vfx.rotulo(-1) == "S" and Vfx.rotulo(3) == "3", "rótulos do visor")
-	for par in [["hum", Som.hum()], ["tranco", Som.tranco()], ["clank", Som.clank()], ["freio", Som.freio()], ["sino", Som.sino()]]:
+	for par in [["hum", Som.hum()], ["tranco", Som.tranco()], ["clank", Som.clank()], ["freio", Som.freio()], ["whoosh", Som.whoosh()], ["clunk", Som.clunk()], ["acorde", Som.acorde()]]:
 		var w: AudioStreamWAV = par[1]
 		var pico := 0
 		for i in range(0, w.data.size(), 2):
@@ -120,7 +120,7 @@ func _poco_e_som() -> void:
 		expect(float(pico) / 32767.0 > 0.5 and float(pico) / 32767.0 < 0.9, "%s tem pico entre 0,5 e 0,9 (%.2f)" % [par[0], float(pico) / 32767.0])
 	var hum: AudioStreamWAV = Som.hum()
 	expect(hum.loop_mode == AudioStreamWAV.LOOP_FORWARD and hum.loop_end == 22050, "o zumbido é um laço de 1 s")
-	expect(Som.sino().get_length() > 1.2 and Som.clank().get_length() < 0.2, "o sino dura e a batida é curta")
+	expect(Som.acorde().get_length() > 1.5 and Som.clank().get_length() < 0.2 and Som.whoosh().get_length() > 0.3, "o acorde dura, a batida é curta e o whoosh tem corpo")
 	expect(Subsolo.deve_aparecer(true, "antecamara", false) and not Subsolo.deve_aparecer(false, "antecamara", false), "o elevador do Subsolo só aparece com o Subsolo ativo")
 	expect(not Subsolo.deve_aparecer(true, "hub", false) and not Subsolo.deve_aparecer(true, "antecamara", true), "só na antecâmara e só quando o mundo normal está escondido")
 

@@ -73,27 +73,37 @@ func _run() -> void:
 	s._process(0.1)
 	expect(f1.pulos == 0, "na primeira vez a abertura não é pulada")
 	f1.finished.emit()
-	expect(bool(s.opcoes["abertura_vista"]) and bool(s.opcoes["pular_abertura"]), "ao acabar, o jogo anota a abertura vista e liga o pulo")
-	expect(bool(Opcoes.ler(OPC)["abertura_vista"]) and bool(Opcoes.ler(OPC)["pular_abertura"]), "e grava no arquivo")
+	expect(bool(s.opcoes["abertura_vista"]) and not bool(s.opcoes["pular_abertura"]), "ao acabar, o jogo anota a abertura vista mas não liga o pulo sozinho")
+	expect(bool(Opcoes.ler(OPC)["abertura_vista"]) and not bool(Opcoes.ler(OPC)["pular_abertura"]), "e grava no arquivo")
 	expect(s.transicao != null and s.transicao.estilo == "mosaico" and s.transicao.ativa(), "o jogo abre em mosaico")
 	_limpar(f1)
 	s._process(0.1)
 
-	# segunda vez: já escurece para o jogo, uma vez só
+	# segunda vez: a cena passa inteira, a menos que o jogador ligue "Pular a abertura" nas Opções
 	var f2 := _novo_titulo("menu")
 	s._process(0.1)
 	expect(f2.pulos == 0, "no menu a abertura ainda não começou, nada a pular")
 	f2.state = "cena"
 	s._process(0.1)
 	s._process(0.1)
-	expect(f2.pulos == 1, "na segunda vez a cena é pulada, uma vez só")
+	expect(f2.pulos == 0, "na segunda vez a cena também passa inteira: o jogo não liga o pulo sozinho")
 	f2.finished.emit()
 	expect(bool(Opcoes.ler(OPC)["abertura_vista"]), "a abertura continua anotada como vista")
 	_limpar(f2)
 	s._process(0.1)
 
-	# com a opção desligada nas Opções, a cena volta
+	# com "Pular a abertura" ligado nas Opções, a cena escurece direto para o jogo, uma vez só
 	var o: Dictionary = Opcoes.ler(OPC)
+	o["pular_abertura"] = true
+	Opcoes.gravar(o, OPC)
+	s.recarregar_opcoes()
+	var f2b := _novo_titulo("cena")
+	s._process(0.1)
+	s._process(0.1)
+	expect(f2b.pulos == 1, "com a opção ligada a cena é pulada, uma vez só")
+	_limpar(f2b)
+	s._process(0.1)
+	# com a opção desligada de novo, a cena volta
 	o["pular_abertura"] = false
 	Opcoes.gravar(o, OPC)
 	s.recarregar_opcoes()

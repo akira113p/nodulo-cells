@@ -60,6 +60,15 @@ Os efeitos que já tinham som próprio sintetizado (`static_burst`, `data_chirps
 
 Limites: só o estagiário ganha os cacos e as cópias (os NPCs e chefes seguem só com os efeitos de mundo e de tela que já existiam); nenhum dos sons novos foi ouvido por quem escreveu, e a tabela acima é palpite medido.
 
+## Sexta rodada: elevador v3, slots de save, painel de debug e quadrados
+
+- **Painel de debug do glitch:** quem joga pelo `jogar.sh` usa o Godot de depuração, e o gerenciador de glitch liga o painel de texto (FPS, lista de efeitos, eventos) por cima do jogo inteiro. O `sistema.gd` o esconde no instante em que o glitch liga; F1 ainda mostra e `--glitch-debug` deixa ligado.
+- **Quadrados:** uma varredura de todos os textos contra as 8 fontes achou `★ ⚠ ♪ ● □ ◄ ✓` e os blocos `█ ▓ ▒ ░ ▀ ▄ ▌ ▐` (usados na corrupção de falas) sem glifo, nem na reserva do Godot. O `glifos.gd` copia para o lugar deles um parecido da própria fonte (`* ! o O < v # % : ^ _ |`).
+- **Elevador v3** (`elevador_vfx.gd`, `elevador_som.gd`): a cabine agora é a arte do elevador do jogo (a mesma do `dc_world`, ampliada 2,1x, com o visor mostrando seta e andar). O poço ganhou treliças em X nas duas paredes, tiras de luz que correm, um contrapeso que desce ao contrário (anda o dobro), halo na cor do universo nas portas dos andares e brasas subindo. Sons: zumbido de motor com harmônicos até 700 Hz (para ter presença em alto-falante de notebook) cujo tom sobe com a velocidade, `whoosh` e batida a cada andar, `clunk` e acorde de três sinos na chegada. "Reduzir efeitos" corta brasas, faíscas, clarões e a queda de luz.
+- **Slots de save** (`salvar.gd`, `painel_slots.gd`): três slots (`user://save_1.cfg` a `save_3.cfg`; o `save.cfg` antigo vira o slot 1 na primeira vez, só no jogo de verdade). O menu agora é sempre Jogar / Opções / Créditos / Sair; "Jogar" abre três cartões com andar, missões feitas, data e barra de progresso, ou "VAZIO". Slot vazio: Enter começa jogo novo com a abertura. Slot cheio: Enter abre Continuar / Apagar (apagar pede confirmação). A pausa ganhou "Salvar agora". O autosave grava no slot em uso. O jogo não liga mais "Pular a abertura" sozinho depois da primeira vez (era isso que fazia o jogo pular a cena sem o jogador pedir); pular é escolha nas Opções.
+- **Gancho novo no menu** (`scripts/intro/intro_quarto.gd`, fora do git como o resto da pasta): `signal jogar_pedido` e o caso `"Jogar"` em `_choose`, que emite o sinal; o `sistema.gd` abre os slots.
+- **Gravador de vídeo** (`tools/sistema/gravar_rodada.gd`): joga como um jogador e grava com áudio (`--write-movie`): `elevador`, `subsolo`, `personagem` e `slots` (esta usa saves de demonstração, nunca os de quem joga).
+
 ## Exportação
 
 `export_presets.cfg` (preset "Linux") e `tools/baixar_template_linux.py`, que baixa **só** o template Linux de release (74 MB) do pacote oficial de 1,28 GB, por requisições HTTP com Range. Para gerar:

@@ -71,8 +71,7 @@ func _tecla(k: int) -> void:
 
 
 func _puro() -> void:
-	expect(Salvar.itens_do_menu(false) == ["Iniciar", "Opções", "Créditos", "Sair"], "sem save o menu começa em Iniciar")
-	expect(Salvar.itens_do_menu(true)[0] == "Continuar" and "Novo jogo" in Salvar.itens_do_menu(true) and "Opções" in Salvar.itens_do_menu(true), "com save o menu tem Continuar, Novo jogo e Opções")
+	expect(Salvar.itens_do_menu(false) == ["Jogar", "Opções", "Créditos", "Sair"] and Salvar.itens_do_menu(true) == Salvar.itens_do_menu(false), "o menu é o mesmo com ou sem save: Jogar abre os slots")
 	expect(Salvar.ler("user://nao_existe.cfg").is_empty() and not Salvar.existe("user://nao_existe.cfg"), "arquivo ausente: sem save")
 	# corrompido e de outra versão
 	var f := FileAccess.open("user://x1.cfg", FileAccess.WRITE)
@@ -183,7 +182,7 @@ func _pausa() -> bool:
 	expect(not get_paused() and game.sistema.pausa == null, "Continuar fecha a pausa")
 	_tecla(KEY_ESCAPE)
 	expect(get_paused(), "Esc também abre a pausa")
-	game.sistema.pausa.escolher(1)
+	game.sistema.pausa.escolher(2)
 	expect(game.sistema.painel != null, "Opções abre o painel")
 	var painel = game.sistema.painel
 	painel.linha = 1

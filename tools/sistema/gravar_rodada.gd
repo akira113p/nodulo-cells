@@ -4,6 +4,7 @@ extends SceneTree
 ##   godot --path . --write-movie /tmp/x.avi --fixed-fps 30 --resolution 1280x720 --script res://tools/sistema/gravar_rodada.gd -- elevador
 ##   godot --path . --write-movie /tmp/x.avi --fixed-fps 30 --resolution 1280x720 --script res://tools/sistema/gravar_rodada.gd -- subsolo
 ## elevador: Recepção, painel (planta), sobe ao 4º andar com a viagem inteira.
+## slots: o menu "Jogar", a tela dos 3 slots (saves de demonstração, nunca os de quem joga), apagar com confirmação, jogo novo e "Salvar agora" na pausa.
 ## subsolo: Diretoria, desce ao Subsolo, chegada com o elevador no lugar, e o glitch rolando sozinho (os efeitos pedidos pelo jogo são contados).
 
 const MAIN := preload("res://scenes/main.tscn")
@@ -37,6 +38,8 @@ func _run() -> void:
 			await _subsolo()
 		"personagem":
 			await _personagem()
+		"slots":
+			await _slots()
 	game.queue_free()
 	await create_timer(0.3).timeout
 	quit(0)
@@ -119,4 +122,49 @@ func _personagem() -> void:
 		if log != null:
 			log.store_line("%d,%.2f,%d,%d,%.2f" % [q, g.amp("spider_verse"), int(pos.x), int(pos.y), g.intensity])
 	print("GRAVAR sons de glitch tocados: ", game.sistema.sfx_glitch.tocados)
+
+
+func _demo(sala: String, missoes: int, quando: String) -> Dictionary:
+	var m: Array = []
+	for i in missoes:
+		m.append(TODAS[i % TODAS.size()] + ("" if i < TODAS.size() else "_%d" % i))
+	return {"versao": 1, "sala": sala, "missoes": m, "itens": [], "dossies": 0, "nivel_cpu": {}, "bonus": {}, "desafios": {}, "visitados": [], "quando": quando}
+
+
+func _slots() -> void:
+	var Salvar = load("res://scripts/sistema/salvar.gd")
+	Salvar.prefixo = "user://demo_save_"
+	for n in 3:
+		Salvar.apagar(Salvar.caminho_do_slot(n + 1))
+	Salvar.gravar(_demo("gabinete", 6, "2026-11-02T12:23:38"), Salvar.caminho_do_slot(1))
+	Salvar.gravar(_demo("laboratorio", 3, "2026-11-01T18:05:10"), Salvar.caminho_do_slot(3))
+	Salvar.usar_slot(1)
+	game.completed_missions.clear()
+	game._open_title()
+	await create_timer(3.0).timeout
+	await _tecla(KEY_ENTER)  # "Jogar"
+	await create_timer(2.0).timeout
+	await _tecla(KEY_D)
+	await create_timer(0.8).timeout
+	await _tecla(KEY_D)
+	await create_timer(1.2).timeout
+	await _tecla(KEY_A)
+	await _tecla(KEY_A)
+	await create_timer(0.8).timeout
+	await _tecla(KEY_ENTER)  # abre Continuar / Apagar no slot 1
+	await create_timer(1.6).timeout
+	await _tecla(KEY_S)
+	await create_timer(0.8).timeout
+	await _tecla(KEY_ENTER)  # Apagar pede confirmação
+	await create_timer(2.0).timeout
+	await _tecla(KEY_ESCAPE)  # cancela
+	await create_timer(1.0).timeout
+	await _tecla(KEY_ESCAPE)  # volta à lista
+	await _tecla(KEY_D)  # slot 2, vazio
+	await create_timer(1.0).timeout
+	await _tecla(KEY_ENTER)  # jogo novo: começa a abertura
+	await create_timer(3.0).timeout
+	print("GRAVAR slots: estado do menu=", game.title_screen.state if game.title_screen != null else "sem menu", " slot em uso=", Salvar.slot_atual)
+	for n in 3:
+		Salvar.apagar(Salvar.caminho_do_slot(n + 1))
 

@@ -1,13 +1,58 @@
 extends RefCounted
-## O save do jogo (user://save.cfg): o andar, as missões, os itens e pergaminhos coletados, o nível do computador e o bônus nas lutas, os
+## O save do jogo, em 3 slots (user://save_1.cfg a save_3.cfg; o antigo user://save.cfg vira o slot 1 na primeira vez): o andar, as missões, os itens e pergaminhos coletados, o nível do computador e o bônus nas lutas, os
 ## desafios feitos e os andares visitados. Salva sozinho ao concluir missão e ao chegar num andar; carregar põe o estagiário no
 ## elevador do andar. O final do Subsolo nunca é salvo no meio: se o diretor aprovou mas o Núcleo não foi salvo, a aprovação é desfeita
 ## ao carregar (o duelo do Colecionador se refaz e o alarme recomeça).
 
-const CAMINHO := "user://save.cfg"
+const CAMINHO := "user://save.cfg"  # o save de antes dos slots
+const SLOTS := 3
 const VERSAO := 1
-## O arquivo em uso; os testes trocam por um temporário para não tocar o save de quem joga.
-static var caminho_atual := CAMINHO
+## O slot em uso e o arquivo dele (o autosave e "Salvar agora" gravam aí); os testes trocam o caminho por um temporário para não tocar o save
+## de quem joga.
+## O começo do nome dos arquivos dos slots (o gravador de vídeo troca por um de demonstração para não tocar os saves de quem joga).
+static var prefixo := "user://save_"
+static var slot_atual := 1
+static var caminho_atual := "user://save_1.cfg"
+
+
+static func caminho_do_slot(n: int) -> String:
+	return "%s%d.cfg" % [prefixo, clampi(n, 1, SLOTS)]
+
+
+static func usar_slot(n: int) -> void:
+	slot_atual = clampi(n, 1, SLOTS)
+	caminho_atual = caminho_do_slot(slot_atual)
+
+
+## O save de antes dos slots vira o slot 1 (uma vez: não sobrescreve um slot 1 que já exista).
+static func migrar_antigo(antigo := CAMINHO, destino := "") -> bool:
+	if destino == "":
+		destino = caminho_do_slot(1)
+	if not FileAccess.file_exists(antigo) or FileAccess.file_exists(destino):
+		return false
+	var ok := DirAccess.copy_absolute(ProjectSettings.globalize_path(antigo), ProjectSettings.globalize_path(destino)) == OK
+	if ok:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(antigo))
+	return ok
+
+
+## O que o cartão do slot mostra: a sala (e o andar), as missões feitas de `total`, e a data ("02/11 12:23").
+static func resumo(d: Dictionary, salas: Array, total_missoes: int) -> Dictionary:
+	var nome := "Recepção"
+	var andar := ""
+	for sala in salas:
+		if String(sala.get("id", "")) == String(d.get("sala", "")):
+			nome = String(sala.get("nome", nome))
+			andar = String(sala.get("andar_nome", ""))
+	return {"sala": nome, "andar": andar, "missoes": mini((d.get("missoes", []) as Array).size(), total_missoes), "total": total_missoes,
+		"quando": formatar_data(String(d.get("quando", "")))}
+
+
+## "2026-11-02T12:23:38" vira "02/11 12:23" ("" se não for uma data).
+static func formatar_data(iso: String) -> String:
+	if iso.length() < 16 or iso[10] != "T":
+		return ""
+	return "%s/%s %s" % [iso.substr(8, 2), iso.substr(5, 2), iso.substr(11, 5)]
 
 
 static func existe(caminho := "") -> bool:
@@ -119,7 +164,6 @@ static func aplicar(game: Node, d: Dictionary) -> void:
 	game.load_room(idx, float(salas[idx].get("elevador_x", 200.0)))
 
 
-static func itens_do_menu(tem_save: bool) -> Array:
-	if tem_save:
-		return ["Continuar", "Novo jogo", "Opções", "Créditos", "Sair"]
-	return ["Iniciar", "Opções", "Créditos", "Sair"]
+## O menu é o mesmo com ou sem save: "Jogar" abre os slots (scripts/sistema/painel_slots.gd), onde se escolhe jogo novo, continuar ou apagar.
+static func itens_do_menu(_tem_save: bool) -> Array:
+	return ["Jogar", "Opções", "Créditos", "Sair"]

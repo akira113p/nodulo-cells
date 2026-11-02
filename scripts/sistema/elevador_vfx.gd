@@ -13,10 +13,13 @@ extends "res://scripts/andares/andares_tela.gd"
 
 const Celulas := preload("res://scripts/andares/celulas_logica.gd")
 const Som := preload("res://scripts/sistema/elevador_som.gd")
+const DcAssets := preload("res://scripts/world/dc_assets.gd")
 const INTERVALO_CLARAO := 0.5
 const INTERVALO_BATIDA := 0.25
 const ESPACO := 520.0  # px entre as portas de andar que passam no poço
 const CABINE := Rect2(530, 250, 220, 320)
+const ESCALA_ARTE := 2.1  # a arte do elevador do jogo (a mesma do dc_world) ampliada
+const EL_DISPLAY := Rect2(42, 5, 42, 15)  # o visor dentro da arte do elevador
 
 var game: Node = null
 var _cab_y := -1.0
@@ -25,6 +28,7 @@ var _ultimo_clarao := -9.0
 var _andar_antes := 99
 var _tempo := 0.0
 var _faiscas: Array = []
+var _brasas: Array = []
 var som: Node = null
 var _estado_antes := ""
 var _ding_antes := 0.0
@@ -141,7 +145,8 @@ func _atualizar(delta: float) -> void:
 			_ultimo_clarao = _tempo
 		if pode_batida(_andar_antes, f, _tempo - _ultima_batida) and _andar_antes != 99:
 			_ultima_batida = _tempo
-			som.tocar("clank", -9.0 - (3.0 if reduzido else 0.0))
+			som.tocar("clank", -6.0 - (3.0 if reduzido else 0.0))
+			som.tocar("whoosh", -7.0 - (3.0 if reduzido else 0.0))
 			_tremer(1.2 * forca_cam, 0.12)
 		_andar_antes = f
 		var v := velocidade(p)
@@ -152,7 +157,7 @@ func _atualizar(delta: float) -> void:
 				_faiscas.append({"p": Vector2(CABINE.get_center().x + lado * (CABINE.size.x * 0.5 + 14.0), randf() * 720.0), "v": Vector2(lado * randf_range(40.0, 260.0), randf_range(-200.0, 120.0)), "t": randf_range(0.25, 0.6)})
 		if p > 0.82 and not _freou:
 			_freou = true
-			som.tocar("freio", -9.0 - (3.0 if reduzido else 0.0))
+			som.tocar("freio", -6.0 - (3.0 if reduzido else 0.0))
 		som.zumbido(v, reduzido)
 	else:
 		_andar_antes = 99
@@ -161,13 +166,22 @@ func _atualizar(delta: float) -> void:
 		som.zumbido(0.0, reduzido)
 	# a arrancada (sai da porta fechando e entra na subida) e a chegada (o sino) sacodem a câmera e tocam o seu som
 	if String(el.state) == "rise_out" and _estado_antes != "rise_out":
-		som.tocar("tranco", -4.0 - (3.0 if reduzido else 0.0))
+		som.tocar("tranco", 0.0 - (3.0 if reduzido else 0.0))
 		_tremer(9.0 * forca_cam, 0.45)
 	_estado_antes = String(el.state)
 	if float(el.ding) > 0.95 and _ding_antes <= 0.95:
-		som.tocar("sino", -5.0 - (3.0 if reduzido else 0.0))
+		som.tocar("acorde", -3.0 - (3.0 if reduzido else 0.0))
+		som.tocar("clunk", -2.0 - (3.0 if reduzido else 0.0))
 		_tremer(7.0 * forca_cam, 0.35)
 	_ding_antes = float(el.ding)
+	if viajando and not reduzido and opacidade_poco(p) > 0.05:
+		for k in range(int(24.0 * delta + randf())):
+			if _brasas.size() < 50:
+				_brasas.append({"p": Vector2(randf_range(80.0, 1200.0), VP.y + 10.0), "v": Vector2(randf_range(-20.0, 20.0), -randf_range(60.0, 200.0)), "t": randf_range(1.5, 3.0), "vida": 3.0})
+	for b in _brasas:
+		b["p"] += b["v"] * delta
+		b["t"] -= delta
+	_brasas = _brasas.filter(func(b): return float(b["t"]) > 0.0)
 	for s in _faiscas:
 		s["v"] += Vector2(0.0, 900.0) * delta
 		s["p"] += s["v"] * delta
@@ -238,11 +252,13 @@ func _viagem(c: CanvasItem, el: Node) -> void:
 	txt(c, "berylium_48", pos, "%s %s" % [seta, rotulo(f)], cor.lerp(Color.WHITE, 0.4), HORIZONTAL_ALIGNMENT_RIGHT, 220.0)
 
 
-## O poço: fundo escuro com painéis e vigas em paralaxe, cabos, trilhos com brilho, a porta de cada andar que passa e a cabine no meio.
+## O poço: fundo escuro com painéis, vigas e treliças em paralaxe, tiras de luz correndo, cabos, o contrapeso descendo ao contrário, a porta de
+## cada andar que passa (com um halo na cor do universo de destino), brasas subindo e a cabine no meio, com a arte do elevador do jogo.
 func _poco(c: CanvasItem, el: Node, p: float, v: float, cor: Color, op: float) -> void:
 	var pos := posicao_andar(el.from_floor, el.to_floor, p)
 	var rolagem := pos * ESPACO
 	var reduzido := _reduzido()
+	var brilho := cor.lerp(Color.WHITE, 0.5)
 	c.draw_rect(Rect2(Vector2.ZERO, VP), Color(0.025, 0.035, 0.05, op))
 	c.draw_rect(Rect2(Vector2(CABINE.get_center().x - 260.0, 0.0), Vector2(520.0, VP.y)), Color(cor, 0.05 * op))
 	for gx in range(0, 1280, 160):  # costuras verticais da parede
@@ -254,11 +270,31 @@ func _poco(c: CanvasItem, el: Node, p: float, v: float, cor: Color, op: float) -
 		var y := fposmod(rolagem * 0.8 + float(k) * 360.0, VP.y + 360.0) - 180.0
 		c.draw_rect(Rect2(0, y, VP.x, 16.0), Color(0.07, 0.08, 0.11, op))
 		c.draw_line(Vector2(0, y), Vector2(VP.x, y), Color(0.35, 0.45, 0.55, 0.35 * op), 2.0)
+	for x0 in [20.0, VP.x - 120.0]:  # treliças com contraventamento em X nas duas paredes (anda 80%)
+		for k in 5:
+			var y := fposmod(rolagem * 0.8 + float(k) * 260.0, VP.y + 260.0) - 260.0
+			var r := Rect2(x0, y, 100.0, 240.0)
+			var aco := Color(0.38, 0.48, 0.58, 0.22 * op)
+			c.draw_rect(r, aco, false, 4.0)
+			c.draw_line(r.position, r.end, aco, 3.0)
+			c.draw_line(Vector2(r.end.x, r.position.y), Vector2(r.position.x, r.end.y), aco, 3.0)
+	for k in 9:  # tiras de luz que correm na parede da esquerda (anda 140%), mais fortes com a velocidade
+		var y := fposmod(rolagem * 1.4 + float(k) * 100.0, VP.y + 100.0) - 100.0
+		c.draw_rect(Rect2(130.0, y - 5.0, 50.0, 10.0), Color(cor, (0.05 + 0.1 * v) * op))
+		c.draw_rect(Rect2(130.0, y - 1.5, 50.0, 3.0), Color(brilho, (0.25 + 0.55 * v) * op))
+	var cw := fposmod(rolagem * 2.0 + 100.0, VP.y + 500.0) - 250.0  # o contrapeso desce quando a cabine sobe (anda o dobro)
+	c.draw_line(Vector2(1130.0, 0.0), Vector2(1130.0, VP.y), Color(0.22, 0.24, 0.3, op), 2.0)
+	c.draw_rect(Rect2(1105.0, cw, 50.0, 230.0), Color(0.12, 0.13, 0.16, op))
+	for k in 10:
+		c.draw_line(Vector2(1105.0, cw + 8.0 + float(k) * 22.0), Vector2(1155.0, cw + 8.0 + float(k) * 22.0), Color(0.3, 0.34, 0.4, 0.6 * op), 2.0)
+	c.draw_rect(Rect2(1105.0, cw, 50.0, 230.0), Color(0.45, 0.5, 0.58, 0.5 * op), false, 2.0)
 	for a in andares_na_tela(el.from_floor, el.to_floor, p, VP.y):  # as portas dos andares, na velocidade real
 		var y: float = a["y"]
 		var no: bool = a["no_trajeto"]
 		for lado in [-1.0, 1.0]:
 			var r := Rect2(CABINE.get_center().x + lado * 380.0 - 75.0, y - 130.0, 150.0, 260.0)
+			if no:  # halo na cor do universo, mais forte quando a porta passa pelo meio da tela
+				c.draw_rect(r.grow(14.0), Color(cor, 0.14 * op * clampf(1.2 - absf(y - VP.y * 0.5) / 400.0, 0.0, 1.0)))
 			c.draw_rect(r, Color(0.08, 0.09, 0.12, op))
 			c.draw_rect(r, Color(0.3, 0.35, 0.42, op), false, 4.0)
 			c.draw_line(Vector2(r.get_center().x, r.position.y + 6.0), Vector2(r.get_center().x, r.end.y - 4.0), Color(0, 0, 0, 0.6 * op), 3.0)
@@ -266,42 +302,44 @@ func _poco(c: CanvasItem, el: Node, p: float, v: float, cor: Color, op: float) -
 			c.draw_rect(placa, Color(0.05, 0.06, 0.08, op))
 			c.draw_rect(placa, Color(cor if no else Color(0.4, 0.4, 0.45), (0.9 if no else 0.4) * op), false, 2.0)
 			if no:
-				txt(c, "adys_18", Vector2(placa.position.x, placa.end.y - 8.0), rotulo(int(a["andar"])), Color(cor.lerp(Color.WHITE, 0.4), op), HORIZONTAL_ALIGNMENT_CENTER, placa.size.x)
-	var sh := Vector2.ZERO
+				txt(c, "adys_18", Vector2(placa.position.x, placa.end.y - 8.0), rotulo(int(a["andar"])), Color(brilho, op), HORIZONTAL_ALIGNMENT_CENTER, placa.size.x)
+	if not reduzido:  # brasas subindo
+		for b in _brasas:
+			var q := clampf(float(b["t"]) / 1.2, 0.0, 1.0) * op
+			c.draw_rect(Rect2((b["p"] as Vector2).round(), Vector2(3, 3)), Color(1.0, 0.62, 0.2, 0.8 * q))
 	var amp := 2.2 * (0.3 if reduzido else 1.0) * ((1.0 - smoothstep(0.0, 0.14, p)) + 0.3 + smoothstep(0.8, 0.92, p) * (1.0 - smoothstep(0.94, 1.0, p)))
-	sh = Vector2(roundf(sin(_tempo * 61.0) * amp), roundf(sin(_tempo * 47.0 + 1.3) * amp))
-	var cab := Rect2(CABINE.position + sh, CABINE.size)
-	for k in 3:  # cabos acima da cabine
-		var x := cab.get_center().x + (float(k) - 1.0) * 36.0
-		c.draw_line(Vector2(x, 0), Vector2(x, cab.position.y), Color(0.22, 0.24, 0.3, op), 3.0)
+	var sh := Vector2(roundf(sin(_tempo * 61.0) * amp), roundf(sin(_tempo * 47.0 + 1.3) * amp))
+	_cabine(c, el, v, cor, op, sh)
+
+
+## A cabine: a arte do elevador do jogo (a mesma do dc_world, ampliada) com a luz que cai um instante na arrancada, o visor com a seta e o
+## andar, cabos em cima e trilhos com brilho nos lados. Sem a textura (modo sem janela) desenha só um retângulo.
+func _cabine(c: CanvasItem, el: Node, v: float, cor: Color, op: float, sh: Vector2) -> void:
+	var tex: Texture2D = DcAssets.tex("catalog", "elevator", true)
+	var e: Dictionary = DcAssets.entry("catalog", "elevator")
+	var tam := Vector2(float(e.get("w", 122)), float(e.get("h", 160))) * ESCALA_ARTE
+	var r := Rect2(CABINE.get_center() - Vector2(tam.x * 0.5, tam.y * 0.5 - 20.0) + sh, tam)
+	var lum := 1.0 - (0.0 if _reduzido() else 0.5 * exp(-_viagem_t * 7.0))  # a luz cai um instante na arrancada
+	for k in 3:
+		var x := r.get_center().x + (float(k) - 1.0) * 36.0
+		c.draw_line(Vector2(x, 0), Vector2(x, r.position.y), Color(0.22, 0.24, 0.3, op), 3.0)
 	for lado in [-1.0, 1.0]:  # trilhos com o brilho que corre
-		var x: float = cab.get_center().x + float(lado) * (cab.size.x * 0.5 + 14.0)
+		var x: float = r.get_center().x + float(lado) * (r.size.x * 0.5 + 14.0)
 		c.draw_line(Vector2(x, 0), Vector2(x, VP.y), Color(0.35, 0.4, 0.48, op), 3.0)
 		for k in 14:
-			var y := fposmod(rolagem * 1.6 + float(k) * 60.0, 840.0) - 60.0
+			var y := fposmod(_tempo * (300.0 + 900.0 * v) + float(k) * 60.0, 840.0) - 60.0
 			c.draw_line(Vector2(x, y), Vector2(x, y + 22.0), Color(cor.lerp(Color.WHITE, 0.5), (0.15 + 0.55 * v) * op), 3.0)
-	# a cabine: a luz cai um instante na arrancada (o "brownout"), menos no modo Reduzir efeitos
-	var lum := 1.0 - (0.0 if reduzido else 0.5 * exp(-_viagem_t * 7.0))
-	c.draw_rect(cab.grow(8.0), Color(0.12, 0.13, 0.17, op))
-	c.draw_rect(cab, Color(0.42, 0.33, 0.22, op).lerp(Color(0.05, 0.04, 0.03, op), 1.0 - lum))
-	c.draw_rect(Rect2(cab.position.x + 30.0, cab.position.y + 10.0, cab.size.x - 60.0, 8.0), Color(1.0, 0.93, 0.75, op * lum))
-	c.draw_rect(Rect2(cab.position.x, cab.end.y - 16.0, cab.size.x, 16.0), Color(0.18, 0.17, 0.2, op))
-	c.draw_line(Vector2(cab.position.x + 8.0, cab.position.y + 190.0), Vector2(cab.end.x - 8.0, cab.position.y + 190.0), Color(0.7, 0.62, 0.45, op), 3.0)
-	_estagiario(c, cab, op * lum)
-
-
-## O estagiário dentro da cabine, com o último quadro do sprite dele (o de verdade fica invisível durante a viagem).
-func _estagiario(c: CanvasItem, cab: Rect2, op: float) -> void:
-	var sp: Sprite2D = game.player.get("sprite_node")
-	if sp == null or sp.texture == null:
-		return
-	var region: Rect2 = sp.region_rect if sp.region_enabled else Rect2(Vector2.ZERO, sp.texture.get_size())
-	var z := float(game.camera.zoom.x) if game.camera != null else 1.0
-	var esc := Vector2(absf(sp.scale.x), absf(sp.scale.y)) * z
-	var pe := Vector2(cab.get_center().x, cab.end.y - 16.0) + sp.position * z
-	c.draw_set_transform(pe, 0.0, Vector2(signf(sp.scale.x), 1.0))
-	c.draw_texture_rect_region(sp.texture, Rect2(-region.size * esc * 0.5 + sp.offset * esc, region.size * esc), region, Color(1, 1, 1, op))
-	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	for k in 4:  # brilho morno em volta da cabine
+		c.draw_rect(r.grow(8.0 + float(k) * 10.0), Color(1.0, 0.8, 0.5, 0.04 * op * lum))
+	c.draw_rect(r.grow(6.0), Color(0.05, 0.05, 0.07, op))
+	if tex != null:
+		c.draw_texture_rect(tex, r, false, Color(lum, lum, lum, op))
+	else:
+		c.draw_rect(r, Color(0.42, 0.33, 0.22, op * lum))
+	var sr := Rect2(r.position + EL_DISPLAY.position * ESCALA_ARTE, EL_DISPLAY.size * ESCALA_ARTE)
+	c.draw_rect(sr, Color(0.07, 0.02, 0.02, op))
+	var seta := "▲" if el.to_floor > el.from_floor else "▼"
+	txt(c, "adys_18", Vector2(sr.position.x, sr.end.y - 6.0), "%s %s" % [seta, rotulo(el.display_floor())], Color(1.0, 0.5, 0.2, op), HORIZONTAL_ALIGNMENT_CENTER, sr.size.x)
 
 
 func _chegada(c: CanvasItem, ding: float) -> void:

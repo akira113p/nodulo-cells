@@ -14,6 +14,7 @@ const TransicaoScript := preload("res://scripts/sistema/transicao_genero.gd")
 const Certificado := preload("res://scripts/sistema/certificado.gd")
 const ElevadorVfx := preload("res://scripts/sistema/elevador_vfx.gd")
 const SfxGlitch := preload("res://scripts/sistema/sfx_glitch.gd")
+const PainelSlots := preload("res://scripts/sistema/painel_slots.gd")
 const Quadrinho := preload("res://scripts/sistema/quadrinho.gd")
 const ElevadorSubsolo := preload("res://scripts/sistema/elevador_subsolo.gd")
 const Glifos := preload("res://scripts/sistema/glifos.gd")
@@ -32,6 +33,7 @@ var certificado_ativo := autosave_ativo and DisplayServer.get_name() != "headles
 var opcoes := Opcoes.PADRAO.duplicate()
 var pausa: Node = null
 var painel: Node = null
+var slots: Node = null
 var controles: Node = null
 var tutorial: Node = null
 var elevador_vfx: Node = null
@@ -55,6 +57,8 @@ func _ready() -> void:
 
 func setup(g: Node) -> void:
 	game = g
+	if autosave_ativo:
+		Salvar.migrar_antigo()  # o save de antes dos slots vira o slot 1 (só no jogo de verdade: testes e gravações não mexem nos saves)
 	for nome in Assets.manifest().get("fonts", {}):
 		Glifos.remendar(Assets.font(String(nome)))  # o • e os travessões deixam de sair como quadrado
 	controles = ControlesScript.new()
@@ -135,6 +139,9 @@ func _ao_escolher(item: String) -> void:
 	match item:
 		"Continuar":
 			fechar_pausa()
+		"Salvar agora":
+			salvar_agora()
+			game._show_toast("Jogo salvo no slot %d" % Salvar.slot_atual, 2.5)
 		"Opções":
 			abrir_opcoes()
 		"Reiniciar andar":
@@ -211,6 +218,8 @@ func _ligar_titulo() -> void:
 	_titulo_ligado = t
 	if t.has_signal("continuar_pedido"):
 		t.continuar_pedido.connect(continuar_do_titulo)
+	if t.has_signal("jogar_pedido"):
+		t.jogar_pedido.connect(abrir_slots)
 	if t.has_signal("finished"):
 		t.finished.connect(_ao_fim_da_abertura)
 
@@ -228,8 +237,36 @@ func _pular_abertura_vista() -> void:
 ## A abertura acabou (inteira ou pulada): lembra que foi vista e o jogo aparece em mosaico que vai ficando nítido.
 func _ao_fim_da_abertura() -> void:
 	if not bool(opcoes.get("abertura_vista", false)):
-		_lembrar({"abertura_vista": true, "pular_abertura": true})
+		_lembrar({"abertura_vista": true})  # não liga "Pular a abertura" sozinho: quem quer a cena de novo a vê; pular é escolha nas Opções
 	transicao_genero().tocar("mosaico")
+
+
+## "Jogar" no menu: a tela dos 3 slots. Slot vazio começa um jogo novo (com a abertura); slot cheio continua do andar salvo ou se apaga.
+func abrir_slots() -> void:
+	if slots != null:
+		return
+	slots = PainelSlots.new()
+	slots.salas = game.config.get("salas", [])
+	slots.total_missoes = maxi((game.config.get("missoes_onboarding", []) as Array).size(), 1)
+	slots.novo.connect(_slot_novo)
+	slots.continuar.connect(_slot_continuar)
+	slots.fechado.connect(func(): slots = null)
+	get_tree().root.add_child(slots)
+
+
+func _slot_novo(n: int) -> void:
+	Salvar.usar_slot(n)
+	Salvar.apagar()
+	_assinatura = ""
+	slots.fechar()
+	if game.title_screen != null:
+		game.title_screen.start_scene()
+
+
+func _slot_continuar(n: int) -> void:
+	Salvar.usar_slot(n)
+	slots.fechar()
+	continuar_do_titulo()
 
 
 ## Grava no arquivo de opções o que o jogo aprendeu sozinho (só no jogo de verdade; nos testes, em `grava_opcoes`).

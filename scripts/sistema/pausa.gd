@@ -1,9 +1,9 @@
 extends "res://scripts/andares/andares_tela.gd"
-## O menu de pausa (P ou Esc quando nada está aberto): Continuar, Opções, Reiniciar andar e Menu principal.
+## O menu de pausa (P ou Esc quando nada está aberto): Continuar, Salvar agora, Opções, Reiniciar andar e Menu principal.
 ## Fica de pé com a árvore pausada (process_mode sempre); quem abre e trata a escolha é o scripts/sistema/sistema.gd.
 
-const ITENS := ["Continuar", "Opções", "Reiniciar andar", "Menu principal"]
-const PAINEL := Rect2(440, 190, 400, 340)
+const ITENS := ["Continuar", "Salvar agora", "Opções", "Reiniciar andar", "Menu principal"]
+const PAINEL := Rect2(440, 160, 400, 396)
 
 signal escolheu(item: String)
 
