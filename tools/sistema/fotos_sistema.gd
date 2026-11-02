@@ -97,7 +97,7 @@ func _glifos() -> void:
 		n.draw_rect(Rect2(0, 0, 1280, 720), Color(0.05, 0.06, 0.09))
 		var y := 40.0
 		for nome in ["adys_27", "adys_18", "adys_12", "dosis_27", "dosis_18", "berylium_27", "berylium_48"]:
-			n.draw_string(Assets.font(nome), Vector2(30, y), "%s: a • b – c — d › e ‹ f ↑↓ g → h ▶ ◀ i … j ★ k ✓ l" % nome, HORIZONTAL_ALIGNMENT_LEFT, -1, Assets.font_size(nome), Color.WHITE)
+			n.draw_string(Assets.font(nome), Vector2(30, y), "%s: a • b – c — d › ↑↓ → ▶ ◀ … ★ ✓ ⚠ ♪ ● □ ◄ █▓▒░▀▄▌▐" % nome, HORIZONTAL_ALIGNMENT_LEFT, -1, Assets.font_size(nome), Color.WHITE)
 			y += float(Assets.font_size(nome)) + 26.0)
 	cl.add_child(n)
 	root.add_child(cl)
