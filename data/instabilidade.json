@@ -1,0 +1,134 @@
+{
+ "fps": 12,
+ "limite_por_quadro": 90,
+ "atraso": {
+  "prop": 0.0,
+  "ator": 0.15,
+  "parede": 0.45,
+  "chao": 0.55,
+  "frente": 0.7,
+  "exterior": 1.0
+ },
+ "peso": {
+  "prop": 1.0,
+  "ator": 0.9,
+  "parede": 0.9,
+  "chao": 0.7,
+  "frente": 0.5,
+  "exterior": 1.0
+ },
+ "amplitude": {
+  "prop": 22,
+  "ator": 26,
+  "parede": 30,
+  "chao": 14,
+  "frente": 12,
+  "exterior": 48
+ },
+ "presets": {
+  "rachadura": {
+   "nome": "Rachadura que se espalha",
+   "vel": 330,
+   "dur": 7.5,
+   "categorias": {
+    "prop": {
+     "deslocar": 0.7,
+     "duplo": 0.6,
+     "placas": 0.35,
+     "inclinar": 0.4,
+     "sumir": 0.3
+    },
+    "ator": {
+     "duplo": 0.8,
+     "deslocar": 0.6
+    },
+    "parede": {
+     "escorrer": 0.85,
+     "placas": 0.3,
+     "duplo": 0.25
+    },
+    "chao": {
+     "deslocar": 0.5,
+     "duplo": 0.4
+    },
+    "frente": {
+     "duplo": 0.3,
+     "deslocar": 0.3
+    },
+    "exterior": {
+     "escorrer": 1.0,
+     "placas": 0.5,
+     "inverter": 0.25,
+     "paleta": 0.7,
+     "deslocar": 0.5
+    }
+   }
+  },
+  "duas_realidades": {
+   "nome": "Duas realidades no mesmo espaço",
+   "vel": 900,
+   "dur": 6.0,
+   "categorias": {
+    "prop": {
+     "duplo": 1.0,
+     "deslocar": 0.4,
+     "paleta": 0.5
+    },
+    "ator": {
+     "duplo": 1.0,
+     "deslocar": 0.3
+    },
+    "parede": {
+     "duplo": 0.8,
+     "paleta": 0.6,
+     "escorrer": 0.3
+    },
+    "chao": {
+     "duplo": 0.7
+    },
+    "frente": {
+     "duplo": 0.5
+    },
+    "exterior": {
+     "duplo": 1.0,
+     "paleta": 0.9,
+     "inclinar": 0.5,
+     "deslocar": 0.4
+    }
+   }
+  },
+  "varredura": {
+   "nome": "Frente de tinta que varre o salão",
+   "vel": 520,
+   "dur": 6.5,
+   "categorias": {
+    "prop": {
+     "escorrer": 0.7,
+     "deslocar": 0.5,
+     "placas": 0.2
+    },
+    "ator": {
+     "escorrer": 0.5,
+     "duplo": 0.5
+    },
+    "parede": {
+     "escorrer": 1.0,
+     "paleta": 0.5
+    },
+    "chao": {
+     "escorrer": 0.6,
+     "deslocar": 0.4
+    },
+    "frente": {
+     "escorrer": 0.4
+    },
+    "exterior": {
+     "escorrer": 1.0,
+     "inverter": 0.35,
+     "placas": 0.6,
+     "paleta": 0.8
+    }
+   }
+  }
+ }
+}

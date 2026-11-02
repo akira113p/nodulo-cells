@@ -40,6 +40,8 @@ func _run() -> void:
 			await _personagem()
 		"slots":
 			await _slots()
+		"realidade":
+			await _realidade()
 	game.queue_free()
 	await create_timer(0.3).timeout
 	quit(0)
@@ -167,4 +169,16 @@ func _slots() -> void:
 	print("GRAVAR slots: estado do menu=", game.title_screen.state if game.title_screen != null else "sem menu", " slot em uso=", Salvar.slot_atual)
 	for n in 3:
 		Salvar.apagar(Salvar.caminho_do_slot(n + 1))
+
+
+## O alarme da Diretoria de verdade: a rachadura nasce na mesa e se espalha por objetos, personagens, parede e exterior até sumir.
+func _realidade() -> void:
+	var sac = game.sacrificio
+	game.completed_missions["aprovacao_diretor"] = true
+	sac.start_alarm()
+	var re = game.sistema.realidade
+	for k in 16:
+		await create_timer(1.0).timeout
+		print("GRAVAR t=%2d fase=%s eventos=%d forca=%s" % [k + 1, sac.phase, re.eventos.size(), re.eventos[0]["forca"] if not re.eventos.is_empty() else "-"])
+	print("GRAVAR realidade disparou: ", re.disparados)
 

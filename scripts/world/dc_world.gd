@@ -33,6 +33,8 @@ const ROW_SIGNS := {
 var game: Node2D
 var room_id := ""
 var layout: Dictionary = {}
+## A instabilidade da realidade (scripts/glitch/realidade.gd, criada pelo sistema.gd): quando há um evento ela desenha o cenário distorcido.
+var realidade: Node = null
 var time := 0.0
 
 var _layers := {}
@@ -269,15 +271,19 @@ func _hash(i: int) -> float:
 
 func _draw_par_tiled(c: CanvasItem, t: Texture2D, f: float, scale: float, bottom: float, mod: Color) -> void:
 	if t == null:
+	if realidade != null and realidade.ativo and realidade.desenhar(c, t, r, mod, flip, String(c.name)):
+		return
 		return
 	var w := t.get_width() * scale
 	var h := t.get_height() * scale
 	var shift := _cx * (1.0 - f)
 	var x := floorf((_vis.position.x - shift) / w) * w + shift
 	while x < _vis.end.x:
-		c.draw_texture_rect(t, Rect2(x, bottom - h, w, h), false, mod)
+		_draw_tex(c, t, Rect2(x, bottom - h, w, h), mod)
 		x += w
 
+	if realidade != null and realidade.ativo and realidade.desenhar_tile(c, t, r, scale, mod, origin, String(c.name)):
+		return
 
 func _draw_backdrop(c: CanvasItem) -> void:
 	var v := _vis
@@ -300,13 +306,13 @@ func _draw_backdrop(c: CanvasItem) -> void:
 		c.draw_rect(Rect2(sx, sy, 2, 2), Color(0.8, 0.85, 1.0, a))
 	var moon := _ot("moon", false)
 	if moon != null:
-		c.draw_texture_rect(moon, Rect2(_par_x(980.0, 0.015), 78.0, 60.0, 60.0), false, Color(1, 1, 1, 0.95))
+		_draw_tex(c, moon, Rect2(_par_x(980.0, 0.015), 78.0, 60.0, 60.0), Color(1, 1, 1, 0.95))
 	for k in range(3):
 		var cl := _ot("cloud_%d" % k, false)
 		if cl == null:
 			continue
 		var cx := _par_x(fmod(k * 900.0 + time * (4.0 + k * 2.0), 2600.0) - 500.0, 0.03 + k * 0.01)
-		c.draw_texture_rect(cl, Rect2(cx, 96.0 + k * 44.0, cl.get_width() * 2.0, cl.get_height() * 2.0), false, Color(0.75, 0.75, 0.95, 0.5))
+		_draw_tex(c, cl, Rect2(cx, 96.0 + k * 44.0, cl.get_width() * 2.0, cl.get_height() * 2.0), Color(0.75, 0.75, 0.95, 0.5))
 	var ax := _par_x(fmod(time * 26.0, 3200.0) - 600.0, 0.01)
 	var blink := 1.0 if fmod(time, 1.2) < 0.15 else 0.25
 	c.draw_rect(Rect2(ax, 160.0, 3, 2), Color(1.0, 0.3, 0.3, blink))
@@ -381,11 +387,11 @@ func _sign_rect(building: String, r: Rect2, scale: float) -> Rect2:
 
 func _draw_city_row(c: CanvasItem, f: float, scale: float, bottom: float, mod: Color) -> void:
 	_each_row_building(f, scale, bottom, func(name: String, r: Rect2):
-		c.draw_texture_rect(Assets.tex("catalog", name), r, false, mod)
+		_draw_tex(c, Assets.tex("catalog", name), r, mod)
 		if ROW_SIGNS.has(name):
 			var sr := _sign_rect(name, r, scale)
 			var flick := 1.0 if fmod(time * 0.7 + r.position.x * 0.01, 5.0) > 0.12 else 0.35
-			c.draw_texture_rect(Assets.tex("catalog", String(ROW_SIGNS[name][0])), sr, false, Color(1.2, 1.2, 1.2, flick)))
+			_draw_tex(c, Assets.tex("catalog", String(ROW_SIGNS[name][0])), sr, Color(1.2, 1.2, 1.2, flick)))
 
 
 ## Postes da rua (kit ao entardecer) na frente dos prédios, vistos do térreo.
@@ -399,7 +405,7 @@ func _draw_street_lamps(c: CanvasItem) -> void:
 	var shift := _cx * (1.0 - 0.36)
 	var x := floorf((_vis.position.x - shift) / step) * step + shift
 	while x < _vis.end.x:
-		c.draw_texture_rect(lamp, Rect2(Vector2(x - size.x * 0.5, 476.0 - size.y), size), false, Color(0.85, 0.85, 0.95))
+		_draw_tex(c, lamp, Rect2(Vector2(x - size.x * 0.5, 476.0 - size.y), size), Color(0.85, 0.85, 0.95))
 		x += step
 
 

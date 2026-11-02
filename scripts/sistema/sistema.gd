@@ -16,6 +16,7 @@ const ElevadorVfx := preload("res://scripts/sistema/elevador_vfx.gd")
 const SfxGlitch := preload("res://scripts/sistema/sfx_glitch.gd")
 const PainelSlots := preload("res://scripts/sistema/painel_slots.gd")
 const Quadrinho := preload("res://scripts/sistema/quadrinho.gd")
+const Realidade := preload("res://scripts/glitch/realidade.gd")
 const ElevadorSubsolo := preload("res://scripts/sistema/elevador_subsolo.gd")
 const Glifos := preload("res://scripts/sistema/glifos.gd")
 const Assets := preload("res://scripts/world/dc_assets.gd")
@@ -39,6 +40,7 @@ var tutorial: Node = null
 var elevador_vfx: Node = null
 var sfx_glitch: Node = null
 var quadrinho: Node = null
+var realidade: Node = null
 var elevador_subsolo: Array = []
 var _glitch_ligado_antes := false
 var transicao: CanvasLayer = null
@@ -72,6 +74,9 @@ func setup(g: Node) -> void:
 	quadrinho = Quadrinho.new()
 	quadrinho.game = g
 	add_child(quadrinho)
+	realidade = Realidade.new()
+	realidade.game = g
+	add_child(realidade)
 	recarregar_opcoes()
 
 
@@ -174,6 +179,8 @@ func _process(delta: float) -> void:
 	_checar_final()
 	_glitch_no_subsolo()
 	_esconder_depuracao()
+	if realidade != null and game.dc_world != null and game.dc_world.realidade != realidade:
+		game.dc_world.realidade = realidade  # o dc_world passa a perguntar a ela na hora de desenhar
 	_elevador_no_subsolo()
 
 
