@@ -181,6 +181,9 @@ func _process(delta: float) -> void:
 	_esconder_depuracao()
 	if realidade != null and game.dc_world != null and game.dc_world.realidade != realidade:
 		game.dc_world.realidade = realidade  # o dc_world passa a perguntar a ela na hora de desenhar
+	var sub = game.sacrificio.subsolo if game.get("sacrificio") != null else null
+	if realidade != null and sub != null and sub.realidade != realidade:
+		sub.realidade = realidade  # e as áreas do Subsolo também
 	_elevador_no_subsolo()
 
 

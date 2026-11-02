@@ -27,6 +27,8 @@ var game: Node
 var sacrificio: Node
 var area_id := ""
 var checkpoint := Vector2.ZERO
+## A instabilidade da realidade (criada pelo sistema.gd): enquanto há um evento, as peças e painéis das áreas passam por ela na hora de desenhar.
+var realidade: Node = null
 ## condições que o resto do Subsolo liga (ex.: "hub_completo" quando as 3 alas estão religadas)
 var requisitos := {}
 
@@ -632,7 +634,10 @@ func _prop(nome: String, x: float, base_y: float, escala: float, cor: Color) -> 
 	if e.is_empty() or t == null:
 		return
 	var tam := Vector2(float(e["w"]), float(e["h"])) * DcAssets.S * escala
-	_cena.draw_texture_rect(t, Rect2(Vector2(x - tam.x * 0.5, base_y - tam.y), tam), false, cor)
+	var ret := Rect2(Vector2(x - tam.x * 0.5, base_y - tam.y), tam)
+	if realidade != null and realidade.ativo and realidade.desenhar(_cena, t, ret, cor, false, "props"):
+		return
+	_cena.draw_texture_rect(t, ret, false, cor)
 
 
 func _asset_rect(id: String, ret: Rect2, cor := Color.WHITE, repetir := false) -> void:
@@ -677,6 +682,8 @@ func _desenhar_kit(w: float, h: float, gy: float, vertical: bool) -> void:
 
 	# Silhuetas específicas de cada setor.
 	if perfil in ["poco_carga", "resfriamento", "setor_queimado"]:
+		if not repetir and realidade != null and realidade.ativo and realidade.desenhar(_cena, tex, ret, cor, false, "wall" if ret.size.x >= 400.0 else "props"):
+			return
 		var tubo_x := 180.0
 		while tubo_x < w:
 			_asset_no_chao("pipe_cluster", tubo_x, minf(gy, h - 70.0), 2.0, Color(0.72, 0.8, 0.88, 0.66))

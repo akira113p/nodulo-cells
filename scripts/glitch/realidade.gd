@@ -8,6 +8,7 @@ extends Node
 ## intensidade dele. "Reduzir efeitos" corta a força para 40% e as placas, as faixas e a inversão.
 
 const Campo := preload("res://scripts/glitch/realidade_campo.gd")
+const Frente := preload("res://scripts/glitch/realidade_frente.gd")
 
 var game: Node = null
 var cfg: Dictionary = {}
@@ -21,6 +22,8 @@ var _fase_antes := ""
 var _proximo := -1.0
 var _pendente: Array = []  ## eventos agendados: {em, preset, origem, forca}
 var _rng := RandomNumberGenerator.new()
+var _frente: Node2D = null
+var _aranha_em := -10.0  ## quando o boneco levou o último empurrão do Aranhaverso
 
 
 func _ready() -> void:
@@ -35,6 +38,7 @@ func disparar(preset: String, origem: Vector2, forca := 1.0, semente := -1) -> D
 	eventos.append(ev)
 	disparados.append(preset)
 	ativo = true
+	_tela(ev)
 	return ev
 
 
@@ -45,7 +49,12 @@ func _process(delta: float) -> void:
 		if relogio - float(eventos[i]["t0"]) >= float(eventos[i]["dur"]):
 			eventos.remove_at(i)
 	ativo = not eventos.is_empty()
+	if _frente == null and game != null and game.dc_world != null:
+		_frente = Frente.new()
+		_frente.real = self
+		game.dc_world.add_child(_frente)
 	_gatilhos()
+	_boneco()
 
 
 ## O evento mais forte sobre um objeto de centro `centro`: [evento, intensidade] ou [] se nenhum o alcança.
@@ -103,8 +112,9 @@ func desenhar_tile(c: CanvasItem, t: Texture2D, r: Rect2, escala: float, mod: Co
 			else:
 				for cp in op["copias"]:
 					c.draw_texture_rect_region(t, Rect2(faixa.position + (cp["off"] as Vector2), faixa.size), src, mod * (cp["cor"] as Color) * Color(2, 2, 2, 1))
-				var alongar := float(op["comp"]) if int(op["escorrer"]) > 0 else 0.0
-				c.draw_texture_rect_region(t, Rect2(faixa.position + (op["off"] as Vector2), faixa.size + Vector2(0.0, alongar)), src, mod * (op["paleta"] as Color))
+				c.draw_texture_rect_region(t, Rect2(faixa.position + (op["off"] as Vector2), faixa.size), src, mod * (op["paleta"] as Color))
+				if int(op["escorrer"]) > 0:
+					_pincelar(c, t, faixa, src, mod, int(ev["semente"]) + _id(faixa))
 		x += largura
 	return true if tocou else true
 
@@ -134,26 +144,38 @@ func _executar(c: CanvasItem, t: Texture2D, r: Rect2, mod: Color, flip: bool, op
 		c.draw_set_transform_matrix(Transform2D(0.0, Vector2.ONE, 0.0, cp["off"]))
 		c.draw_texture_rect(t, rr, false, mod * (cp["cor"] as Color) * Color(2, 2, 2, 1))
 	c.draw_set_transform_matrix(base)
+	c.draw_texture_rect(t, rr, false, mod * (op["paleta"] as Color))
 	if int(op["escorrer"]) > 0:
 		_escorrer(c, t, r, mod * (op["paleta"] as Color), flip, int(op["escorrer"]), float(op["comp"]), sem)
-	else:
-		c.draw_texture_rect(t, rr, false, mod * (op["paleta"] as Color))
 	for k in int(op["placas"]):
 		_placa(c, t, r, mod, flip, k, sem)
 	c.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
-## Faixas verticais da textura esticadas para baixo (ou para cima) em comprimentos diferentes, como tinta que escorre.
+## Tinta que escorre: de uma linha da textura perto da base (80% da altura) saem colunas esticadas para baixo, em comprimentos diferentes.
 func _escorrer(c: CanvasItem, t: Texture2D, r: Rect2, mod: Color, flip: bool, n: int, comp: float, sem: int) -> void:
 	var tw := float(t.get_width())
 	var th := float(t.get_height())
+	var topo := r.position.y + r.size.y * 0.8
 	for k in n:
-		var col := (n - 1 - k) if flip else k
 		var u := Campo.sorteio(sem, k * 3 + 1)
-		var alongar := comp * u * u
-		var sobe := -comp * 0.3 * Campo.sorteio(sem, k * 3 + 2) if Campo.sorteio(sem, k * 3 + 3) < 0.25 else 0.0
+		if u < 0.3:
+			continue
+		var col := (n - 1 - k) if flip else k
 		var dx := r.position.x + r.size.x * float(k) / float(n)
-		c.draw_texture_rect_region(t, Rect2(dx, r.position.y + sobe, r.size.x / float(n) + 0.6, r.size.y + alongar - sobe), Rect2(tw * float(col) / float(n), 0.0, tw / float(n), th), mod)
+		var cor: Color = Campo.Aranha.PALETA[int(Campo.sorteio(sem, k * 3 + 2) * 7.0) % 7]
+		c.draw_texture_rect_region(t, Rect2(dx, topo, r.size.x / float(n) + 0.6, r.size.y * 0.2 + comp * u * u), Rect2(tw * float(col) / float(n), th * 0.8, tw / float(n), 2.0), mod * Color.WHITE.lerp(cor, 0.3) * Color(1.1, 1.1, 1.1, 1.0))
+
+
+## Pincelada vertical numa faixa de parede ou chão: colunas estreitas em que uma só linha da textura é arrastada por toda a altura.
+func _pincelar(c: CanvasItem, t: Texture2D, faixa: Rect2, src: Rect2, mod: Color, sem: int) -> void:
+	for k in 10:
+		if Campo.sorteio(sem, k * 3 + 1) < 0.5:
+			continue
+		var cor: Color = Campo.Aranha.PALETA[int(Campo.sorteio(sem, k * 3 + 2) * 7.0) % 7]
+		var linha := src.position.y + src.size.y * Campo.sorteio(sem, k * 3 + 3)
+		c.draw_texture_rect_region(t, Rect2(faixa.position.x + faixa.size.x * float(k) / 10.0, faixa.position.y, faixa.size.x / 10.0 + 0.6, faixa.size.y),
+			Rect2(src.position.x + src.size.x * float(k) / 10.0, linha, src.size.x / 10.0, 1.0), mod * Color.WHITE.lerp(cor, 0.35))
 
 
 func _placa(c: CanvasItem, t: Texture2D, r: Rect2, mod: Color, flip: bool, k: int, sem: int) -> void:
@@ -213,15 +235,50 @@ func _gatilhos() -> void:
 		if relogio >= float(_pendente[i]["em"]):
 			var p: Dictionary = _pendente[i]
 			_pendente.remove_at(i)
-			if game.dc_world.visible:
+			if _visivel():
 				disparar(String(p["preset"]), _mesa() if p["origem"] == "mesa" else _perto(), float(p["forca"]))
 	# eventos periódicos enquanto o glitch do final roda, mais frequentes e fortes com a intensidade dele
-	if g != null and g.running and fase in ["alarme", "descer", "corredor"] and game.dc_world.visible and relogio >= _proximo and not ativo:
+	if g != null and g.running and fase in ["alarme", "descer", "corredor", "subsolo"] and _visivel() and relogio >= _proximo and not ativo:
 		var inten := float(g.intensity)
 		_proximo = relogio + lerpf(9.0, 4.0, clampf(inten, 0.0, 1.0))
 		var nomes := ["rachadura", "duas_realidades", "varredura"]
 		disparar(String(nomes[_rng.randi() % nomes.size()]), _perto(), clampf(0.55 + 0.45 * inten, 0.0, 1.0))
 
 
+## Há cenário a distorcer: o mundo do dc_world ou as áreas do Subsolo.
+func _visivel() -> bool:
+	return game.dc_world.visible or String(game.sacrificio.phase) == "subsolo"
+
+
 func _perto() -> Vector2:
 	return Vector2(game.player.position.x + _rng.randf_range(-420.0, 420.0), game.ground_y - _rng.randf_range(40.0, 220.0))
+
+
+# --- camadas que só complementam ----------------------------------------------------------------------------
+
+func _glitch() -> Node:
+	if game == null or game.get("sacrificio") == null:
+		return null
+	return game.sacrificio.glitch
+
+
+## Na hora do disparo a tela leva um estalo de separação de cor e rasgo horizontal (o pedido do jogo passa pelas regras de segurança do glitch).
+func _tela(ev: Dictionary) -> void:
+	var g := _glitch()
+	if g == null:
+		return
+	var i := clampf(float(ev["forca"]), 0.2, 1.0)
+	g.request("rgb_split", {"i": i, "dur": 0.9, "scripted": true, "mute": true})
+	g.request("h_tear", {"i": i, "dur": 0.5, "scripted": true, "mute": true})
+
+
+## O boneco do estagiário acompanha: quando a frente o alcança ele ganha os cacos do Aranhaverso por um instante.
+func _boneco() -> void:
+	var g := _glitch()
+	if g == null or not ativo or relogio - _aranha_em < 1.4 or game.get("player") == null:
+		return
+	var m := _melhor(game.player.position + Vector2(0.0, -40.0), "ator")
+	if m.is_empty() or float(m[1]) < 0.5:
+		return
+	_aranha_em = relogio
+	g.request("spider_verse", {"i": float(m[1]), "dur": 1.2, "scripted": true, "mute": true})

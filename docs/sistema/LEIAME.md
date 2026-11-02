@@ -69,6 +69,16 @@ Limites: só o estagiário ganha os cacos e as cópias (os NPCs e chefes seguem 
 - **Gancho novo no menu** (`scripts/intro/intro_quarto.gd`, fora do git como o resto da pasta): `signal jogar_pedido` e o caso `"Jogar"` em `_choose`, que emite o sinal; o `sistema.gd` abre os slots.
 - **Gravador de vídeo** (`tools/sistema/gravar_rodada.gd`): joga como um jogador e grava com áudio (`--write-movie`): `elevador`, `subsolo`, `personagem` e `slots` (esta usa saves de demonstração, nunca os de quem joga).
 
+## Sétima rodada: instabilidade da realidade
+
+O glitch deixou de ser só um filtro na tela e passou a mexer no mundo. `scripts/glitch/realidade.gd` (criado pelo `sistema.gd`) guarda os eventos; `realidade_campo.gd` tem as contas (puras, testadas); `realidade_frente.gd` desenha a linha de frente por cima do mundo; `data/instabilidade.json` tem os presets (`rachadura`, `duas_realidades`, `varredura`), a velocidade e o atraso de cada categoria (objetos, personagens, parede, chão, frente, exterior) e o peso de cada operador por categoria.
+
+Um evento nasce num ponto (a mesa da Diretoria quando o alarme toca) e se espalha como uma frente: cada objeto é alcançado quando a frente chega, na ordem mesa, objetos e personagens, parede, chão, exterior pela janela, e no fim parte dos objetos some por quadros antes de tudo voltar. Alcançado, o objeto é desenhado, a 12 quadros por segundo, deslocado, duplicado em cores (outra versão da realidade), com tinta que escorre da base, quebrado em placas, inclinado, invertido, repintado ou some. As paredes e o chão levam pinceladas verticais. Nada é guardado nem alterado: a distorção só existe na hora de desenhar, então a volta ao normal é perfeita. As camadas de tela só complementam: o disparo pede `rgb_split` e `h_tear`, e quando a frente chega ao estagiário ele ganha o `spider_verse`. "Reduzir efeitos" corta a força para 40% e as placas, as faixas, a inversão, os pingos e os pedidos de tela.
+
+Ganchos: `dc_world._draw_tex` e `_tile` (o `dc_world` roteia céu, lua, nuvens, prédios, placas e postes por `_draw_tex`) e `subsolo._prop` e `_asset_rect`. O gancho dos personagens (`dc_world._draw_actors`) está só na cópia de trabalho, junto com as mudanças da outra sessão naquele arquivo; o teste `tests/test_realidade.gd` confere os personagens e precisa dele. Os efeitos de objeto nas áreas 1 a 6 do Subsolo aparecem pouco, porque quase tudo ali é desenhado à mão (retângulos e linhas) e não passa pelas texturas; lá o que se vê é a camada de tela e o estagiário.
+
+Gravar: `tools/sistema/gravar_rodada.gd -- realidade` (alarme da Diretoria) e `-- subsolo`.
+
 ## Exportação
 
 `export_presets.cfg` (preset "Linux") e `tools/baixar_template_linux.py`, que baixa **só** o template Linux de release (74 MB) do pacote oficial de 1,28 GB, por requisições HTTP com Range. Para gerar:

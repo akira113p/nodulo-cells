@@ -100,6 +100,7 @@ func _subsolo() -> void:
 		print("GRAVAR t=%2d fase=%s area=%s ato=%s intensidade=%.2f ativos=%d" % [k + 1, sac.phase, sac.subsolo.area_id, String(g.director.act.get("id", "-")), g.intensity, g.active.size()])
 	print("GRAVAR efeitos pedidos: ", efeitos)
 	print("GRAVAR sons de glitch tocados: ", game.sistema.sfx_glitch.tocados)
+	print("GRAVAR eventos da realidade: ", game.sistema.realidade.disparados, " subsolo ligado=", sac.subsolo.realidade == game.sistema.realidade)
 
 
 ## Só a chegada ao Subsolo e o estagiário de perto: grava em `args[1]` uma linha por quadro (quadro, força do glitch do personagem, onde ele

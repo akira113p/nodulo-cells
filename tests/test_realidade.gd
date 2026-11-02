@@ -99,6 +99,9 @@ func _no_jogo() -> void:
 	expect(not re.ativo and re.eventos.is_empty(), "sem evento ela não está ativa")
 	var ev: Dictionary = re.disparar("rachadura", Vector2(640, 400), 1.0, 3)
 	expect(not ev.is_empty() and re.ativo, "disparar ativa a realidade")
+	expect(game.sacrificio.glitch.count_of("rgb_split") >= 1, "o disparo pede o estalo de cor da camada de tela")
+	var fr: Node = game.dc_world.get_node_or_null("frente_realidade")
+	expect(fr != null and fr.real == re and fr.z_index > game.dc_world._layers["foreground_fx"].z_index, "a linha de frente existe por cima de todas as camadas do mundo")
 	var no := Node2D.new()
 	no.draw.connect(func():
 		var tex: Texture2D = game.dc_world._ot("desk_a") if game.dc_world.has_method("_ot") else null
