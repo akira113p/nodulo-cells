@@ -74,6 +74,11 @@ func _ao_efeito(fx: Dictionary) -> void:
 			get_tree().create_timer(float(item["atraso"]), true, false, true).timeout.connect(_tocar.bind(item))
 
 
+## Toca um dos sons de uma vez, fora da tabela de efeitos (`db` em relação ao volume de base).
+func estalo(clip: int, db := 0.0) -> void:
+	_tocar({"clip": clip, "atraso": 0.0, "db": float(cfg.get("db_base", -3.0)) + db})
+
+
 func _tocar(item: Dictionary) -> void:
 	tocados += 1
 	if DisplayServer.get_name() == "headless":

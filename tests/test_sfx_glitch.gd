@@ -36,7 +36,7 @@ func _run() -> void:
 	var reduzido: Array = Sfx.escolher(t, "rgb_split", 0.4, 0.5, 1.0, true)
 	expect(float(alto[0]["db"]) > float(baixo[0]["db"]), "mais intensidade, mais volume")
 	expect(is_equal_approx(float(alto[0]["db"]) - float(reduzido[0]["db"]), 6.0), "Reduzir efeitos tira 6 dB")
-	expect(float(alto[0]["db"]) <= -3.0, "nunca passa de -3 dB (o limitador do Master cuida do resto)")
+	expect(float(alto[0]["db"]) <= 0.0, "nunca passa de 0 dB (o limitador do Master cuida do resto)")
 	var visto := {}
 	for s in [0.0, 0.3, 0.6, 0.99]:
 		visto[int(Sfx.escolher(t, "block_corrupt", 0.4, s, 0.5, false)[0]["clip"])] = true

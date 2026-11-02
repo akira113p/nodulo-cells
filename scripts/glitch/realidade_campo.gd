@@ -3,8 +3,8 @@ extends RefCounted
 ## espalha como uma frente: cada objeto do cenário (peça de decoração, parede, chão, personagem, prédio ou céu que se vê pela janela) é
 ## alcançado quando a frente chega (distância / velocidade) mais um atraso da sua categoria, então a ordem é a da direção de arte: a mesa,
 ## os objetos e os personagens, a parede, o chão, e por último o exterior. Quando alcançado, o objeto passa por operadores sorteados por
-## quadro preso (12 por segundo) e por uma semente: deslocar, duplicar (outra versão da realidade), escorrer (faixas verticais de tinta),
-## placas (cacos poligonais), inclinar, inverter, trocar a paleta e sumir. Nada é guardado nem alterado no objeto: a distorção só existe
+## quadro preso (12 por segundo) e por uma semente: deslocar, duplicar fora de registro (outra versão da realidade), inclinar, inverter e sumir.
+## A lavagem de tinta que pinga por cima de tudo é do shader. Nada é guardado nem alterado no objeto: a distorção só existe
 ## na hora de desenhar, então quando o evento acaba o objeto volta ao que era sem precisar de restauração.
 
 const Aranha := preload("res://scripts/glitch/glitch_aranhaverso.gd")
@@ -73,11 +73,12 @@ static func sumindo(ev: Dictionary, id: int, t: float, cfg: Dictionary) -> bool:
 	return resta > FUNDO_DO_FIM.x and resta < FUNDO_DO_FIM.y and sorteio(int(ev["semente"]) + id, quadro(t, float(cfg.get("fps", 12))) * 5 + 4) < 0.45
 
 
-## O que fazer com o objeto `id` (estável por objeto) de tamanho `tam` neste quadro: {off, copias[{off, cor}], escorrer (colunas), comp, placas,
-## rot, esc, skew, inverter, paleta, sumir}. Determinístico por (semente, objeto, quadro). `reduzido` corta placas, escorrer e inverter.
+## O que fazer com o objeto `id` (estável por objeto) de tamanho `tam` neste quadro: {off, copias[{off, cor}], rot, esc, skew, inverter, sumir}.
+## Só o que mexe na posição e no registro do desenho: deslocar, duas cópias fora de registro (ciano e magenta, poucos pixels para os lados, como
+## a impressão desalinhada do Aranhaverso), inclinar, inverter (só o exterior) e sumir. A cor da cena (a lavagem de tinta e as pingadas) é do
+## shader (realidade_tinta.gdshader). Determinístico por (semente, objeto, quadro). `reduzido` corta a inversão.
 static func operador(ev: Dictionary, cfg: Dictionary, id: int, cat: String, inten: float, t: float, tam: Vector2, reduzido := false) -> Dictionary:
-	var op := {"off": Vector2.ZERO, "copias": [], "escorrer": 0, "comp": 0.0, "placas": 0, "rot": 0.0, "esc": Vector2.ONE, "skew": 0.0, "inverter": false,
-		"paleta": Color.WHITE, "sumir": false}
+	var op := {"off": Vector2.ZERO, "copias": [], "rot": 0.0, "esc": Vector2.ONE, "skew": 0.0, "inverter": false, "sumir": false}
 	if inten <= 0.01:
 		return op
 	var f := quadro(t, float(cfg.get("fps", 12)))
@@ -85,46 +86,24 @@ static func operador(ev: Dictionary, cfg: Dictionary, id: int, cat: String, inte
 	if sumindo(ev, id, t, cfg):
 		op["sumir"] = true
 		return op
-	if sorteio(sem, f * 11 + 1) < lerpf(0.35, 0.08, clampf(inten, 0.0, 1.0)):
-		return op  # quadro limpo: o efeito vem em rajadas e volta ao normal
+	if sorteio(sem, f * 11 + 1) < lerpf(0.5, 0.15, clampf(inten, 0.0, 1.0)):
+		return op  # quadro limpo: o efeito vem em estalos e volta ao normal
 	var w: Dictionary = (ev["cats"] as Dictionary).get(cat, {})
 	var amp := float(cfg.get("amplitude", {}).get(cat, 20)) * inten
 	var ang := sorteio(sem, f * 11 + 2) * TAU
 	if sorteio(sem, f * 11 + 3) < float(w.get("deslocar", 0.0)) * (0.5 + 0.5 * inten):
-		op["off"] = (Vector2(cos(ang), sin(ang) * 0.35) * amp * (0.4 + 0.6 * sorteio(sem, f * 11 + 4))).round()
+		op["off"] = (Vector2(cos(ang), sin(ang) * 0.25) * amp * (0.3 + 0.7 * sorteio(sem, f * 11 + 4))).round()
 	if sorteio(sem, f * 11 + 5) < float(w.get("duplo", 0.0)) * (0.35 + 0.65 * inten):
-		var n := 1 + int(sorteio(sem, f * 11 + 6) * (1.0 + 2.0 * inten))
-		var cores := Aranha.cores_copias(f + sem, mini(n, 3))
-		for k in cores.size():
-			var a2 := sorteio(sem, f * 11 + 7 + k) * TAU
-			op["copias"].append({"off": (Vector2(cos(a2), sin(a2) * 0.35) * amp * (0.5 + 0.7 * sorteio(sem, f * 11 + 9 + k))).round(), "cor": Color(cores[k], 0.5)})
-	if not reduzido:
-		if sorteio(sem, f * 11 + 8) < float(w.get("escorrer", 0.0)) * (0.4 + 0.6 * inten):
-			op["escorrer"] = clampi(int(tam.x / 6.0), 6, 28)
-			op["comp"] = tam.y * (0.12 + 0.5 * inten)
-		if sorteio(sem, f * 11 + 10) < float(w.get("placas", 0.0)) * inten:
-			op["placas"] = 1 + int(sorteio(sem, f * 11 + 12) * (1.0 + 4.0 * inten))
-		if sorteio(sem, f * 11 + 13) < float(w.get("inverter", 0.0)) * inten * 0.6:
-			op["inverter"] = true
+		var n := 1 + (1 if sorteio(sem, f * 11 + 6) < inten else 0)
+		var primeira := sorteio(sem, f * 11 + 7) < 0.5
+		for k in n:
+			var lado := 1.0 if (k == 0) == primeira else -1.0
+			var cor: Color = Aranha.PALETA[0] if (k == 0) == primeira else Aranha.PALETA[1]
+			op["copias"].append({"off": Vector2(lado * (3.0 + 5.0 * inten * sorteio(sem, f * 11 + 9 + k)), sorteio(sem, f * 11 + 11 + k) * 2.0 - 1.0).round(), "cor": Color(cor, 0.62)})
+	if not reduzido and sorteio(sem, f * 11 + 13) < float(w.get("inverter", 0.0)) * inten * 0.6:
+		op["inverter"] = true
 	if sorteio(sem, f * 11 + 14) < float(w.get("inclinar", 0.0)) * inten:
-		op["rot"] = snappedf((sorteio(sem, f * 11 + 15) - 0.5) * 0.18 * inten, 0.0125)
-		op["skew"] = snappedf((sorteio(sem, f * 11 + 16) - 0.5) * 0.2 * inten, 0.0125)
-		op["esc"] = Vector2(snappedf(1.0 + (sorteio(sem, f * 11 + 17) - 0.5) * 0.12 * inten, 0.0625), snappedf(1.0 + (sorteio(sem, f * 11 + 18) - 0.5) * 0.12 * inten, 0.0625))
-	if sorteio(sem, f * 11 + 19) < float(w.get("paleta", 0.0)) * inten:
-		var cor: Color = Aranha.PALETA[int(sorteio(sem, f * 11 + 20) * float(Aranha.PALETA.size())) % Aranha.PALETA.size()]
-		op["paleta"] = Color.WHITE.lerp(cor, 0.55)
+		op["rot"] = snappedf((sorteio(sem, f * 11 + 15) - 0.5) * 0.12 * inten, 0.0125)
+		op["skew"] = snappedf((sorteio(sem, f * 11 + 16) - 0.5) * 0.14 * inten, 0.0125)
+		op["esc"] = Vector2(snappedf(1.0 + (sorteio(sem, f * 11 + 17) - 0.5) * 0.08 * inten, 0.0625), snappedf(1.0 + (sorteio(sem, f * 11 + 18) - 0.5) * 0.08 * inten, 0.0625))
 	return op
-
-
-## Os vértices de uma placa (polígono de 3 a 5 lados) dentro do retângulo de tamanho `tam`, em px a partir do canto de cima à esquerda.
-static func placa(sem: int, k: int, tam: Vector2) -> PackedVector2Array:
-	var c := Vector2(sorteio(sem, k * 7 + 1), sorteio(sem, k * 7 + 2)) * tam
-	var n := 3 + int(sorteio(sem, k * 7 + 3) * 3.0)
-	var raio := minf(tam.x, tam.y) * lerpf(0.15, 0.4, sorteio(sem, k * 7 + 4))
-	var pts := PackedVector2Array()
-	var base := sorteio(sem, k * 7 + 5) * TAU
-	for v in n:
-		var ang := base + TAU * float(v) / float(n) + (sorteio(sem, k * 7 + 6 + v) - 0.5) * 0.5
-		var p := c + Vector2(cos(ang), sin(ang)) * raio
-		pts.append(Vector2(clampf(p.x, 0.0, tam.x), clampf(p.y, 0.0, tam.y)).round())
-	return pts

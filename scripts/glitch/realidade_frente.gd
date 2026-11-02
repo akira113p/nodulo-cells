@@ -1,12 +1,16 @@
 extends Node2D
-## A frente da instabilidade, por cima do mundo (criada pelo realidade.gd como filha do dc_world, então anda com a câmera): uma linha fina
-## de contorno claro e colorido onde a rachadura chega, com pingos e respingos de tinta de cor chapada ao redor, como na separação entre o
-## desenho limpo e o pintado do Aranhaverso. Tudo preso a 12 quadros por segundo. Em "Reduzir efeitos" fica só a linha, mais fraca.
+## O acabamento da borda da instabilidade, por cima do mundo (criado pelo realidade.gd como filho do dc_world, então anda com a câmera): onde a
+## frente acaba de chegar, uma faixa de pontilhado de quadrinho (pontos que encolhem para longe da borda, na cor do meio da rampa do evento) e
+## pingos e respingos de tinta preta, como as manchas do Imageworks. A cor da cena e as pingadas são do shader. Preso a 12 quadros por segundo;
+## em "Reduzir efeitos" some tudo isto.
 
 const Campo := preload("res://scripts/glitch/realidade_campo.gd")
+const LARGURA := 64.0  ## largura da faixa de pontilhado atrás da borda
+const PASSO := 10.0
+const TINTA := Color(0.03, 0.015, 0.07)
 
 var real: Node = null
-var _vazio := true
+var _quadro := -1
 
 
 func _ready() -> void:
@@ -17,47 +21,60 @@ func _ready() -> void:
 func _process(_d: float) -> void:
 	if real == null:
 		return
-	if real.ativo or not _vazio:
-		_vazio = not real.ativo
+	var q := Campo.quadro(real.relogio, float(real.cfg.get("fps", 12))) if real.ativo else -1
+	if q != _quadro:
+		_quadro = q
 		queue_redraw()
 
 
 func _draw() -> void:
-	if real == null or not real.ativo:
+	if real == null or not real.ativo or real.reduzido:
 		return
-	var vis: Rect2 = (get_parent() as Node2D).get("_vis") if get_parent().get("_vis") != null else Rect2(0, 0, 1280, 720)
-	var fps := float(real.cfg.get("fps", 12))
+	var pai := get_parent()
+	var vis: Rect2 = pai.get("_vis") if pai.get("_vis") != null else Rect2(0, 0, 1280, 720)
+	var chao := float(real.game.ground_y)
 	for ev in real.eventos:
 		var t: float = real.relogio - float(ev["t0"])
 		var resta: float = float(ev["dur"]) - t
-		if resta <= Campo.QUEDA * 0.5:
-			continue
+		var alfa := clampf(resta / 1.2, 0.0, 1.0) * clampf(t / 0.3, 0.0, 1.0) * float(ev["forca"])
 		var raio: float = float(ev["vel"]) * t
-		var alfa := clampf(resta / 1.2, 0.0, 1.0) * float(ev["forca"])
-		var f := Campo.quadro(t, fps)
-		var sem := int(ev["semente"])
+		if alfa <= 0.0 or raio > 2400.0:
+			continue
+		var paleta: Array = real.cfg.get("presets", {}).get(String(ev["preset"]), {}).get("paleta", ["1c0b3d", "e0268f", "7af0ff"])
+		var cor := Color(String(paleta[1]))
+		var f := Campo.quadro(t, float(real.cfg.get("fps", 12)))
 		for lado in [-1.0, 1.0]:
-			var x: float = (ev["origem"] as Vector2).x + lado * raio
-			if x < vis.position.x - 40.0 or x > vis.end.x + 40.0:
+			var borda: float = (ev["origem"] as Vector2).x + lado * raio
+			if borda < vis.position.x - LARGURA or borda > vis.end.x + LARGURA:
 				continue
-			_linha(x, vis, alfa, sem, f, lado, real.reduzido)
+			_pontilhado(borda, -lado, chao, cor, alfa)
+			_tinta_preta(borda, chao, int(ev["semente"]), f, alfa, -lado)
 
 
-func _linha(x: float, vis: Rect2, alfa: float, sem: int, f: int, lado: float, reduzido: bool) -> void:
-	var y0 := vis.position.y
-	var y1 := vis.end.y
-	var tremor := float(int((Campo.sorteio(sem, f * 3 + 1) - 0.5) * 6.0))
-	draw_line(Vector2(x + tremor - 2.0, y0), Vector2(x + tremor - 2.0, y1), Color(Campo.Aranha.PALETA[0], 0.5 * alfa), 2.0)
-	draw_line(Vector2(x + tremor + 2.0, y0), Vector2(x + tremor + 2.0, y1), Color(Campo.Aranha.PALETA[3], 0.5 * alfa), 2.0)
-	draw_line(Vector2(x + tremor, y0), Vector2(x + tremor, y1), Color(1, 1, 1, 0.85 * alfa), 1.0)
-	if reduzido:
-		return
-	var n := int(8.0 + 10.0 * alfa)
-	for k in n:
-		var dy := y0 + (y1 - y0) * Campo.sorteio(sem + k, f * 7 + 2)
-		var dx := x + (Campo.sorteio(sem + k, f * 7 + 3) - 0.5) * 90.0 * (-lado)
-		var raio := 1.5 + Campo.sorteio(sem + k, f * 7 + 4) * 5.0
-		var cor: Color = Campo.Aranha.PALETA[int(Campo.sorteio(sem + k, f * 7 + 5) * 7.0) % 7]
-		draw_circle(Vector2(dx, dy).round(), raio, Color(cor, 0.85 * alfa))
-		if Campo.sorteio(sem + k, f * 7 + 6) < 0.35:  # pingo que escorre
-			draw_line(Vector2(dx, dy).round(), Vector2(dx, dy + 8.0 + 26.0 * Campo.sorteio(sem + k, f * 7 + 7)).round(), Color(cor, 0.75 * alfa), maxf(1.0, raio * 0.5))
+## Pontos em grade diagonal que encolhem de LARGURA px de distância da borda até zero (`para_dentro` = lado onde já foi alcançado).
+func _pontilhado(borda: float, para_dentro: float, chao: float, cor: Color, alfa: float) -> void:
+	var linha := 0
+	var y := 0.0
+	while y < chao:
+		var x0 := 0.5 * PASSO if linha % 2 == 1 else 0.0
+		var x := x0
+		while x < LARGURA:
+			var r := 4.2 * (1.0 - x / LARGURA)
+			if r > 0.8:
+				draw_circle(Vector2(borda + para_dentro * x, y).round(), r, Color(cor, 0.85 * alfa))
+			x += PASSO
+		y += PASSO * 0.85
+		linha += 1
+
+
+## Pingos e respingos de tinta preta junto da borda: uma mancha com satélites menores.
+func _tinta_preta(borda: float, chao: float, sem: int, f: int, alfa: float, para_dentro: float) -> void:
+	for k in 7:
+		var cx := borda + para_dentro * (Campo.sorteio(sem + k, f * 5 + 1) * 46.0 - 8.0)
+		var cy := Campo.sorteio(sem + k, f * 5 + 2) * chao
+		var r := 2.0 + Campo.sorteio(sem + k, f * 5 + 3) * 6.0
+		draw_circle(Vector2(cx, cy).round(), r, Color(TINTA, 0.92 * alfa))
+		for s in 3:
+			var ang := Campo.sorteio(sem + k, f * 5 + 4 + s) * TAU
+			var d := r * (1.4 + 1.6 * Campo.sorteio(sem + k, f * 5 + 7 + s))
+			draw_circle(Vector2(cx + cos(ang) * d, cy + sin(ang) * d).round(), maxf(1.0, r * 0.3), Color(TINTA, 0.9 * alfa))

@@ -11,9 +11,9 @@ extends RefCounted
 ## Tudo ancorado na fase do relógio, então é determinístico: a mesma fase, o mesmo desenho.
 
 const BANDA := 6.0  # altura de cada faixa fatiada (px do sprite)
-const PALETA := [Color(0.1, 0.95, 1.0), Color(1.0, 0.1, 0.8), Color(1.0, 0.85, 0.1), Color(0.2, 0.95, 0.35), Color(1.0, 0.25, 0.2), Color(0.15, 0.3, 1.0), Color(1.0, 0.55, 0.1)]
+const PALETA := [Color(0.1, 0.95, 1.0), Color(1.0, 0.1, 0.8), Color(0.55, 0.3, 1.0), Color(0.2, 0.95, 0.35), Color(0.9, 0.2, 0.55), Color(0.15, 0.3, 1.0), Color(1.0, 0.55, 0.75)]
 const PRETO := Color(0.04, 0.04, 0.07)
-const COPIAS := 4  # as quatro primeiras cores da paleta (ciano, magenta, amarelo, verde) são as das cópias
+const COPIAS := 4  # as quatro primeiras cores da paleta (ciano, magenta, violeta, verde) são as das cópias
 
 
 ## Qual "quadro" do glitch: troca `fps` vezes por segundo.
@@ -75,7 +75,7 @@ static func camadas(f: int, forca: float) -> Dictionary:
 	}
 
 
-## As cores das `n` cópias desta fase (ciano, magenta, amarelo, verde), todas diferentes e em ordem sorteada.
+## As cores das `n` cópias desta fase (ciano, magenta, violeta, verde), todas diferentes e em ordem sorteada.
 static func cores_copias(f: int, n: int) -> Array:
 	var ordem := range(COPIAS)
 	for k in range(COPIAS - 1, 0, -1):
@@ -131,13 +131,13 @@ static func planos(f: int, tam: Vector2, n: int) -> Array:
 	var saida: Array = []
 	for k in n:
 		var c := Vector2((_sorteio(f, 140 + k) - 0.5) * tam.x * 1.4, (_sorteio(f, 150 + k) - 0.5) * tam.y * 1.0)
-		var pts := _poligono(f, 160 + k * 11, c, tam.y * 0.18, tam.y * 0.5, 3 + int(_sorteio(f, 170 + k) * 3.0), tam, false)
+		var pts := _poligono(f, 160 + k * 11, c, tam.y * 0.1, tam.y * 0.28, 3 + int(_sorteio(f, 170 + k) * 3.0), tam, false)
 		var linhas: Array = []
 		for j in 2 + int(_sorteio(f, 180 + k) * 2.0):
 			var a: Vector2 = pts[j % pts.size()]
-			var d := Vector2(_sorteio(f, 190 + k * 5 + j) - 0.5, _sorteio(f, 200 + k * 5 + j) - 0.5) * tam.y * 1.8
+			var d := Vector2(_sorteio(f, 190 + k * 5 + j) - 0.5, _sorteio(f, 200 + k * 5 + j) - 0.5) * tam.y * 0.9
 			linhas.append([a, (a + d).round()])
-		saida.append({"pts": pts, "cor": Color(PALETA[int(_sorteio(f, 210 + k) * float(PALETA.size())) % PALETA.size()], lerpf(0.55, 0.8, _sorteio(f, 220 + k))), "linhas": linhas})
+		saida.append({"pts": pts, "cor": Color(PALETA[int(_sorteio(f, 210 + k) * float(PALETA.size())) % PALETA.size()], lerpf(0.3, 0.5, _sorteio(f, 220 + k))), "linhas": linhas})
 	return saida
 
 

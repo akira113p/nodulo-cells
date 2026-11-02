@@ -29,12 +29,11 @@
   "rachadura": {
    "nome": "Rachadura que se espalha",
    "vel": 330,
-   "dur": 7.5,
+   "dur": 5.5,
    "categorias": {
     "prop": {
      "deslocar": 0.7,
      "duplo": 0.6,
-     "placas": 0.35,
      "inclinar": 0.4,
      "sumir": 0.3
     },
@@ -43,8 +42,6 @@
      "deslocar": 0.6
     },
     "parede": {
-     "escorrer": 0.85,
-     "placas": 0.3,
      "duplo": 0.25
     },
     "chao": {
@@ -56,32 +53,31 @@
      "deslocar": 0.3
     },
     "exterior": {
-     "escorrer": 1.0,
-     "placas": 0.5,
      "inverter": 0.25,
-     "paleta": 0.7,
      "deslocar": 0.5
     }
-   }
+   },
+   "paleta": [
+    "1c0b3d",
+    "e0268f",
+    "7af0ff"
+   ]
   },
   "duas_realidades": {
    "nome": "Duas realidades no mesmo espaço",
    "vel": 900,
-   "dur": 6.0,
+   "dur": 4.5,
    "categorias": {
     "prop": {
      "duplo": 1.0,
-     "deslocar": 0.4,
-     "paleta": 0.5
+     "deslocar": 0.4
     },
     "ator": {
      "duplo": 1.0,
      "deslocar": 0.3
     },
     "parede": {
-     "duplo": 0.8,
-     "paleta": 0.6,
-     "escorrer": 0.3
+     "duplo": 0.8
     },
     "chao": {
      "duplo": 0.7
@@ -91,44 +87,41 @@
     },
     "exterior": {
      "duplo": 1.0,
-     "paleta": 0.9,
      "inclinar": 0.5,
      "deslocar": 0.4
     }
-   }
+   },
+   "paleta": [
+    "0b1b3d",
+    "ff6a1a",
+    "3fe0d0"
+   ]
   },
   "varredura": {
    "nome": "Frente de tinta que varre o salão",
    "vel": 520,
-   "dur": 6.5,
+   "dur": 5.0,
    "categorias": {
     "prop": {
-     "escorrer": 0.7,
-     "deslocar": 0.5,
-     "placas": 0.2
+     "deslocar": 0.5
     },
     "ator": {
-     "escorrer": 0.5,
      "duplo": 0.5
     },
-    "parede": {
-     "escorrer": 1.0,
-     "paleta": 0.5
-    },
+    "parede": {},
     "chao": {
-     "escorrer": 0.6,
      "deslocar": 0.4
     },
-    "frente": {
-     "escorrer": 0.4
-    },
+    "frente": {},
     "exterior": {
-     "escorrer": 1.0,
-     "inverter": 0.35,
-     "placas": 0.6,
-     "paleta": 0.8
+     "inverter": 0.35
     }
-   }
+   },
+   "paleta": [
+    "120a3a",
+    "3d5bff",
+    "ff4fd8"
+   ]
   }
  }
 }

@@ -2,7 +2,7 @@ extends SceneTree
 
 # A instabilidade da realidade (scripts/glitch/realidade_campo.gd + realidade.gd + o gancho no dc_world): a frente alcança os objetos na ordem
 # da direção de arte (mesa, personagens, parede, chão, exterior), a intensidade sobe e some no fim, os operadores são determinísticos, em
-# pixels inteiros e dentro dos limites, "Reduzir efeitos" corta placas/faixas/inversão, e depois do evento nada fica alterado.
+# pixels inteiros e dentro dos limites, "Reduzir efeitos" corta a inversão, as cópias ficam só em ciano e magenta, poucos pixels para os lados, e depois do evento nada fica alterado.
 
 const Campo := preload("res://scripts/glitch/realidade_campo.gd")
 const MAIN_SCENE := preload("res://scenes/main.tscn")
@@ -43,8 +43,7 @@ func _run() -> void:
 	var tam := Vector2(120, 90)
 	var ev2 := Campo.novo(cfg, "duas_realidades", Vector2(500, 400), 1.0, 7, 0.0)
 	var viu_duplo := false
-	var viu_escorrer := false
-	var viu_placas := false
+	var viu_inverter := false
 	var viu_limpo := false
 	for f in 200:
 		var t := 2.0 + float(f) / 12.0
@@ -54,12 +53,14 @@ func _run() -> void:
 		var off: Vector2 = a["off"]
 		expect(off == off.round() and absf(off.x) <= 48.0 + 0.5, "deslocamento em pixels inteiros e dentro da amplitude da categoria")
 		viu_duplo = viu_duplo or not (Campo.operador(ev2, cfg, 77, "exterior", 1.0, t, tam)["copias"] as Array).is_empty()
-		viu_escorrer = viu_escorrer or int(a["escorrer"]) > 0
-		viu_placas = viu_placas or int(a["placas"]) > 0
-		viu_limpo = viu_limpo or (a["off"] == Vector2.ZERO and (a["copias"] as Array).is_empty() and int(a["escorrer"]) == 0 and int(a["placas"]) == 0)
+		viu_inverter = viu_inverter or bool(a["inverter"])
+		viu_limpo = viu_limpo or (a["off"] == Vector2.ZERO and (a["copias"] as Array).is_empty() and not bool(a["inverter"]))
+		for cp in Campo.operador(ev2, cfg, 77, "exterior", 1.0, t, tam)["copias"]:
+			var o: Vector2 = cp["off"]
+			expect(absf(o.x) >= 3.0 and absf(o.x) <= 8.0 and absf(o.y) <= 1.0 and (cp["cor"] as Color).is_equal_approx(Color(Campo.Aranha.PALETA[0], 0.62)) or (cp["cor"] as Color).is_equal_approx(Color(Campo.Aranha.PALETA[1], 0.62)), "a cópia fica fora de registro por poucos pixels, em ciano ou magenta")
 		var r := Campo.operador(ev, cfg, 77, "exterior", 1.0, t, tam, true)
-		expect(int(r["escorrer"]) == 0 and int(r["placas"]) == 0 and not bool(r["inverter"]), "Reduzir efeitos corta faixas, placas e inversão")
-	expect(viu_duplo and viu_escorrer and viu_placas and viu_limpo, "o exterior duplica, escorre, quebra em placas e tem quadros limpos")
+		expect(not bool(r["inverter"]), "Reduzir efeitos corta a inversão")
+	expect(viu_duplo and viu_inverter and viu_limpo, "o exterior duplica, inverte e tem quadros limpos")
 	var variou := false
 	for f in 30:
 		variou = variou or Campo.operador(ev, cfg, 77, "prop", 1.0, 2.0 + float(f) / 12.0, tam) != Campo.operador(ev, cfg, 78, "prop", 1.0, 2.0 + float(f) / 12.0, tam)
@@ -70,12 +71,6 @@ func _run() -> void:
 		sumiu += 1 if bool(Campo.operador(ev, cfg, 5 + f, "prop", 1.0, float(ev["dur"]) - 0.9, tam)["sumir"]) else 0
 	expect(sumiu > 20 and sumiu < 100, "perto do fim parte dos objetos some (%d de 120)" % sumiu)
 	expect(not bool(Campo.operador(ev, cfg, 5, "prop", 1.0, 2.0, tam)["sumir"]), "no meio do evento ninguém some")
-	for k in 12:
-		var pts := Campo.placa(9, k, tam)
-		var dentro := pts.size() >= 3 and pts.size() <= 5
-		for p in pts:
-			dentro = dentro and p.x >= 0.0 and p.x <= tam.x and p.y >= 0.0 and p.y <= tam.y
-		expect(dentro, "a placa %d cabe no objeto" % k)
 	await _no_jogo()
 	if falhas > 0:
 		push_error("REALIDADE falhou: %d" % falhas)
@@ -100,6 +95,8 @@ func _no_jogo() -> void:
 	var ev: Dictionary = re.disparar("rachadura", Vector2(640, 400), 1.0, 3)
 	expect(not ev.is_empty() and re.ativo, "disparar ativa a realidade")
 	expect(game.sacrificio.glitch.count_of("rgb_split") >= 1, "o disparo pede o estalo de cor da camada de tela")
+	re._process(0.1)
+	expect(game.dc_world._layers["wall"].material != null and game.dc_world._layers["wall"].material.shader != null, "com evento as camadas ganham o shader de tinta")
 	var fr: Node = game.dc_world.get_node_or_null("frente_realidade")
 	expect(fr != null and fr.real == re and fr.z_index > game.dc_world._layers["foreground_fx"].z_index, "a linha de frente existe por cima de todas as camadas do mundo")
 	var no := Node2D.new()
@@ -129,6 +126,7 @@ func _no_jogo() -> void:
 	no.queue_redraw()
 	await process_frame
 	expect(not _tratou, "e nenhum objeto é mais redesenhado")
+	expect(game.dc_world._layers["wall"].material == null and game.dc_world._layers["props"].material == null, "e o shader sai das camadas (volta ao desenho original)")
 	no.queue_free()
 	game.queue_free()
 	await create_timer(0.3).timeout

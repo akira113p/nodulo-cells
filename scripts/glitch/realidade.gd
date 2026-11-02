@@ -9,6 +9,9 @@ extends Node
 
 const Campo := preload("res://scripts/glitch/realidade_campo.gd")
 const Frente := preload("res://scripts/glitch/realidade_frente.gd")
+const Tinta := preload("res://assets/shaders/realidade_tinta.gdshader")
+## As camadas do dc_world que recebem a lavagem de tinta e a categoria de cada uma (que decide quanto ela demora a ser alcançada).
+const CAMADAS := {"backdrop": "exterior", "wall": "parede", "props": "prop", "screens": "prop", "floor": "chao", "actors": "ator", "front_props": "prop", "foreground": "frente"}
 
 var game: Node = null
 var cfg: Dictionary = {}
@@ -23,6 +26,7 @@ var _proximo := -1.0
 var _pendente: Array = []  ## eventos agendados: {em, preset, origem, forca}
 var _rng := RandomNumberGenerator.new()
 var _frente: Node2D = null
+var _tintas: Dictionary = {}  ## camada ou cena -> ShaderMaterial, só enquanto há evento
 var _aranha_em := -10.0  ## quando o boneco levou o último empurrão do Aranhaverso
 
 
@@ -39,6 +43,8 @@ func disparar(preset: String, origem: Vector2, forca := 1.0, semente := -1) -> D
 	disparados.append(preset)
 	ativo = true
 	_tela(ev)
+	_som(5, 0.0)
+	get_tree().create_timer(0.18).timeout.connect(_som.bind(3, -1.0))
 	return ev
 
 
@@ -55,6 +61,7 @@ func _process(delta: float) -> void:
 		game.dc_world.add_child(_frente)
 	_gatilhos()
 	_boneco()
+	_pintar()
 
 
 ## O evento mais forte sobre um objeto de centro `centro`: [evento, intensidade] ou [] se nenhum o alcança.
@@ -84,39 +91,13 @@ func desenhar(c: CanvasItem, t: Texture2D, r: Rect2, mod: Color, flip: bool, cam
 	_usados += 1
 	var ev: Dictionary = m[0]
 	var op := Campo.operador(ev, cfg, _id(r), cat, float(m[1]), relogio - float(ev["t0"]), r.size, reduzido)
-	_executar(c, t, r, mod, flip, op, int(ev["semente"]) + _id(r))
+	_executar(c, t, r, mod, flip, op)
 	return true
 
 
-## Chamado pelo dc_world._tile (parede e chão): desenha em faixas verticais, cada uma com a sua intensidade, então a frente corre pela parede.
-func desenhar_tile(c: CanvasItem, t: Texture2D, r: Rect2, escala: float, mod: Color, origem: Vector2, camada: String) -> bool:
-	var cat := Campo.categoria(camada)
-	if cat != "parede" and cat != "chao":
-		return false
-	var largura := 96.0
-	var tocou := false
-	var x := r.position.x
-	while x < r.end.x:
-		var faixa := Rect2(x, r.position.y, minf(largura, r.end.x - x), r.size.y)
-		var m := _melhor(faixa.get_center(), cat)
-		var src := Rect2((faixa.position - origem) / escala, faixa.size / escala)
-		if m.is_empty() or _usados >= int(cfg.get("limite_por_quadro", 90)):
-			c.draw_texture_rect_region(t, faixa, src, mod)
-		else:
-			tocou = true
-			_usados += 1
-			var ev: Dictionary = m[0]
-			var op := Campo.operador(ev, cfg, _id(faixa), cat, float(m[1]), relogio - float(ev["t0"]), faixa.size, reduzido)
-			if bool(op["sumir"]):
-				c.draw_rect(faixa, Color(0.02, 0.02, 0.04, 0.9))
-			else:
-				for cp in op["copias"]:
-					c.draw_texture_rect_region(t, Rect2(faixa.position + (cp["off"] as Vector2), faixa.size), src, mod * (cp["cor"] as Color) * Color(2, 2, 2, 1))
-				c.draw_texture_rect_region(t, Rect2(faixa.position + (op["off"] as Vector2), faixa.size), src, mod * (op["paleta"] as Color))
-				if int(op["escorrer"]) > 0:
-					_pincelar(c, t, faixa, src, mod, int(ev["semente"]) + _id(faixa))
-		x += largura
-	return true if tocou else true
+## Chamado pelo dc_world._tile (parede e chão): eles não são deslocados em faixas (deixava emendas); a cor vem do shader da camada.
+func desenhar_tile(_c: CanvasItem, _t: Texture2D, _r: Rect2, _escala: float, _mod: Color, _origem: Vector2, _camada: String) -> bool:
+	return false
 
 
 ## Para os personagens (dc_world._draw_actors): {off, copias} se o evento alcança o personagem, senão {}.
@@ -131,7 +112,7 @@ func ator(id: String, centro: Vector2, tam: Vector2) -> Dictionary:
 	return {"off": op["off"], "copias": op["copias"], "sumir": op["sumir"]}
 
 
-func _executar(c: CanvasItem, t: Texture2D, r: Rect2, mod: Color, flip: bool, op: Dictionary, sem: int) -> void:
+func _executar(c: CanvasItem, t: Texture2D, r: Rect2, mod: Color, flip: bool, op: Dictionary) -> void:
 	if bool(op["sumir"]):
 		return
 	var centro := r.get_center()
@@ -139,62 +120,12 @@ func _executar(c: CanvasItem, t: Texture2D, r: Rect2, mod: Color, flip: bool, op
 	var esc: Vector2 = op["esc"]
 	if bool(op["inverter"]):
 		esc.y = -esc.y
-	var base := Transform2D(float(op["rot"]), esc, float(op["skew"]), centro + (op["off"] as Vector2)) * Transform2D(0.0, Vector2.ONE, 0.0, -centro)
 	for cp in op["copias"]:
 		c.draw_set_transform_matrix(Transform2D(0.0, Vector2.ONE, 0.0, cp["off"]))
 		c.draw_texture_rect(t, rr, false, mod * (cp["cor"] as Color) * Color(2, 2, 2, 1))
-	c.draw_set_transform_matrix(base)
-	c.draw_texture_rect(t, rr, false, mod * (op["paleta"] as Color))
-	if int(op["escorrer"]) > 0:
-		_escorrer(c, t, r, mod * (op["paleta"] as Color), flip, int(op["escorrer"]), float(op["comp"]), sem)
-	for k in int(op["placas"]):
-		_placa(c, t, r, mod, flip, k, sem)
+	c.draw_set_transform_matrix(Transform2D(float(op["rot"]), esc, float(op["skew"]), centro + (op["off"] as Vector2)) * Transform2D(0.0, Vector2.ONE, 0.0, -centro))
+	c.draw_texture_rect(t, rr, false, mod)
 	c.draw_set_transform_matrix(Transform2D.IDENTITY)
-
-
-## Tinta que escorre: de uma linha da textura perto da base (80% da altura) saem colunas esticadas para baixo, em comprimentos diferentes.
-func _escorrer(c: CanvasItem, t: Texture2D, r: Rect2, mod: Color, flip: bool, n: int, comp: float, sem: int) -> void:
-	var tw := float(t.get_width())
-	var th := float(t.get_height())
-	var topo := r.position.y + r.size.y * 0.8
-	for k in n:
-		var u := Campo.sorteio(sem, k * 3 + 1)
-		if u < 0.3:
-			continue
-		var col := (n - 1 - k) if flip else k
-		var dx := r.position.x + r.size.x * float(k) / float(n)
-		var cor: Color = Campo.Aranha.PALETA[int(Campo.sorteio(sem, k * 3 + 2) * 7.0) % 7]
-		c.draw_texture_rect_region(t, Rect2(dx, topo, r.size.x / float(n) + 0.6, r.size.y * 0.2 + comp * u * u), Rect2(tw * float(col) / float(n), th * 0.8, tw / float(n), 2.0), mod * Color.WHITE.lerp(cor, 0.3) * Color(1.1, 1.1, 1.1, 1.0))
-
-
-## Pincelada vertical numa faixa de parede ou chão: colunas estreitas em que uma só linha da textura é arrastada por toda a altura.
-func _pincelar(c: CanvasItem, t: Texture2D, faixa: Rect2, src: Rect2, mod: Color, sem: int) -> void:
-	for k in 10:
-		if Campo.sorteio(sem, k * 3 + 1) < 0.5:
-			continue
-		var cor: Color = Campo.Aranha.PALETA[int(Campo.sorteio(sem, k * 3 + 2) * 7.0) % 7]
-		var linha := src.position.y + src.size.y * Campo.sorteio(sem, k * 3 + 3)
-		c.draw_texture_rect_region(t, Rect2(faixa.position.x + faixa.size.x * float(k) / 10.0, faixa.position.y, faixa.size.x / 10.0 + 0.6, faixa.size.y),
-			Rect2(src.position.x + src.size.x * float(k) / 10.0, linha, src.size.x / 10.0, 1.0), mod * Color.WHITE.lerp(cor, 0.35))
-
-
-func _placa(c: CanvasItem, t: Texture2D, r: Rect2, mod: Color, flip: bool, k: int, sem: int) -> void:
-	var pts := Campo.placa(sem, k, r.size)
-	if pts.size() < 3 or Geometry2D.triangulate_polygon(pts).is_empty():
-		return
-	var uvs := PackedVector2Array()
-	var pos := PackedVector2Array()
-	var desl := Vector2((Campo.sorteio(sem, k * 5 + 40) - 0.5) * 0.5 * r.size.x, (Campo.sorteio(sem, k * 5 + 41) - 0.5) * 0.3 * r.size.y).round()
-	for p in pts:
-		uvs.append(Vector2(1.0 - p.x / r.size.x if flip else p.x / r.size.x, p.y / r.size.y))
-		pos.append(r.position + p + desl)
-	var chapada := Campo.sorteio(sem, k * 5 + 42) < 0.4
-	if chapada:
-		var cor: Color = Campo.Aranha.PALETA[int(Campo.sorteio(sem, k * 5 + 43) * 7.0) % 7]
-		c.draw_colored_polygon(pos, Color(cor, 0.8))
-	else:
-		c.draw_colored_polygon(pos, mod, uvs, t)
-	c.draw_polyline(pos + PackedVector2Array([pos[0]]), Color(1, 1, 1, 0.7), 1.0)
 
 
 # --- gatilhos -----------------------------------------------------------------------------------------
@@ -281,4 +212,79 @@ func _boneco() -> void:
 	if m.is_empty() or float(m[1]) < 0.5:
 		return
 	_aranha_em = relogio
+	_som(1, 0.0)
 	g.request("spider_verse", {"i": float(m[1]), "dur": 1.2, "scripted": true, "mute": true})
+
+
+# --- a lavagem de tinta (shader) ----------------------------------------------------------------------------
+
+## Os desenhos do mundo que recebem o shader: as camadas do dc_world e, nas áreas do Subsolo, a cena delas.
+func _alvos() -> Array:
+	var alvos: Array = []
+	if game.dc_world.visible:
+		for nome in CAMADAS:
+			var l = game.dc_world._layers.get(nome)
+			if l != null:
+				alvos.append([l, CAMADAS[nome]])
+	var sub = game.sacrificio.subsolo
+	if sub != null and String(game.sacrificio.phase) == "subsolo" and sub.get("_cena") != null:
+		alvos.append([sub._cena, "prop"])
+	return alvos
+
+
+## Liga o material nos alvos enquanto há evento, atualiza o que ele precisa a cada quadro (o tempo vai em quadros de 12 por segundo, que é o
+## que prende o ritmo) e tira o material no fim: sem evento o mundo volta a ser desenhado exatamente como antes.
+func _pintar() -> void:
+	if game == null or game.get("sacrificio") == null or game.dc_world == null:
+		return
+	if not ativo:
+		for no in _tintas:
+			if is_instance_valid(no):
+				no.material = null
+		_tintas.clear()
+		return
+	for par in _alvos():
+		var no: CanvasItem = par[0]
+		if not _tintas.has(no):
+			var m := ShaderMaterial.new()
+			m.shader = Tinta
+			m.set_shader_parameter("atraso", float(cfg.get("atraso", {}).get(par[1], 0.0)))
+			no.material = m
+			_tintas[no] = m
+	var a := PackedVector4Array([Vector4.ZERO, Vector4.ZERO])
+	var b := PackedVector4Array([Vector4.ZERO, Vector4.ZERO])
+	var cores := PackedVector4Array()
+	cores.resize(6)
+	var fps := float(cfg.get("fps", 12))
+	for k in mini(2, eventos.size()):
+		var ev: Dictionary = eventos[eventos.size() - 1 - k]
+		var t := relogio - float(ev["t0"])
+		a[k] = Vector4((ev["origem"] as Vector2).x, float(Campo.quadro(t, fps)) / fps, float(ev["vel"]), float(ev["dur"]))
+		b[k] = Vector4(float(ev["forca"]) * (0.6 if reduzido else 1.0) * _quadro_limpo(ev, t), float(int(ev["semente"]) % 997) * 0.37, 0.0, 0.0)
+		var paleta: Array = cfg.get("presets", {}).get(String(ev["preset"]), {}).get("paleta", ["1c0b3d", "e0268f", "7af0ff"])
+		for n in 3:
+			var cor := Color(String(paleta[n]))
+			cores[k * 3 + n] = Vector4(cor.r, cor.g, cor.b, 1.0)
+	for no in _tintas:
+		var m: ShaderMaterial = _tintas[no]
+		m.set_shader_parameter("ev_a", a)
+		m.set_shader_parameter("ev_b", b)
+		m.set_shader_parameter("pal", cores)
+		m.set_shader_parameter("chao", float(game.ground_y) + 30.0)
+
+
+## Quadros presos em que a lavagem some e volta o desenho original (a gagueira do filme): no máximo um a cada 6 quadros e nunca no começo nem no
+## fim, então nunca passa de 2 por segundo (o limite de flashes). Em "Reduzir efeitos" não há.
+func _quadro_limpo(ev: Dictionary, t: float) -> float:
+	var f := Campo.quadro(t, float(cfg.get("fps", 12)))
+	if reduzido or t < 1.4 or float(ev["dur"]) - t < 1.4 or f % 6 != 5:
+		return 1.0
+	return 0.0 if Campo.sorteio(int(ev["semente"]), f) < 0.4 else 1.0
+
+
+## Um estalo de som do glitch (os sons separados do vídeo de referência), no momento em que a cena muda.
+func _som(clip: int, db: float) -> void:
+	var sfx = get_parent().get("sfx_glitch") if get_parent() != null else null
+	if sfx != null:
+		sfx.estalo(clip, db)
+

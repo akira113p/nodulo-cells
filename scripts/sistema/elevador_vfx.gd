@@ -14,6 +14,8 @@ extends "res://scripts/andares/andares_tela.gd"
 const Celulas := preload("res://scripts/andares/celulas_logica.gd")
 const Som := preload("res://scripts/sistema/elevador_som.gd")
 const DcAssets := preload("res://scripts/world/dc_assets.gd")
+const Grade := preload("res://assets/shaders/grade_tritone.gdshader")
+const FORCA_GRADE := 0.6  # quanto a viagem é repintada pela paleta violeta, magenta e ciano (a planta do menu não)
 const INTERVALO_CLARAO := 0.5
 const INTERVALO_BATIDA := 0.25
 const ESPACO := 520.0  # px entre as portas de andar que passam no poço
@@ -30,6 +32,7 @@ var _tempo := 0.0
 var _faiscas: Array = []
 var _brasas: Array = []
 var som: Node = null
+var _grade: ShaderMaterial = null
 var _estado_antes := ""
 var _ding_antes := 0.0
 var _viagem_t := 0.0
@@ -43,6 +46,9 @@ func _ready() -> void:
 	escurecer = false
 	som = Som.new()
 	add_child(som)
+	_grade = ShaderMaterial.new()
+	_grade.shader = Grade
+	_c.material = _grade
 
 
 ## Linhas de velocidade: `n` riscos que correm na vertical (`direcao` +1 desce na tela, -1 sobe). Os do meio da tela ficam mais fracos.
@@ -209,6 +215,8 @@ func _desenhar_tela(c: CanvasItem) -> void:
 	var el = game.dc_elevator if game != null else null
 	if el == null:
 		return
+	if _grade != null:
+		_grade.set_shader_parameter("forca", 0.0 if el.menu_open else FORCA_GRADE)
 	if el.menu_open:
 		_planta(c, el)
 	elif el.is_traveling():

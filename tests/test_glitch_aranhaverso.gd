@@ -90,7 +90,7 @@ func _camadas_novas() -> void:
 		var vistas := {}
 		for c in cores:
 			vistas[c] = true
-			expect(Aranha.PALETA.slice(0, 4).has(c), "as cópias usam só ciano, magenta, amarelo e verde")
+			expect(Aranha.PALETA.slice(0, 4).has(c), "as cópias usam só ciano, magenta, violeta e verde")
 		expect(cores.size() == 4 and vistas.size() == 4, "as 4 cópias têm cores diferentes")
 		for k in 4:
 			var d: Vector2 = Aranha.deslocamento_copia(f, k, 6.0)
