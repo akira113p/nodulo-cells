@@ -25,6 +25,11 @@ var _ghost_delay := 0.07
 var _had := false
 var _aranha_t := 0.0
 var _mundo_t := 0.0
+var _aranha_fase := -1  ## quadro preso atual do glitch Aranhaverso
+var _aranha_f0 := -1  ## quadro em que o efeito começou (a rajada de quadrinho conta daqui)
+var _aranha_snap := {}  ## o sprite do estagiário congelado neste quadro: {xf, tex, region, off}
+var _caixas := {}  ## caixa opaca (em px da região) de cada quadro do sprite, medida uma vez
+var _imagens := {}  ## a imagem de cada textura de sprite, lida uma vez (o get_image de uma textura comprimida custa)
 
 
 func _ready() -> void:
@@ -129,7 +134,8 @@ func tick(dt: float) -> void:
 		if _aranha_t <= 0.0:
 			_aranha_t = Aranha.intervalo(inten)
 			if _rng.randf() < Aranha.chance(inten):
-				manager.request("spider_verse", {"dur": Aranha.duracao(inten, _rng.randf())})
+				var rajada := 1.0 if inten >= 0.6 and _rng.randf() < 0.3 else 0.0
+				manager.request("spider_verse", {"dur": Aranha.duracao(inten, _rng.randf()), "p": {"fps": 12.0, "split": lerpf(3.0, 9.0, clampf(inten, 0.0, 1.0)), "burst": rajada}})
 		if _mundo_t <= 0.0:
 			_mundo_t = lerpf(2.2, 0.7, clampf(inten, 0.0, 1.0))
 			var mundo := ["h_tear", "block_corrupt", "tile_corrupt", "wave_warp", "rgb_split"]
@@ -160,6 +166,13 @@ func tick(dt: float) -> void:
 		mod.a = 0.35 + 0.35 * float(int(manager.clock * 6.0) % 2)
 	if manager.get("reality_tint") != null and manager.reality_tint.a > 0.0:
 		mod = mod.lerp(Color(manager.reality_tint, 1.0), manager.reality_tint.a)
+	if manager.amp("spider_verse") > 0.0:
+		_aranha_prender(p)
+		if not _aranha_snap.is_empty():
+			mod.a = 0.0  # a cópia presa a 12 quadros por segundo (desenhada em _draw_aranha) faz o papel do sprite
+	else:
+		_aranha_snap.clear()
+		_aranha_f0 = -1
 	p.modulate = mod
 	p.z_index = -1 if manager.amp("zorder_flicker") > 0.0 else int(_restore.get("z", 5))
 	for arr in [_missing, _tiles, _morphs]:
@@ -241,25 +254,113 @@ func _draw() -> void:
 		draw_rect(Rect2(d.p, Vector2(3, 3)), Color(d.col, 1.0 - d.t / d.life))
 
 
-## Aranhaverso: duas cópias (magenta e ciano) em lados opostos e, em parte das fases, o corpo fatiado em faixas que escorregam.
-func _draw_aranha(p: Node2D, a: float) -> void:
+## Quadro de início do efeito e do quadro atual, para a rajada de quadrinho (scripts/sistema/quadrinho.gd lê daqui).
+func aranha_quadro_relativo() -> int:
+	return _aranha_fase - _aranha_f0 if _aranha_f0 >= 0 else -1
+
+
+## Congela o sprite do estagiário no começo de cada quadro do glitch (`fps` por segundo): o desenho só muda de um quadro para o outro.
+func _aranha_prender(p: Node2D) -> void:
+	var sp: Sprite2D = p.get("sprite_node")
+	if sp == null or sp.texture == null:
+		_aranha_snap.clear()
+		return
+	var f := Aranha.fase(manager.clock, float(manager.param("spider_verse", "fps", 12.0)))
+	if _aranha_f0 < 0:
+		_aranha_f0 = f
+	if f != _aranha_fase or _aranha_snap.is_empty():
+		_aranha_fase = f
+		_aranha_snap = {"xf": sp.global_transform, "tex": sp.texture, "off": sp.offset,
+			"region": sp.region_rect if sp.region_enabled else Rect2(Vector2.ZERO, sp.texture.get_size())}
+
+
+## A caixa que o corpo ocupa de verdade dentro do quadro do sprite (em px da região; o quadro tem muito espaço vazio em volta). Medida uma vez
+## por quadro do sprite; sem imagem (modo sem janela) vale o quadro inteiro.
+func _caixa_util(tex: Texture2D, region: Rect2) -> Rect2:
+	var chave := "%d:%s" % [tex.get_rid().get_id(), region]
+	if _caixas.has(chave):
+		return _caixas[chave]
+	var caixa := Rect2(Vector2.ZERO, region.size)
+	var id := tex.get_rid().get_id()
+	if not _imagens.has(id):
+		_imagens[id] = tex.get_image()
+	var img: Image = _imagens[id]
+	if img != null and not img.is_empty():
+		var u := img.get_region(Rect2i(region)).get_used_rect()
+		if u.size.x > 0 and u.size.y > 0:
+			caixa = Rect2(u)
+	_caixas[chave] = caixa
+	return caixa
+
+
+## Aranhaverso: o estagiário preso a 12 quadros por segundo e, a cada quadro, um sorteio de camadas (ver glitch_aranhaverso.gd): planos de
+## cor chapada atrás, cópias coloridas, recortes deslocados, troca de cor e fatias que escorregam. As camadas se medem pela caixa do corpo.
+func _draw_aranha(_p: Node2D, a: float) -> void:
+	if _aranha_snap.is_empty():
+		return
 	var split := float(manager.param("spider_verse", "split", 4.0))
-	var fps := float(manager.param("spider_verse", "fps", 10.0))
-	var f := Aranha.fase(manager.clock, fps)
-	var off := Aranha.deslocamento(f, split)
-	_draw_player_copy(p, off, Color(1.0, 0.1, 0.8, 0.6 * a))
-	_draw_player_copy(p, -off, Color(0.1, 0.95, 1.0, 0.6 * a))
+	var f := _aranha_fase
+	var tex: Texture2D = _aranha_snap["tex"]
+	var region: Rect2 = _aranha_snap["region"]
+	var xf: Transform2D = _aranha_snap["xf"]
+	var origem := -region.size * 0.5 + (_aranha_snap["off"] as Vector2)
+	var util := _caixa_util(tex, region)
+	var tam := util.size
+	var centro := origem + util.get_center()
+	var inv := get_global_transform().affine_inverse()
+	var forca := clampf(0.25 + 0.75 * a, 0.0, 1.0) * clampf(split / 8.0, 0.25, 1.0)
+	var cam := Aranha.camadas(f, forca)
+	# planos de cor chapada atrás do corpo, com as linhas finas ligando os vértices
+	draw_set_transform_matrix(inv * xf)
+	for pl in Aranha.planos(f, tam, int(cam["planos"])):
+		var pts: PackedVector2Array = pl["pts"]
+		for i in pts.size():
+			pts[i] += centro
+		if _poligono_ok(pts):
+			draw_colored_polygon(pts, pl["cor"])
+			draw_polyline(pts + PackedVector2Array([pts[0]]), Color(1, 1, 1, 0.8 * a), 1.0)
+		for ln in pl["linhas"]:
+			draw_line(ln[0] + centro, ln[1] + centro, Color(0.05, 0.05, 0.1, 0.85 * a) if (pts.size() + int(ln[1].x)) % 2 == 0 else Color(1, 1, 1, 0.8 * a), 1.0)
+	# o corpo, como estava neste quadro
+	draw_texture_rect_region(tex, Rect2(origem, region.size), region, Color(1, 1, 1, 1))
+	# cópias coloridas e translúcidas, deslocadas
+	var cores := Aranha.cores_copias(f, int(cam["copias"]))
+	for k in cores.size():
+		draw_set_transform_matrix(inv * xf.translated(Aranha.deslocamento_copia(f, k, split)))
+		draw_texture_rect_region(tex, Rect2(origem, region.size), region, Color(cores[k], 0.55 * a))
+	# troca de cor chapada do corpo, da cabeça ou das pernas
+	draw_set_transform_matrix(inv * xf)
+	if bool(cam["troca"]):
+		var tr := Aranha.troca(f)
+		var y0 := float(tr["y0"]) * tam.y
+		var parte := Vector2(tam.x, (float(tr["y1"]) - float(tr["y0"])) * tam.y)
+		draw_texture_rect_region(tex, Rect2(origem + util.position + Vector2(0.0, y0), parte), Rect2(region.position + util.position + Vector2(0.0, y0), parte), Color(tr["cor"], 0.95 * a))
+	# recortes do sprite, deslocados
+	var uv_escala := Vector2.ONE / tex.get_size()
+	for r in Aranha.recortes(f, tam, int(cam["recortes"]), split):
+		var pts: PackedVector2Array = r["pts"]
+		for i in pts.size():
+			pts[i] += centro
+		if not _poligono_ok(pts):
+			continue
+		draw_set_transform_matrix(inv * xf.translated(r["off"]))
+		var uvs := PackedVector2Array()
+		for q in pts:
+			uvs.append((region.position + q - origem) * uv_escala)
+		draw_colored_polygon(pts, r["cor"], uvs, tex)
+		draw_polyline(pts + PackedVector2Array([pts[0]]), Color(1, 1, 1, 0.55 * a), 1.0)
+	# faixas do corpo que escorregam de lado
+	draw_set_transform_matrix(inv * xf)
 	if Aranha.fatia(f, split):
-		var sp: Sprite2D = p.get("sprite_node")
-		if sp == null or sp.texture == null:
-			return
-		var region: Rect2 = sp.region_rect if sp.region_enabled else Rect2(Vector2.ZERO, sp.texture.get_size())
-		draw_set_transform_matrix(get_global_transform().affine_inverse() * sp.global_transform)
-		for fx in Aranha.faixas(f, region.size.y, split):
-			var src := Rect2(region.position.x, region.position.y + float(fx["y"]), region.size.x, float(fx["h"]))
-			var dst := Rect2(-region.size * 0.5 + sp.offset + Vector2(float(fx["dx"]), float(fx["y"])), src.size)
-			draw_texture_rect_region(sp.texture, dst, src, Color(1.0, 1.0, 1.0, 0.85 * a))
-		draw_set_transform_matrix(Transform2D.IDENTITY)
+		for fx in Aranha.faixas(f, tam.y, split):
+			var corte := Rect2(region.position + util.position + Vector2(0.0, float(fx["y"])), Vector2(tam.x, float(fx["h"])))
+			draw_texture_rect_region(tex, Rect2(origem + util.position + Vector2(float(fx["dx"]), float(fx["y"])), corte.size), corte, Color(1, 1, 1, 0.85 * a))
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## Um polígono que o Godot consegue desenhar (3+ vértices e triangulável; os que degeneram são pulados em vez de gerar erro).
+func _poligono_ok(pts: PackedVector2Array) -> bool:
+	return pts.size() >= 3 and not Geometry2D.triangulate_polygon(pts).is_empty()
 
 
 func _draw_player_copy(p: Node2D, off: Vector2, col: Color) -> void:

@@ -59,8 +59,8 @@ const DEFS := {
 	# ---------------------------------------------------------------- sprites e tiles
 	"sprite_ghost": {"kind": "sprite", "pri": "P0", "group": "", "heavy": false, "cost": 3, "tier": 0, "min_i": 0.15, "cd": 1.0, "max": 1, "flashes": 0,
 		"red": 0.6, "caps": {"copies": 2.0}, "dur": [0.3, 2.0], "p": {"copies": [2.0, 6.0], "delay": [0.04, 0.12]}, "sfx": "data_chirps"},
-	"spider_verse": {"kind": "sprite", "pri": "P1", "group": "", "heavy": false, "cost": 3, "tier": 0, "min_i": 0.12, "cd": 0.4, "max": 1, "flashes": 0,
-		"red": 0.5, "caps": {"split": 3.0}, "dur": [0.35, 1.8], "p": {"split": [2.0, 10.0], "fps": [6.0, 14.0]}, "sfx": ""},
+	"spider_verse": {"kind": "sprite", "pri": "P1", "group": "", "heavy": false, "cost": 3, "tier": 0, "min_i": 0.12, "cd": 0.4, "max": 1, "flashes": 1,
+		"red": 0.5, "caps": {"split": 3.0, "burst": 0.0}, "dur": [0.35, 1.8], "p": {"split": [2.0, 10.0], "fps": [6.0, 14.0], "burst": [0.0, 1.0]}, "sfx": ""},
 	"sprite_frame_glitch": {"kind": "sprite", "pri": "P0", "group": "", "heavy": false, "cost": 1, "tier": 0, "min_i": 0.02, "cd": 0.8, "max": 2, "flashes": 0,
 		"red": 1.0, "caps": {}, "dur": [0.02, 0.25], "p": {"frames": [1.0, 6.0]}, "sfx": ""},
 	"missing_texture": {"kind": "sprite", "pri": "P0", "group": "", "heavy": false, "cost": 2, "tier": 0, "min_i": 0.15, "cd": 0.6, "max": 3, "flashes": 0,

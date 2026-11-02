@@ -117,10 +117,16 @@ func _elevador() -> void:
 	el.from_floor = 0
 	el.to_floor = 4
 	el.rise_out = 99.0
+	el.rise_in = 99.0
 	el.state = "rise_out"
-	for p in [0.2, 0.5]:
-		el.t = float(p) * 2.0 * 99.0 * 0.5
-		await create_timer(0.5).timeout
+	for p in [0.08, 0.2, 0.35, 0.45]:
+		el.t = float(p) * 2.0 * 99.0
+		await create_timer(0.4).timeout
+		await _foto("elevador_viagem_%02d" % int(float(p) * 100.0))
+	el.state = "rise_in"
+	for p in [0.6, 0.85, 0.95]:
+		el.t = (float(p) - 0.5) * 2.0 * 99.0
+		await create_timer(0.4).timeout
 		await _foto("elevador_viagem_%02d" % int(float(p) * 100.0))
 	el.state = ""
 
@@ -132,15 +138,12 @@ func _aranha() -> void:
 	if not g.running:
 		g.start()
 	g.set_intensity(0.8, 0.0)
-	var fx = g.request("spider_verse", {"dur": 8.0, "force": true, "p": {"split": 8.0, "fps": 6.0}})
-	var sp = game.player.get("sprite_node")
-	print("ARANHA sprite_node=", sp, " tex=", sp.texture if sp else null, " vis=", sp.visible if sp else null, " mod=", sp.modulate if sp else null)
-	for nome in ["sprites"]:
-		var nd = g.get(nome)
-		print("ARANHA ", nome, "=", nd, " vis=", nd.visible if nd else null, " amp=", g.amp("spider_verse"), " clock=", g.clock)
-	for k in 4:
-		await create_timer(0.35).timeout
-		await _foto("aranha_%d" % k)
+	var fx = g.request("spider_verse", {"dur": 8.0, "force": true, "p": {"split": 8.0, "fps": 12.0, "burst": 1.0}})
+	print("ARANHA efeito=", not fx.is_empty(), " amp=", g.amp("spider_verse"), " clock=", g.clock)
+	for k in 10:
+		await create_timer(0.085).timeout
+		await _foto("aranha_%02d" % k)
+	print("ARANHA quadro_relativo=", g.sprites.aranha_quadro_relativo(), " quadrinho_forca=", game.sistema.quadrinho.forca)
 
 
 func _opcoes() -> void:

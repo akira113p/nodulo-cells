@@ -1,0 +1,102 @@
+{
+ "arquivos": {
+  "1": "res://assets/audio/glitch_sfx/glitch_01.wav",
+  "2": "res://assets/audio/glitch_sfx/glitch_02.wav",
+  "3": "res://assets/audio/glitch_sfx/glitch_03.wav",
+  "4": "res://assets/audio/glitch_sfx/glitch_04.wav",
+  "5": "res://assets/audio/glitch_sfx/glitch_05.wav",
+  "6": "res://assets/audio/glitch_sfx/glitch_06.wav"
+ },
+ "duracoes": {
+  "1": 1.02,
+  "2": 1.22,
+  "3": 1.65,
+  "4": 1.55,
+  "5": 0.91,
+  "6": 1.63
+ },
+ "db_base": -11.0,
+ "pitch": [
+  0.94,
+  1.06
+ ],
+ "intervalo_minimo": 0.09,
+ "simultaneos": 3,
+ "efeitos": {
+  "rgb_split": {
+   "clips": [
+    1
+   ]
+  },
+  "block_corrupt": {
+   "clips": [
+    1,
+    2
+   ]
+  },
+  "tile_corrupt": {
+   "clips": [
+    2
+   ]
+  },
+  "pixelate": {
+   "clips": [
+    2
+   ]
+  },
+  "datamosh": {
+   "clips": [
+    2,
+    3
+   ]
+  },
+  "h_tear": {
+   "clips": [
+    1,
+    3
+   ]
+  },
+  "wave_warp": {
+   "clips": [
+    3
+   ]
+  },
+  "sprite_dissolve": {
+   "clips": [
+    3
+   ]
+  },
+  "scanlines_crt": {
+   "clips": [
+    6
+   ]
+  },
+  "vhs_tracking": {
+   "clips": [
+    6
+   ]
+  },
+  "static_noise": {
+   "clips": [
+    6
+   ]
+  },
+  "spider_verse": {
+   "clips": [
+    5
+   ],
+   "subida": 4,
+   "dur_subida": 1.2
+  },
+  "flash_hit": {
+   "clips": [
+    5
+   ]
+  },
+  "shockwave": {
+   "clips": [
+    5
+   ]
+  }
+ }
+}

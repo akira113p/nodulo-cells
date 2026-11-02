@@ -55,6 +55,96 @@
    "len": 9.0
   },
   {
+   "id": "S1",
+   "nome": "Apagão",
+   "at": {
+    "stage": "subsolo",
+    "area": "antecamara"
+   },
+   "i": [
+    0.5,
+    0.56
+   ],
+   "len": 40.0
+  },
+  {
+   "id": "S2",
+   "nome": "Racks que falam",
+   "at": {
+    "stage": "subsolo",
+    "area": "corredor_racks"
+   },
+   "i": [
+    0.54,
+    0.62
+   ],
+   "len": 60.0
+  },
+  {
+   "id": "S3",
+   "nome": "Poço A",
+   "at": {
+    "stage": "subsolo",
+    "area": "poco_a"
+   },
+   "i": [
+    0.6,
+    0.64
+   ],
+   "len": 25.0
+  },
+  {
+   "id": "S4",
+   "nome": "Hub instável",
+   "at": {
+    "stage": "subsolo",
+    "area": "hub"
+   },
+   "i": [
+    0.62,
+    0.74
+   ],
+   "len": 120.0
+  },
+  {
+   "id": "S5",
+   "nome": "Fuga em chamas",
+   "at": {
+    "stage": "subsolo",
+    "area": "fuga"
+   },
+   "i": [
+    0.72,
+    0.9
+   ],
+   "len": 60.0
+  },
+  {
+   "id": "S6",
+   "nome": "Poço B",
+   "at": {
+    "stage": "subsolo",
+    "area": "poco_b"
+   },
+   "i": [
+    0.68,
+    0.76
+   ],
+   "len": 40.0
+  },
+  {
+   "id": "S7",
+   "nome": "O corredor",
+   "at": {
+    "stage": "corredor"
+   },
+   "i": [
+    0.72,
+    0.86
+   ],
+   "len": 45.0
+  },
+  {
    "id": "A4",
    "nome": "Caos",
    "at": {
@@ -633,6 +723,105 @@
     "amount": 4.0,
     "mode": 1
    }
+  },
+  {
+   "id": "s_apagao",
+   "at": {
+    "stage": "subsolo",
+    "t": 0.8
+   },
+   "do": "request",
+   "fx": "spider_verse",
+   "dur": 1.4,
+   "p": {
+    "split": 8.0,
+    "fps": 12.0
+   }
+  },
+  {
+   "id": "s_chiado",
+   "at": {
+    "stage": "subsolo",
+    "t": 0.8
+   },
+   "do": "request",
+   "fx": "static_burst",
+   "dur": 0.5
+  },
+  {
+   "id": "s_pico_corredor_racks",
+   "at": {
+    "stage": "subsolo",
+    "area": "corredor_racks",
+    "t": 0.3
+   },
+   "do": "request",
+   "fx": "spider_verse",
+   "dur": 1.0,
+   "p": {
+    "split": 8.0,
+    "fps": 12.0
+   }
+  },
+  {
+   "id": "s_pico_poco_a",
+   "at": {
+    "stage": "subsolo",
+    "area": "poco_a",
+    "t": 0.3
+   },
+   "do": "request",
+   "fx": "spider_verse",
+   "dur": 1.0,
+   "p": {
+    "split": 8.0,
+    "fps": 12.0
+   }
+  },
+  {
+   "id": "s_pico_hub",
+   "at": {
+    "stage": "subsolo",
+    "area": "hub",
+    "t": 0.3
+   },
+   "do": "request",
+   "fx": "spider_verse",
+   "dur": 1.2,
+   "p": {
+    "split": 8.0,
+    "fps": 12.0
+   }
+  },
+  {
+   "id": "s_pico_fuga",
+   "at": {
+    "stage": "subsolo",
+    "area": "fuga",
+    "t": 0.3
+   },
+   "do": "request",
+   "fx": "spider_verse",
+   "dur": 1.6,
+   "p": {
+    "split": 8.0,
+    "fps": 12.0
+   }
+  },
+  {
+   "id": "s_pico_poco_b",
+   "at": {
+    "stage": "subsolo",
+    "area": "poco_b",
+    "t": 0.3
+   },
+   "do": "request",
+   "fx": "spider_verse",
+   "dur": 1.2,
+   "p": {
+    "split": 8.0,
+    "fps": 12.0
+   }
   }
  ],
  "windows": [
@@ -724,6 +913,151 @@
     3,
     3,
     1
+   ]
+  },
+  {
+   "act": "S1",
+   "every": [
+    3.0,
+    5.5
+   ],
+   "pick": [
+    "rgb_split",
+    "static_burst",
+    "h_tear",
+    "sprite_ghost"
+   ],
+   "weights": [
+    3,
+    2,
+    2,
+    1
+   ]
+  },
+  {
+   "act": "S2",
+   "every": [
+    2.6,
+    5.0
+   ],
+   "pick": [
+    "rgb_split",
+    "h_tear",
+    "block_corrupt",
+    "wave_warp",
+    "spider_verse"
+   ],
+   "weights": [
+    2,
+    2,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "act": "S3",
+   "every": [
+    2.4,
+    4.5
+   ],
+   "pick": [
+    "h_tear",
+    "wave_warp",
+    "sprite_ghost",
+    "spider_verse"
+   ],
+   "weights": [
+    2,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "act": "S4",
+   "every": [
+    2.2,
+    4.2
+   ],
+   "pick": [
+    "block_corrupt",
+    "tile_corrupt",
+    "h_tear",
+    "rgb_split",
+    "spider_verse",
+    "light_flicker"
+   ],
+   "weights": [
+    2,
+    2,
+    2,
+    2,
+    3,
+    1
+   ]
+  },
+  {
+   "act": "S5",
+   "every": [
+    1.6,
+    3.4
+   ],
+   "pick": [
+    "block_corrupt",
+    "wave_warp",
+    "pixelate",
+    "spider_verse",
+    "h_tear",
+    "tile_corrupt"
+   ],
+   "weights": [
+    2,
+    2,
+    1,
+    4,
+    2,
+    2
+   ]
+  },
+  {
+   "act": "S6",
+   "every": [
+    2.2,
+    4.0
+   ],
+   "pick": [
+    "h_tear",
+    "rgb_split",
+    "wave_warp",
+    "spider_verse"
+   ],
+   "weights": [
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  {
+   "act": "S7",
+   "every": [
+    1.8,
+    3.6
+   ],
+   "pick": [
+    "block_corrupt",
+    "wave_warp",
+    "spider_verse",
+    "tile_corrupt",
+    "h_tear"
+   ],
+   "weights": [
+    2,
+    2,
+    3,
+    2,
+    2
    ]
   }
  ]

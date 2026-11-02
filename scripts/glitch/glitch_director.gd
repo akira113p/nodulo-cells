@@ -7,7 +7,8 @@ extends Node
 ## para o t_max); "strict": só no próprio estágio (nunca no seguinte —
 ## nada de piada por cima da despedida). Ou {"after": id, "dt": s} (com "x": também espera o
 ## jogador chegar lá).
-## Estágios: alarme · descer · elevador · corredor · despedida.
+## Estágios: alarme · descer · elevador · subsolo · corredor · despedida. No estágio subsolo, "area" (id da área de data/subsolo_mapa.json)
+## só deixa o gatilho valer enquanto o jogador está naquela área.
 ## Atos rampam a intensidade de i[0] a i[1] em "len" s (ou de x0 a x1 pela posição). Janelas
 ## sorteiam efeitos (seed) enquanto o ato vale. Durante falas o teto é 0,3.
 
@@ -215,6 +216,10 @@ func marca(id: String) -> void:
 
 
 func _hit(at: Dictionary, x: float) -> bool:
+	if at.has("area"):  # área do Subsolo (data/subsolo_mapa.json) em que o jogador está agora
+		var sub = manager.scene.get("subsolo") if manager != null and manager.scene != null else null
+		if sub == null or String(sub.get("area_id")) != String(at.area):
+			return false
 	if at.has("after"):
 		var src := String(at.after)
 		if at.has("stage") and String(at.stage) != _stage:

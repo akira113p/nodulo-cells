@@ -13,6 +13,9 @@ const TutorialScript := preload("res://scripts/sistema/tutorial.gd")
 const TransicaoScript := preload("res://scripts/sistema/transicao_genero.gd")
 const Certificado := preload("res://scripts/sistema/certificado.gd")
 const ElevadorVfx := preload("res://scripts/sistema/elevador_vfx.gd")
+const SfxGlitch := preload("res://scripts/sistema/sfx_glitch.gd")
+const Quadrinho := preload("res://scripts/sistema/quadrinho.gd")
+const ElevadorSubsolo := preload("res://scripts/sistema/elevador_subsolo.gd")
 const Glifos := preload("res://scripts/sistema/glifos.gd")
 const Assets := preload("res://scripts/world/dc_assets.gd")
 
@@ -32,6 +35,9 @@ var painel: Node = null
 var controles: Node = null
 var tutorial: Node = null
 var elevador_vfx: Node = null
+var sfx_glitch: Node = null
+var quadrinho: Node = null
+var elevador_subsolo: Array = []
 var transicao: CanvasLayer = null
 
 var _assinatura := ""
@@ -55,6 +61,12 @@ func setup(g: Node) -> void:
 	elevador_vfx = ElevadorVfx.new()
 	elevador_vfx.game = g
 	add_child(elevador_vfx)
+	sfx_glitch = SfxGlitch.new()
+	sfx_glitch.game = g
+	add_child(sfx_glitch)
+	quadrinho = Quadrinho.new()
+	quadrinho.game = g
+	add_child(quadrinho)
 	recarregar_opcoes()
 
 
@@ -152,6 +164,27 @@ func _process(delta: float) -> void:
 	_checar_tutorial(delta)
 	_checar_notebook()
 	_checar_final()
+	_glitch_no_subsolo()
+	_elevador_no_subsolo()
+
+
+## Cria (uma vez) o elevador que continua no Subsolo, atrás e na frente do estagiário, dentro do mundo.
+func _elevador_no_subsolo() -> void:
+	if not elevador_subsolo.is_empty() or game.world_node == null:
+		return
+	for frente in [false, true]:
+		var n := ElevadorSubsolo.new()
+		n.game = game
+		n.frente = frente
+		game.world_node.add_child(n)
+		elevador_subsolo.append(n)
+
+
+## O gerenciador de glitch só liga sozinho em alarme, descer e corredor; quem chega ao Subsolo por outro caminho (save, atalho) ficava sem.
+func _glitch_no_subsolo() -> void:
+	var sac = game.get("sacrificio")
+	if sac != null and sac.glitch != null and String(sac.phase) == "subsolo" and sac.glitch.enabled and not sac.glitch.running:
+		sac.glitch.start()
 
 
 ## Quando o menu principal aparece, escuta o pedido de "Continuar" e o fim da abertura.
