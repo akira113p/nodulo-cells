@@ -44,6 +44,8 @@ func _run() -> void:
 			await _realidade()
 		"duelo":
 			await _duelo()
+		"labirinto":
+			await _labirinto()
 	game.queue_free()
 	await create_timer(0.3).timeout
 	quit(0)
@@ -215,3 +217,43 @@ func _duelo() -> void:
 	game.player.position = Vector2(tela.ARENA_X, game.ground_y)
 	await create_timer(5.0).timeout
 	print("GRAVAR duelo vidas=", tela.e["vidas"], " fase=", tela.fase)
+
+
+## O labirinto dos racks: entra no corredor gerado (semente fixa), confere que a parede do meio da fileira de baixo segura o estagiário correndo para ela e
+## depois visita uma sala de cada fileira, para o vídeo mostrar as salas, as portas e os poços.
+func _labirinto() -> void:
+	var sac = game.sacrificio
+	game.completed_missions["aprovacao_diretor"] = true
+	game.load_room(5, 200.0)
+	await create_timer(0.5).timeout
+	sac._begin("descer")
+	await create_timer(0.5).timeout
+	game.load_room(6, 170.0)
+	await create_timer(0.8).timeout
+	var Mapa = load("res://scripts/subsolo/subsolo_mapa.gd")
+	Mapa.semente = 11
+	Mapa.esvaziar_cache()
+	sac.subsolo.entrar("corredor_racks")
+	await create_timer(1.0).timeout
+	print("GRAVAR labirinto ligações: ", Mapa.area("corredor_racks")["grade"]["ligacoes"])
+	for i in 25:  # passa as falas da chegada, que prendem o estagiário
+		if not game.is_player_control_frozen() and not game.dialogue_active:
+			break
+		await _tecla(KEY_E)
+		await create_timer(0.25).timeout
+	game.player.position = Vector2(2200.0, 2070.0)
+	game.player.velocity = Vector2.ZERO
+	var d := InputEventKey.new()
+	d.keycode = KEY_D
+	d.physical_keycode = KEY_D
+	d.pressed = true
+	Input.parse_input_event(d)  # D apertado por 3 s: o estagiário corre para a direita
+	await create_timer(3.0).timeout
+	var d_solta := d.duplicate() as InputEventKey
+	d_solta.pressed = false
+	Input.parse_input_event(d_solta)
+	print("GRAVAR parede do meio: o estagiário correu para a direita e parou em x=", int(game.player.position.x), " (a parede está em 2380 a 2420)")
+	for pos in [Vector2(600.0, 2070.0), Vector2(1800.0, 1350.0), Vector2(3000.0, 630.0), Vector2(4200.0, 1350.0), Vector2(5400.0, 2070.0)]:
+		game.player.position = pos
+		game.player.velocity = Vector2.ZERO
+		await create_timer(1.6).timeout

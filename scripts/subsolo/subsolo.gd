@@ -29,6 +29,9 @@ var area_id := ""
 var checkpoint := Vector2.ZERO
 ## A instabilidade da realidade (criada pelo sistema.gd): enquanto há um evento, as peças e painéis das áreas passam por ela na hora de desenhar.
 var realidade: Node = null
+const Gerador := preload("res://scripts/subsolo/subsolo_gerador.gd")
+var area_id := ""
+var checkpoint := Vector2.ZERO
 ## condições que o resto do Subsolo liga (ex.: "hub_completo" quando as 3 alas estão religadas)
 var requisitos := {}
 
@@ -377,6 +380,16 @@ func _process(delta: float) -> void:
 	referencias.avancar(delta, pl.position)
 	_inv = maxf(0.0, _inv - delta)
 	_inv_estrela = maxf(0.0, _inv_estrela - delta)
+## As paredes do labirinto (área com `solidos`): o estagiário não atravessa, e a velocidade horizontal zera no choque.
+func _physics_process(_delta: float) -> void:
+	if _area.is_empty() or game == null or not _area.has("solidos"):
+		return
+	var certa: Vector2 = Gerador.empurrar(game.player.position, _area["solidos"])
+	if certa != game.player.position:
+		game.player.position = certa
+		game.player.velocity.x = 0.0
+
+
 	# o escudo elétrico acompanha o estagiário enquanto a estrela vale
 	if _inv_estrela > 0.0:
 		if _escudo < 0:
@@ -619,7 +632,7 @@ func _checar_saida() -> void:
 	var passou := false
 	match String(s.get("tipo", "")):
 		"porta":
-			passou = p.x >= float(s["x"])
+			passou = p.x >= float(s["x"]) and p.y >= float(s.get("y_min", -1.0e9))  # y_min: só vale na sala de baixo, onde a porta fica
 		"queda":
 			passou = p.y >= float(s["y"])
 		"ponte":
@@ -736,6 +749,26 @@ func _desenhar() -> void:
 		_cena.draw_rect(Rect2(0, gy, w, maxf(80.0, h - gy + 100.0)), Color("0b111d"))
 		_asset_rect("floor_tile", Rect2(0.0, gy, w, maxf(80.0, h - gy + 100.0)), Color(0.8, 0.9, 0.96, 0.84), true)
 		_cena.draw_rect(Rect2(0, gy - 2.0, w, 3.0), Color(0.16, 0.62, 0.66, 0.8))
+## As salas do labirinto: um fundo mais claro em cada uma, com grade de painéis, e as paredes por cima com uma borda de acento.
+func _desenhar_labirinto() -> void:
+	var g: Dictionary = _area["grade"]
+	var acento := Color(String(_area.get("visual", {}).get("acento", "38cbd0")))
+	for r in int(g["fileiras"]):
+		var fy := Gerador.y_chao(r)
+		for c in int(g["colunas"]):
+			var x0 := float(c) * float(g["largura"])
+			var sala := Rect2(x0 + 20.0, fy - float(g["interior"]), float(g["largura"]) - 40.0, float(g["interior"]))
+			_cena.draw_rect(sala, Color(0.05, 0.09, 0.11))
+			for k in range(1, 10):
+				_cena.draw_line(Vector2(sala.position.x + sala.size.x * float(k) / 10.0, sala.position.y), Vector2(sala.position.x + sala.size.x * float(k) / 10.0, fy), Color(acento, 0.05), 2.0)
+			_cena.draw_rect(Rect2(sala.position.x, fy - 14.0, sala.size.x, 14.0), Color(0.02, 0.04, 0.05, 0.8))
+	for s in _area["solidos"]:
+		var rr := Rect2(float(s["x"]), float(s["y"]), float(s["w"]), float(s["h"]))
+		_cena.draw_rect(rr, Color("0f1a1e"))
+		_cena.draw_rect(rr, Color(acento, 0.55), false, 2.0)
+		_cena.draw_rect(Rect2(rr.position.x + 14.0, rr.position.y, 6.0, rr.size.y), Color(acento, 0.12))
+
+
 	var lista: Array = _area["plataformas"]
 	for i in lista.size():
 		if _colapsadas.has(i):
@@ -746,6 +779,8 @@ func _desenhar() -> void:
 		_asset_rect("platform_edge", r, Color(0.78, 0.9, 0.96, 0.94), true)
 		_cena.draw_rect(Rect2(r.position, Vector2(r.size.x, 3.0)), Color(0.16, 0.62, 0.66, 0.9))
 		if p.has("colapsa_em"):
+	if _area.has("solidos"):
+		_desenhar_labirinto()
 			_cena.draw_rect(Rect2(r.position + Vector2(0, 3), Vector2(r.size.x, 4.0)), Color(0.95, 0.28, 0.12, 0.8))
 	var s: Dictionary = _area.get("saida", {})
 	if String(s.get("tipo", "")) == "porta":

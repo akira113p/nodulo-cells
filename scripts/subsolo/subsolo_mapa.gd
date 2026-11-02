@@ -29,13 +29,13 @@ static func carregar(caminho := CAMINHO) -> Dictionary:
 
 static func area(id: String) -> Dictionary:
 	var a: Dictionary = (carregar()["areas"] as Dictionary).get(id, {})
-	if gerar and id == "poco_b" and not a.is_empty():
+	if gerar and id in ["poco_b", "corredor_racks"] and not a.is_empty():
 		if semente == 0:
 			semente = maxi(1, int(Time.get_ticks_usec() % 1000000))
 		var chave := "%s:%d" % [id, semente]
 		if not _gerados.has(chave):
 			var g: Dictionary = a.duplicate(true)
-			g["plataformas"] = Gerador.poco_subida(semente, a)
+			g = Gerador.poco_subida_area(semente, a) if id == "poco_b" else Gerador.labirinto(semente, a)
 			_gerados[chave] = g
 		return _gerados[chave]
 	return a
