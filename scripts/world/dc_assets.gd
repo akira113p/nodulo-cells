@@ -6,6 +6,9 @@ extends RefCounted
 const Arquivos := preload("res://scripts/sistema/arquivos.gd")
 const ROOT := "res://assets/sprites/dc_office/"
 const FONT_ROOT := "res://assets/fonts/dc/"
+## Manifestos extras somados ao do Dead Cells: os NPCs do Super Smash Flash 2
+## (tools/ssf2/extract_ssf2.py). Neles "file" é um caminho res:// completo.
+const EXTRA_MANIFESTS := ["res://assets/sprites/ssf2/manifest.json"]
 ## Tamanho de um pixel do Dead Cells na tela.
 const S := 2.0
 
@@ -21,6 +24,17 @@ static func manifest() -> Dictionary:
 			var parsed = JSON.parse_string(f.get_as_text())
 			if typeof(parsed) == TYPE_DICTIONARY:
 				_manifest = parsed
+		for extra_path in EXTRA_MANIFESTS:
+			var fe := FileAccess.open(extra_path, FileAccess.READ)
+			if fe == null:
+				continue
+			var extra = JSON.parse_string(fe.get_as_text())
+			if typeof(extra) != TYPE_DICTIONARY:
+				continue
+			for kind in extra:
+				if not _manifest.has(kind):
+					_manifest[kind] = {}
+				_manifest[kind].merge(extra[kind], true)
 	return _manifest
 
 
@@ -37,7 +51,8 @@ static func tex(kind: String, asset_name: String, lit := false) -> Texture2D:
 	var e := entry(kind, asset_name)
 	var t: Texture2D = null
 	if not e.is_empty():
-		var diffuse := _load(ROOT + String(e["file"]))
+		var file := String(e["file"])
+		var diffuse := _load(file if file.begins_with("res://") else ROOT + file)
 		if lit and e.has("normal") and diffuse != null:
 			var ct := CanvasTexture.new()
 			ct.diffuse_texture = diffuse

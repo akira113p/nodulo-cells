@@ -360,11 +360,112 @@ func build_extras() -> void:
 	chest_magic.color_ramp = _ramp([Color(0.55, 1, 0.69, 1), Color(0.88, 1, 0.82, 0.8), Color(1, 1, 1, 0)])
 
 
+# ---------------------------------------------------------------- física das cordas
+## Cada corda é uma corda de Verlet (ROPE_N pontos) presa nas pontas e nas mãos dele. O
+## desenho do plano continua sendo o "molde": cada ponto é puxado para o molde por uma mola,
+## fraca perto da mão (ali a corda balança, cede e chicoteia de verdade) e forte longe dela
+## (no céu ela mantém a composição do plano). O cutscene informa as mãos (pins), o vento,
+## o passo de tempo e o "chicote" dos planos agitados; quando o plano muda, a corda renasce
+## no molde novo.
+const ROPE_N := 30
+var pins: Array[Vector3] = []
+var rope_dt := 0.0
+var rope_wind := Vector3.ZERO
+var whip := 0.0
+var rope_time := 0.0
+var shot_key := -1
+var _ropes := {}
+
+
+func _rope_step(i: int, mold: PackedVector3Array) -> PackedVector3Array:
+	var st: Dictionary = _ropes.get(i, {})
+	if st.is_empty() or int(st["key"]) != shot_key or rope_dt <= 0.0:
+		st = {"p": mold.duplicate(), "o": mold.duplicate(), "key": shot_key}
+		_ropes[i] = st
+		if rope_dt <= 0.0:
+			return mold
+	var p: PackedVector3Array = st["p"]
+	var o: PackedVector3Array = st["o"]
+	var n := mold.size()
+	var dt := minf(rope_dt, 1.0 / 30.0)
+	# pontos presos: pontas no molde e o ponto mais perto de cada mão, na mão
+	var pinned := {0: mold[0], n - 1: mold[n - 1]}
+	var free_w := PackedFloat32Array()
+	free_w.resize(n)
+	free_w.fill(1.0)
+	for h in pins:
+		var best := -1
+		var best_d := 0.25
+		for k in range(1, n - 1):
+			var d := mold[k].distance_to(h)
+			if d < best_d:
+				best_d = d
+				best = k
+		if best >= 0:
+			pinned[best] = h
+			for k in range(n):
+				free_w[k] = minf(free_w[k], clampf(absf(k - best) / 9.0, 0.0, 1.0))
+	# Verlet: inércia + gravidade + vento + chicote
+	var g := Vector3(0, -6.5, 0)
+	for k in range(n):
+		if pinned.has(k):
+			continue
+		var vel := (p[k] - o[k]) * 0.985
+		var acc := g + rope_wind * 1.6
+		if whip > 0.0:
+			var tan := (mold[mini(k + 1, n - 1)] - mold[maxi(k - 1, 0)]).normalized()
+			var side := tan.cross(Vector3.UP if absf(tan.y) < 0.9 else Vector3.RIGHT).normalized()
+			var up := side.cross(tan)
+			var wave := sin(rope_time * 11.0 - k * 0.55 + i * 1.7)
+			acc += (side * wave + up * cos(rope_time * 8.0 - k * 0.4 + i)) * whip * 38.0 * (1.0 - free_w[k] * 0.6)
+		o[k] = p[k]
+		p[k] += vel + acc * dt * dt
+	# restrições: comprimento dos trechos (com um pouco de folga), pinos e mola para o molde
+	for _it in range(6):
+		for k in range(n - 1):
+			var rest := mold[k].distance_to(mold[k + 1]) * 1.03
+			var d := p[k + 1] - p[k]
+			var len := d.length()
+			if len < 0.00001:
+				continue
+			var diff := (len - rest) / len
+			var a_pin := pinned.has(k)
+			var b_pin := pinned.has(k + 1)
+			if a_pin and b_pin:
+				continue
+			if a_pin:
+				p[k + 1] -= d * diff
+			elif b_pin:
+				p[k] += d * diff
+			else:
+				p[k] += d * diff * 0.5
+				p[k + 1] -= d * diff * 0.5
+		for k in pinned:
+			p[k] = pinned[k]
+	for k in range(n):
+		if pinned.has(k):
+			continue
+		var stiff := lerpf(0.035, 0.32, free_w[k])
+		p[k] = p[k].lerp(mold[k], stiff)
+	st["p"] = p
+	st["o"] = o
+	return p
+
+
 ## Liga a corda i passando pelos pontos; lit_at = segundo em que ela acende e
 ## origin (0..1) = ponto de onde a luz se espalha (a mão, quando ela passa pela mão).
 func set_cable(i: int, pts: Array, lit_at := 1e6, segs := 60, origin := 0.0, r := 0.03) -> void:
 	var node := cables[i]
-	node.mesh = EfetivadoSet.tube_mesh(_braid(_wavy(pts), r, segs), 5)
+	var wavy := _wavy(pts)
+	var mold := PackedVector3Array()
+	for k in range(ROPE_N):
+		mold.append(EfetivadoSet.catmull(wavy, float(k) / (ROPE_N - 1)))
+	var sim := _rope_step(i, mold)
+	var path: Array = []
+	for q in sim:
+		path.append(q)
+	# a trança é refeita todo quadro (a corda se mexe): subdivisão menor, mesma silhueta
+	node.mesh = EfetivadoSet.tube_mesh(_braid(path, r, maxi(24, int(segs * 0.6))), 4)
 	var m := node.material_override as ShaderMaterial
 	m.set_shader_parameter("lit_override", lit_at)
 	m.set_shader_parameter("lit_origin", origin)

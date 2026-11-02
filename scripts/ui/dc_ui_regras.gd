@@ -57,3 +57,42 @@ static func lado_da_luz(x: float, lampadas: Array) -> float:
 			melhor = absf(d)
 			lado = signf(d)
 	return lado
+
+
+## Métricas do cartão de entrada. O título ocupa no máximo 78% do viewport;
+## títulos curtos permanecem em escala natural e os longos encolhem com piso
+## legível de 62% para a família atual de nomes de andar.
+static func banner_metrics(_title: String, viewport: Vector2, measured_width: float) -> Dictionary:
+	var limit := maxf(1.0, viewport.x * 0.78)
+	var source_width := maxf(measured_width, 1.0)
+	var scale := clampf(limit / source_width, 0.62, 1.0)
+	var title_width := minf(source_width * scale, limit)
+	var card_width := clampf(title_width + 96.0, viewport.x * 0.48, limit)
+	return {"scale": scale, "title_width": title_width, "card_width": card_width}
+
+
+## Escolhe só o prompt que deve aparecer neste quadro. Quando o candidato traz
+## `handler_rank`, ele espelha a ordem real de `_try_interact`; a distância
+## desempata apenas dentro do mesmo provedor. Sem rank, mantém a regra visual
+## antiga de proximidade e intenção.
+static func escolher_prompt(candidates: Array, player_x: float) -> Dictionary:
+	var priorities := {"dialogue": 4, "interaction": 3, "door": 2, "label": 1}
+	var chosen: Dictionary = {}
+	var best_distance := INF
+	var best_priority := -1
+	var best_handler_rank := 1 << 20
+	for candidate in candidates:
+		if not candidate is Dictionary:
+			continue
+		var d := absf(float(candidate.get("x", player_x)) - player_x)
+		var priority := int(priorities.get(String(candidate.get("kind", "label")), 0))
+		var handler_rank := int(candidate.get("handler_rank", 1 << 20))
+		var wins := handler_rank < best_handler_rank \
+			or (handler_rank == best_handler_rank and (d < best_distance - 0.001 \
+			or (is_equal_approx(d, best_distance) and priority > best_priority)))
+		if wins:
+			chosen = (candidate as Dictionary).duplicate(true)
+			best_distance = d
+			best_priority = priority
+			best_handler_rank = handler_rank
+	return chosen

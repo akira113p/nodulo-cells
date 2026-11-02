@@ -30,7 +30,7 @@ func _run() -> void:
 	await process_frame
 	game._cancel_gta_cameo()
 	var s = game.sacrificio
-	for m in ["cracha_recepcao", "dossies_cultura", "celula_dourada", "seguranca_aprovada", "crise_resolvida", "operacoes_liberadas"]:
+	for m in ["cracha_recepcao", "dossies_cultura", "notebook_configurado", "celula_dourada", "seguranca_aprovada", "crise_resolvida", "aprovacao_diretor"]:
 		game.completed_missions[m] = true
 	s.start_from_datacenter(420.0)
 	s.phase = "alarme"

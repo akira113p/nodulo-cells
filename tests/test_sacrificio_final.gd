@@ -45,6 +45,10 @@ func _initialize() -> void:
 
 	game.load_room(dc_idx, 300.0)
 	expect(s.phase == "subsolo" and s.subsolo.area_id == "antecamara", "arriving at the basement starts the first Subsolo area")
+	expect(s.has_method("cinematic_accent_cue"), "the sacrifice sequence has a dedicated cinematic accent player")
+	if s.has_method("cinematic_accent_cue"):
+		expect(s.cinematic_accent_cue() == "cinematic/downer_1", "the Data Center blackout layers Downer 1 without cutting apagao")
+		expect(s.get("_accent_player").volume_db >= -8.0, "Downer 1 stays close enough to the blackout to be felt")
 	s.subsolo.entrar("final", 300.0)
 	expect(s.phase == "corredor", "the last area of the Subsolo is the corridor to the Core")
 	expect(s.homenagem.modo_atual == "corredor", "the corridor of honor is on in the last area")
@@ -85,6 +89,9 @@ func _initialize() -> void:
 	expect(gestando >= 1, "the cast answers the Buddy's thanks with their gestures (%d)" % gestando)
 	_run(s, game, 1.9)
 	expect(s.charge > 0.5, "the Núcleo calls: the ring lights up and the room shakes")
+	if s.has_method("cinematic_accent_cue"):
+		expect(s.cinematic_accent_cue() == "cinematic/bass_drop_1", "the Core call layers Bass Drop 1 without cutting nucleo_chamado")
+		expect(s.get("_accent_player").volume_db >= -8.0, "Bass Drop 1 stays close enough to the Core call to be felt")
 	expect(s.camera_zoom > 1.75, "the camera pushes in on him and the door")
 	var flickered := false
 	for i in 30:

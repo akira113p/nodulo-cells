@@ -38,6 +38,7 @@ func _run() -> void:
 	expect(cenario != null, "o controlador dos andares tem o cenário vivo")
 	if cenario != null:
 		var contagens := {"seguranca": ["camera", 3], "crise": ["tv_alerta", 2], "gabinete": ["celula", 12]}
+		var larguras := {"seguranca": 1480.0, "crise": 1600.0, "gabinete": 1280.0}
 		for id in contagens:
 			game.load_room(_sala(id), 600.0)
 			for i in 4:
@@ -45,6 +46,7 @@ func _run() -> void:
 			var tipo: String = contagens[id][0]
 			var n := 0
 			for p in cenario.props():
+				expect(float(p["pos"].x) >= 0.0 and float(p["pos"].x) <= float(larguras[id]), "%s mantém o adereço vivo dentro da sala" % id)
 				if String(p["tipo"]) == tipo:
 					n += 1
 			expect(n == int(contagens[id][1]), "%s tem %d adereços do tipo %s (%d)" % [id, contagens[id][1], tipo, n])

@@ -13,15 +13,25 @@ REA (engenharia reversa) e os scripts `tools/extract_dc_office.py` e
 - Personagem jogável (o Prisioneiro / Beheaded e suas skins). O estagiário é a skin do
   Guia do *Terraria* que vem no Dead Cells (crossover; *Terraria* © Re-Logic), redesenhada
   por `tools/build_intern_skin.py` com camisa social branca, gravata vermelha e calça grafite.
-- Sons: passos, pulo, aterrissagem, rolamento, coleta, portas, interface e o elevador do
-  Banco (chamada, partida, subida, parada e sino), em `assets/audio/dc_sfx/`.
+- Sons (`tools/extract_dc_sfx.py` → `assets/audio/dc_sfx/`): passos, pulo, aterrissagem,
+  rolamento, coleta, portas, bater na porta, beber, interface, jingles, o elevador do Banco,
+  o ambiente (servidores, bebedouro, pano ao vento), as músicas das salas de crossover nos
+  fliperamas e as vozes "blá-blá" dos NPCs nas conversas.
+- Gestos do estagiário (mesma skin do Terraria): "o quê?!", sim, não, "uau", "eu?", mostrar,
+  se olhar, beber, sentar e cochilar, acenar, olhar para trás.
 - Animações dos NPCs: Estagiário do Colecionador, Alfaiate, Filha do Alfaiate, Mercador,
   Ferreiro, Escriba, Médico da Peste, Guillain e o Colecionador.
-- Efeitos visuais: poeira, rastro de rolamento, impacto, coleta, brilhos, raios de luz, chamas.
+- Efeitos visuais: poeira, pulo/pouso/arrancada do herói, rastro de rolamento, impacto,
+  coleta, brilhos, estrelinhas, notas musicais, raios de luz, chamas.
 - Itens: pergaminhos, célula, frasco, livro e moeda.
 - Interface: caixas de diálogo e de validação, teclas, frasco de vida.
 - Fontes bitmap que acompanham o jogo (ADYS, Berylium e Dosis), convertidas do formato BFNT.
 - Artes das telas de carregamento dos biomas, usadas como pôsteres, outdoor e tela do fliperama.
+- Final "alguém tem que ficar" (`assets/audio/sacrificio/`): as músicas `prisoncorrupt_loop`
+  (corredor do subsolo em pane), `ending_cutscene` (despedida) e `toplighthouse_cutscene`
+  (epílogo); a porta do cofre e as vozes "blá-blá" das falas roteirizadas.
+- A boss fight usa os sons já extraídos `stomp`, `electric`, `rune_ping`, `new_item` e
+  `jingle_win`; não adiciona música, voz ou material de outra franquia.
 
 ## Gerado pelo autor com IA (ChatGPT)
 
@@ -38,6 +48,53 @@ REA (engenharia reversa) e os scripts `tools/extract_dc_office.py` e
 - Estudo com REA: o `deadcells.exe` é a máquina virtual HashLink (Ghidra); os nomes dos
   efeitos (`fxElevatorStart`, `fxOnionSkin`, `fxNovaCombo`...) estão no bytecode embutido.
 - História, personagens do escritório (Nódulo) e textos do onboarding.
+
+## GTA San Andreas — © Rockstar Games
+
+A participação especial do CJ usa a cópia do jogo do autor (nada foi baixado da internet):
+
+- Modelo do CJ: `player.dff` e roupas do `player.img`, convertidos com o INU Tools
+  (`tools/convert_gta_cj_blender.py`).
+- Animações originais do `ped.ifp`: `sprint_panic`, `EV_dive`, `getup_front`, `IDLE_tired`,
+  `run_player` (e outras guardadas no GLB), com as curvas de avanço de cada uma.
+- Fogo e fumaça: texturas do `effectsPC.txd` e parâmetros dos sistemas `fire`, `fire_med`,
+  `fire_large` do `effects.fxp` (`tools/extract_gta_fx.py`). A escolha do sistema pela força
+  do fogo foi lida no `gta_sa.exe` com o REA — ver `docs/rea/gta_sa_fogo.md`.
+- Passos do CJ: banco 0 do pak `FEET` (`tools/extract_gta_audio.py`).
+- Grito do CJ pegando fogo: gravação fornecida pelo autor (`cj_on_fire_supplied.mp3`).
+- As mãos do CJ: `hands.dff`/`hands.txd` do `player.img` (peça própria do jogo).
+- Salto pela janela: `sprint_panic` (a corrida direto até a janela), o começo de `EV_dive`
+  (o mergulho) e `FALL_fall` (a queda se debatendo do lado de fora), todos do `ped.ifp`; o
+  fogo que reacende é o `fire_large` do `effects.fxp`.
+- Sons do salto (`tools/mix_cj_janela_audio.py`, saída em `assets/audio/gta_cameo/`): o vidro
+  estourando e os cacos tilintando são os sons de vidro do pak `GENRL` (banco 32); a pancada
+  do corpo e a batida no carro lá embaixo também; o grito da queda é a voz do próprio CJ
+  (pak `PAIN_A`, banco 0 — o mesmo dos gritos da gravação do fogo), esticado e afastado
+  (volume, agudos e tom caindo, eco nos prédios). O alarme do carro é sintetizado.
+
+## Estagiário 3D
+
+- Base humana do MakeHuman/MPFB2 (Joel Palmius e comunidade MakeHuman) e asset packs CC0
+  ("MakeHuman system assets", "Suits 01" de Margaret Toigo, "Skins 02"); gravata e ajustes
+  feitos para este projeto.
+- Duas versões do mesmo corpo e esqueleto: camisa branca (`estagiario.glb`) e paletó preto
+  (`estagiario_efetivado.glb`, o `toigo_male_suit_3` repintado por
+  `tools/estagiario3d/recolor_terno.py`).
+- Expressões faciais: pacote "Faceunits 01" (unidades no padrão ARKit, de Mika Suominen,
+  CC0), viram blend shapes no Godot (piscar, olhar, sobrancelhas, sorriso, choro, grito).
+- Cadeira executiva dourada, cordas com física, lágrima, olhos acesos e a antessala do Núcleo
+  (um cenário 3D só, que o subsolo 2D mostra ao vivo em pixel-art atrás dos sprites e a cena
+  3D usa nos primeiros planos): feitos para este projeto.
+
+## Feito para o final
+
+- Alarme de falha crítica (`tools/synthesize_alarme.py`, sintetizado).
+- Queda de energia, apagão na chegada ao subsolo, o chamado do Núcleo e a ruptura do mundo
+  2D (`tools/synthesize_nucleo_audio.py`): sintetizados, com os sons de vidro do GTA SA
+  (pak `GENRL`, banco 32) mais graves na ruptura.
+- A quebra do mundo 2D em cacos 3D (`scripts/efetivado/efetivado_shards.gd` e
+  `assets/shaders/efetivado_shard.gdshader`) e a chegada no `efetivado_post.gdshader`
+  (os pixels do 2D sumindo e o borrão de velocidade da câmera).
 
 ## Colisão de mundos — extraído com o REA
 
@@ -58,6 +115,30 @@ arquivo, com SHA-256 e a evidência do REA, fica no `REA_PROVENIENCIA.json` de c
 - **GTA San Andreas — © Rockstar Games** (`assets/rea/gta/`, `tools/gta/extract_loadscreens.py`):
   as telas de carregamento do jogo.
 
+## Fusão de realidades (corredor do Data Center)
+
+Os universos entram no corredor como cenário (`scripts/glitch/glitch_fusao.gd`,
+`assets/glitch/fusao.json`); evidência em `docs/glitch/evidence/fusao/` e `fusao_v2/`.
+
+- **GTA San Andreas — © Rockstar Games** (`assets/sprites/gta_fusao/`,
+  `tools/gta/render_fusao_blender.py`): o Greenwood (com as cores 52/69 do `carcols.dat`), postes,
+  hidrante, orelhão e balizador do `gta3.img`, dois pedestres comuns (`wmybu`, `bfyst`) com as
+  animações do `ped.ifp`, renderizados no Blender com o INU Tools a partir dos arquivos do jogo do
+  autor. Na v2 entram também o táxi e o semáforo (`cj_traffic_light3`) do GTA SA, no mesmo fluxo.
+  Os originais ficam em `assets/models/gta_fusao/source_local/` (fora do Godot, não vão para o
+  repositório público).
+- **Minecraft — © Mojang Studios / Microsoft** (`assets/rea/minecraft_blocos/`,
+  `tools/minecraft/arquivos_fusao.txt`): blocos de grama, terra e pedra, grama e flores, os 10
+  estágios de quebra e a fumacinha, extraídos do jar 26.3 com o REA pela linha de comando
+  (`docs/rea/minecraft_26.3_fusao_evidence.json.gz`, SHA-256 conferido).
+- **Super Smash Flash 2 — © McLeodGaming**: só os sons (narrador, golpes, plateia), os efeitos de
+  impacto e a fonte do HUD que já estavam extraídos.
+- **Feito para este projeto** (`tools/fusao/`): o Minerador de Dados, o Vigia, os lutadores Bólido
+  e Kiko e a plataforma são personagens e arte ORIGINAIS (não são Steve, Herobrine, Kirby nem
+  lutadores de outras franquias); o pôr do sol dentro do rasgo do carro é desenhado no código; a
+  buzina, o pneu, o motor e os sons dos blocos são sintetizados (`tools/fusao/sintetizar_sons.py`), assim como os sons de zona (ambiente de cada
+  mundo). As estrelas de procurado, a barra de itens e a tela "DEMITIDO" são desenho nosso.
+
 ## Lutas do SSF2 — extraído com o REA
 
 Os andares 3 e 4 são lutas do *Super Smash Flash 2* no palco Desk. Tudo foi lido do
@@ -74,6 +155,19 @@ Os andares 3 e 4 são lutas do *Super Smash Flash 2* no palco Desk. Tudo foi lid
   aos seus donos.
 - **Dead Cells — © Motion Twin / Evil Empire**: na luta, o estagiário se mexe e golpeia com
   quadros da própria skin social dele (atlas `beheadedTerraria` do `res.pak`), sem roupa nova.
+
+## Kit industrial e parede de fogo do Subsolo
+
+Os arquivos originais, licenças, URLs e hashes SHA-256 ficam em `assets/vendor/subsolo/`;
+`tools/subsolo/build_vendor_assets.py` recorta e normaliza somente os sprites usados pelo jogo.
+
+- **Industrial Punk**, GiMiCkO (Gonçalo M. C. Oliveira), CC0 1.0: painéis, ventilação,
+  tubulação, racks e detalhes industriais.
+- **16x16 Industrial Tileset**, 0x72 (Robert), CC0 1.0: vigas e bordas de plataforma.
+- **Animated Fires**, Stealthix, CC0 1.0: brasas animadas da frente de incêndio.
+- **Animated Fire**, Ben Hickling, CC0 1.0: chamas secundárias animadas.
+- **Pixel Art Fire Asset Pack 3**, Devkidd, licença permissiva incluída no pacote: chamas
+  principais da parede de fogo. O autor declara que o pacote não usa IA generativa.
 
 ## Subsolo: elenco, vozes e colisão de realidades
 
@@ -97,5 +191,4 @@ Tudo lido dos arquivos originais com o REA; a origem de cada arquivo, com SHA-25
 
 ## Outras referências
 
-- A participação especial do CJ (*GTA San Andreas*) usa material de © Rockstar Games.
 - Nomes e referências a outras franquias pertencem aos seus donos.

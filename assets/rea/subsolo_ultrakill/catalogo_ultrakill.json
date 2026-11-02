@@ -30,9 +30,9 @@
    "evidencia": "docs/rea/subsolo_ultrakill_evidence.json",
    "formato": "3d",
    "gesto": {
-    "clipe": null,
-    "nos_animados": 0,
-    "origem": "pose do prefab 'v1_combined' (sem clipe)",
+    "clipe": "ThroneIntroIdle",
+    "nos_animados": 60,
+    "origem": "Animator do prefab 'v1_combined': clipe 'ThroneIntroIdle', quadro inicial",
     "pecas": 1
    },
    "glb": "v1/v1.glb",

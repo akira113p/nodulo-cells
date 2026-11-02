@@ -3,36 +3,68 @@ class_name EfetivadoCutscene
 
 ## Cena final "Efetivado", completa: 31 planos de 2,7 s a 146,5 s, nos tempos,
 ## câmeras e ações do vídeo de referência (portados da cutscene em HTML).
-## O estagiário se despede na antessala, passa o crachá, atravessa a porta do
-## Arquivo Central e, contra a tempestade dourada, a camisa branca vira o
-## terno escuro de efetivado; segura o núcleo, acorda as linhas, arrasta-as
-## até o trono dourado e vira a árvore da empresa. Termina na carta EFETIVADO.
+## O banco de dados central da Nódulo está se corrompendo e alguém precisa entrar no
+## Núcleo e segurar as conexões por dentro, sem volta. Vindo do subsolo 2D
+## (scripts/world/dc_sacrificio.gd), o estagiário (humano 3D do MakeHuman) termina a
+## despedida na antessala — o mesmo cenário 3D que o 2D mostrava ao vivo atrás dos sprites —,
+## passa o crachá, atravessa a porta do Núcleo e, contra a
+## tempestade dourada, a camisa branca vira o paletó preto de efetivado; segura o núcleo,
+## acorda as conexões, arrasta-as até a cadeira dourada e vira a árvore do banco de dados.
+## Termina na carta EFETIVADO e devolve para o epílogo 2D.
 ##
 ## Os tempos abaixo (vt) são os do vídeo. Nenhum quadro, fala ou áudio do vídeo
 ## entra no jogo; a trilha é a original sintetizada e as legendas são originais.
 
 signal cutscene_finished()
 
+const Arquivos := preload("res://scripts/sistema/arquivos.gd")
+const Barramentos := preload("res://scripts/sistema/barramentos.gd")
+const CenaElenco := preload("res://scripts/subsolo/subsolo_cena3d.gd")
+const ElencoDados := preload("res://scripts/subsolo/subsolo_elenco.gd")
 const StageScript := preload("res://scripts/efetivado/efetivado_stage.gd")
+const ShardsScript := preload("res://scripts/efetivado/efetivado_shards.gd")
 const A := preload("res://scripts/efetivado/efetivado_anim.gd")
 const POST_SHADER := preload("res://assets/shaders/efetivado_post.gdshader")
 const SCORE_PATH := "res://assets/audio/efetivado_score_original.ogg"
+const STORM_RISER_PATH := "res://assets/audio/dc_sfx/cinematic/riser_3.ogg"
+const STORM_RISER_START := 36.9
+const STORM_RISER_END := 42.73
 const START := 2.7
 const END := 146.5
 ## A trilha original começa no tempo 2,7 do roteiro.
 const SCORE_OFFSET := 2.7
 const GOLD_STOP := 12.8
 const TITLE_DURATION := 7.0
+## Chegada vinda do 2D (dc_sacrificio): a câmera começa onde estava a câmera do jogo 2D (longe,
+## lente fechada, a sala "achatada" e em pixels grandes), o último quadro 2D trinca e explode em
+## cacos 3D e ela voa para dentro da sala abrindo a perspectiva até o plano 1.
+const INTRO := 2.6
+## o fundo vivo da antessala no 2D: o 3D renderizado pequeno, cada pixel vira 2x2 na tela
+const BACKDROP_SIZE := Vector2i(640, 360)
+## distância da placa de vidro (o quadro 2D) até a câmera, na hora da quebra
+const SHARD_DEPTH := 9.0
 const VIEW_SIZE := Vector2(1280, 720)
 const GOLD := Color("#ffd84d")
 const INK := Color("#05080d")
 const SUBTITLES := [
 	[2.95, 5.55, "Seis meses achando que eu era só mais um estagiário de passagem…"],
-	[5.95, 9.2, "…mas alguém precisa segurar tudo isso de pé. E agora eu sei quem."],
+	[5.95, 9.2, "…mas alguém tem que segurar o banco de dados lá dentro. E esse alguém sou eu."],
+	[118.9, 121.6, "Pode ir pra casa, pessoal. Eu fico de plantão."],
+]
+## Console do Núcleo (o banco de dados central) nos momentos-chave: [início, fim, texto].
+const CONSOLE := [
+	[12.3, 15.2, "> núcleo: acesso liberado — estagiario (crachá VISITANTE)"],
+	[21.5, 28.4, "> permissões: VISITANTE → EFETIVADO"],
+	[34.6, 41.8, "> ERRO CRÍTICO: banco_de_dados_central corrompido (97%)"],
+	[57.2, 62.0, "> conexão 1/4096 restaurada"],
+	[66.0, 76.5, "> conexões restauradas: 812/4096"],
+	[96.8, 101.8, "> conexões restauradas: 4096/4096"],
+	[123.0, 130.5, "> sessão permanente iniciada — estagiario"],
+	[138.5, 146.0, "> banco_de_dados_central: ONLINE · 100% · 0 registros perdidos"],
 ]
 ## [início, fim, cenário, plano]
 const SHOTS := [
-	[2.7, 5.7, "vault", "_s01"], [5.7, 9.8, "vault", "_s02"], [9.8, 12.0, "control", "_s03"],
+	[2.7, 5.7, "antessala", "_s01"], [5.7, 9.8, "antessala", "_s02"], [9.8, 12.0, "antessala", "_s03"],
 	[12.0, 15.4, "gold", "_s04"], [15.4, 18.9, "gold", "_s05"], [18.9, 28.8, "gold", "_s06"],
 	[28.8, 31.0, "gold", "_s07"], [31.0, 34.4, "gold", "_s08"], [34.4, 37.3, "gold", "_s09"],
 	[37.3, 41.9, "gold", "_s10"], [41.9, 43.0, "gold", "_s11"], [43.0, 43.4, "gold", "_s12"],
@@ -60,6 +92,7 @@ var stage: EfetivadoStage
 var overlay: Node2D
 var glow_layer: Node2D
 var audio: AudioStreamPlayer
+var cinematic_audio: AudioStreamPlayer
 var _halo: GradientTexture2D
 var _streak: GradientTexture2D
 
@@ -83,10 +116,30 @@ var dof := true
 var _walk_dist := 0.0
 var _walk_amt := 0.0
 var _last_root := Vector3.INF
+var _last_step_half := -1
+var _storm_skid_fired := false
 var _dt := 0.0
+var _from_2d := false
+var _last_wind := Vector3.ZERO
+## resolução 3D adaptativa para a GPU integrada (desligada ao gravar com o Movie Maker)
+var _perf_t := 0.0
+var _perf_frames := 0
+## fundo vivo do 2D: um viewport pequeno que vê o mesmo mundo 3D, com a câmera do 2D
+var backdrop := false
+var backdrop_vp: SubViewport
+var backdrop_cam: Camera3D
+var shards: EfetivadoShards
+var _bt := 0.0
+var _from_xf := Transform3D.IDENTITY
+var _from_fov := 12.0
+var _from_dist := 25.0
+var _break_uv := Vector2(0.5, 0.5)
+var _elenco_montado := false
+var _prewarmed := false
 
 
 func _ready() -> void:
+	Barramentos.garantir()
 	z_index = 150
 	visible = false
 	overlay = Node2D.new()
@@ -106,6 +159,13 @@ func _ready() -> void:
 		audio.stream = load(SCORE_PATH)
 	audio.volume_db = -3.0
 	add_child(audio)
+	cinematic_audio = AudioStreamPlayer.new()
+	cinematic_audio.name = "RiserTempestade"
+	cinematic_audio.bus = Barramentos.EFEITOS
+	cinematic_audio.volume_db = -8.0
+	if Arquivos.existe(STORM_RISER_PATH):
+		cinematic_audio.stream = Arquivos.audio(STORM_RISER_PATH)
+	add_child(cinematic_audio)
 	_halo = EfetivadoSet.halo_texture()
 	var g := Gradient.new()
 	g.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
@@ -138,24 +198,163 @@ func _ensure_stage() -> void:
 	container.add_child(viewport)
 	stage = StageScript.new()
 	viewport.add_child(stage)
+	shards = ShardsScript.new()
+	shards.name = "Cacos2D"
+	stage.add_child(shards)
+	shards.prepare(VIEW_SIZE.x / VIEW_SIZE.y)
+	# o fundo da antessala no 2D: outro viewport (fora do container, que desliga o que tem
+	# dentro quando some) olhando o mesmo mundo 3D
+	backdrop_vp = SubViewport.new()
+	backdrop_vp.name = "Fundo2D"
+	backdrop_vp.size = BACKDROP_SIZE
+	backdrop_vp.world_3d = viewport.find_world_3d()
+	backdrop_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	add_child(backdrop_vp)
+	backdrop_cam = Camera3D.new()
+	backdrop_cam.near = 0.5
+	backdrop_cam.far = 120.0
+	backdrop_vp.add_child(backdrop_cam)
+	backdrop_cam.current = true
+	backdrop_cam.cull_mask = 1  # o elenco (camada 2) só aparece na cena 3D, não no fundo vivo do 2D, onde ele já está em sprites
 
 
-func start_cutscene() -> void:
+func _ensure_elenco() -> void:
+	if _elenco_montado or stage == null:
+		return
+	_elenco_montado = true
+	CenaElenco.montar(stage.sets["antessala"], ElencoDados.carregar())
+
+
+## Monta o 3D antes da hora (o subsolo chama ao chegar) de forma fatiada entre quadros e desenha
+## um quadro escondido para compilar os materiais: assim a passagem do 2D para o 3D não trava.
+func prewarm() -> void:
+	if _prewarmed:
+		return
+	_prewarmed = true
 	_ensure_stage()
+	_ensure_elenco()
+	vt = START
+	_update_scene(0.0)
+	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	# a antessala do 2D e o material dos cacos também ficam compilados
+	backdrop_mood(1.0, 0.0, 0.0, 0.0)
+	backdrop_view(Vector3(-4.0, 3.0, 0.0), 25.0, 9.5)
+	backdrop_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	var dummy := Image.create(4, 4, false, Image.FORMAT_RGB8)
+	shards.arm(ImageTexture.create_from_image(dummy), backdrop_cam, 6.0, Vector2(0.5, 0.5))
+	await get_tree().process_frame
+	for set_key in ["gold", "cable", "end", "tree"]:
+		if not is_inside_tree():
+			return
+		stage.ensure_set(set_key)
+		await get_tree().process_frame
+	if not is_active:
+		shards.clear()
+
+
+# ---------------------------------------------------------------- fundo vivo do 2D
+
+## A antessala do subsolo 2D é este mesmo cenário 3D, renderizado pequeno (cada pixel vira 2x2
+## na tela, como a arte do jogo) atrás dos sprites. O subsolo liga quando ela aparece e pede um
+## quadro novo quando quer (backdrop_render): a 30 Hz o fundo custa metade na GPU integrada, e
+## como é desenhado no espaço do mundo continua acompanhando a câmera 2D a 60 Hz.
+func set_backdrop(on: bool) -> void:
+	if on == backdrop:
+		return
+	_ensure_stage()
+	_ensure_elenco()
+	backdrop = on
+	backdrop_vp.render_target_update_mode = SubViewport.UPDATE_ONCE if on else SubViewport.UPDATE_DISABLED
+	if on:
+		stage.enter("antessala")
+		stage.fx.reset()
+		stage.character.visible = false
+		shards.clear()
+
+
+## Renderiza o fundo de novo neste quadro (com a câmera e o clima já ajustados).
+func backdrop_render() -> void:
+	if backdrop:
+		backdrop_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+func backdrop_texture() -> Texture2D:
+	_ensure_stage()
+	return backdrop_vp.get_texture()
+
+
+## Câmera do fundo: olha o ponto center (coordenadas da antessala, no plano onde os
+## personagens andam) de dist metros, com lente fechada cobrindo view_h metros de altura.
+func backdrop_view(center: Vector3, dist: float, view_h: float) -> void:
+	var target: Vector3 = (stage.sets["antessala"] as EfetivadoSet).w(center.x, center.y, center.z)
+	backdrop_cam.fov = rad_to_deg(2.0 * atan(view_h * 0.5 / dist))
+	backdrop_cam.look_at_from_position(target + Vector3(0.0, 0.0, dist), target, Vector3.UP)
+	_from_dist = dist
+	# o céu e a câmera principal acompanham (a passagem para o 3D parte daqui)
+	stage.camera.global_transform = backdrop_cam.global_transform
+	stage.camera.fov = backdrop_cam.fov
+	stage.follow_camera(_bt)
+
+
+## Clima da antessala no 2D (alarme, o Núcleo chamando, epílogo) e o tempo das animações.
+func backdrop_mood(alarm: float, charge: float, calm: float, t: float) -> void:
+	_bt = t
+	stage.enter("antessala")
+	_look_ante(alarm, charge, calm, 1.0, true)
+	stage.active.update_set(t)
+
+
+## O estagiário 3D no lugar do sprite (a "falha de dimensão" antes da passagem).
+func backdrop_character(show: bool, x: float, facing: int, t: float) -> void:
+	var ch := stage.character
+	ch.visible = show
+	if not show:
+		return
+	ch.position = (stage.sets["antessala"] as EfetivadoSet).w(x, 0.0, 0.0)
+	ch.rotation = Vector3(0.0, -PI * 0.5 if facing < 0 else PI * 0.5, 0.0)
+	ch.set_outfit(0.0)
+	ch.apply_pose(A.add(A.IDLE, A.breathe(t)))
+	ch.set_face({"browUp": 0.35, "sad": 0.3, "eyeClose": 0.15}, t)
+
+
+func start_cutscene(from_2d: Image = null, break_uv := Vector2(0.5, 0.5)) -> void:
+	_ensure_stage()
+	_ensure_elenco()
 	is_active = true
 	visible = true
 	paused = false
 	in_title = false
 	title_elapsed = 0.0
 	vt = START
+	_from_2d = from_2d != null
+	shards.clear()
+	viewport.scaling_3d_scale = 0.7
+	if _from_2d:
+		# o primeiro quadro 3D é o último 2D: mesma câmera, e o quadro vira a placa que se parte
+		vt = START - INTRO
+		_break_uv = break_uv
+		_from_xf = backdrop_cam.global_transform
+		_from_fov = backdrop_cam.fov
+		stage.camera.global_transform = _from_xf
+		stage.camera.fov = _from_fov
+		shards.arm(ImageTexture.create_from_image(from_2d), stage.camera, SHARD_DEPTH, break_uv)
+	set_backdrop(false)
 	shot_index = -1
 	_last_root = Vector3.INF
+	_last_step_half = -1
+	_storm_skid_fired = false
+	if stage.footfall != null:
+		stage.footfall.reset()
 	container.visible = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	if audio.stream != null:
 		audio.volume_db = -3.0
 		audio.stream_paused = false
-		audio.play(0.0)
+		if vt >= SCORE_OFFSET:
+			audio.play(vt - SCORE_OFFSET)
+		else:
+			audio.stop()
+	_sync_cinematic_audio(true)
 	_update_scene(0.0)
 	overlay.queue_redraw()
 
@@ -163,11 +362,15 @@ func start_cutscene() -> void:
 func stop_cutscene() -> void:
 	if not is_active:
 		return
+	shards.clear()
+	if stage != null and stage.footfall != null:
+		stage.footfall.reset()
 	is_active = false
 	visible = false
 	paused = false
 	in_title = false
 	audio.stop()
+	cinematic_audio.stop()
 	if viewport != null:
 		viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	cutscene_finished.emit()
@@ -175,7 +378,17 @@ func stop_cutscene() -> void:
 
 func _enter_title() -> void:
 	in_title = true
+	cinematic_audio.stop()
 	title_elapsed = 0.0
+	# o grave da carta EFETIVADO
+	var hit_path := String("res://assets/audio/sacrificio/titulo_impacto.wav")
+	if Arquivos.existe(hit_path):
+		var hit := AudioStreamPlayer.new()
+		hit.stream = Arquivos.audio(hit_path)
+		hit.volume_db = -2.0
+		add_child(hit)
+		hit.play()
+		hit.finished.connect(hit.queue_free)
 	if viewport != null:
 		viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		container.visible = false
@@ -193,7 +406,15 @@ func _process(delta: float) -> void:
 			stop_cutscene()
 			return
 	else:
+		_adapt_resolution(delta)
 		vt += delta
+		_sync_cinematic_audio(false)
+		if shards.is_live():
+			shards.update(delta)
+			if vt > START + 0.6:
+				shards.clear()
+		if audio.stream != null and not audio.playing and vt >= SCORE_OFFSET and vt < SCORE_OFFSET + 0.5:
+			audio.play(vt - SCORE_OFFSET)
 		if vt >= END:
 			_enter_title()
 		else:
@@ -202,15 +423,57 @@ func _process(delta: float) -> void:
 	glow_layer.queue_redraw()
 
 
+## Mede o FPS a cada segundo: abaixo de 28 a cena 3D baixa um pouco a escala de
+## renderização (até 0,5); com folga acima de 42, volta a subir (até 0,75).
+func _adapt_resolution(delta: float) -> void:
+	if viewport == null or Engine.get_write_movie_path() != "":
+		return
+	_perf_t += delta
+	_perf_frames += 1
+	if _perf_t < 1.0:
+		return
+	var fps := _perf_frames / _perf_t
+	_perf_t = 0.0
+	_perf_frames = 0
+	if fps < 28.0:
+		viewport.scaling_3d_scale = maxf(0.5, viewport.scaling_3d_scale - 0.05)
+	elif fps > 42.0:
+		viewport.scaling_3d_scale = minf(0.75, viewport.scaling_3d_scale + 0.05)
+
+
 ## Mostra um tempo exato do roteiro (testes, capturas e as setas).
 func seek(t: float) -> void:
 	vt = clampf(t, START, END - 0.001)
+	shards.clear()
+	if stage != null and stage.footfall != null:
+		stage.footfall.clear()
 	_last_root = Vector3.INF
+	_last_step_half = -1
+	_storm_skid_fired = false
 	_update_scene(0.0)
 	overlay.queue_redraw()
 	glow_layer.queue_redraw()
 	if audio.playing:
 		audio.seek(vt - SCORE_OFFSET)
+	_sync_cinematic_audio(true)
+
+
+## O riser acompanha o tempo do roteiro inclusive em seek, sem substituir a trilha.
+func _sync_cinematic_audio(force_seek: bool) -> void:
+	if cinematic_audio == null or cinematic_audio.stream == null:
+		return
+	var inside := is_active and not in_title and vt >= STORM_RISER_START and vt < STORM_RISER_END
+	# Abre espaço real no mix: fora da janela a trilha volta ao ganho original.
+	audio.volume_db = -8.0 if inside else -3.0
+	if not inside:
+		cinematic_audio.stop()
+		return
+	var offset := vt - STORM_RISER_START
+	if not cinematic_audio.playing:
+		cinematic_audio.play(offset)
+	elif force_seek or absf(cinematic_audio.get_playback_position() - offset) > 0.22:
+		cinematic_audio.seek(offset)
+	cinematic_audio.stream_paused = paused
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -221,6 +484,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_SPACE:
 				paused = not paused
 				audio.stream_paused = paused
+				cinematic_audio.stream_paused = paused
 			KEY_R:
 				start_cutscene()
 			KEY_LEFT:
@@ -281,17 +545,6 @@ func look(cfg: Dictionary) -> void:
 		"saturation": cfg.get("sat", 1.0), "contrast": cfg.get("contrast", 1.0),
 		"vignette": cfg.get("vignette", 0.35), "grain": cfg.get("grain", 0.045), "aberration": cfg.get("aberr", 0.0015),
 	}
-
-
-func _look_vault(push := 1.0) -> void:
-	look({"bg": C(0x050708), "fog": [C(0x0a0f10), 0.0], "exposure": 1.0 * push, "bloom": Vector3(0.35, 0.5, 0.85), "tint": Vector3(1.0, 0.97, 0.95), "lift": Vector3(0.01, 0.015, 0.02), "sat": 0.9, "contrast": 1.08, "vignette": 0.5})
-	stage.lights({
-		"hemi": [C(0x2a3a40), C(0x100806), 0.3],
-		"key": L(Vector3(-1.3, 2.3, 2.0), Vector3(0, 1.6, 0), 0xffd2b0, 22, 0.45),
-		"fill": L(Vector3(1.6, 1.6, 1.8), Vector3(0, 1.55, 0), 0x6fb6c0, 6),
-		"rim": L(Vector3(-1.4, 2.2, -0.6), Vector3(0, 1.6, 0), 0xff6a40, 18, 0.35),
-		"rim2": L(Vector3(1.4, 2.0, -0.6), Vector3(0, 1.6, 0), 0x5fc8d0, 14, 0.35),
-	})
 
 
 func _look_gold(fog := 0.05, exposure := 0.95, haze := 0.2) -> void:
@@ -398,8 +651,13 @@ func _defaults() -> void:
 	face = {}
 	stage.fx.reset()
 	stage.character.set_glint(0.0)
+	stage.character.set_eye_glow(0.0)
 	var o: Dictionary = stage.active.obj
 	match stage.active_name:
+		"antessala":
+			var ante := stage.active as EfetivadoSetAntessala
+			ante.set_reader(false)
+			ante.set_door_open(0.0)
 		"gold":
 			var g := stage.active as EfetivadoSetGold
 			g.set_rays(0.0)
@@ -428,12 +686,32 @@ func _defaults() -> void:
 
 func _update_scene(dt: float) -> void:
 	_dt = dt
-	var i := _shot_at(vt)
+	var intro := vt < START
+	var i := 0 if intro else _shot_at(vt)
 	var s: Array = SHOTS[i]
+	var prev_shot := shot_index
 	stage.enter(s[2])
 	shot_index = i
+	if i != prev_shot and stage.footfall != null:
+		stage.footfall.clear()
+		_last_step_half = -1
+		_storm_skid_fired = false
 	_defaults()
-	call(s[3], vt - s[0])
+	# física das cordas: as mãos dele seguram, o vento empurra, o plano diz quanto chicoteia
+	var fx := stage.fx
+	fx.pins.clear()
+	if char_visible:
+		fx.pins.append(_hand("L"))
+		fx.pins.append(_hand("R"))
+	fx.rope_dt = dt
+	fx.rope_time = vt
+	fx.rope_wind = _last_wind
+	fx.shot_key = i
+	fx.whip = 0.0
+	if intro:
+		_s00(vt - (START - INTRO))
+	else:
+		call(s[3], vt - s[0])
 	stage.follow_camera(vt)
 
 	var ch := stage.character
@@ -451,6 +729,20 @@ func _update_scene(dt: float) -> void:
 			_walk_amt = lerpf(_walk_amt, clampf(moved / dt / 0.9, 0.0, 1.0), 0.2)
 	_last_root = root
 	ch.update_cloth(vt, wind, A.phase_of(_walk_dist), _walk_amt)
+	if stage.footfall != null:
+		stage.footfall.wind = wind * 0.45
+		stage.footfall.ground_y = root.y
+		if char_visible and _walk_amt > 0.15:
+			var step_half := int(floor((_walk_dist + A.STRIDE * 0.25) / (A.STRIDE * 0.5)))
+			if _last_step_half >= 0 and step_half > _last_step_half:
+				var foot_side := "L" if step_half % 2 == 1 else "R"
+				stage.footfall.step(ch.foot_world(foot_side))
+			_last_step_half = step_half
+		if char_visible and s[3] == "_s09" and vt >= 34.45 and not _storm_skid_fired:
+			stage.footfall.skid(ch.foot_world("L"), Vector3(0.0, 0.0, -1.0))
+			stage.footfall.skid(ch.foot_world("R"), Vector3(0.0, 0.0, -1.0))
+			_storm_skid_fired = true
+	_last_wind = wind
 	# retalhos da camisa saem da frente da troca, que sobe das pernas à cabeça
 	var shredding := char_visible and vt > 18.2 and vt < 28.7 and pr > 0.01 and pr < 0.995
 	var front := root + Vector3(0, lerpf(0.35, 1.7, pr), -0.05)
@@ -471,52 +763,130 @@ func _apply_post() -> void:
 	post_mat.set_shader_parameter("dust", dust)
 	post_mat.set_shader_parameter("wind", dust_wind)
 	post_mat.set_shader_parameter("streaks", dust_streaks)
+	# chegada do 2D: o 3D começa com os pixels grandes do jogo 2D e ganha resolução; borrão de
+	# velocidade enquanto a câmera voa para dentro e a aberração cromática do choque
+	var k := vt - (START - INTRO) if _from_2d else 99.0
+	post_mat.set_shader_parameter("pixelate", 1.0 - smoothstep(0.15, 1.0, k) if k < 1.0 else 0.0)
+	post_mat.set_shader_parameter("pixel_size", 2.0)
+	var fly := clampf((k - 0.32) / (INTRO - 0.32), 0.0, 1.0)
+	post_mat.set_shader_parameter("speed_blur", sin(fly * PI) * 0.75 if k < INTRO else 0.0)
+	post_mat.set_shader_parameter("shock", 0.0)
+	var head := stage.character.global_position + Vector3(0.0, 1.55, 0.0)
+	var bc := Vector2(0.5, 0.5)
+	if not stage.camera.is_position_behind(head):
+		bc = stage.camera.unproject_position(head) / VIEW_SIZE
+	post_mat.set_shader_parameter("blur_center", bc)
 
 
-# ---------------------------------------------------------------- 1-3: antessala e sala azul
+# ---------------------------------------------------------------- 0-3: a antessala do Núcleo
+
+## Luz da antessala: ferrugem à esquerda e azul-petróleo à direita, como no 2D; o clima do
+## cenário (alarme, o Núcleo chamando, calma) e, no fundo vivo do 2D, uma luz de cima na porta.
+func _look_ante(alarm := 0.55, charge := 0.45, calm := 0.0, push := 1.0, flat := false) -> void:
+	look({"bg": C(0x050708), "fog": [C(0x0a0f10), 0.0], "exposure": (1.0 + charge * 0.04) * push, "bloom": Vector3(0.42, 0.55, 0.85),
+		"tint": Vector3(1.0, 0.97, 0.95), "lift": Vector3(0.01, 0.015, 0.02), "sat": 0.92, "contrast": 1.08, "vignette": 0.5})
+	if flat:
+		# vista de longe do 2D: a sala inteira iluminada para ser lida como cenário
+		stage.lights({
+			"hemi": [C(0x2a5a60).lerp(C(0x2a6a48), calm), C(0x0a0806), 0.6 + 0.25 * calm],
+			"key": L(Vector3(0, 7.6, 2.0), Vector3(0, 0, -1.6), 0xbfeaff, 30, 0.75),
+			"fill": L(Vector3(-7, 4.0, 7), Vector3(-5, 1.5, -2), 0x6fb6c0, 14, 0.9),
+			"rim": L(Vector3(-6.0, 3.0, 2.5), Vector3(-1.5, 1.6, -2.4), 0xff6a40, 22.0 * (1.0 - calm), 0.75),
+			"rim2": L(Vector3(6.0, 3.0, 2.5), Vector3(1.5, 1.6, -2.4), 0x5fc8d0, 18, 0.75),
+		})
+	else:
+		stage.lights({
+			"hemi": [C(0x2a4a50), C(0x100806), 0.35],
+			"key": L(Vector3(-1.3, 2.4, 2.2), Vector3(0, 1.6, 0), 0xffd2b0, 22, 0.45),
+			"fill": L(Vector3(1.8, 1.6, 2.0), Vector3(0, 1.55, 0), 0x6fb6c0, 6),
+			"rim": L(Vector3(-1.6, 2.4, -1.3), Vector3(0, 1.6, 0), 0xff6a40, 18, 0.4),
+			"rim2": L(Vector3(1.6, 2.2, -1.3), Vector3(0, 1.6, 0), 0x5fc8d0, 14, 0.4),
+		})
+	(stage.sets["antessala"] as EfetivadoSetAntessala).set_mood(alarm, charge, calm)
+
+
+## Chegada do 2D: a câmera começa exatamente onde estava a câmera do jogo 2D (longe, lente
+## fechada, a sala "achatada"), o quadro 2D trinca com a luz dourada do Núcleo e explode em
+## cacos, e ela voa para dentro da sala abrindo a perspectiva e contornando o estagiário, que
+## se vira para ela, até o enquadramento do plano 1.
+func _s00(lt: float) -> void:
+	_look_ante(0.6, lerpf(1.25, 0.45, smoothstep(0.3, 2.3, lt)), 0.0)
+	var turn := A.smooth(clampf((lt - 0.6) / 1.3, 0.0, 1.0))
+	place(0, 0, 0, lerpf(-PI * 0.5, 0.08, turn))
+	pose = A.add(A.add(A.IDLE, A.breathe(vt)), {"head": Vector3(0.04, lerpf(-0.3, -0.14, turn), 0.05), "neck": Vector3(0.02, -0.04, 0.02)})
+	face = {"smile": 0.05, "browUp": 0.42, "browIn": -0.2, "eyeClose": 0.2, "lookX": lerpf(-0.5, -0.3, turn), "lookY": 0.02, "sad": 0.35}
+	# segura o enquadramento do 2D enquanto o vidro trinca; depois voa (smootherstep)
+	var k := clampf((lt - 0.32) / (INTRO - 0.32), 0.0, 1.0)
+	var e := k * k * k * (k * (k * 6.0 - 15.0) + 10.0)
+	var p0 := _from_xf.origin
+	var t0 := p0 - _from_xf.basis.z * _from_dist
+	var p1 := W(0.06, 1.56, 2.4)
+	var t1 := W(0, 1.5, 0)
+	# o arco passa pela direita do estagiário antes de chegar na frente dele
+	var mid := W(3.2, 2.4, 7.5)
+	var pos := p0.lerp(mid, e).lerp(mid.lerp(p1, e), e)
+	var target := t0.lerp(t1, A.smooth(clampf(e * 1.2, 0.0, 1.0)))
+	cam_at(pos, target, lerpf(_from_fov, 30.0, e), 0.0, 0.002 + 0.012 * exp(-lt * 4.0))
+	# o choque: clarão dourado, o anel inteiro aceso e o reflexo na lente
+	flash = 0.32 * exp(-lt * 9.0)
+	flash_color = Color(1.0, 0.86, 0.6)
+	flares.append([W(0, 2.3, -2.0), 1.6 * exp(-lt * 2.2) + 0.25, C(0xffd28a), 1.0])
+
 
 func _s01(lt: float) -> void:
-	_look_vault()
+	_look_ante(0.55, 0.45)
 	place(0, 0, 0, 0.08)
 	pose = A.add(A.add(A.IDLE, A.breathe(vt)), {"head": Vector3(0.04 + sin(vt * 2.3) * 0.03, -0.1 + sin(vt * 1.1) * 0.05, 0.07), "neck": Vector3(0.02, 0, 0.02)})
 	face = {"smile": 0.14, "open": _speech(vt, 2.95, 5.55), "browUp": 0.35, "browIn": -0.25, "eyeClose": 0.16, "lookX": -0.22, "lookY": 0.05}
-	cam_at(W(lerpf(0.06, 0.04, lt / 3.0), 1.55, lerpf(2.4, 2.3, lt / 3.0)), W(0, 1.5, 0), 30, 0, 0.002)
-	fade = 1.0 - A.sr(vt, 2.7, 3.2)
+	cam_at(W(lerpf(0.06, 0.04, lt / 3.0), 1.56, lerpf(2.4, 2.3, lt / 3.0)), W(0, 1.5, 0), 30, 0, 0.002)
+	flares.append([W(0, 2.3, -2.0), 0.25, C(0xffd28a), 0.6])
+	fade = 0.0 if _from_2d else 1.0 - A.sr(vt, 2.7, 3.2)
 
 
 func _s02(lt: float) -> void:
-	_look_vault(1.08)
+	_look_ante(0.5, 0.5, 0.0, 1.08)
 	place(0, 0, 0, 0.08)
 	var turn := A.sr(vt, 9.05, 9.8)
 	pose = A.add(A.add(A.IDLE, A.breathe(vt)), {
 		"head": Vector3(0.03 + turn * 0.22 + sin(vt * 1.7) * 0.02, -0.08 + turn * 0.5, 0.09 - turn * 0.06), "neck": Vector3(0.02, turn * 0.15, 0.02)})
+	# sorriso contido com os olhos marejados; uma lágrima escorre antes de ele virar o rosto
 	face = {
-		"smile": A.track([[5.7, 0.15], [6.6, 0.3], [7.3, 0.55], [8.6, 0.7], [9.3, 0.45]], vt),
+		"smile": A.track([[5.7, 0.15], [6.6, 0.3], [7.3, 0.5], [8.6, 0.62], [9.3, 0.4]], vt),
 		"open": _speech(vt, 5.95, 7.1, 0.8), "browUp": 0.3, "browIn": -0.38,
-		"eyeClose": A.track([[5.7, 0.18], [7.5, 0.36], [9.0, 0.32], [9.6, 0.5]], vt),
+		"sad": A.track([[5.7, 0.2], [7.5, 0.45], [8.6, 0.6], [9.3, 0.45]], vt), "squint": 0.04,
+		"tear": A.sr(vt, 7.9, 9.5),
+		"eyeClose": A.track([[5.7, 0.12], [7.5, 0.2], [9.0, 0.22], [9.6, 0.45]], vt),
 		"lookX": lerpf(-0.15, 0.45, turn), "lookY": lerpf(0.03, -0.55, turn)}
-	cam_at(W(0.03, 1.6, lerpf(1.95, 1.8, lt / 4.1)), W(0, 1.55, 0), 30, 0, 0.0015)
+	var push := A.smooth(clampf(lt / 4.1, 0.0, 1.0))
+	cam_at(W(lerpf(0.03, -0.02, push), 1.61, lerpf(1.9, 0.92, push)), W(-0.01, lerpf(1.56, 1.6, push), 0.05), lerpf(30.0, 26.0, push), 0, 0.0012)
 
 
+## Ele dá as costas para a câmera, vai até o leitor ao lado da porta e passa o crachá: o leitor
+## fica verde, os veios da porta acendem e ela destrava.
 func _s03(lt: float) -> void:
-	look({"bg": C(0x0a1416), "fog": [C(0x0e2224), 0.03], "exposure": 1.0, "bloom": Vector3(0.45, 0.5, 0.8), "tint": Vector3(0.94, 1.02, 1.02), "sat": 0.95, "contrast": 1.05, "vignette": 0.4})
-	var tr := A.travel(vt, 9.8, 11.45, 1.6, 0.35, 0.55)
-	var k := tr.x / 1.6
-	place(lerpf(-1.1, 0.45, k), 0, lerpf(0.45, -0.15, k), A.track([[9.8, 0.7], [10.3, 1.85], [11.2, 1.95], [12.0, 2.05]], vt))
+	var opening := A.sr(vt, 11.3, 12.0)
+	_look_ante(0.45, lerpf(0.5, 1.3, A.sr(vt, 11.2, 12.0)), 0.0)
+	var tr := A.travel(vt, 9.8, 11.45, 2.2, 0.35, 0.55)
+	var k := tr.x / 2.2
+	place(lerpf(0.1, 2.15, k), 0, lerpf(0.1, -1.05, k), A.track([[9.8, 0.4], [10.3, 1.75], [11.2, 2.25], [12.0, 2.3]], vt))
 	var p := A.blend(A.add(A.IDLE, A.breathe(vt)), A.walk(A.phase_of(tr.x), 0.9), clampf(tr.y / 1.1, 0.0, 1.0))
 	pose = A.layer(p, A.REACH_RIGHT, A.sr(vt, 10.55, 11.05), A.ARM_R + ["chest"])
 	face = {"smile": 0.08, "browIn": 0.12, "eyeClose": 0.14, "lookX": 0.25}
-	var o: Dictionary = stage.active.obj
-	((o["reader"] as MeshInstance3D).material_override as StandardMaterial3D).emission = C(0x30ff70) if vt > 11.25 else C(0xff3030)
-	((o["hatch_glow"] as MeshInstance3D).material_override as StandardMaterial3D).albedo_color.a = A.sr(vt, 11.3, 12.0) * 0.7
-	cam_at(W(0.15, 1.35, 2.75), W(lerpf(-0.25, 0.6, A.sr(vt, 9.8, 11.5)), 1.25, -0.4), 42, 0, 0.004)
+	var ante := stage.active as EfetivadoSetAntessala
+	ante.set_reader(vt > 11.25)
+	ante.set_door_open(opening)
+	# o elenco dos jogos assiste do lado de fora da porta: a câmera começa com eles e acompanha o estagiário até a porta
+	var seg := A.sr(vt, 9.8, 11.6)
+	cam_at(W(lerpf(-7.2, -1.5, seg), 1.5, lerpf(5.6, 3.7, seg)), W(lerpf(-4.6, lerpf(0.3, 1.5, A.sr(vt, 9.8, 11.5)), seg), 1.3, lerpf(-0.2, -1.1, seg)), lerpf(56.0, 42.0, seg), 0, 0.004)
 	stage.lights({
-		"hemi": [C(0x6ab8bc), C(0x0a1214), 0.7],
-		"key": L(Vector3(0.5, 3.6, 2.6), Vector3(0, 1, 0), 0xcff4f4, 28, 0.75),
-		"fill": L(Vector3(-3, 2, 2), Vector3(0, 1, 0), 0x2f8f94, 12, 0.8),
-		"rim": L(Vector3(2.6, 2.4, -1.4), Vector3(0, 1.2, 0), 0xffc070, 3 + 18 * A.sr(vt, 11.2, 12.0), 0.7),
-		"pts": [[W(0.2, 3.3, -1.5), C(0xbff6ff), 3.0], [W(-1.55, 1.5, -1.6), C(0xffd9a0), 1.5]],
+		"hemi": [C(0x3a7a80), C(0x0a1214), 0.6],
+		"key": L(Vector3(0.5, 4.0, 2.8), Vector3(1.2, 1, -1), 0xcff4f4, 26, 0.75),
+		"fill": L(Vector3(-3, 2, 2), Vector3(0, 1, -1), 0x2f8f94, 12, 0.8),
+		"rim": L(Vector3(0.6, 2.2, -2.0), Vector3(2.0, 1.2, -1), 0xffc070, 4 + 22 * opening, 0.8),
+		"pts": [[W(0, 2.3, -1.6), C(0xffd28a), 1.0 + 7.0 * opening], [W(-5.2, 2.7, 1.8), C(0xbfe6ff), 9.0 * (1.0 - seg)]],
 	})
+	if opening > 0.0:
+		flares.append([W(0, 2.3, -2.0), 0.5 * opening, C(0xffd28a), 0.8])
 
 
 # ---------------------------------------------------------------- 4-12: porta, tempestade e núcleo
@@ -597,7 +967,8 @@ func _s07(lt: float) -> void:
 	var p := A.blend(A.walk(A.phase_of(tr.x), clampf(tr.y / 0.95, 0.0, 1.0), 0.06), A.add(A.IDLE, A.breathe(vt)), A.sr(vt, 28.8, 29.4))
 	p = A.add(p, {"head": Vector3(-0.06 * A.sr(vt, 30.3, 30.9), 0, 0), "neck": Vector3(-0.03, 0, 0)})
 	pose = A.blend(p, A.ARMS_OUT_UP, A.sr(vt, 30.7, 31.6) * 0.3)
-	face = {"browIn": 0.28, "eyeClose": 0.14, "lookY": 0.04, "smile": 0.02}
+	# já efetivado: sério, maxilar travado, olhos apertados contra a tempestade
+	face = {"browIn": 0.45, "eyeClose": 0.1, "lookY": 0.06, "squint": 0.28, "press": 0.55}
 	# o prendedor e o crachá dourados brilham: o momento dos chifres na referência
 	stage.character.set_glint(4.0 * A.pulse(vt, 30.0, 30.5, 30.9, 31.4))
 	blur = 1.0 - A.sr(vt, 28.8, 29.6)
@@ -645,13 +1016,13 @@ func _s09(lt: float) -> void:
 
 
 func _s10(lt: float) -> void:
-	look({"bg": C(0xb8925e), "fog": [C(0xc29d68), 0.04], "exposure": 0.9, "bloom": Vector3(0.55, 0.6, 0.82), "tint": Vector3(1.04, 1.0, 0.9), "lift": Vector3(0.02, 0.015, 0.005), "sat": 0.92, "contrast": 1.08, "vignette": 0.5, "aberr": lerpf(0.003, 0.008, lt / 4.6)})
+	look({"bg": C(0xb8925e), "fog": [C(0xc29d68), 0.04], "exposure": 0.78, "bloom": Vector3(0.45, 0.6, 0.82), "tint": Vector3(1.04, 1.0, 0.9), "lift": Vector3(0.01, 0.008, 0.0), "sat": 0.95, "contrast": 1.16, "vignette": 0.55, "aberr": lerpf(0.003, 0.008, lt / 4.6)})
 	EfetivadoSet.fog_opacity(stage.active.obj["fog"], 0.1)
 	var z := GOLD_STOP
 	place(0, 0, z, 0)
 	var p := A.add(A.add(A.blend(A.ARMS_UP_HOLD, A.ARMS_WIDE, A.sr(vt, 37.3, 37.6)), A.tremble(vt, 0.012)), {"head": Vector3(0.05, sin(vt * 17.0) * 0.02, sin(vt * 21.0) * 0.025)})
 	pose = p
-	face = {"open": A.track([[37.3, 0.6], [37.6, 0.95], [41.9, 1.0]], vt), "browIn": 0.9, "browUp": -0.3, "eyeClose": 0.42, "smile": -0.35}
+	face = {"open": A.track([[37.3, 0.6], [37.6, 0.95], [41.9, 1.0]], vt), "browIn": 0.9, "browUp": -0.3, "eyeClose": 0.42, "smile": -0.35, "squint": 0.45}
 	cam_at(W(0, 1.74, z + 1.05), W(0, 1.72, z), 36, 0, lerpf(0.004, 0.016, lt / 4.6))
 	var surge := 0.5 + 0.5 * maxf(A.pulse(vt, 39.2, 39.5, 39.9, 40.3), A.pulse(vt, 40.7, 41.0, 41.5, 41.9))
 	_gold_portrait_lights(z, [[_hand("L"), C(0x6dff8e), 5.0 * surge], [_hand("R"), C(0x9d7dff), 3.0 * surge]])
@@ -888,10 +1259,17 @@ func _s23(lt: float) -> void:
 	stage.fx.dashes.position = c
 	stage.fx.dashes.emitting = true
 	stage.lights({"hemi": [C(0x2a5a5c), C(0x050a0a), 0.3]})
+	# as linhas que ele acordou chicoteiam em volta da câmera, cheias de energia
+	stage.fx.whip = 0.9
+	for k in range(3):
+		var b := a + 2.1 * k + 0.6
+		var base := W(cos(b) * 5.0, -0.5, 48 + sin(b) * 5.0)
+		stage.fx.set_cable(k, [base, base + Vector3(sin(b) * 1.5, 4.0, -cos(b) * 1.5), W(cos(b + 0.7) * 7.0, 11.0, 50 + sin(b + 0.7) * 7.0), W(cos(b + 1.2) * 12.0, 24.0, 52 + sin(b + 1.2) * 12.0)], 60.0, 70, 0.0, 0.05)
 
 
 func _s24(lt: float) -> void:
-	(stage.active.obj["fg_roots"] as Node3D).visible = true
+	# sem as raízes da frente: elas tampavam o rosto dele neste plano
+	(stage.active.obj["fg_roots"] as Node3D).visible = false
 	_look_cable(0.03, 1.1)
 	var z := 56.0
 	place(0, 0, z, -0.25)
@@ -901,10 +1279,13 @@ func _s24(lt: float) -> void:
 	p = A.layer(p, {"armR": Vector3(-0.95, 0, -0.2), "foreR": Vector3(-0.6, 0, 0), "curlR": 1.0}, A.sr(vt, 98.4, 99.0), A.ARM_R)
 	var look_up := A.sr(vt, 99.9, 100.8)
 	pose = A.add(p, {"head": Vector3(-0.35 * look_up, 0.1 * look_up, 0), "neck": Vector3(-0.12 * look_up, 0, 0)})
-	face = {"smile": 0.15 * A.sr(vt, 100.0, 101.5), "browIn": 0.3, "eyeClose": 0.12, "lookY": lerpf(-0.2, 0.55, A.sr(vt, 99.8, 100.6)), "lookX": 0.1}
+	face = {"smile": 0.22 * A.sr(vt, 100.0, 101.5), "browIn": 0.3, "eyeClose": 0.1, "lookY": lerpf(-0.2, 0.55, A.sr(vt, 99.8, 100.6)), "lookX": 0.1,
+		"squint": 0.22, "press": 0.45 * (1.0 - A.sr(vt, 99.8, 100.6))}
 	stage.character.apply_pose(pose)
 	var hl := _hand("L")
 	var hr := _hand("R")
+	# cada linha que acende dá um tranco no braço dele
+	stage.fx.whip = 0.32 * A.pulse(vt, 97.5, 97.8, 98.3, 99.2) + 0.28 * A.pulse(vt, 99.1, 99.4, 99.9, 100.7)
 	stage.fx.set_cable(0, [hl + Vector3(0.2, -1.2, 0.3), hl + Vector3(0.05, -0.5, 0.15), hl, hl + Vector3(-0.5, 1.5, -0.6), W(-3, 8, z - 3), W(-5, 18, z - 7)], 97.7, 60, 2.0 / 5.0)
 	stage.fx.set_cable(1, [hl + Vector3(-0.1, -1.4, 0.2), hl + Vector3(-0.05, -0.6, 0.1), hl + Vector3(0, 0.01, 0), hl + Vector3(-0.9, 1.4, -1.0), W(-3.5, 9, z - 4), W(-6, 20, z - 9)], 97.9, 60, 2.0 / 5.0)
 	stage.fx.set_cable(2, [hr + Vector3(-0.2, -1.3, 0.3), hr + Vector3(-0.05, -0.55, 0.15), hr, hr + Vector3(0.4, 1.8, -0.6), W(2.5, 9, z - 3), W(5, 20, z - 7)], 99.3, 60, 2.0 / 5.0)
@@ -1000,20 +1381,36 @@ func _s29(lt: float) -> void:
 	_look_end(1.05)
 	var s := A.sr(vt, 121.5, 123.0)
 	place(0, 0.9, lerpf(0.75, 0.12, s), 0)
-	pose = A.add(A.blend(A.blend(A.add(A.IDLE, A.breathe(vt)), A.SIT, 0.4), A.SIT, s), {"head": Vector3(-0.08 * A.sr(vt, 129.5, 130.5), 0, 0)})
-	face = {"browIn": 0.12, "smile": 0.06, "eyeClose": 0.14, "lookY": 0.05 * A.sr(vt, 129.5, 130.5)}
+	# já sentado: as mãos agarram os braços da cadeira e o queixo sobe
+	var grip := A.sr(vt, 124.2, 125.2)
+	var chin := A.sr(vt, 126.2, 127.4)
+	pose = A.add(A.blend(A.blend(A.add(A.IDLE, A.breathe(vt)), A.SIT, 0.4), A.SIT, s), {"head": Vector3(-0.08 * A.sr(vt, 129.5, 130.5) - 0.1 * chin, 0, 0), "chest": Vector3(-0.05 * chin, 0, 0)})
+	pose = A.add(pose, {"curlL": 0.7 * grip, "curlR": 0.7 * grip})
+	# calma de quem aceitou: fecha os olhos, respira e os abre acesos em verde
+	var shut := A.pulse(vt, 127.2, 127.6, 128.0, 128.4)
+	var glow := A.sr(vt, 128.0, 128.6)
+	face = {"browIn": 0.1 + 0.1 * chin, "smile": 0.06 + 0.22 * A.sr(vt, 126.6, 127.4), "eyeClose": 0.14 + 0.8 * shut, "lookY": 0.05 * A.sr(vt, 129.5, 130.5) + 0.12 * chin, "squint": 0.1, "press": 0.2 * chin}
+	stage.character.set_eye_glow(glow)
 	var o: Dictionary = stage.active.obj
 	(o["fan"] as Node3D).rotation.x = lerpf(-1.35, 0.0, A.sr(vt, 122.6, 125.8))
 	var g := A.sr(vt, 129.6, 131.0)
 	var cg: MeshInstance3D = o["chest_glow"]
 	EfetivadoSet.set_glow(cg, g)
 	cg.position = Vector3(0, 2.05, 0.15)
-	cam_at(W(0, lerpf(2.3, 2.2, lt / 9.0), lerpf(11.5, 8.5, A.smooth(lt / 9.0))), W(0, 2.1, 0), 38, 0, 0.002)
+	var hero := lt > 3.8 and lt < 6.6
+	if hero:
+		# contra-plongée no rosto dele: o estagiário no trono do banco de dados
+		var hk := (lt - 3.8) / 2.8
+		cam_at(W(lerpf(0.32, 0.22, hk), lerpf(1.88, 1.92, hk), lerpf(1.35, 1.08, hk)), W(0.0, 2.08, 0.18), 30, 0, 0.0012)
+	else:
+		cam_at(W(0, lerpf(2.3, 2.2, lt / 9.0), lerpf(11.5, 8.5, A.smooth(lt / 9.0))), W(0, 2.1, 0), 38, 0, 0.002)
+	var under := 0.25 + 0.6 * A.sr(vt, 126.0, 128.6)
 	stage.lights({
 		"hemi": [C(0x3a4a5a), C(0x050607), 0.4],
-		"key": L(Vector3(0, 5, 5), Vector3(0, 1.4, 0), 0x9fb8c8, 30, 0.5),
-		"rim": L(Vector3(0, 4, -3), Vector3(0, 1.6, 0), 0x7dffa0, 70 * g + 6),
-		"pts": [[W(0, 2.0, 0.6), C(0x7dffa0), 12.0 * g]],
+		"key": L(Vector3(-1.2, 4, 4) if hero else Vector3(0, 5, 5), Vector3(0, 1.8 if hero else 1.4, 0), 0x9fb8c8, 22 if hero else 30, 0.5),
+		"rim": L(Vector3(0, 4, -3), Vector3(0, 1.6, 0), 0x7dffa0, 70 * g + 6 + 30 * under * (1.0 if hero else 0.0)),
+		"rim2": L(Vector3(1.6, 2.6, -1.2), Vector3(0, 2.0, 0.1), 0x7dffa0, 24 * under) if hero else L(Vector3(0, 6, 8), Vector3(0, 4, -2), 0x4f8fa8, 0.0),
+		"pts": [[W(0, 2.0, 0.6), C(0x7dffa0), 12.0 * g + 0.8 * glow], [W(0.0, 1.35, 0.9), C(0x7dffa0), 1.1 * under]],
 	})
 	if g > 0.1:
 		stage.fx.chest_magic.position = W(0, 2.0, 0.2)
@@ -1056,7 +1453,18 @@ func _draw() -> void:
 
 ## Brilhos aditivos por cima do 3D: flares anamórficos e manchas de arco-íris na lente.
 func _draw_flares() -> void:
-	if not is_active or in_title or stage == null:
+	if not is_active or stage == null:
+		return
+	if in_title:
+		# a carta EFETIVADO: um risco de luz dourada atravessa o título, como um reflexo de lente
+		var tt := title_elapsed
+		var sweep := clampf((tt - 0.9) / 1.1, 0.0, 1.0)
+		if sweep > 0.0 and sweep < 1.0:
+			var sx := lerpf(360.0, 920.0, sweep)
+			var k := sin(sweep * PI)
+			glow_layer.draw_texture_rect(_halo, Rect2(sx - 70.0, 330.0 - 70.0, 140.0, 140.0), false, Color(GOLD, 0.55 * k))
+			glow_layer.draw_texture_rect(_streak, Rect2(sx - 420.0, 327.0, 840.0, 6.0), false, Color(GOLD, 0.7 * k))
+			glow_layer.draw_texture_rect(_streak, Rect2(sx - 260.0, 316.0, 520.0, 28.0), false, Color(GOLD, 0.2 * k))
 		return
 	var cam := stage.camera
 	for f in flares:
@@ -1100,7 +1508,7 @@ func _draw_overlay() -> void:
 		overlay.draw_rect(Rect2(640.0 - line_w * 0.5, 372.0, line_w, 2.0), Color(GOLD, a))
 		_centered(font, "ESTAGIÁRIO", 300.0, 18, Color(0.75, 0.80, 0.86, a * 0.8))
 		_centered(font, "EFETIVADO", 352.0, 64, Color(GOLD, a))
-		_centered(font, "Bem-vindo ao quadro de funcionários da Dunder Mifflin.", 412.0, 18, Color(0.88, 0.91, 0.94, a))
+		_centered(font, "O banco de dados da Nódulo está salvo. Alguém ficou lá dentro para segurá-lo.", 412.0, 18, Color(0.88, 0.91, 0.94, a))
 		_centered(font, "[ENTER] continuar", 640.0, 14, Color(GOLD, a * 0.75))
 		return
 	# barras de cinema
@@ -1110,6 +1518,15 @@ func _draw_overlay() -> void:
 		if vt >= sub[0] and vt < sub[1]:
 			_centered(font, sub[2], 640.0 + 1.5, 20, Color(0, 0, 0, 0.8), 1.5)
 			_centered(font, sub[2], 640.0, 20, Color(0.96, 0.96, 0.92, 1.0))
+	for con in CONSOLE:
+		if vt >= con[0] and vt < con[1]:
+			var k := clampf((vt - float(con[0])) / 0.35, 0.0, 1.0) * clampf((float(con[1]) - vt) / 0.35, 0.0, 1.0)
+			# o texto "digita" na tela, como um terminal
+			var text: String = con[2]
+			var shown := text.left(int(clampf((vt - float(con[0])) * 42.0, 0.0, text.length())))
+			var col := Color(1.0, 0.42, 0.32) if text.contains("ERRO") else Color(0.45, 1.0, 0.6)
+			overlay.draw_rect(Rect2(28, 52, font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 24.0, 28), Color(0, 0.03, 0.02, 0.55 * k))
+			overlay.draw_string(font, Vector2(40, 71), shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(col, k))
 	_centered(font, "[ESC] pular   [ESPAÇO] pausar   [←][→] 5 s", 712.0, 11, Color(1, 1, 1, 0.3))
 	if paused:
 		_centered(font, "PAUSADO", 372.0, 32, Color(GOLD, 0.9))

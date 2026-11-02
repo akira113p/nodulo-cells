@@ -426,6 +426,8 @@ func bind(p_game: Node, p_scene: Node) -> void:
 
 func _add_system(n: Node) -> void:
 	n.set("manager", self)
+	if n is CanvasLayer:
+		(n as CanvasLayer).visible = false
 	add_child(n)
 	systems.append(n)
 
@@ -471,6 +473,8 @@ func start() -> void:
 		_gravity_base = float(game.player.gravity)
 	log_event("cena começa seed=%d reduzido=%s" % [seed_value, str(reduced)])
 	for sys in systems:
+		if sys is CanvasLayer and sys != post:
+			(sys as CanvasLayer).visible = true
 		if sys.has_method("on_start"):
 			sys.on_start()
 
@@ -493,6 +497,8 @@ func stop() -> void:
 	for sys in systems:
 		if sys.has_method("on_stop"):
 			sys.on_stop()
+		if sys is CanvasLayer:
+			(sys as CanvasLayer).visible = false
 	log_event("cena termina")
 	_write_runlog()
 

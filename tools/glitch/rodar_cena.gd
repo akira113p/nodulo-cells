@@ -36,7 +36,7 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	game._cancel_gta_cameo()
-	for m in ["cracha_recepcao", "dossies_cultura", "celula_dourada", "seguranca_aprovada", "crise_resolvida", "operacoes_liberadas"]:
+	for m in ["cracha_recepcao", "dossies_cultura", "notebook_configurado", "celula_dourada", "seguranca_aprovada", "crise_resolvida", "aprovacao_diretor"]:
 		game.completed_missions[m] = true
 	game.sacrificio.start_alarm()
 	etapa = "alarme"
@@ -68,8 +68,11 @@ func _process(delta: float) -> bool:
 			if game.dc_elevator.is_traveling():
 				etapa = "elevador"
 		"elevador":
-			if s.phase == "corredor" and not game.dc_elevator.is_busy():
-				etapa = "corredor"
+			if not game.dc_elevator.is_busy():
+				if s.phase == "subsolo":
+					s.subsolo.entrar("final", 300.0)
+				if s.phase == "corredor":
+					etapa = "corredor"
 		"corredor":
 			_aperta(KEY_D)
 			if s.phase == "despedida":

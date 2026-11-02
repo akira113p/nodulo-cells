@@ -1,0 +1,109 @@
+{
+  "assets": {
+    "grinder_sparks": {
+      "anchor": [
+        0.26,
+        0.4
+      ],
+      "columns": 8,
+      "fps": 24,
+      "frames": 24,
+      "h": 64,
+      "loop": false,
+      "path": "grinder_sparks.png",
+      "role": "machine_impact",
+      "rows": 3,
+      "sha256": "a4185a9c9b193c0a920b853cb5f5e313f741cad2d4fa030e094dc450815cf214",
+      "source": "plume",
+      "w": 64
+    },
+    "plume_rock_shatter": {
+      "anchor": [
+        0.5,
+        0.86
+      ],
+      "columns": 8,
+      "fps": 24,
+      "frames": 24,
+      "h": 96,
+      "loop": false,
+      "path": "plume_rock_shatter.png",
+      "role": "metal_debris",
+      "rows": 3,
+      "sha256": "7156f928eddbc2ed94ac6270a7b676236da2e5f43e75d2fa6cfbcbd6c14367e9",
+      "source": "plume",
+      "w": 96
+    },
+    "plume_wood_splinters": {
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "columns": 8,
+      "fps": 24,
+      "frames": 24,
+      "h": 64,
+      "loop": false,
+      "path": "plume_wood_splinters.png",
+      "role": "office_debris",
+      "rows": 3,
+      "sha256": "6911d4832fd83b12f925f4b6bc03bab8b3f3074ab788162b0fee50782adfbbf8",
+      "source": "plume",
+      "w": 64
+    },
+    "pyre_firestorm_wall": {
+      "anchor": [
+        0.5,
+        0.88
+      ],
+      "columns": 8,
+      "fps": 24,
+      "frames": 40,
+      "h": 128,
+      "loop": true,
+      "path": "pyre_firestorm_wall.png",
+      "role": "fire_wall_layer",
+      "rows": 5,
+      "sha256": "168f9224cf6522e5c3719dbaf6ba3c0ca459ce220dc7b6a8cbdce2060a5b47df",
+      "source": "pyrecast",
+      "w": 128
+    },
+    "pyre_siege_detonation": {
+      "anchor": [
+        0.5,
+        0.62
+      ],
+      "columns": 6,
+      "fps": 26,
+      "frames": 36,
+      "h": 128,
+      "loop": false,
+      "path": "pyre_siege_detonation.png",
+      "role": "important_explosion",
+      "rows": 6,
+      "sha256": "45aa992377a2c984bc0e8da0d5c62d52bfa3f2a46a19f6807353c2118a39c674",
+      "source": "pyrecast",
+      "w": 128
+    },
+    "smoke_wisp": {
+      "anchor": [
+        0.5,
+        0.86
+      ],
+      "columns": 8,
+      "fps": 24,
+      "frames": 32,
+      "h": 64,
+      "loop": true,
+      "path": "smoke_wisp.png",
+      "role": "smoke_loop",
+      "rows": 4,
+      "sha256": "0bf64222f219234283062651894441487f545f59634e618a8b9820dadd946a30",
+      "source": "plume",
+      "w": 64
+    }
+  },
+  "audio": {},
+  "shaders": {},
+  "version": 1
+}

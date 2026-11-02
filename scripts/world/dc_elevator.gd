@@ -81,7 +81,8 @@ func floors() -> Array:
 func mission_done(id: String) -> bool:
 	if id == "dossies_cultura" and game.dossies_coletados >= game.total_dossies:
 		return true
-	return game.completed_missions.has(id)
+	# Missões podem ser pré-criadas como false por ferramentas de teste/save; só true libera.
+	return bool(game.completed_missions.get(id, false))
 
 
 func mission_title(id: String) -> String:
@@ -93,6 +94,10 @@ func mission_title(id: String) -> String:
 
 ## Missão que ainda tranca o andar idx ("" se está liberado).
 func blocking_mission(idx: int) -> String:
+	# andar com pré-requisito próprio (o Subsolo só abre depois da aprovação do diretor)
+	var req := String(room_data(idx).get("requer", ""))
+	if req != "" and not mission_done(req):
+		return req
 	var f := floor_of(idx)
 	var below := []
 	for i in range(salas().size()):

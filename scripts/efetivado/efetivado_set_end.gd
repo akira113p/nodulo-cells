@@ -1,8 +1,8 @@
 class_name EfetivadoSetEnd
 extends EfetivadoSet
-## Planos 25-29: o campo escuro de destroços, os degraus com veios dourados, o
-## trono dourado (papel dourado amassado, da maior empresa de papel de
-## Scranton) dentro do anel quebrado e o leque de linhas que sobe atrás dele.
+## Planos 25-29: o campo escuro de destroços, os degraus com veios dourados, a
+## cadeira executiva dourada (o trono da Nódulo) dentro do anel quebrado e o leque de
+## linhas que sobe atrás dele.
 
 var debris: Array = []
 
@@ -189,19 +189,51 @@ static func _crumpled(size: Vector3, seed: int, amount: float, jag_top := 0.0) -
 
 
 func _build_throne() -> void:
-	# papel dourado amassado: muitas facetas que pegam a luz em pontos
-	var gold := std(Color("#d9a83c"), 0.22, 1.0, {"emission": Color("#5a3608"), "energy": 0.55})
+	# cadeira executiva dourada (o "trono" da Nódulo): encosto alto capitonê, braços,
+	# coluna a gás e base estrela com rodízios. O assento fica na mesma altura do trono
+	# antigo (0,42 acima do grupo), para a pose de sentar casar.
+	var gold := std(Color("#b9882c"), 0.2, 1.0, {"emission": Color("#4a2c06"), "energy": 0.22})
+	var deep := std(Color("#7c5414"), 0.3, 1.0, {"emission": Color("#2a1802"), "energy": 0.15})
+	var dark := std(Color("#2a1d0a"), 0.4, 0.8)
 	var throne := group(Vector3(0, 0.9, 0))
-	add(_crumpled(Vector3(1.5, 0.42, 0.9), 3, 0.1), gold, Vector3(0, 0.21, 0.05), Vector3.ZERO, Vector3.ONE, throne)
-	add(_crumpled(Vector3(1.6, 0.72, 0.34), 7, 0.12, 0.4), gold, Vector3(0, 0.66, -0.36), Vector3(-0.14, 0, 0), Vector3.ONE, throne)
+	# base estrela, rodízios e coluna
+	for i in range(5):
+		var a := TAU * i / 5.0 + 0.3
+		var leg := group(Vector3(0, 0.07, 0.02), Vector3(0, a, 0), throne)
+		add(box(0.07, 0.05, 0.42), gold, Vector3(0, 0, 0.21), Vector3(0.12, 0, 0), Vector3.ONE, leg)
+		add(sphere(0.045, 12), dark, Vector3(0, -0.04, 0.42), Vector3.ZERO, Vector3.ONE, leg)
+	add(cyl(0.07, 0.09, 0.12, 20), gold, Vector3(0, 0.1, 0.02), Vector3.ZERO, Vector3.ONE, throne)
+	add(cyl(0.045, 0.045, 0.16, 16), deep, Vector3(0, 0.2, 0.02), Vector3.ZERO, Vector3.ONE, throne)
+	# assento estofado: almofada larga com borda frontal arredondada
+	add(box(0.98, 0.16, 0.78), gold, Vector3(0, 0.34, 0.06), Vector3.ZERO, Vector3.ONE, throne)
+	add(cyl(0.085, 0.085, 0.98, 20), gold, Vector3(0, 0.335, 0.44), Vector3(0, 0, PI / 2), Vector3.ONE, throne)
+	for i in range(3):
+		add(sphere(0.022, 10), deep, Vector3(-0.3 + i * 0.3, 0.425, 0.06), Vector3.ZERO, Vector3.ONE, throne)
+	# encosto alto, um pouco inclinado para trás, capitonê, com o topo arredondado
+	var back := group(Vector3(0, 0.42, -0.32), Vector3(-0.14, 0, 0), throne)
+	add(box(0.96, 1.3, 0.17), gold, Vector3(0, 0.67, 0), Vector3.ZERO, Vector3.ONE, back)
+	add(cyl(0.085, 0.085, 0.96, 20), gold, Vector3(0, 1.33, 0), Vector3(0, 0, PI / 2), Vector3.ONE, back)
+	add(box(0.96, 0.05, 0.19), deep, Vector3(0, 0.02, 0), Vector3.ZERO, Vector3.ONE, back)
+	for row in range(5):
+		for col in range(3):
+			var off := 0.0 if row % 2 == 0 else 0.15
+			if row % 2 == 1 and col == 2:
+				continue
+			add(sphere(0.024, 10), deep, Vector3(-0.3 + col * 0.3 + off, 0.25 + row * 0.22, 0.09), Vector3.ZERO, Vector3.ONE, back)
+	# vincos do capitonê: losangos rasos entre os botões
+	for row in range(4):
+		add(box(0.86, 0.012, 0.012), deep, Vector3(0, 0.36 + row * 0.22, 0.088), Vector3.ZERO, Vector3.ONE, back)
+	# braços: coluna + apoio estofado
 	for sx in [-1.0, 1.0]:
-		add(_crumpled(Vector3(0.36, 0.42, 0.9), 11 + int(sx), 0.09, 0.25), gold, Vector3(sx * 0.72, 0.5, 0.05), Vector3(0, 0, sx * 0.14), Vector3.ONE, throne)
+		add(box(0.07, 0.22, 0.07), deep, Vector3(sx * 0.53, 0.52, 0.12), Vector3.ZERO, Vector3.ONE, throne)
+		add(box(0.13, 0.07, 0.58), gold, Vector3(sx * 0.54, 0.66, 0.08), Vector3.ZERO, Vector3.ONE, throne)
+		add(cyl(0.035, 0.035, 0.13, 12), gold, Vector3(sx * 0.54, 0.66, 0.37), Vector3(0, 0, PI / 2), Vector3.ONE, throne)
 	obj["throne"] = throne
 	var shine := OmniLight3D.new()
 	shine.light_color = Color("#ffd27a")
-	shine.light_energy = 0.4
-	shine.omni_range = 2.5
-	shine.position = Vector3(0, 1.9, 1.3)
+	shine.light_energy = 0.45
+	shine.omni_range = 2.8
+	shine.position = Vector3(0, 2.0, 1.4)
 	add_child(shine)
 
 

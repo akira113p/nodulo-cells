@@ -54,6 +54,36 @@ func _run() -> void:
 	expect(Regras.lado_da_luz(300.0, []) == 0.0, "sem luminária não há luz de contorno")
 	expect(Regras.lado_da_luz(860.0, lampadas) == 0.0, "embaixo da luminária o brilho é igual dos dois lados")
 
+	# O cartão de entrada nunca corta títulos compridos nem domina a tela.
+	var viewport := Vector2(1280.0, 720.0)
+	var banner_longo: Dictionary = Regras.banner_metrics("LABORATÓRIO DE JOGOS", viewport, 1400.0)
+	expect(float(banner_longo["scale"]) >= 0.62 and float(banner_longo["scale"]) <= 1.0, "escala do banner fica na faixa legível")
+	expect(float(banner_longo["title_width"]) <= viewport.x * 0.78 + 0.01, "título longo cabe em 78% da tela")
+	expect(float(banner_longo["card_width"]) <= viewport.x * 0.78 + 0.01, "cartão não domina a tela")
+	var banner_curto: Dictionary = Regras.banner_metrics("RECEPÇÃO", viewport, 360.0)
+	expect(is_equal_approx(float(banner_curto["scale"]), 1.0), "título curto preserva tamanho")
+
+	# Um único prompt contextual: distância decide; em empate, a intenção mais
+	# direta decide sem apagar os outros candidatos.
+	var prompts := [
+		{"x": 130.0, "kind": "door", "action": "Entrar"},
+		{"x": 108.0, "kind": "label", "action": "Ler"},
+		{"x": 125.0, "kind": "dialogue", "action": "Conversar"},
+	]
+	expect(String(Regras.escolher_prompt(prompts, 100.0)["action"]) == "Ler", "prompt mais próximo vence")
+	var empate := [
+		{"x": 80.0, "kind": "door", "action": "Entrar"},
+		{"x": 120.0, "kind": "interaction", "action": "Usar"},
+		{"x": 80.0, "kind": "dialogue", "action": "Conversar"},
+	]
+	expect(String(Regras.escolher_prompt(empate, 100.0)["action"]) == "Conversar", "diálogo vence empate de distância")
+	var ordem_real := [
+		{"x": 101.0, "kind": "dialogue", "handler_rank": 4, "action": "Conversar"},
+		{"x": 140.0, "kind": "interaction", "handler_rank": 2, "action": "Beber água"},
+	]
+	expect(String(Regras.escolher_prompt(ordem_real, 100.0)["action"]) == "Beber água", "prompt segue a ordem real do manipulador de E")
+	expect(Regras.escolher_prompt([], 100.0).is_empty(), "sem candidato não há prompt")
+
 	# o jogo não mostra os atalhos de debug sem --debug
 	root.size = Vector2i(1280, 720)
 	var game: Node = MAIN_SCENE.instantiate()
@@ -62,6 +92,15 @@ func _run() -> void:
 		await process_frame
 	game._cancel_gta_cameo()
 	expect(game.dc_overlay.has_method("atalhos_visiveis") and not game.dc_overlay.atalhos_visiveis(), "o HUD do jogo esconde B/L")
+	game.player.position.x = 600.0
+	var prop_prompt: Dictionary = game.andares.props.prompt_candidate()
+	expect(String(prop_prompt.get("action", "")) == "Beber água", "o prompt central recebe interações dos props do escritório")
+	expect(bool(game.andares.props.prompt_managed_externally), "o prop não desenha um segundo prompt local")
+	game.load_room(1, 560.0)
+	await process_frame
+	var notebook_prompt: Dictionary = game.win11_andar.prompt_candidate()
+	expect(String(notebook_prompt.get("action", "")) == "Usar o notebook", "o prompt central recebe a interação do notebook")
+	expect(bool(game.win11_andar.prompt_managed_externally), "o notebook não desenha um segundo prompt local")
 	game.queue_free()
 	await process_frame
 	if falhas > 0:

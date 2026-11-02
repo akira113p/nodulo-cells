@@ -3,7 +3,9 @@ shader_type canvas_item;
 // Pós-processamento da cena final sobre o quadro 3D inteiro: correção de cor
 // do plano (tinta, base, saturação, contraste), tempestade de poeira em camadas
 // que o vento arrasta, faixas de areia, aberração cromática, desfoque, vinheta,
-// granulação, clarão colorido e fade para o preto.
+// granulação, clarão colorido e fade para o preto. Na chegada vinda do 2D: os pixels
+// grandes do jogo 2D que vão sumindo (o mundo ganha resolução), o borrão radial da câmera
+// voando para dentro da sala e a aberração cromática do choque.
 
 uniform float time = 0.0;
 uniform vec3 tint = vec3(1.0);
@@ -22,6 +24,12 @@ uniform float dust = 0.0;
 uniform vec2 wind = vec2(-0.6, 0.0);
 uniform vec3 dust_color : source_color = vec3(0.86, 0.72, 0.52);
 uniform float streaks = 0.0;
+// chegada vinda do 2D
+uniform float pixelate = 0.0;
+uniform float pixel_size = 2.0;
+uniform float speed_blur = 0.0;
+uniform vec2 blur_center = vec2(0.5, 0.5);
+uniform float shock = 0.0;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -46,8 +54,24 @@ float fbm(vec2 p) {
 }
 
 void fragment() {
-	vec2 ab = (UV - 0.5) * aberration;
-	vec3 c = vec3(texture(TEXTURE, UV + ab).r, texture(TEXTURE, UV).g, texture(TEXTURE, UV - ab).b);
+	vec2 uv = UV;
+	if (pixelate > 0.001) {
+		// o tamanho do pixel da arte 2D (o fundo vivo era 640x360) e ele encolhendo até 1
+		vec2 res = 1.0 / TEXTURE_PIXEL_SIZE;
+		float px = max(1.0, floor(mix(1.0, pixel_size, pixelate) + 0.5));
+		uv = (floor(uv * res / px) + 0.5) * px / res;
+	}
+	vec2 to_c = blur_center - uv;
+	vec2 ab = (UV - 0.5) * aberration + (UV - blur_center) * shock * 0.035;
+	vec3 c = vec3(texture(TEXTURE, uv + ab).r, texture(TEXTURE, uv).g, texture(TEXTURE, uv - ab).b);
+	if (speed_blur > 0.001) {
+		// a câmera voando para dentro: rastro radial a partir do ponto de fuga
+		vec3 acc = c;
+		for (int i = 1; i < 9; i++) {
+			acc += texture(TEXTURE, uv + to_c * speed_blur * 0.09 * float(i) / 8.0).rgb;
+		}
+		c = acc / 9.0;
+	}
 	if (blur > 0.0) {
 		float b = blur * 0.006;
 		c += texture(TEXTURE, UV + vec2(b, 0.0)).rgb + texture(TEXTURE, UV - vec2(b, 0.0)).rgb;

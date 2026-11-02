@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/terralux_fx/nodes_3d/terralux_footfall_3d.gd" id="1"]
+
+[node name="TerraluxFootfall3D" type="Node3D"]
+script = ExtResource("1")
+surface = &"dirt"

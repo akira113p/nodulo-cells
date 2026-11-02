@@ -1,0 +1,274 @@
+{
+ "anims": {
+  "npc_ssf2_link": {
+   "w": 64,
+   "h": 57,
+   "escala": 2.0,
+   "pe": [
+    32,
+    55
+   ],
+   "corpo": [
+    14,
+    0,
+    52,
+    57
+   ],
+   "file": "res://assets/sprites/ssf2/link/npc_idle.png",
+   "frames": 31,
+   "fps": 30.0
+  },
+  "npc_ssf2_link_talk": {
+   "w": 64,
+   "h": 57,
+   "escala": 2.0,
+   "pe": [
+    32,
+    55
+   ],
+   "corpo": [
+    14,
+    0,
+    52,
+    57
+   ],
+   "file": "res://assets/sprites/ssf2/link/npc_talk.png",
+   "frames": 49,
+   "fps": 30.0
+  },
+  "npc_ssf2_zelda": {
+   "w": 40,
+   "h": 54,
+   "escala": 2.1818,
+   "pe": [
+    20,
+    52
+   ],
+   "corpo": [
+    6,
+    0,
+    39,
+    54
+   ],
+   "file": "res://assets/sprites/ssf2/zelda/npc_idle.png",
+   "frames": 31,
+   "fps": 30.0
+  },
+  "npc_ssf2_zelda_talk": {
+   "w": 40,
+   "h": 54,
+   "escala": 2.1818,
+   "pe": [
+    20,
+    52
+   ],
+   "corpo": [
+    6,
+    0,
+    39,
+    54
+   ],
+   "file": "res://assets/sprites/ssf2/zelda/npc_talk.png",
+   "frames": 41,
+   "fps": 30.0
+  },
+  "npc_ssf2_ganondorf": {
+   "w": 110,
+   "h": 106,
+   "escala": 1.8182,
+   "pe": [
+    55,
+    104
+   ],
+   "corpo": [
+    27,
+    31,
+    84,
+    106
+   ],
+   "file": "res://assets/sprites/ssf2/ganondorf/npc_idle.png",
+   "frames": 43,
+   "fps": 30.0
+  },
+  "npc_ssf2_ganondorf_talk": {
+   "w": 110,
+   "h": 106,
+   "escala": 1.8182,
+   "pe": [
+    55,
+    104
+   ],
+   "corpo": [
+    27,
+    31,
+    84,
+    106
+   ],
+   "file": "res://assets/sprites/ssf2/ganondorf/npc_talk.png",
+   "frames": 51,
+   "fps": 30.0
+  },
+  "npc_ssf2_meta_knight": {
+   "w": 36,
+   "h": 31,
+   "escala": 2.5454,
+   "pe": [
+    18,
+    26
+   ],
+   "corpo": [
+    0,
+    0,
+    35,
+    31
+   ],
+   "file": "res://assets/sprites/ssf2/meta_knight/npc_idle.png",
+   "frames": 43,
+   "fps": 30.0
+  },
+  "npc_ssf2_pit": {
+   "w": 72,
+   "h": 78,
+   "escala": 2.0,
+   "pe": [
+    36,
+    76
+   ],
+   "corpo": [
+    6,
+    20,
+    60,
+    78
+   ],
+   "file": "res://assets/sprites/ssf2/pit/npc_idle.png",
+   "frames": 42,
+   "fps": 30.0
+  },
+  "npc_ssf2_pit_talk": {
+   "w": 72,
+   "h": 78,
+   "escala": 2.0,
+   "pe": [
+    36,
+    76
+   ],
+   "corpo": [
+    6,
+    20,
+    60,
+    78
+   ],
+   "file": "res://assets/sprites/ssf2/pit/npc_talk.png",
+   "frames": 41,
+   "fps": 30.0
+  },
+  "npc_ssf2_gameandwatch": {
+   "w": 46,
+   "h": 43,
+   "escala": 2.0,
+   "pe": [
+    23,
+    42
+   ],
+   "corpo": [
+    4,
+    5,
+    42,
+    43
+   ],
+   "file": "res://assets/sprites/ssf2/gameandwatch/npc_idle.png",
+   "frames": 40,
+   "fps": 30.0
+  },
+  "npc_ssf2_gameandwatch_talk": {
+   "w": 46,
+   "h": 43,
+   "escala": 2.0,
+   "pe": [
+    23,
+    42
+   ],
+   "corpo": [
+    4,
+    5,
+    42,
+    43
+   ],
+   "file": "res://assets/sprites/ssf2/gameandwatch/npc_talk.png",
+   "frames": 33,
+   "fps": 30.0
+  },
+  "npc_ssf2_pacman": {
+   "w": 80,
+   "h": 47,
+   "escala": 2.2727,
+   "pe": [
+    40,
+    45
+   ],
+   "corpo": [
+    22,
+    5,
+    54,
+    47
+   ],
+   "file": "res://assets/sprites/ssf2/pacman/npc_idle.png",
+   "frames": 52,
+   "fps": 30.0
+  },
+  "npc_ssf2_pacman_talk": {
+   "w": 80,
+   "h": 47,
+   "escala": 2.2727,
+   "pe": [
+    40,
+    45
+   ],
+   "corpo": [
+    22,
+    5,
+    54,
+    47
+   ],
+   "file": "res://assets/sprites/ssf2/pacman/npc_talk.png",
+   "frames": 42,
+   "fps": 30.0
+  },
+  "npc_ssf2_rayman": {
+   "w": 86,
+   "h": 66,
+   "escala": 2.0,
+   "pe": [
+    43,
+    63
+   ],
+   "corpo": [
+    33,
+    11,
+    59,
+    65
+   ],
+   "file": "res://assets/sprites/ssf2/rayman/npc_idle.png",
+   "frames": 23,
+   "fps": 30.0
+  },
+  "npc_ssf2_rayman_talk": {
+   "w": 86,
+   "h": 66,
+   "escala": 2.0,
+   "pe": [
+    43,
+    63
+   ],
+   "corpo": [
+    33,
+    11,
+    59,
+    65
+   ],
+   "file": "res://assets/sprites/ssf2/rayman/npc_talk.png",
+   "frames": 34,
+   "fps": 15.0
+  }
+ }
+}

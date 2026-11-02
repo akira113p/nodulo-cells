@@ -23,6 +23,25 @@ window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep"
 
+[input]
+
+combat_primary={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":88,"unicode":120), Object(InputEventMouseButton,"button_index":1), Object(InputEventJoypadButton,"button_index":0)]
+}
+combat_secondary={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":90,"unicode":122), Object(InputEventMouseButton,"button_index":2), Object(InputEventJoypadButton,"button_index":1)]
+}
+combat_skill_1={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":81,"unicode":113), Object(InputEventJoypadButton,"button_index":4)]
+}
+combat_skill_2={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":82,"unicode":114), Object(InputEventJoypadButton,"button_index":5)]
+}
+
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0

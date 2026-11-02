@@ -9,6 +9,8 @@ const Puzzles := preload("res://scripts/subsolo/subsolo_puzzles.gd")
 const Fuga := preload("res://scripts/subsolo/subsolo_fuga.gd")
 const Diretor := preload("res://scripts/subsolo/subsolo_diretor.gd")
 const Vfx := preload("res://scripts/subsolo/subsolo_vfx.gd")
+const Ambience := preload("res://scripts/subsolo/subsolo_ambience.gd")
+const Polish := preload("res://scripts/subsolo/subsolo_polish.gd")
 const SubsoloAssets := preload("res://scripts/subsolo/subsolo_assets.gd")
 const Homenagem := preload("res://scripts/subsolo/subsolo_homenagem.gd")
 const Referencias := preload("res://scripts/subsolo/subsolo_referencias.gd")
@@ -25,8 +27,6 @@ signal cena_fim(id)
 
 var game: Node
 var sacrificio: Node
-var area_id := ""
-var checkpoint := Vector2.ZERO
 ## A instabilidade da realidade (criada pelo sistema.gd): enquanto há um evento, as peças e painéis das áreas passam por ela na hora de desenhar.
 var realidade: Node = null
 const Gerador := preload("res://scripts/subsolo/subsolo_gerador.gd")
@@ -61,6 +61,8 @@ var _ancora := Vector2.ZERO
 var _cenas_vistas := {}
 ## os VFX (acima do jogador) e o relógio das faíscas dos racks
 var vfx: Node2D
+var ambiencia: Node
+var polimento: Node2D
 var _t_faisca := 1.0
 var _tocador: AudioStreamPlayer
 var arte := SubsoloAssets.new()
@@ -94,6 +96,15 @@ func setup(g: Node, s: Node) -> void:
 	vfx.z_index = 6
 	add_child(vfx)
 	vfx.flash.connect(func(i): _flash_vfx(i))
+	ambiencia = Ambience.new()
+	ambiencia.name = "AmbienciaDataCenter"
+	add_child(ambiencia)
+	polimento = Polish.new()
+	polimento.name = "PolimentoDataCenter"
+	polimento.z_index = 4
+	add_child(polimento)
+	polimento.impacto_camera.connect(func(forca: float, _importante: bool): sacrificio.shake = maxf(sacrificio.shake, forca))
+	polimento.som_evento.connect(func(id: String, forca: float): ambiencia.evento(id, forca))
 	referencias = Referencias.new()
 	referencias.name = "Referencias"
 	referencias.z_index = -5
@@ -281,6 +292,10 @@ func entrar(id: String, spawn_x := -1.0) -> void:
 	_t_fuga = 0.0
 	vfx.definir_parede_fogo(fuga != null, fuga.fogo_x(0.0) if fuga != null else 0.0, float(a["altura"]))
 	vfx.definir_avisos_explosao([])
+	vfx.limpar_ambiente()
+	polimento.configurar(id, a)
+	polimento.definir_fogo(fuga != null, fuga.fogo_x(0.0) if fuga != null else 0.0)
+	ambiencia.area(id)
 	for p in a["plataformas"]:
 		var ent := {"tipo": "subsolo", "x": float(p["x"]), "top_y": float(p["top_y"]), "half_w": float(p["half_w"])}
 		game.active_platforms.append(ent)
@@ -335,6 +350,9 @@ func parar() -> void:
 	fuga = null
 	vfx.definir_parede_fogo(false, 0.0, 720.0)
 	vfx.definir_avisos_explosao([])
+	vfx.limpar_ambiente()
+	polimento.limpar()
+	ambiencia.parar()
 	_cena.visible = false
 	game.player.modulate = Color.WHITE
 	vida = 100.0
@@ -362,6 +380,16 @@ func reiniciar_no_checkpoint() -> void:
 		_aplicar_colapsos()
 
 
+## As paredes do labirinto (área com `solidos`): o estagiário não atravessa, e a velocidade horizontal zera no choque.
+func _physics_process(_delta: float) -> void:
+	if _area.is_empty() or game == null or not _area.has("solidos"):
+		return
+	var certa: Vector2 = Gerador.empurrar(game.player.position, _area["solidos"])
+	if certa != game.player.position:
+		game.player.position = certa
+		game.player.velocity.x = 0.0
+
+
 func _process(delta: float) -> void:
 	_preso = maxf(0.0, _preso - delta)
 	if _cena_id != "":
@@ -373,6 +401,10 @@ func _process(delta: float) -> void:
 		Engine.time_scale = float(a["lenta"])
 		if _t_cena >= _diretor.duracao(_cena_id):
 			_fim_cena()
+	if area_id == "final":
+		_t_area += delta
+		polimento.atualizar(game.player.position, _t_area)
+		ambiencia.atualizar(delta, 0.0)
 	if not ativo():
 		return
 	_t_area += delta
@@ -380,16 +412,6 @@ func _process(delta: float) -> void:
 	referencias.avancar(delta, pl.position)
 	_inv = maxf(0.0, _inv - delta)
 	_inv_estrela = maxf(0.0, _inv_estrela - delta)
-## As paredes do labirinto (área com `solidos`): o estagiário não atravessa, e a velocidade horizontal zera no choque.
-func _physics_process(_delta: float) -> void:
-	if _area.is_empty() or game == null or not _area.has("solidos"):
-		return
-	var certa: Vector2 = Gerador.empurrar(game.player.position, _area["solidos"])
-	if certa != game.player.position:
-		game.player.position = certa
-		game.player.velocity.x = 0.0
-
-
 	# o escudo elétrico acompanha o estagiário enquanto a estrela vale
 	if _inv_estrela > 0.0:
 		if _escudo < 0:
@@ -426,7 +448,7 @@ func _physics_process(_delta: float) -> void:
 			reiniciar_no_checkpoint()
 	_falas()
 	_efeitos(delta)
-	if area_id == "hub":
+	if area_id == "hub" and not _piscar.is_empty():
 		for k in _piscar.keys():
 			_piscar[k][1] -= delta
 			if _piscar[k][1] <= 0.0:
@@ -521,6 +543,7 @@ func _derrubar(i: int) -> void:
 	var pp: Dictionary = _area["plataformas"][i]
 	vfx.fumaca(Vector2(float(pp["x"]), float(pp["top_y"])))
 	vfx.faisca(Vector2(float(pp["x"]), float(pp["top_y"])), 2.0)
+	polimento.falha_maquina(Vector2(float(pp["x"]), float(pp["top_y"])))
 	tocar_som("desabamento", -8.0)
 	_colapsadas[i] = true
 	game.active_platforms.erase(_plataformas[i])
@@ -566,9 +589,11 @@ func _explosoes_da_fuga() -> void:
 		var e: Dictionary = fuga.explosoes()[k]
 		if _t_fuga >= float(e["t"]) and not _explosoes_vistas.has(k):
 			_explosoes_vistas[k] = true
-			sacrificio.shake = maxf(sacrificio.shake, 0.55)
-			vfx.explosao(Vector2(float(e["x"]), float(e["y"])), 1.3)
-			tocar_som("explosao", -3.0)
+			var pos := Vector2(float(e["x"]), float(e["y"]))
+			var importante := k % 3 == 0
+			vfx.explosao(pos, 1.55 if importante else 0.9, importante)
+			polimento.explosao(pos, importante)
+			polimento.solicitar_tremor(pos, game.player.position, importante)
 
 
 func _avisos_da_fuga() -> Array:
@@ -597,6 +622,15 @@ func _ao_fuga_iniciada() -> void:
 
 func _efeitos(delta: float) -> void:
 	vfx.reduzido = sacrificio.glitch != null and bool(sacrificio.glitch.get("reduced"))
+	ambiencia.reduzido = vfx.reduzido
+	polimento.reduzido = vfx.reduzido
+	var perigo := 0.0
+	var fogo_visual := -1.0
+	if fuga != null:
+		fogo_visual = fuga.fogo_x(_t_fuga)
+		perigo = clampf(1.0 - (game.player.position.x - fogo_visual) / 850.0, 0.0, 1.0)
+	polimento.atualizar(game.player.position, _t_area, fogo_visual)
+	ambiencia.atualizar(delta, perigo)
 	_t_faisca -= delta
 	if _t_faisca <= 0.0:
 		_t_faisca = randf_range(0.5, 1.4)
@@ -608,8 +642,11 @@ func _efeitos(delta: float) -> void:
 		if not perto.is_empty():
 			var pr: Dictionary = perto[randi() % perto.size()]
 			var base := float(pr.get("y", gy))
-			vfx.curto(Vector2(float(pr["x"]), base - 90.0 * float(pr.get("s", 1.0))))
-			tocar_som("faisca", -14.0)
+			var ponto := Vector2(float(pr["x"]), base - 90.0 * float(pr.get("s", 1.0)))
+			vfx.curto(ponto)
+			polimento.curto(ponto)
+			if randf() < 0.28:
+				polimento.falha_maquina(ponto)
 
 
 func _falas() -> void:
@@ -656,6 +693,8 @@ func _prop(nome: String, x: float, base_y: float, escala: float, cor: Color) -> 
 func _asset_rect(id: String, ret: Rect2, cor := Color.WHITE, repetir := false) -> void:
 	var tex := arte.texture(id)
 	if tex != null and ret.size.x > 0.0 and ret.size.y > 0.0:
+		if not repetir and realidade != null and realidade.ativo and realidade.desenhar(_cena, tex, ret, cor, false, "wall" if ret.size.x >= 400.0 else "props"):
+			return
 		_cena.draw_texture_rect(tex, ret, repetir, cor)
 
 
@@ -695,8 +734,6 @@ func _desenhar_kit(w: float, h: float, gy: float, vertical: bool) -> void:
 
 	# Silhuetas específicas de cada setor.
 	if perfil in ["poco_carga", "resfriamento", "setor_queimado"]:
-		if not repetir and realidade != null and realidade.ativo and realidade.desenhar(_cena, tex, ret, cor, false, "wall" if ret.size.x >= 400.0 else "props"):
-			return
 		var tubo_x := 180.0
 		while tubo_x < w:
 			_asset_no_chao("pipe_cluster", tubo_x, minf(gy, h - 70.0), 2.0, Color(0.72, 0.8, 0.88, 0.66))
@@ -712,6 +749,26 @@ func _desenhar_kit(w: float, h: float, gy: float, vertical: bool) -> void:
 		_cena.draw_rect(Rect2(0.0, teto, w, parede_h), Color(0.05, 0.22, 0.28, 0.16))
 
 
+## As salas do labirinto: um fundo mais claro em cada uma, com grade de painéis, e as paredes por cima com uma borda de acento.
+func _desenhar_labirinto() -> void:
+	var g: Dictionary = _area["grade"]
+	var acento := Color(String(_area.get("visual", {}).get("acento", "38cbd0")))
+	for r in int(g["fileiras"]):
+		var fy := Gerador.y_chao(r)
+		for c in int(g["colunas"]):
+			var x0 := float(c) * float(g["largura"])
+			var sala := Rect2(x0 + 20.0, fy - float(g["interior"]), float(g["largura"]) - 40.0, float(g["interior"]))
+			_cena.draw_rect(sala, Color(0.05, 0.09, 0.11))
+			for k in range(1, 10):
+				_cena.draw_line(Vector2(sala.position.x + sala.size.x * float(k) / 10.0, sala.position.y), Vector2(sala.position.x + sala.size.x * float(k) / 10.0, fy), Color(acento, 0.05), 2.0)
+			_cena.draw_rect(Rect2(sala.position.x, fy - 14.0, sala.size.x, 14.0), Color(0.02, 0.04, 0.05, 0.8))
+	for s in _area["solidos"]:
+		var rr := Rect2(float(s["x"]), float(s["y"]), float(s["w"]), float(s["h"]))
+		_cena.draw_rect(rr, Color("0f1a1e"))
+		_cena.draw_rect(rr, Color(acento, 0.55), false, 2.0)
+		_cena.draw_rect(Rect2(rr.position.x + 14.0, rr.position.y, 6.0, rr.size.y), Color(acento, 0.12))
+
+
 func _desenhar() -> void:
 	if _area.is_empty():
 		return
@@ -722,6 +779,8 @@ func _desenhar() -> void:
 	var vertical := h > 720.0
 	_cena.draw_rect(Rect2(0, 0, w, h + 100.0), Color("0b1417"))
 	_desenhar_kit(w, h, gy, vertical)
+	if _area.has("solidos"):
+		_desenhar_labirinto()
 	# pilares de concreto por cima do kit industrial
 	for px in _area.get("pilares", []):
 		_cena.draw_rect(Rect2(float(px) - 26.0, 0, 52.0, h), Color("1a2a2f"))
@@ -749,26 +808,6 @@ func _desenhar() -> void:
 		_cena.draw_rect(Rect2(0, gy, w, maxf(80.0, h - gy + 100.0)), Color("0b111d"))
 		_asset_rect("floor_tile", Rect2(0.0, gy, w, maxf(80.0, h - gy + 100.0)), Color(0.8, 0.9, 0.96, 0.84), true)
 		_cena.draw_rect(Rect2(0, gy - 2.0, w, 3.0), Color(0.16, 0.62, 0.66, 0.8))
-## As salas do labirinto: um fundo mais claro em cada uma, com grade de painéis, e as paredes por cima com uma borda de acento.
-func _desenhar_labirinto() -> void:
-	var g: Dictionary = _area["grade"]
-	var acento := Color(String(_area.get("visual", {}).get("acento", "38cbd0")))
-	for r in int(g["fileiras"]):
-		var fy := Gerador.y_chao(r)
-		for c in int(g["colunas"]):
-			var x0 := float(c) * float(g["largura"])
-			var sala := Rect2(x0 + 20.0, fy - float(g["interior"]), float(g["largura"]) - 40.0, float(g["interior"]))
-			_cena.draw_rect(sala, Color(0.05, 0.09, 0.11))
-			for k in range(1, 10):
-				_cena.draw_line(Vector2(sala.position.x + sala.size.x * float(k) / 10.0, sala.position.y), Vector2(sala.position.x + sala.size.x * float(k) / 10.0, fy), Color(acento, 0.05), 2.0)
-			_cena.draw_rect(Rect2(sala.position.x, fy - 14.0, sala.size.x, 14.0), Color(0.02, 0.04, 0.05, 0.8))
-	for s in _area["solidos"]:
-		var rr := Rect2(float(s["x"]), float(s["y"]), float(s["w"]), float(s["h"]))
-		_cena.draw_rect(rr, Color("0f1a1e"))
-		_cena.draw_rect(rr, Color(acento, 0.55), false, 2.0)
-		_cena.draw_rect(Rect2(rr.position.x + 14.0, rr.position.y, 6.0, rr.size.y), Color(acento, 0.12))
-
-
 	var lista: Array = _area["plataformas"]
 	for i in lista.size():
 		if _colapsadas.has(i):
@@ -779,8 +818,6 @@ func _desenhar_labirinto() -> void:
 		_asset_rect("platform_edge", r, Color(0.78, 0.9, 0.96, 0.94), true)
 		_cena.draw_rect(Rect2(r.position, Vector2(r.size.x, 3.0)), Color(0.16, 0.62, 0.66, 0.9))
 		if p.has("colapsa_em"):
-	if _area.has("solidos"):
-		_desenhar_labirinto()
 			_cena.draw_rect(Rect2(r.position + Vector2(0, 3), Vector2(r.size.x, 4.0)), Color(0.95, 0.28, 0.12, 0.8))
 	var s: Dictionary = _area.get("saida", {})
 	if String(s.get("tipo", "")) == "porta":

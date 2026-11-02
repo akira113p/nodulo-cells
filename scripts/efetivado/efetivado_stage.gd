@@ -2,14 +2,15 @@ class_name EfetivadoStage
 extends Node3D
 ## Palco da cena final: ambiente, câmera, um conjunto fixo de luzes que cada
 ## plano reconfigura (como o LightRig do HTML), o personagem, os efeitos e os
-## seis cenários. Só o cenário do plano atual fica visível.
+## seis cenários (a antessala, que também é o fundo vivo do 2D, e os cinco do Núcleo). Só o
+## cenário do plano atual fica visível.
 
-const CharacterScript := preload("res://scripts/efetivado/efetivado_character.gd")
+const CharacterScript := preload("res://scripts/efetivado/efetivado_human.gd")
 const SKY_SHADER := preload("res://assets/shaders/efetivado_sky.gdshader")
 const FxScript := preload("res://scripts/efetivado/efetivado_fx.gd")
+const FOOTFALL_STONE := preload("res://addons/terralux_fx/presets/3d/footfall_stone.tscn")
 const SET_SCRIPTS := {
-	"vault": [preload("res://scripts/efetivado/efetivado_set_vault.gd"), 0.0],
-	"control": [preload("res://scripts/efetivado/efetivado_set_control.gd"), 40.0],
+	"antessala": [preload("res://scripts/efetivado/efetivado_set_antessala.gd"), 0.0],
 	"gold": [preload("res://scripts/efetivado/efetivado_set_gold.gd"), 100.0],
 	"cable": [preload("res://scripts/efetivado/efetivado_set_cable.gd"), 200.0],
 	"end": [preload("res://scripts/efetivado/efetivado_set_end.gd"), 300.0],
@@ -26,8 +27,9 @@ var fill: SpotLight3D
 var rim: SpotLight3D
 var rim2: SpotLight3D
 var pts: Array[OmniLight3D] = []
-var character: EfetivadoCharacter
+var character: EfetivadoHuman
 var fx: EfetivadoFx
+var footfall: TerraluxFootfall3D
 var sets := {}
 var active: EfetivadoSet
 var active_name := ""
@@ -89,14 +91,56 @@ func _ready() -> void:
 	add_child(character)
 	fx = FxScript.new()
 	add_child(fx)
-	for k in SET_SCRIPTS:
-		var s: EfetivadoSet = SET_SCRIPTS[k][0].new()
-		s.name = "Set_" + k
-		add_child(s)
-		s.setup(SET_SCRIPTS[k][1])
-		s.visible = false
-		sets[k] = s
-	enter("vault")
+	footfall = FOOTFALL_STONE.instantiate() as TerraluxFootfall3D
+	footfall.name = "EfetivadoFootfall"
+	footfall.surface = &"stone"
+	footfall.autoplay = false
+	footfall.preview_in_editor = false
+	footfall.use_ground_y = true
+	footfall.ground_y = 0.0
+	footfall.opacity = 0.58
+	footfall.step_radius = 0.28
+	footfall.step_rise = 0.18
+	footfall.land_radius = 0.58
+	footfall.land_rise = 0.28
+	footfall.skid_length = 0.72
+	footfall.grit_count = 4
+	footfall.grit_size = 0.026
+	var surf := TerraluxSurfaces.new()
+	surf.overrides = {
+		&"stone": {
+			"dust": Color(0.56, 0.54, 0.50),
+			"grit": Color(0.30, 0.28, 0.26),
+			"density": 0.90,
+			"rise": 0.92,
+			"grit_scale": 0.95,
+		},
+		&"sand": {
+			"dust": Color(0.76, 0.58, 0.34),
+			"grit": Color(0.46, 0.30, 0.14),
+			"density": 1.15,
+			"rise": 1.08,
+			"grit_scale": 1.0,
+		},
+	}
+	footfall.surfaces = surf
+	add_child(footfall)
+	ensure_set("antessala")
+	enter("antessala")
+
+
+func ensure_set(set_name: String) -> EfetivadoSet:
+	if sets.has(set_name):
+		return sets[set_name]
+	if not SET_SCRIPTS.has(set_name):
+		return null
+	var s: EfetivadoSet = SET_SCRIPTS[set_name][0].new()
+	s.name = "Set_" + set_name
+	add_child(s)
+	s.setup(SET_SCRIPTS[set_name][1])
+	s.visible = (set_name == active_name)
+	sets[set_name] = s
+	return s
 
 
 func _spot(shadow: bool) -> SpotLight3D:
@@ -120,10 +164,14 @@ func focus(distance: float, on: bool) -> void:
 func enter(set_name: String) -> void:
 	if set_name == active_name:
 		return
+	ensure_set(set_name)
 	for k in sets:
 		(sets[k] as Node3D).visible = k == set_name
 	active = sets[set_name]
 	active_name = set_name
+	if footfall != null:
+		footfall.clear()
+		footfall.surface = &"sand" if set_name == "gold" else &"stone"
 
 
 ## Visual do plano: fundo, névoa [cor, densidade exp2 do HTML], exposição e
@@ -172,6 +220,8 @@ func lights(cfg: Dictionary) -> void:
 		var c: Array = cfg[k]
 		aim(l, c[0], c[1], c[2], float(c[3]) * SPOT_K)
 		l.spot_angle = rad_to_deg(c[4] if c.size() > 4 else 0.6)
+		if k == "key" and l.visible:
+			Terralux.sun_direction = -l.global_transform.basis.z
 	var list: Array = cfg.get("pts", [])
 	for i in range(pts.size()):
 		var p := pts[i]

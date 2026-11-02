@@ -25,19 +25,24 @@ INU_REPOSITORY = Path(
     "/home/samuel/Documents/Codex/2026-10-25/cha/work/reference/INU_Tools-GTA-Blender"
 )
 INU_COMMIT = "4389b708994c708da49b29cff66c991661d10d38"
-BODY_PARTS = ("head", "torso", "vest", "legs", "feet")
+# As mãos do CJ são uma peça própria do player.img (hands.dff); sem ela ele fica sem mão.
+BODY_PARTS = ("head", "torso", "vest", "legs", "feet", "hands")
 # Animações originais do ped.ifp usadas na cena (todas do próprio GTA SA, nada gerado):
 # corrida em pânico, mergulho, impacto no chão, rolamento para apagar o fogo, levantar,
-# cansaço, olhar em volta, coçar a cabeça e a corrida normal do CJ para sair.
+# cansaço, olhar em volta, coçar a cabeça, a corrida normal do CJ, o pulo correndo do jogo
+# (JUMP_launch_R + JUMP_glide, com que ele se joga na janela) e a queda (FALL_fall).
 ANIMATIONS = ("sprint_panic", "EV_dive", "FLOOR_hit_f", "Crouch_Roll_L", "getup_front",
-              "IDLE_tired", "flee_lkaround_01", "XPRESSscratch", "run_player", "Run_stop", "KO_skid_front")
+              "IDLE_tired", "flee_lkaround_01", "XPRESSscratch", "run_player", "Run_stop", "KO_skid_front",
+              "FALL_fall", "JUMP_launch_R", "JUMP_glide")
 ANIM_INFO_PATH = PROJECT_ROOT / "assets/models/gta_cameo/cj_animations.json"
+ROOT_CURVES: dict = {}
 TEXTURES = {
     "head": "head8bit",
     "torso": "torso",
     "vest": "vest",
     "legs": "legs",
     "feet": "feet8bit",
+    "hands": "torso8bit",
 }
 
 
@@ -187,7 +192,8 @@ def attach_animation(rig, import_ifp, apply_ifp_action):
             raise RuntimeError(f"{name} action was not created")
         forward = strip_root_motion(action, "Ripped")
         start, end = action.frame_range
-        info[name] = {"frames": [start, end], "seconds": (end - start) / 30.0, "root_forward_m": forward}
+        info[name] = {"frames": [start, end], "seconds": (end - start) / 30.0, "root_forward_m": forward,
+                      "root_forward_curve": ROOT_CURVES.get(name, [])}
         track = rig.animation_data.nla_tracks.new()
         track.name = name
         track.strips.new(name, int(start), action)
@@ -226,6 +232,10 @@ def strip_root_motion(action, root_bone: str) -> float:
         return 0.0
     points = forward_curve.keyframe_points
     forward = points[len(points) - 1].co[1] - points[0].co[1]
+    # curva de avanço quadro a quadro (30 fps), para a cena mover o ator como o jogo moveria
+    start, end = action.frame_range
+    base = forward_curve.evaluate(start)
+    ROOT_CURVES[action.name] = [round(forward_curve.evaluate(f) - base, 4) for f in range(int(start), int(end) + 1)]
     for keyframe in points:
         keyframe.co[1] = 0.0
         keyframe.handle_left[1] = 0.0
@@ -272,7 +282,8 @@ def main() -> None:
     verify_converter_pin()
     for name in ("ped.ifp", "head.dff", "head.txd", "torso.dff", "torso.txd",
                  "vest.dff", "vest.txd",
-                 "legs.dff", "legs.txd", "feet.dff", "feet.txd"):
+                 "legs.dff", "legs.txd", "feet.dff", "feet.txd",
+                 "hands.dff", "hands.txd"):
         require_file(SOURCE_DIR / name)
 
     sys.path.insert(0, str(INU_REPOSITORY))

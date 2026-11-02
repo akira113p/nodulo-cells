@@ -26,6 +26,9 @@ func _run() -> void:
 	await process_frame
 	for n in NOMES:
 		expect(v.textura(n) is Texture2D, "o efeito %s carrega" % n)
+	var alarme_a: Color = Vfx.cor_alarme(0.0, 0)
+	var alarme_b: Color = Vfx.cor_alarme(0.0, 1)
+	expect(alarme_a.r > alarme_a.g and alarme_b.g > alarme_b.b, "alarmas alternam vermelho e âmbar")
 
 	# orçamento: o pior caso (fogo + 3 explosões + faíscas) e o teto duro
 	v.fogo(Vector2(500, 500), 1.5)

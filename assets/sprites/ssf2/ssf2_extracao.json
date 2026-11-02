@@ -1,0 +1,1568 @@
+{
+ "fonte": "SSF2BetaLinux.v1.4.0.1.tar",
+ "personagens": {
+  "link": {
+   "dat": "DAT370",
+   "simbolo": "link",
+   "swf_bytes": 3560491,
+   "figurino": 3,
+   "cores_trocadas": 109,
+   "escala_ssf2": 1.1,
+   "px_por_pixel": 2.0,
+   "animacoes": {
+    "idle": {
+     "clipe": "stand",
+     "quadros": [
+      0,
+      31
+     ],
+     "tamanho": [
+      38,
+      57
+     ]
+    },
+    "walk": {
+     "clipe": "walk",
+     "quadros": [
+      0,
+      24
+     ],
+     "tamanho": [
+      58,
+      55
+     ]
+    },
+    "run": {
+     "clipe": "run",
+     "quadros": [
+      9,
+      26
+     ],
+     "tamanho": [
+      54,
+      52
+     ]
+    },
+    "jump": {
+     "clipe": "jump",
+     "quadros": [
+      2,
+      16
+     ],
+     "tamanho": [
+      40,
+      63
+     ]
+    },
+    "jump2": {
+     "clipe": "jump_midair",
+     "quadros": [
+      0,
+      21
+     ],
+     "tamanho": [
+      76,
+      71
+     ]
+    },
+    "fall": {
+     "clipe": "fall",
+     "quadros": [
+      1,
+      6
+     ],
+     "tamanho": [
+      36,
+      67
+     ]
+    },
+    "land": {
+     "clipe": "land",
+     "quadros": [
+      0,
+      4
+     ],
+     "tamanho": [
+      49,
+      44
+     ]
+    },
+    "roll": {
+     "clipe": "dodgeroll",
+     "quadros": [
+      0,
+      16
+     ],
+     "tamanho": [
+      78,
+      55
+     ]
+    },
+    "look_self": {
+     "clipe": "taunt",
+     "quadros": [
+      87,
+      147
+     ],
+     "tamanho": [
+      116,
+      70
+     ]
+    },
+    "sit": {
+     "clipe": "sleep",
+     "quadros": [
+      0,
+      1
+     ],
+     "tamanho": [
+      37,
+      46
+     ]
+    },
+    "sleep": {
+     "clipe": "sleep",
+     "quadros": [
+      1,
+      26
+     ],
+     "tamanho": [
+      42,
+      49
+     ]
+    }
+   },
+   "vozes": [
+    [
+     "link_grunt1",
+     0.243
+    ],
+    [
+     "link_grunt2",
+     0.275
+    ],
+    [
+     "link_grunt3",
+     0.252
+    ],
+    [
+     "link_navi",
+     1.012
+    ]
+   ],
+   "sons": {
+    "jump": [
+     "link_jump01",
+     0.321
+    ],
+    "jump2": [
+     "link_jump02",
+     0.242
+    ],
+    "ola": [
+     "link_navi",
+     1.012
+    ]
+   },
+   "bitmaps": 1136,
+   "sons_no_swf": 86,
+   "escritorio": {
+    "figurino": 5,
+    "pescoco": [
+     35,
+     17
+    ],
+    "cracha": true,
+    "gravata": "gravata",
+    "rastreio_idle": {
+     "quadros": 31,
+     "x": [
+      35,
+      35
+     ],
+     "y": [
+      14,
+      17
+     ]
+    },
+    "rastreio_talk": {
+     "quadros": 49,
+     "x": [
+      28,
+      35
+     ],
+     "y": [
+      13,
+      17
+     ]
+    }
+   }
+  },
+  "zelda": {
+   "dat": "DAT240",
+   "simbolo": "zelda",
+   "swf_bytes": 5611431,
+   "figurino": 3,
+   "cores_trocadas": 30,
+   "escala_ssf2": 1.2,
+   "px_por_pixel": 2.182,
+   "animacoes": {
+    "idle": {
+     "clipe": "stand",
+     "quadros": [
+      0,
+      31
+     ],
+     "tamanho": [
+      33,
+      54
+     ]
+    },
+    "walk": {
+     "clipe": "walk",
+     "quadros": [
+      0,
+      22
+     ],
+     "tamanho": [
+      39,
+      57
+     ]
+    },
+    "run": {
+     "clipe": "run",
+     "quadros": [
+      8,
+      21
+     ],
+     "tamanho": [
+      51,
+      55
+     ]
+    },
+    "jump": {
+     "clipe": "jump",
+     "quadros": [
+      3,
+      19
+     ],
+     "tamanho": [
+      51,
+      62
+     ]
+    },
+    "jump2": {
+     "clipe": "jump_midair",
+     "quadros": [
+      0,
+      19
+     ],
+     "tamanho": [
+      47,
+      61
+     ]
+    },
+    "fall": {
+     "clipe": "fall",
+     "quadros": [
+      1,
+      8
+     ],
+     "tamanho": [
+      46,
+      58
+     ]
+    },
+    "land": {
+     "clipe": "land",
+     "quadros": [
+      0,
+      4
+     ],
+     "tamanho": [
+      49,
+      45
+     ]
+    },
+    "roll": {
+     "clipe": "dodgeroll",
+     "quadros": [
+      0,
+      16
+     ],
+     "tamanho": [
+      55,
+      52
+     ]
+    },
+    "look_self": {
+     "clipe": "taunt",
+     "quadros": [
+      80,
+      121
+     ],
+     "tamanho": [
+      38,
+      54
+     ]
+    },
+    "sit": {
+     "clipe": "sleep",
+     "quadros": [
+      0,
+      1
+     ],
+     "tamanho": [
+      27,
+      50
+     ]
+    },
+    "sleep": {
+     "clipe": "sleep",
+     "quadros": [
+      0,
+      36
+     ],
+     "tamanho": [
+      43,
+      52
+     ]
+    }
+   },
+   "vozes": [
+    [
+     "zelda_grunt1",
+     0.175
+    ],
+    [
+     "zelda_grunt2",
+     0.126
+    ],
+    [
+     "zelda_grunt3",
+     0.221
+    ],
+    [
+     "zelda_grunt4",
+     0.195
+    ],
+    [
+     "zelda_nayru",
+     1.166
+    ]
+   ],
+   "sons": {
+    "jump": [
+     "zelda_jump",
+     0.288
+    ],
+    "jump2": [
+     "zelda_jump2_sfx",
+     0.502
+    ],
+    "ola": [
+     "zelda_nayru",
+     1.166
+    ]
+   },
+   "bitmaps": 1773,
+   "sons_no_swf": 120,
+   "escritorio": {
+    "figurino": 8,
+    "pescoco": [
+     20,
+     13
+    ],
+    "cracha": true,
+    "gravata": "laço",
+    "rastreio_idle": {
+     "quadros": 31,
+     "x": [
+      20,
+      23
+     ],
+     "y": [
+      13,
+      13
+     ]
+    },
+    "rastreio_talk": {
+     "quadros": 41,
+     "x": [
+      20,
+      24
+     ],
+     "y": [
+      13,
+      13
+     ]
+    }
+   }
+  },
+  "ganondorf": {
+   "dat": "DAT230",
+   "simbolo": "ganondorf",
+   "swf_bytes": 6863133,
+   "figurino": 3,
+   "cores_trocadas": 53,
+   "escala_ssf2": 1.0,
+   "px_por_pixel": 1.818,
+   "animacoes": {
+    "idle": {
+     "clipe": "stand",
+     "quadros": [
+      10,
+      53
+     ],
+     "tamanho": [
+      57,
+      75
+     ]
+    },
+    "walk": {
+     "clipe": "walk",
+     "quadros": [
+      0,
+      24
+     ],
+     "tamanho": [
+      54,
+      74
+     ]
+    },
+    "run": {
+     "clipe": "run",
+     "quadros": [
+      12,
+      30
+     ],
+     "tamanho": [
+      76,
+      71
+     ]
+    },
+    "jump": {
+     "clipe": "jump",
+     "quadros": [
+      2,
+      16
+     ],
+     "tamanho": [
+      81,
+      76
+     ]
+    },
+    "jump2": {
+     "clipe": "jump_midair",
+     "quadros": [
+      0,
+      19
+     ],
+     "tamanho": [
+      90,
+      89
+     ]
+    },
+    "fall": {
+     "clipe": "fall",
+     "quadros": [
+      2,
+      11
+     ],
+     "tamanho": [
+      52,
+      109
+     ]
+    },
+    "land": {
+     "clipe": "land",
+     "quadros": [
+      0,
+      4
+     ],
+     "tamanho": [
+      78,
+      66
+     ]
+    },
+    "roll": {
+     "clipe": "dodgeroll",
+     "quadros": [
+      0,
+      18
+     ],
+     "tamanho": [
+      98,
+      74
+     ]
+    },
+    "look_self": {
+     "clipe": "taunt",
+     "quadros": [
+      0,
+      51
+     ],
+     "tamanho": [
+      126,
+      116
+     ]
+    }
+   },
+   "vozes": [
+    [
+     "ganondorf_heh",
+     0.179
+    ],
+    [
+     "ganondorf_taunt1",
+     0.924
+    ],
+    [
+     "ganondorf_taunt2",
+     0.414
+    ],
+    [
+     "ganondorf_win3",
+     0.642
+    ],
+    [
+     "ganondorf_attackvc2",
+     0.407
+    ]
+   ],
+   "sons": {
+    "jump": [
+     "ganondorf_jump1",
+     0.67
+    ],
+    "jump2": [
+     "ganondorf_jump2",
+     0.62
+    ],
+    "ola": [
+     "ganondorf_heh",
+     0.179
+    ]
+   },
+   "bitmaps": 1329,
+   "sons_no_swf": 77,
+   "escritorio": {
+    "figurino": 4,
+    "pescoco": [
+     56,
+     44
+    ],
+    "cracha": true,
+    "gravata": "gravata",
+    "rastreio_idle": {
+     "quadros": 43,
+     "x": [
+      56,
+      62
+     ],
+     "y": [
+      44,
+      48
+     ]
+    },
+    "rastreio_talk": {
+     "quadros": 51,
+     "x": [
+      55,
+      56
+     ],
+     "y": [
+      44,
+      46
+     ]
+    }
+   }
+  },
+  "meta_knight": {
+   "dat": "DAT162",
+   "simbolo": "meta_knight",
+   "swf_bytes": 3712980,
+   "figurino": 3,
+   "cores_trocadas": 58,
+   "escala_ssf2": 1.4,
+   "px_por_pixel": 2.545,
+   "animacoes": {
+    "idle": {
+     "clipe": "stand",
+     "quadros": [
+      1,
+      44
+     ],
+     "tamanho": [
+      35,
+      31
+     ]
+    },
+    "walk": {
+     "clipe": "walk",
+     "quadros": [
+      2,
+      17
+     ],
+     "tamanho": [
+      44,
+      37
+     ]
+    },
+    "run": {
+     "clipe": "run",
+     "quadros": [
+      10,
+      19
+     ],
+     "tamanho": [
+      54,
+      40
+     ]
+    },
+    "jump": {
+     "clipe": "jump",
+     "quadros": [
+      3,
+      18
+     ],
+     "tamanho": [
+      47,
+      45
+     ]
+    },
+    "jump2": {
+     "clipe": "jump_midair",
+     "quadros": [
+      0,
+      18
+     ],
+     "tamanho": [
+      100,
+      85
+     ]
+    },
+    "fall": {
+     "clipe": "fall",
+     "quadros": [
+      1,
+      14
+     ],
+     "tamanho": [
+      40,
+      44
+     ]
+    },
+    "land": {
+     "clipe": "land",
+     "quadros": [
+      0,
+      4
+     ],
+     "tamanho": [
+      47,
+      34
+     ]
+    },
+    "roll": {
+     "clipe": "dodgeroll",
+     "quadros": [
+      0,
+      16
+     ],
+     "tamanho": [
+      62,
+      36
+     ]
+    },
+    "look_self": {
+     "clipe": "taunt",
+     "quadros": [
+      0,
+      46
+     ],
+     "tamanho": [
+      102,
+      83
+     ]
+    },
+    "sit": {
+     "clipe": "sleep",
+     "quadros": [
+      0,
+      15
+     ],
+     "tamanho": [
+      57,
+      46
+     ]
+    },
+    "sleep": {
+     "clipe": "sleep",
+     "quadros": [
+      15,
+      91
+     ],
+     "tamanho": [
+      40,
+      24
+     ]
+    }
+   },
+   "vozes": [
+    [
+     "mk_grunt1",
+     0.229
+    ],
+    [
+     "mk_grunt2",
+     0.219
+    ],
+    [
+     "mk_taunt",
+     0.618
+    ],
+    [
+     "mk_taunt2",
+     0.73
+    ],
+    [
+     "mk_taunt3",
+     0.408
+    ]
+   ],
+   "sons": {
+    "jump": [
+     "mk_jump1",
+     0.449
+    ],
+    "jump2": [
+     "mk_jump2",
+     0.301
+    ],
+    "ola": [
+     "mk_taunt",
+     0.618
+    ]
+   },
+   "bitmaps": 1359,
+   "sons_no_swf": 69,
+   "escritorio": {
+    "figurino": 10,
+    "pescoco": [
+     17,
+     16
+    ],
+    "cracha": false,
+    "gravata": "gravata",
+    "rastreio_idle": {
+     "quadros": 43,
+     "x": [
+      17,
+      18
+     ],
+     "y": [
+      15,
+      18
+     ]
+    }
+   }
+  },
+  "pit": {
+   "dat": "DAT199",
+   "simbolo": "pit",
+   "swf_bytes": 4657966,
+   "figurino": 3,
+   "cores_trocadas": 22,
+   "escala_ssf2": 1.1,
+   "px_por_pixel": 2.0,
+   "animacoes": {
+    "idle": {
+     "clipe": "stand",
+     "quadros": [
+      0,
+      42
+     ],
+     "tamanho": [
+      54,
+      58
+     ]
+    },
+    "walk": {
+     "clipe": "walk",
+     "quadros": [
+      0,
+      18
+     ],
+     "tamanho": [
+      58,
+      62
+     ]
+    },
+    "run": {
+     "clipe": "run",
+     "quadros": [
+      6,
+      20
+     ],
+     "tamanho": [
+      57,
+      54
+     ]
+    },
+    "jump": {
+     "clipe": "jump",
+     "quadros": [
+      1,
+      15
+     ],
+     "tamanho": [
+      57,
+      68
+     ]
+    },
+    "jump2": {
+     "clipe": "jump_midair",
+     "quadros": [
+      0,
+      14
+     ],
+     "tamanho": [
+      54,
+      64
+     ]
+    },
+    "fall": {
+     "clipe": "fall",
+     "quadros": [
+      1,
+      6
+     ],
+     "tamanho": [
+      49,
+      63
+     ]
+    },
+    "land": {
+     "clipe": "land",
+     "quadros": [
+      0,
+      5
+     ],
+     "tamanho": [
+      59,
+      55
+     ]
+    },
+    "roll": {
+     "clipe": "dodgeroll",
+     "quadros": [
+      0,
+      16
+     ],
+     "tamanho": [
+      68,
+      54
+     ]
+    },
+    "look_self": {
+     "clipe": "taunt",
+     "quadros": [
+      0,
+      50
+     ],
+     "tamanho": [
+      61,
+      64
+     ]
+    },
+    "sit": {
+     "clipe": "sleep",
+     "quadros": [
+      0,
+      1
+     ],
+     "tamanho": [
+      44,
+      58
+     ]
+    },
+    "sleep": {
+     "clipe": "sleep",
+     "quadros": [
+      0,
+      37
+     ],
+     "tamanho": [
+      62,
+      59
+     ]
+    }
+   },
+   "vozes": [
+    [
+     "pit_vc_taunt1",
+     0.481
+    ],
+    [
+     "pit_vc_taunt2",
+     0.729
+    ],
+    [
+     "bye_now",
+     0.51
+    ],
+    [
+     "pit_vc_attack02",
+     0.246
+    ],
+    [
+     "pit_vc_attack04",
+     0.201
+    ]
+   ],
+   "sons": {
+    "jump": [
+     "pit_jump",
+     0.607
+    ],
+    "jump2": [
+     "pit_jump2",
+     0.67
+    ],
+    "ola": [
+     "pit_vc_taunt1",
+     0.481
+    ]
+   },
+   "bitmaps": 781,
+   "sons_no_swf": 111,
+   "escritorio": {
+    "figurino": 11,
+    "pescoco": [
+     36,
+     41
+    ],
+    "cracha": true,
+    "gravata": "gravata",
+    "rastreio_idle": {
+     "quadros": 42,
+     "x": [
+      36,
+      37
+     ],
+     "y": [
+      38,
+      41
+     ]
+    },
+    "rastreio_talk": {
+     "quadros": 41,
+     "x": [
+      30,
+      37
+     ],
+     "y": [
+      46,
+      53
+     ]
+    }
+   }
+  },
+  "gameandwatch": {
+   "dat": "DAT99",
+   "simbolo": "gameandwatch",
+   "swf_bytes": 1065151,
+   "figurino": 3,
+   "cores_trocadas": 5,
+   "escala_ssf2": 1.1,
+   "px_por_pixel": 2.0,
+   "animacoes": {
+    "idle": {
+     "clipe": "stand",
+     "quadros": [
+      0,
+      40
+     ],
+     "tamanho": [
+      38,
+      38
+     ]
+    },
+    "walk": {
+     "clipe": "walk",
+     "quadros": [
+      16,
+      57
+     ],
+     "tamanho": [
+      42,
+      41
+     ]
+    },
+    "run": {
+     "clipe": "run",
+     "quadros": [
+      6,
+      15
+     ],
+     "tamanho": [
+      42,
+      42
+     ]
+    },
+    "jump": {
+     "clipe": "jump",
+     "quadros": [
+      2,
+      21
+     ],
+     "tamanho": [
+      40,
+      40
+     ]
+    },
+    "jump2": {
+     "clipe": "jump_midair",
+     "quadros": [
+      0,
+      20
+     ],
+     "tamanho": [
+      48,
+      49
+     ]
+    },
+    "fall": {
+     "clipe": "fall",
+     "quadros": [
+      1,
+      8
+     ],
+     "tamanho": [
+      40,
+      29
+     ]
+    },
+    "land": {
+     "clipe": "land",
+     "quadros": [
+      0,
+      3
+     ],
+     "tamanho": [
+      42,
+      35
+     ]
+    },
+    "roll": {
+     "clipe": "dodgeroll",
+     "quadros": [
+      0,
+      16
+     ],
+     "tamanho": [
+      56,
+      43
+     ]
+    },
+    "look_self": {
+     "clipe": "taunt",
+     "quadros": [
+      41,
+      74
+     ],
+     "tamanho": [
+      56,
+      40
+     ]
+    },
+    "sit": {
+     "clipe": "sleep",
+     "quadros": [
+      0,
+      15
+     ],
+     "tamanho": [
+      32,
+      36
+     ]
+    },
+    "sleep": {
+     "clipe": "sleep",
+     "quadros": [
+      15,
+      95
+     ],
+     "tamanho": [
+      42,
+      73
+     ]
+    }
+   },
+   "vozes": [
+    [
+     "beep_1",
+     0.067
+    ],
+    [
+     "beep_high",
+     0.067
+    ],
+    [
+     "beep_low",
+     0.178
+    ],
+    [
+     "beep_mid_high",
+     0.378
+    ],
+    [
+     "beep_low_mid",
+     0.218
+    ],
+    [
+     "beep5",
+     0.29
+    ]
+   ],
+   "sons": {
+    "jump": [
+     "beep_jump",
+     0.52
+    ],
+    "jump2": [
+     "beep_jump_midair",
+     0.602
+    ],
+    "ola": [
+     "gw_taunt",
+     0.919
+    ]
+   },
+   "bitmaps": 336,
+   "sons_no_swf": 116,
+   "escritorio": {
+    "figurino": 3,
+    "pescoco": [
+     22,
+     17
+    ],
+    "cracha": true,
+    "gravata": "gravata",
+    "rastreio_idle": {
+     "quadros": 40,
+     "x": [
+      22,
+      24
+     ],
+     "y": [
+      17,
+      21
+     ]
+    },
+    "rastreio_talk": {
+     "quadros": 33,
+     "x": [
+      17,
+      23
+     ],
+     "y": [
+      14,
+      19
+     ]
+    }
+   }
+  },
+  "pacman": {
+   "dat": "DAT374",
+   "simbolo": "pacman",
+   "swf_bytes": 2165734,
+   "figurino": 3,
+   "cores_trocadas": 2,
+   "escala_ssf2": 1.25,
+   "px_por_pixel": 2.273,
+   "animacoes": {
+    "idle": {
+     "clipe": "stand",
+     "quadros": [
+      0,
+      52
+     ],
+     "tamanho": [
+      32,
+      42
+     ]
+    },
+    "walk": {
+     "clipe": "walk",
+     "quadros": [
+      0,
+      18
+     ],
+     "tamanho": [
+      45,
+      41
+     ]
+    },
+    "run": {
+     "clipe": "run",
+     "quadros": [
+      6,
+      19
+     ],
+     "tamanho": [
+      45,
+      39
+     ]
+    },
+    "jump": {
+     "clipe": "jump",
+     "quadros": [
+      0,
+      19
+     ],
+     "tamanho": [
+      47,
+      47
+     ]
+    },
+    "jump2": {
+     "clipe": "jump_midair",
+     "quadros": [
+      0,
+      10
+     ],
+     "tamanho": [
+      47,
+      49
+     ]
+    },
+    "fall": {
+     "clipe": "fall",
+     "quadros": [
+      1,
+      5
+     ],
+     "tamanho": [
+      37,
+      39
+     ]
+    },
+    "land": {
+     "clipe": "land",
+     "quadros": [
+      0,
+      4
+     ],
+     "tamanho": [
+      47,
+      34
+     ]
+    },
+    "roll": {
+     "clipe": "dodgeroll",
+     "quadros": [
+      0,
+      17
+     ],
+     "tamanho": [
+      50,
+      42
+     ]
+    },
+    "look_self": {
+     "clipe": "taunt",
+     "quadros": [
+      88,
+      140
+     ],
+     "tamanho": [
+      46,
+      59
+     ]
+    },
+    "sit": {
+     "clipe": "sleep",
+     "quadros": [
+      0,
+      1
+     ],
+     "tamanho": [
+      27,
+      38
+     ]
+    },
+    "sleep": {
+     "clipe": "sleep",
+     "quadros": [
+      0,
+      38
+     ],
+     "tamanho": [
+      32,
+      38
+     ]
+    }
+   },
+   "vozes": [
+    [
+     "pacman_entry",
+     0.206
+    ],
+    [
+     "pacman_entry2",
+     0.106
+    ],
+    [
+     "pacman_combo1",
+     0.252
+    ],
+    [
+     "pacman_combo3",
+     0.356
+    ],
+    [
+     "pacman_jump2",
+     0.254
+    ]
+   ],
+   "sons": {
+    "jump": [
+     "pacman_jump",
+     0.288
+    ],
+    "jump2": [
+     "pacman_jump2",
+     0.254
+    ],
+    "ola": [
+     "pacman_entry",
+     0.206
+    ]
+   },
+   "bitmaps": 867,
+   "sons_no_swf": 79,
+   "escritorio": {
+    "figurino": 3,
+    "pescoco": [
+     36,
+     27
+    ],
+    "cracha": true,
+    "gravata": "gravata",
+    "rastreio_idle": {
+     "quadros": 52,
+     "x": [
+      36,
+      37
+     ],
+     "y": [
+      23,
+      27
+     ]
+    },
+    "rastreio_talk": {
+     "quadros": 42,
+     "x": [
+      25,
+      43
+     ],
+     "y": [
+      23,
+      33
+     ]
+    }
+   }
+  },
+  "rayman": {
+   "dat": "DAT87",
+   "simbolo": "rayman",
+   "swf_bytes": 1472164,
+   "figurino": 3,
+   "cores_trocadas": 44,
+   "escala_ssf2": 1.1,
+   "px_por_pixel": 2.0,
+   "animacoes": {
+    "idle": {
+     "clipe": "stand",
+     "quadros": [
+      0,
+      23
+     ],
+     "tamanho": [
+      26,
+      54
+     ]
+    },
+    "walk": {
+     "clipe": "walk",
+     "quadros": [
+      4,
+      28
+     ],
+     "tamanho": [
+      56,
+      60
+     ]
+    },
+    "run": {
+     "clipe": "run",
+     "quadros": [
+      8,
+      22
+     ],
+     "tamanho": [
+      56,
+      47
+     ]
+    },
+    "jump": {
+     "clipe": "jump",
+     "quadros": [
+      0,
+      19
+     ],
+     "tamanho": [
+      58,
+      69
+     ]
+    },
+    "jump2": {
+     "clipe": "jump_midair",
+     "quadros": [
+      0,
+      23
+     ],
+     "tamanho": [
+      56,
+      71
+     ]
+    },
+    "fall": {
+     "clipe": "fall",
+     "quadros": [
+      1,
+      8
+     ],
+     "tamanho": [
+      53,
+      57
+     ]
+    },
+    "land": {
+     "clipe": "land",
+     "quadros": [
+      0,
+      4
+     ],
+     "tamanho": [
+      43,
+      49
+     ]
+    },
+    "roll": {
+     "clipe": "dodgeroll",
+     "quadros": [
+      0,
+      18
+     ],
+     "tamanho": [
+      47,
+      51
+     ]
+    },
+    "look_self": {
+     "clipe": "taunt",
+     "quadros": [
+      0,
+      38
+     ],
+     "tamanho": [
+      40,
+      52
+     ]
+    }
+   },
+   "vozes": [
+    [
+     "ssf2_snd_vfx_rayman_attack01",
+     0.296
+    ],
+    [
+     "ssf2_snd_vfx_rayman_attack02",
+     0.341
+    ],
+    [
+     "ssf2_snd_vfx_rayman_attack03",
+     0.26
+    ],
+    [
+     "ssf2_snd_vfx_rayman_win",
+     0.719
+    ],
+    [
+     "ssf2_snd_vfx_rayman_taunt",
+     1.072
+    ]
+   ],
+   "sons": {
+    "jump": [
+     "ssf2_snd_vfx_rayman_jump01",
+     0.26
+    ],
+    "jump2": [
+     "ssf2_snd_sfx_rayman_jump02",
+     0.282
+    ],
+    "ola": [
+     "ssf2_snd_vfx_rayman_taunt",
+     1.072
+    ]
+   },
+   "bitmaps": 561,
+   "sons_no_swf": 49,
+   "escritorio": {
+    "figurino": 9,
+    "pescoco": [
+     46,
+     38
+    ],
+    "cracha": true,
+    "gravata": "gravata",
+    "cores_do_tronco": 13,
+    "rastreio_idle": {
+     "quadros": 23,
+     "x": [
+      45,
+      46
+     ],
+     "y": [
+      36,
+      38
+     ]
+    },
+    "rastreio_talk": {
+     "quadros": 34,
+     "x": [
+      20,
+      78
+     ],
+     "y": [
+      4,
+      54
+     ]
+    }
+   }
+  }
+ },
+ "paletas": {
+  "recurso": "misc",
+  "arquivo": "DAT67.ssf",
+  "metodo": "Misc.getCostumeData"
+ },
+ "escritorio": {
+  "metodo": "figurino alternativo do SSF2 + colarinho, gravata e crachá desenhados, seguindo o pescoço quadro a quadro",
+  "ferramenta": "tools/ssf2/office_outfits.py"
+ }
+}

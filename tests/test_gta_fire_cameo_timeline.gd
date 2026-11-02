@@ -1,112 +1,113 @@
 extends SceneTree
+## Coreografia da participação do CJ: animações originais em ordem, voltas em pânico pela
+## recepção andando o que as animações andam (o pé não desliza), o pulo correndo pela janela,
+## fogo pela escala do jogo, câmera lenta, câmera e o "RESPEITO +".
 
-const Timeline = preload("res://scripts/gta_fire_cameo_timeline.gd")
+const Timeline := preload("res://scripts/gta_fire_cameo_timeline.gd")
+const SaFx := preload("res://scripts/gta_sa_fx.gd")
 
 var failures := 0
 
 
 func _initialize() -> void:
-	var timeline = Timeline.new()
+	var timeline := Timeline.new()
 
-	assert_state(timeline.sample(0.0), "offscreen_audio", 1.18, false, false, false)
-	assert_state(timeline.sample(0.5), "entry", 1.18, true, false, false)
-	assert_state(timeline.sample(1.0), "crossing", 1.0, true, true, false)
-	assert_state(timeline.sample(3.2), "crossing", 0.5, false, true, false)
-	assert_state(timeline.sample(5.4), "exit", 0.0, false, true, false)
-	assert_state(timeline.sample(6.4), "offscreen_audio", -0.18, false, true, false)
-	assert_state(timeline.sample(10.37), "complete", -0.18, false, false, true)
-	var entry_closeup = timeline.sample(1.0).get("closeup_amount")
-	var crossing_closeup = timeline.sample(3.2).get("closeup_amount")
-	var exit_closeup = timeline.sample(6.4).get("closeup_amount")
-	expect(entry_closeup != null and entry_closeup < 0.05, "entry must begin in the wide shot")
-	expect(crossing_closeup != null and crossing_closeup > 0.95, "camera must reach a full CJ close-up during the crossing")
-	expect(exit_closeup != null and exit_closeup < 0.05, "exit must return to the wide shot")
-	var before_letterbox = timeline.sample(0.0).get("letterbox_amount")
-	var cinematic_letterbox = timeline.sample(3.2).get("letterbox_amount")
-	var complete_letterbox = timeline.sample(10.37).get("letterbox_amount")
-	var step_impact = timeline.sample(3.2).get("step_impact")
-	expect(before_letterbox != null and is_zero_approx(before_letterbox), "letterbox must be absent before entry")
-	expect(cinematic_letterbox != null and cinematic_letterbox >= 0.95, "letterbox must frame the full close shot")
-	expect(complete_letterbox != null and is_zero_approx(complete_letterbox), "letterbox must clear on completion")
-	expect(step_impact != null and step_impact >= 0.0 and step_impact <= 1.0, "step impact must remain normalized")
-	expect(step_impact != null and step_impact > 0.95, "pinned crossing sample must include a cinematic footstep impact")
+	# animações originais do ped.ifp, na ordem da cena
+	expect_clip(timeline.sample(0.5), &"offscreen_audio", &"sprint_panic", false)
+	expect_clip(timeline.sample(1.2), &"laps", &"sprint_panic", true)
+	expect_clip(timeline.sample(4.0), &"laps", &"sprint_panic", true)
+	expect_clip(timeline.sample(Timeline.LAUNCH_START + 0.1), &"window_launch", &"JUMP_launch_R", true)
+	expect_clip(timeline.sample(Timeline.TAKEOFF + 0.2), &"window_leap", &"JUMP_glide", true)
+	expect_clip(timeline.sample(Timeline.FALL_START + 0.2), &"window_leap", &"FALL_fall", true)
+	expect_clip(timeline.sample(9.0), &"offscreen_audio", &"FALL_fall", false)
+	expect(timeline.sample(Timeline.DURATION).complete, "the scene must complete with the supplied audio")
 
-	# Authored comedy beats: camera notices CJ late, overshoots once, then
-	# punctuates a single stumble before holding on the office reaction.
-	var unaware = timeline.sample(0.70)
-	var catch_up = timeline.sample(1.20)
-	var overshoot = timeline.sample(1.70)
-	var before_stumble = timeline.sample(2.70)
-	var stumble = timeline.sample(3.05)
-	var recovery = timeline.sample(3.45)
-	var reaction_hold = timeline.sample(6.70)
-	var complete = timeline.sample(10.37)
+	# ele nunca para: corre o tempo todo até o impulso, com as passadas do sprint_panic
+	expect(absf(Timeline.run_scale - 1.0) < 0.03, "the laps must match the animation's stride (scale %.3f)" % Timeline.run_scale)
+	var sprint_speed := (timeline.sample(1.1).actor_x - timeline.sample(1.4).actor_x) / 0.3 * Timeline.WORLD_WIDTH
+	expect(sprint_speed > 3.5 and sprint_speed < 5.0, "the sprint must move like the original animation (%.2f m/s)" % sprint_speed)
+	var turns := 0
+	var prev_dir := 0.0
+	var max_step := 0.0
+	var prev := timeline.sample(Timeline.ENTRY_START)
+	for i in range(1, int((Timeline.TAKEOFF - Timeline.ENTRY_START) * 100.0)):
+		var t := Timeline.ENTRY_START + float(i) * 0.01
+		var cur := timeline.sample(t)
+		var dx := cur.actor_x - prev.actor_x
+		var step := Vector2(dx * Timeline.WORLD_WIDTH, (cur.actor_depth - prev.actor_depth) * Timeline.DEPTH_TO_Z).length()
+		max_step = maxf(max_step, step)
+		expect(step > 0.012, "CJ never stands still before the leap (%.2f)" % t)
+		if absf(dx) > 0.0005:
+			if prev_dir != 0.0 and signf(dx) != prev_dir:
+				turns += 1
+			prev_dir = signf(dx)
+		prev = cur
+	expect(turns >= 3, "he runs in laps around the reception (%d turns)" % turns)
+	expect(max_step < 0.07, "no teleport along the laps (max %.3f m per 10 ms)" % max_step)
+	# o oval: a 1ª curva vem para a frente da cena (de cara para a câmera), a 2ª volta para o fundo
+	var t0 := Timeline.turn_time(0)
+	var t1 := Timeline.turn_time(1)
+	expect(t0 > 2.0 and t0 < 3.6 and t1 > t0 + 1.0, "the turns happen while he runs (%.2f, %.2f)" % [t0, t1])
+	expect(absf(timeline.sample(t0).actor_yaw) > 150.0, "in the first turn he faces the camera, screaming")
+	expect(absf(timeline.sample(t1).actor_yaw) < 30.0, "in the far turn he shows his back")
+	expect(timeline.sample(t0).actor_tilt > 0.08, "he leans into the turns")
+	var near := timeline.sample((t0 + t1) * 0.5)
+	expect(near.actor_depth < -0.2 and near.actor_yaw < -80.0, "between the turns he runs back along the front of the scene")
+	var left_end := timeline.sample(t0).actor_x * 1280.0
+	expect(left_end > 260.0, "the left turn passes in front of the reception desk, not through it (%.0f px)" % left_end)
 
-	expect(unaware.get("camera_focus_x") != null and unaware.camera_focus_x < unaware.actor_x - 0.35,
-		"camera operator must initially miss CJ instead of anticipating his entrance")
-	expect(catch_up.get("camera_focus_x") != null and catch_up.camera_focus_x > catch_up.actor_x,
-		"camera catch-up must briefly remain on the entry side of a left-moving CJ")
-	expect(overshoot.get("camera_focus_x") != null and overshoot.camera_focus_x < overshoot.actor_x,
-		"camera must overshoot past CJ once before settling")
-	expect(stumble.get("actor_tilt") != null and absf(stumble.actor_tilt) >= 0.08,
-		"stumble must add a readable but bounded root tilt")
-	expect(recovery.get("actor_lift") != null and recovery.actor_lift >= 0.06,
-		"recovery must include a short airborne hop")
-	expect(stumble.get("fire_accent") != null and stumble.fire_accent >= 0.75,
-		"fire must flare on the stumble punchline")
-	expect(before_stumble.get("fire_accent") != null and before_stumble.fire_accent < 0.45,
-		"fire accent must not stay permanently maxed before the stumble")
-	expect(stumble.get("camera_impulse") != null and absf(stumble.camera_impulse) >= 0.55,
-		"stumble must create one authored camera impulse")
-	expect(reaction_hold.get("reaction_hold") != null and reaction_hold.reaction_hold >= 0.95,
-		"camera must hold on the office after CJ exits")
-	expect(reaction_hold.get("camera_zoom") != null and reaction_hold.camera_zoom <= 0.35,
-		"reaction hold must be a restrained office two-shot, not a CJ close-up")
-	expect(complete.get("actor_tilt") != null and is_zero_approx(complete.actor_tilt),
-		"actor tilt must clear at completion")
-	expect(complete.get("actor_lift") != null and is_zero_approx(complete.actor_lift),
-		"actor lift must clear at completion")
-	expect(complete.get("fire_accent") != null and is_zero_approx(complete.fire_accent),
-		"fire accent must clear at completion")
-	expect(complete.get("camera_impulse") != null and is_zero_approx(complete.camera_impulse),
-		"camera impulse must clear at completion")
-	expect(complete.get("pam_reaction") != null and is_zero_approx(complete.pam_reaction),
-		"Pam reaction must clear at completion")
-	expect(complete.get("erin_reaction") != null and is_zero_approx(complete.erin_reaction),
-		"Erin reaction must clear at completion")
+	# o pulo: impulso correndo, voo e o vidro no meio da janela
+	var takeoff_speed := _speed(timeline, Timeline.TAKEOFF - 0.1, Timeline.TAKEOFF)
+	var air_speed := _speed(timeline, Timeline.TAKEOFF, Timeline.TAKEOFF + 0.1)
+	expect(takeoff_speed > 2.0 and air_speed > 2.0, "he takes off at full run (%.2f / %.2f m/s)" % [takeoff_speed, air_speed])
+	expect(absf(timeline.sample(Timeline.GLASS_HIT).actor_x - Timeline.WINDOW_X) < 0.01, "he hits the middle of the window")
+	expect(absf(timeline.sample(Timeline.TAKEOFF + 0.2).actor_yaw) < 30.0, "in the air he faces the window")
+	expect(timeline.sample(Timeline.GLASS_HIT).actor_rise > 0.95, "the leap must clear the window sill")
+	expect(timeline.sample(Timeline.GLASS_HIT + 0.6).actor_rise < 0.3, "outside he falls")
+	var outside := timeline.sample(Timeline.GLASS_HIT + 0.3)
+	expect(outside.window_clip and outside.actor_depth > 0.6, "after the glass he only shows through the window frame")
+	expect(not timeline.sample(Timeline.GLASS_HIT - 0.2).window_clip, "before the glass he is still inside the reception")
+	expect(Timeline.time_scale_at(Timeline.GLASS_HIT - 0.1) < 0.6, "the leap plays in slow motion")
+	expect(is_equal_approx(Timeline.time_scale_at(3.0), 1.0), "the laps play at normal speed")
 
-	var pam_first = timeline.sample(1.02)
-	var erin_delayed = timeline.sample(1.30)
-	expect(pam_first.get("pam_reaction") != null and pam_first.pam_reaction >= 0.35,
-		"Pam must recoil as CJ enters")
-	expect(pam_first.get("erin_reaction") != null and pam_first.erin_reaction <= 0.05,
-		"Erin must not react on the same frame as Pam")
-	expect(erin_delayed.get("erin_reaction") != null and erin_delayed.erin_reaction >= 0.35,
-		"Erin must follow with a delayed double take")
+	# fogo na escala do gta_sa.exe: <= 1 fire, <= 2 fire_med, acima fire_large
+	expect(SaFx.system_for_strength(0.8) == "fire" and SaFx.system_for_strength(1.0) == "fire", "strength up to 1 uses fire")
+	expect(SaFx.system_for_strength(1.5) == "fire_med" and SaFx.system_for_strength(2.0) == "fire_med", "strength up to 2 uses fire_med")
+	expect(SaFx.system_for_strength(2.3) == "fire_large", "strength above 2 uses fire_large")
+	expect(SaFx.system_for_strength(timeline.sample(1.2).fire_strength) == "fire_med", "CJ must arrive burning (fire_med)")
+	expect(SaFx.system_for_strength(timeline.sample(5.0).fire_strength) == "fire_large", "the more he runs, the worse it burns (fire_large)")
+	expect(SaFx.system_for_strength(timeline.sample(Timeline.GLASS_HIT).fire_strength) == "fire_large", "he dives through the glass burning")
+	expect(timeline.sample(5.2).smoke > 0.3, "the big fire leaves a smoke trail in the laps")
+	expect(is_zero_approx(timeline.sample(Timeline.DURATION).smoke), "smoke must clear by the end")
 
-	var motion_samples := [0.50, 0.75, 1.00, 1.70, 2.70, 3.05, 3.25, 3.45, 4.40, 5.40, 6.40]
-	var previous_x := INF
-	for sample_time in motion_samples:
-		var sampled_x: float = timeline.sample(sample_time).actor_x
-		expect(sampled_x <= previous_x + 0.0001, "CJ travel must never reverse at %.2f" % sample_time)
-		previous_x = sampled_x
-	var normal_stride := timeline.sample(2.70).actor_x - timeline.sample(2.90).actor_x
-	var stumble_stride := timeline.sample(2.95).actor_x - timeline.sample(3.15).actor_x
-	var recovery_stride := timeline.sample(3.30).actor_x - timeline.sample(3.50).actor_x
-	expect(stumble_stride < normal_stride * 0.72,
-		"stumble must visibly slow horizontal travel without reversing it")
-	expect(recovery_stride > stumble_stride * 1.65,
-		"recovery must accelerate out of the stumble")
+	# câmera: não vê a entrada, alcança atrás, close na 1ª curva, plano aberto, janela
+	expect(is_zero_approx(timeline.sample(0.7).focus_blend), "the camera must miss the entrance at first")
+	var catch_up := timeline.sample(1.2)
+	expect(catch_up.camera_focus_x > catch_up.actor_x, "catch-up framing must stay behind a left-moving CJ")
+	var close := timeline.sample(t0)
+	expect(is_equal_approx(close.camera_zoom, 1.0) and close.letterbox_amount >= 0.95, "the first turn is a letterboxed close-up on his face")
+	expect(absf(close.camera_focus_x - close.actor_x) < 0.02, "the close-up frames him")
+	expect(timeline.sample((t0 + t1) * 0.5 + 0.4).camera_zoom <= 0.12, "the laps play in a wide shot of the whole reception")
+	var glass := timeline.sample(Timeline.GLASS_HIT)
+	expect(glass.camera_zoom > 0.55 and glass.camera_zoom < 0.7 and absf(glass.camera_focus_x - Timeline.WINDOW_X) < 0.01, "a moderate push-in on the window for the leap")
+	expect(timeline.sample(Timeline.GLASS_HIT + 0.05).camera_impulse > 0.5, "the glass smash jolts the camera")
+	expect(timeline.sample(Timeline.TAKEOFF + 0.3).reaction_hold >= 0.95, "the whole reception stops to watch the leap")
+	expect(is_zero_approx(timeline.sample(0.4).letterbox_amount), "no letterbox before the entrance")
+	expect(is_zero_approx(timeline.sample(Timeline.DURATION).letterbox_amount), "letterbox must clear at the end")
+	expect(is_zero_approx(timeline.sample(Timeline.DURATION).camera_impulse), "the camera settles at the end")
 
-	var large_step = timeline.advance(20.0)
-	expect(large_step.just_completed, "large delta must report the completion edge")
-	expect(timeline.is_complete(), "large delta must clamp to complete")
-	expect(not timeline.advance(1.0).just_completed, "completion edge must fire once")
+	# "RESPEITO +" logo depois do vidro, e some
+	expect(is_zero_approx(timeline.sample(Timeline.GLASS_HIT).respect), "no respect popup before the glass")
+	expect(timeline.sample(Timeline.RESPECT_START + 0.5).respect > 0.95, "RESPEITO + shows after the leap")
+	expect(is_zero_approx(timeline.sample(Timeline.DURATION).respect), "the popup is gone at the end")
 
+	# relógio da cena
+	var big_step = timeline.advance(99.0)
+	expect(big_step.just_completed and timeline.is_complete(), "a large delta must clamp and report completion")
+	expect(not timeline.advance(1.0).just_completed, "the completion edge must fire once")
 	timeline.reset()
-	expect(is_equal_approx(timeline.elapsed, 0.0), "reset must rewind elapsed time")
-	expect(not timeline.is_complete(), "reset must permit replay")
-	expect(timeline.advance(10.37).just_completed, "replay must report completion again")
+	expect(is_zero_approx(timeline.elapsed) and not timeline.is_complete(), "reset must rewind")
+	expect(timeline.advance(Timeline.DURATION).just_completed, "replay must complete again")
 
 	if failures == 0:
 		print("GTA_FIRE_CAMEO_TIMELINE PASS")
@@ -116,19 +117,17 @@ func _initialize() -> void:
 		quit(1)
 
 
-func assert_state(
-	state,
-	expected_phase: StringName,
-	expected_actor_x: float,
-	expected_door: bool,
-	expected_npc_reaction: bool,
-	expected_complete: bool
-) -> void:
-	expect(state.phase == expected_phase, "phase at %.2f: %s != %s" % [state.time, state.phase, expected_phase])
-	expect(is_equal_approx(state.actor_x, expected_actor_x), "actor_x at %.2f: %.3f != %.3f" % [state.time, state.actor_x, expected_actor_x])
-	expect(state.door_open == expected_door, "door state at %.2f" % state.time)
-	expect(state.npc_reacting == expected_npc_reaction, "NPC reaction at %.2f" % state.time)
-	expect(state.complete == expected_complete, "completion at %.2f" % state.time)
+## Velocidade no palco (m/s) entre a e b, somando x e profundidade.
+func _speed(timeline, a: float, b: float) -> float:
+	var p = timeline.sample(a)
+	var q = timeline.sample(b)
+	return Vector2((q.actor_x - p.actor_x) * Timeline.WORLD_WIDTH, (q.actor_depth - p.actor_depth) * Timeline.DEPTH_TO_Z).length() / (b - a)
+
+
+func expect_clip(state, phase: StringName, clip: StringName, visible: bool) -> void:
+	expect(state.phase == phase, "phase at %.2f: %s != %s" % [state.time, state.phase, phase])
+	expect(state.clip == clip, "clip at %.2f: %s != %s" % [state.time, state.clip, clip])
+	expect(state.visible == visible, "visibility at %.2f" % state.time)
 
 
 func expect(condition: bool, message: String) -> void:

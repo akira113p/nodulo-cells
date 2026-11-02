@@ -53,6 +53,14 @@ VOICES = ["npc_speech_taylor", "npc_speech_scribe", "npc_speech_forge", "npc_spe
           "npc_speech_lady", "npc_speech_boy", "npc_speech_mentor", "npc_speech_architect",
           "npc_speech_king", "npc_daughter_voice"]
 
+# trilhas do próprio Dead Cells para o final "alguém tem que ficar" (assets/audio/sacrificio/)
+MUSIC_OUT = PROJECT_ROOT / "assets/audio/sacrificio"
+MUSIC = {
+    "subsolo_tensao": "music/default/prisoncorrupt_loop.ogg",   # corredor em alarme
+    "despedida": "music/default/ending_cutscene.ogg",           # despedida antes do Núcleo
+    "epilogo": "music/default/toplighthouse_cutscene.ogg",      # o banco de dados voltou
+}
+
 
 def main():
     f = open(PAK_PATH, "rb")
@@ -74,7 +82,10 @@ def main():
             copy(src, OUT / "voice" / f"{fam.replace('npc_speech_', '').replace('npc_', '')}_{i + 1}.ogg")
         count += len(found)
         print(f"  {fam}: {len(found)}")
-    print("ok,", count, "sons em", OUT)
+    for name, src in MUSIC.items():
+        copy(src, MUSIC_OUT / f"{name}.ogg")
+    count += len(MUSIC)
+    print("ok,", count, "sons em", OUT, "e", MUSIC_OUT)
 
 
 if __name__ == "__main__":

@@ -18,7 +18,12 @@ func _initialize() -> void:
 
 func _capture() -> void:
 	root.size = Vector2i(1280, 720)
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUTPUT_DIR))
+	# "-- --out=<pasta>" grava em outra pasta (revisão) sem mexer nas imagens do repositório
+	var out_dir := OUTPUT_DIR
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--out="):
+			out_dir = a.substr(6)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out_dir))
 	var game := MAIN_SCENE.instantiate()
 	root.add_child(game)
 	await process_frame
@@ -30,8 +35,16 @@ func _capture() -> void:
 	cameo.reset_event()
 	cameo.start_event()
 
+	# tempos na linha de comando (-- 6.3 7.0 ...) substituem a lista padrão
+	var samples: Array = SAMPLES
+	var custom := []
+	for a in OS.get_cmdline_user_args():
+		if a.is_valid_float():
+			custom.append({"name": "cena", "time": float(a)})
+	if not custom.is_empty():
+		samples = custom
 	var previous := 0.0
-	for checkpoint in SAMPLES:
+	for checkpoint in samples:
 		var sample: float = checkpoint.time
 		cameo.advance_time(sample - previous)
 		previous = sample
@@ -46,7 +59,7 @@ func _capture() -> void:
 			push_error("GTA_CAMEO_CAPTURE: empty viewport at %.2f" % sample)
 			quit(1)
 			return
-		var path := "%s/%s_%04.2f.png" % [OUTPUT_DIR, checkpoint.name, sample]
+		var path := "%s/%s_%04.2f.png" % [out_dir, checkpoint.name, sample]
 		var error := image.save_png(path)
 		if error != OK:
 			push_error("GTA_CAMEO_CAPTURE: save failed %s" % error)
@@ -54,6 +67,9 @@ func _capture() -> void:
 			return
 		print("GTA_CAMEO_CAPTURE[%s @ %.2fs]=" % [checkpoint.name, sample], ProjectSettings.globalize_path(path))
 
+	if not custom.is_empty():
+		quit(0)
+		return
 	var preview_source := "%s/stumble_3.05.png" % OUTPUT_DIR
 	var preview_target := "res://artifacts/gta_fire_cameo_preview.png"
 	var preview := Image.load_from_file(ProjectSettings.globalize_path(preview_source))

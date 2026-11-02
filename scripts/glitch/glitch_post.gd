@@ -7,7 +7,7 @@ extends CanvasLayer
 
 const GMath := preload("res://scripts/glitch/glitch_math.gd")
 const SHADER := preload("res://assets/shaders/glitch_master.gdshader")
-const SNAP_MIN_GAP := 0.12
+const SNAP_MIN_GAP := 0.36
 
 var manager: Node
 var mix := {"shape": 0, "amt": 0.0, "a": Vector4(0.5, 0.0, 0.1, 0.0), "p0": Vector4(0.2, 0.3, 0.7, 0.6), "p1": Vector4(0.5, 0.8, 0.85, 0.2), "real": Vector4i(1, 2, 3, 0)}
@@ -27,6 +27,7 @@ var _mat: ShaderMaterial
 var _bbc: BackBufferCopy
 var _dead: Node2D
 var _hist := ImageTexture.new()
+var _hist_img: Image
 var _hist_ok := false
 var _last_snap := -10.0
 var _dead_pts := PackedVector2Array()
@@ -84,6 +85,7 @@ func _set_pass(on: bool) -> void:
 	active_pass = on
 	_rect.visible = on
 	_bbc.visible = on
+	visible = on or not _dead_pts.is_empty()
 
 
 ## Copia a tela atual para o quadro congelado (uma leitura da GPU; nunca por quadro).
@@ -96,6 +98,7 @@ func snapshot(force := false) -> bool:
 	var img := get_viewport().get_texture().get_image()
 	if img == null:
 		return false
+	_hist_img = img
 	if _hist_ok and _hist.get_size() == Vector2(img.get_size()):
 		_hist.update(img)
 	else:
@@ -108,6 +111,10 @@ func snapshot(force := false) -> bool:
 
 func snapshot_texture() -> Texture2D:
 	return _hist if _hist_ok else null
+
+
+func snapshot_image() -> Image:
+	return _hist_img if _hist_ok else null
 
 
 ## Algum efeito de tela, mistura, onda de choque ou flash valendo agora?
@@ -257,8 +264,8 @@ func tick(dt: float) -> void:
 		var lt: float = lp.t
 		if lt < 0.3:
 			if _loop.size() < 3 and lt >= _loop.size() * 0.1 and snapshot(true):
-				var img := (_hist as ImageTexture).get_image()
-				_loop.append(ImageTexture.create_from_image(img))
+				if _hist_img != null:
+					_loop.append(ImageTexture.create_from_image(_hist_img))
 		elif not _loop.is_empty():
 			u["hist_tex"] = _loop[int(lt * 10.0) % _loop.size()]
 			hist = 1.0
@@ -266,12 +273,13 @@ func tick(dt: float) -> void:
 		_loop.clear()
 	a = m.amp("datamosh")
 	if a > 0.0:
-		snapshot(m.clock - _last_snap > 0.25)
+		snapshot(m.clock - _last_snap > 0.42)
 		mosh = float(m.param("datamosh", "prob", 0.0)) * a
 		u["mosh_mv"] = Vector2(float(m.param("datamosh", "mv", 10.0)), 0.0).rotated(float(m.inst("datamosh").seed % 628) * 0.01)
 	a = m.amp("ghost_trails")
 	if a > 0.0:
-		snapshot()
+		if not _hist_ok or m.clock - _last_snap > SNAP_MIN_GAP:
+			snapshot()
 		hist = maxf(hist, float(m.param("ghost_trails", "k", 0.7)) * a * 0.55)
 	if _hist_ok and not u.has("hist_tex"):
 		u["hist_tex"] = _hist

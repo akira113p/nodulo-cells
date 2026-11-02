@@ -1,6 +1,6 @@
 {
- "origem": "pose do prefab 'v1_combined' (sem clipe)",
- "clipe": null,
- "nos_animados": 0,
+ "origem": "Animator do prefab 'v1_combined': clipe 'ThroneIntroIdle', quadro inicial",
+ "clipe": "ThroneIntroIdle",
+ "nos_animados": 60,
  "pecas": 1
 }

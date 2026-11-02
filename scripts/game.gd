@@ -3,8 +3,9 @@ extends Node2D
 ## Cena principal: NÓDULO CELLS — onboarding de estagiários num escritório onde
 ## cada andar é um jogo. O primeiro andar usa os assets do Dead Cells (Motion Twin /
 ## Evil Empire, uso acadêmico): cenário 2.5D em scripts/world, interface em scripts/ui.
-## - Física do Dead Cells e 5 skins jogáveis na tecla [T].
+## - Física do Dead Cells e uma identidade visual fixa para o estagiário.
 
+const Arquivos := preload("res://scripts/sistema/arquivos.gd")
 const PlayerScript = preload("res://scripts/player.gd")
 const PokemonBattleScript = preload("res://scripts/pokemon_battle.gd")
 const LokiCutsceneScript = preload("res://scripts/efetivado_cutscene.gd")
@@ -14,6 +15,15 @@ const DcFxScript = preload("res://scripts/world/dc_fx.gd")
 const DcOverlayScript = preload("res://scripts/ui/dc_overlay.gd")
 const DcElevatorScript = preload("res://scripts/world/dc_elevator.gd")
 const DcSfxScript = preload("res://scripts/world/dc_sfx.gd")
+const SacrificioScript = preload("res://scripts/world/dc_sacrificio.gd")
+const IntroQuartoScript = preload("res://scripts/intro/intro_quarto.gd")
+const DcCjFxScript = preload("res://scripts/world/dc_cj_fx.gd")
+const AdminMenuScript = preload("res://scripts/ui/admin_menu.gd")
+const SSF2AndarScript = preload("res://scripts/ssf2/ssf2_andar.gd")
+const Win11AndarScript = preload("res://scripts/win11/win11_andar.gd")
+const AndaresScript = preload("res://scripts/andares/andares.gd")
+const MusicaScript = preload("res://scripts/sistema/musica.gd")
+const SistemaScript = preload("res://scripts/sistema/sistema.gd")
 
 var config: Dictionary = {}
 var textures: Dictionary = {}
@@ -27,6 +37,14 @@ var dc_fx: Node2D
 var dc_overlay: Node
 var dc_elevator: Node
 var dc_sfx: Node
+## o final 2D "alguém tem que ficar" (alarme, subsolo, despedida, epílogo)
+var sacrificio: Node2D
+var admin_menu: CanvasLayer
+var ssf2_andar: Node  # as lutas do SSF2 nos andares 3 e 4
+var win11_andar: Node  # o notebook Windows 11 do Open Space
+var musica: Node  # a trilha do prédio (uma faixa do Dead Cells por andar)
+var sistema: Node  # save automático, "Continuar", pausa e opções
+var andares: Node  # os desafios dos andares 3, 4 e 5 (triagem de phishing, quadro de riscos, duelo)
 
 var battle_canvas: CanvasLayer
 var battle_mgr: Node2D = null
@@ -63,6 +81,8 @@ var quiz_data: Dictionary = {}
 # Abertura antiga (desativada; o estado continua porque outros sistemas o consultam)
 var intro_active: bool = false
 var intro_elapsed: float = 0.0
+## A abertura (menu sobre o quarto do estagiário e a cena dele chegando em casa).
+var title_screen: Node = null
 const INTRO_TOTAL_TIME: float = 21.36
 var intro_music: AudioStreamPlayer
 
@@ -82,9 +102,16 @@ var gta_door_target := 0.0
 var gta_door_open_progress := 0.0
 var gta_npc_reaction_target := 0.0
 var gta_npc_reaction_strength := 0.0
-var gta_pam_reaction_strength := 0.0
-var gta_erin_reaction_strength := 0.0
 var gta_reaction_hold_strength := 0.0
+## Susto dos NPCs da recepção quando o CJ passa correndo perto, por id do NPC:
+## amt (0..1), dir (para que lado recua, longe dele), hop (s desde o último pulo), count.
+var gta_scares: Dictionary = {}
+## x do CJ no mundo 2D (-1 = fora de cena)
+var gta_cj_x := -1.0
+const GTA_SCARE_RADIUS := 120.0
+## pulo de susto de cada um: [altura px, duração s]
+const GTA_SCARE_HOPS := {"ssf2_pacman": [74.0, 0.5], "ssf2_pit": [58.0, 0.75], "recepcionista": [16.0, 0.3], "caixa": [30.0, 0.38]}
+var dc_cj_fx: Node2D
 
 var pending_door: Dictionary = {}
 var door_open_progress: float = 0.0
@@ -117,6 +144,11 @@ func _ready() -> void:
 	dc_fx.name = "DcFx"
 	dc_fx.game = self
 	add_child(dc_fx)
+	# pegadas queimadas, brasas, luz do fogo, fumaça e sustos da visita do CJ
+	dc_cj_fx = DcCjFxScript.new()
+	dc_cj_fx.name = "DcCjFx"
+	dc_cj_fx.game = self
+	add_child(dc_cj_fx)
 	dc_overlay = DcOverlayScript.new()
 	dc_overlay.name = "DcOverlay"
 	dc_overlay.game = self
@@ -130,10 +162,20 @@ func _ready() -> void:
 	dc_sfx.name = "DcSfx"
 	dc_sfx.game = self
 	add_child(dc_sfx)
+	admin_menu = AdminMenuScript.new()
+	admin_menu.name = "AdminMenu"
+	add_child(admin_menu)
+	admin_menu.setup(self)
+	sacrificio = SacrificioScript.new()
+	sacrificio.name = "Sacrificio"
+	sacrificio.game = self
+	add_child(sacrificio)
+	sacrificio.request_3d.connect(start_loki_cutscene)
 
 	# Batalha Final Pokémon: Claudetruel vs Chatspirit
 	battle_canvas = CanvasLayer.new()
 	battle_canvas.layer = 50
+	battle_canvas.visible = false
 	add_child(battle_canvas)
 
 	battle_mgr = PokemonBattleScript.new()
@@ -143,6 +185,7 @@ func _ready() -> void:
 	# Cena final: Efetivado
 	loki_canvas = CanvasLayer.new()
 	loki_canvas.layer = 60
+	loki_canvas.visible = false
 	add_child(loki_canvas)
 
 	loki_cutscene = LokiCutsceneScript.new()
@@ -156,6 +199,38 @@ func _ready() -> void:
 	gta_cameo.door_reaction.connect(_on_gta_door_reaction)
 	gta_cameo.npc_reaction.connect(_on_gta_npc_reaction)
 	gta_cameo.completed.connect(_on_gta_cameo_completed)
+	gta_cameo.window_smash.connect(_on_gta_window_smash)
+	gta_cameo.footprint.connect(dc_cj_fx.add_footprint)
+
+	# Lutas do SSF2 nos andares 3 e 4 (o último filho: lê as teclas antes dos outros e as segura durante a luta)
+	ssf2_andar = SSF2AndarScript.new()
+	ssf2_andar.name = "SSF2Andar"
+	add_child(ssf2_andar)
+	ssf2_andar.setup(self, player)
+
+	# O notebook do Open Space ([E] na mesa abre o Windows 11)
+	win11_andar = Win11AndarScript.new()
+	win11_andar.name = "Win11Andar"
+	add_child(win11_andar)
+	win11_andar.setup(self, player)
+
+	# Desafios dos andares 3, 4 e 5 (o último filho: lê as teclas antes dos outros e as segura durante o desafio)
+	andares = AndaresScript.new()
+	andares.name = "Andares"
+	add_child(andares)
+	andares.setup(self, player)
+
+	# Trilha do prédio: uma faixa do Dead Cells por andar (lê o estado do jogo; some no final, nas lutas e na abertura)
+	musica = MusicaScript.new()
+	musica.name = "Musica"
+	add_child(musica)
+	musica.setup(self)
+
+	# Sistema: save automático, "Continuar" no menu, pausa (P/Esc) e opções (o último filho: a pausa lê a tecla antes dos outros)
+	sistema = SistemaScript.new()
+	sistema.name = "Sistema"
+	add_child(sistema)
+	sistema.setup(self)
 
 	_init_dust_motes()
 	reload_everything()
@@ -163,12 +238,53 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.has("--preview-ending"):
 		call_deferred("start_loki_cutscene")
+	elif args.has("--preview-sacrificio"):
+		call_deferred("_preview_sacrificio")
 	elif args.has("--preview-gta-cameo"):
 		call_deferred("_start_gta_cameo_once")
+	elif _wants_title():
+		call_deferred("_open_title")
 	else:
 		call_deferred("_start_gta_cameo_once")
 
-func start_loki_cutscene() -> void:
+
+## O menu abre quando o jogo é jogado de verdade; testes e gravações (--script) e
+## "-- --sem-menu" começam direto na recepção.
+func _wants_title() -> bool:
+	var args := OS.get_cmdline_args()
+	return not args.has("--script") and not args.has("-s") and not OS.get_cmdline_user_args().has("--sem-menu")
+
+
+func _open_title() -> void:
+	title_screen = IntroQuartoScript.new()
+	add_child(title_screen)
+	title_screen.finished.connect(_on_title_finished)
+	intro_active = true
+	intro_elapsed = -1.0e9
+	world_node.visible = false
+	if dc_overlay is CanvasLayer:
+		(dc_overlay as CanvasLayer).visible = false
+
+
+## A cena do quarto escureceu: o jogo aparece na recepção (a camada da abertura some aos poucos
+## por cima, do preto para a imagem).
+func _on_title_finished() -> void:
+	title_screen = null
+	world_node.visible = true
+	if dc_overlay is CanvasLayer:
+		(dc_overlay as CanvasLayer).visible = true
+	load_room(0, 140.0)
+	stop_intro_sequence(true)
+
+## Teste/captura: começa no subsolo, perto da despedida.
+func _preview_sacrificio() -> void:
+	_cancel_gta_cameo()
+	sacrificio.start_from_datacenter(1380.0)
+
+
+## from_2d: último quadro do subsolo 2D, que vira a placa de vidro que se parte na chegada da
+## cena 3D; break_uv: o ponto da tela onde a trinca nasce.
+func start_loki_cutscene(from_2d: Image = null, break_uv := Vector2(0.5, 0.5)) -> void:
 	_cancel_gta_cameo()
 	if intro_active:
 		stop_intro_sequence(false)
@@ -178,10 +294,16 @@ func start_loki_cutscene() -> void:
 	quiz_active = false
 	if intro_music != null and intro_music.playing:
 		intro_music.stop()
-	loki_cutscene.start_cutscene()
-	_show_toast("CENA FINAL: EFETIVADO", 4.0)
+	loki_canvas.visible = true
+	loki_cutscene.start_cutscene(from_2d, break_uv)
+	if from_2d == null:
+		_show_toast("CENA FINAL: EFETIVADO", 4.0)
 
 func _on_loki_cutscene_finished() -> void:
+	loki_canvas.visible = false
+	# vindo do subsolo, o 3D devolve para o epílogo no mesmo corredor
+	if sacrificio != null and sacrificio.on_cutscene_finished():
+		return
 	game_won = true
 	victory_banner_timer = 8.0
 	_show_toast("Efetivado! Agora você faz parte da Nódulo.", 6.0)
@@ -194,10 +316,12 @@ func start_pokemon_battle() -> void:
 	quiz_active = false
 	if intro_music != null and intro_music.playing:
 		intro_music.stop()
+	battle_canvas.visible = true
 	battle_mgr.start_battle()
 	_show_toast("BATALHA POKÉMON INICIADA: Claudetruel (O Chefe dos Dados) vs Chatspirit!", 4.0)
 
 func _on_battle_finished(player_won: bool) -> void:
+	battle_canvas.visible = false
 	if player_won:
 		game_won = true
 		victory_banner_timer = 999.0
@@ -215,7 +339,7 @@ func stop_intro_sequence(start_cameo_after := true) -> void:
 	if intro_music != null and intro_music.playing:
 		intro_music.stop()
 	player.visible = true
-	_show_toast("Bem-vindo à Nódulo! [A/D] Correr | [Espaço] Pulo Duplo | [Shift] Roll | [E] Conversar | [T] Trocar Skin", 6.5)
+	_show_toast("Bem-vindo à Nódulo! [A/D] Correr | [Espaço] Pulo Duplo | [Shift] Roll | [E] Conversar", 6.5)
 	if start_cameo_after:
 		_start_gta_cameo_once()
 
@@ -226,6 +350,7 @@ func _start_gta_cameo_once() -> void:
 	if current_room_idx != 0:
 		load_room(0, 140.0)
 	gta_cameo_started = true
+	gta_scares.clear()
 	gta_cameo.start_event()
 	_show_toast("A recepção recebeu uma visita de Los Santos...", 3.2)
 
@@ -238,12 +363,28 @@ func _on_gta_npc_reaction(active: bool, intensity: float) -> void:
 	gta_npc_reaction_target = clampf(intensity, 0.0, 1.0) if active else 0.0
 
 
+## O CJ atravessou a janela da recepção: a vidraça estoura em cacos (o som do vidro toca na
+## própria cena do CJ, em sincronia com a câmera lenta) e a janela fica quebrada.
+func _on_gta_window_smash(pos: Vector2) -> void:
+	# o corpo dele passa pela travessa: estoura a vidraça do peito e a de cima/baixo dela
+	var panes: Array = []
+	for probe in [pos, pos + Vector2(0.0, -70.0), pos + Vector2(0.0, 60.0)]:
+		var pane: Rect2 = dc_world.window_pane_at(probe) if dc_world != null else Rect2()
+		if pane.size != Vector2.ZERO and not panes.has(pane):
+			panes.append(pane)
+	if panes.is_empty():
+		panes.append(Rect2(pos - Vector2(60.0, 60.0), Vector2(120.0, 120.0)))
+	if dc_fx != null and dc_fx.has_method("glass_burst"):
+		dc_fx.glass_burst(pos, panes)
+	if dc_world != null:
+		dc_world.broken_panes = panes
+		dc_world.broken_at = pos
+
+
 func _on_gta_cameo_completed() -> void:
 	gta_door_target = 0.0
 	gta_npc_reaction_target = 0.0
 	gta_npc_reaction_strength = 0.0
-	gta_pam_reaction_strength = 0.0
-	gta_erin_reaction_strength = 0.0
 	gta_reaction_hold_strength = 0.0
 	_show_toast("Guilhermina: 'Isso... acontece muito em Los Santos?'", 3.4)
 
@@ -254,16 +395,53 @@ func _cancel_gta_cameo() -> void:
 	gta_door_target = 0.0
 	gta_npc_reaction_target = 0.0
 	gta_npc_reaction_strength = 0.0
-	gta_pam_reaction_strength = 0.0
-	gta_erin_reaction_strength = 0.0
 	gta_reaction_hold_strength = 0.0
+	gta_scares.clear()
+	gta_cj_x = -1.0
+
+
+## Quem está perto do CJ leva um susto: pula, recua para longe dele e treme; de novo a cada
+## volta que ele dá.
+func _update_gta_scares(st, delta: float) -> void:
+	gta_cj_x = st.actor_x * room_width if st != null and st.visible else -1.0
+	var strongest := 0.0
+	for npc in active_npcs:
+		var id := String(npc.get("id", ""))
+		var sc: Dictionary = gta_scares.get(id, {"amt": 0.0, "dir": 1.0, "hop": 99.0, "count": 0})
+		var nx := float(npc.get("x", 0.0))
+		var near := false
+		if st != null and current_room_idx == 0 and st.visible and st.actor_rise < 0.4 and st.actor_depth < 0.35:
+			near = absf(nx - gta_cj_x) < GTA_SCARE_RADIUS
+		if near and float(sc["amt"]) < 0.4:
+			sc["hop"] = 0.0
+			sc["dir"] = 1.0 if nx >= gta_cj_x else -1.0
+			sc["count"] = int(sc["count"]) + 1
+		sc["amt"] = 1.0 if near else maxf(0.0, float(sc["amt"]) - delta / 1.6)
+		sc["hop"] = float(sc["hop"]) + delta
+		gta_scares[id] = sc
+		strongest = maxf(strongest, float(sc["amt"]))
+	gta_npc_reaction_strength = strongest
+
+
+## Altura do pulo de susto do NPC agora (px).
+func gta_scare_hop(id: String) -> float:
+	var sc: Dictionary = gta_scares.get(id, {})
+	if sc.is_empty():
+		return 0.0
+	var spec: Array = GTA_SCARE_HOPS.get(id, [26.0, 0.36])
+	var k := float(sc["hop"]) / float(spec[1])
+	return float(spec[0]) * sin(PI * k) if k < 1.0 else 0.0
 
 
 func is_player_control_frozen() -> bool:
 	return dialogue_active or quiz_active or intro_active or not pending_door.is_empty() \
 		or (dc_elevator != null and dc_elevator.is_busy()) \
 		or (battle_mgr != null and battle_mgr.is_active) \
-		or (loki_cutscene != null and loki_cutscene.is_active)
+		or (loki_cutscene != null and loki_cutscene.is_active) \
+		or (sacrificio != null and sacrificio.locks_player()) \
+		or (ssf2_andar != null and ssf2_andar.locks_player()) \
+		or (win11_andar != null and win11_andar.locks_player())\
+		or (andares != null and andares.locks_player())
 
 
 func _is_gta_cameo_overlap() -> bool:
@@ -290,7 +468,7 @@ func _init_dust_motes() -> void:
 		})
 
 func _load_json_config() -> Dictionary:
-	var path := ProjectSettings.globalize_path("res://data/onboarding_config.json")
+	var path := String("res://data/onboarding_config.json")
 	if FileAccess.file_exists(path):
 		var f := FileAccess.open(path, FileAccess.READ)
 		if f != null:
@@ -300,9 +478,9 @@ func _load_json_config() -> Dictionary:
 	return {}
 
 func _load_tex_disk(res_path: String) -> Texture2D:
-	var abs_p := ProjectSettings.globalize_path(res_path)
+	var abs_p := String(res_path)
 	if FileAccess.file_exists(abs_p):
-		var img := Image.load_from_file(abs_p)
+		var img := Arquivos.imagem(abs_p)
 		if img != null and not img.is_empty():
 			return ImageTexture.create_from_image(img)
 	if ResourceLoader.exists(res_path):
@@ -351,13 +529,30 @@ func load_room(room_idx: int, spawn_x: float) -> void:
 	biome_banner_timer = 3.2
 	if dc_world != null:
 		dc_world.set_room(String(room.get("id", "")))
+	if sacrificio != null:
+		sacrificio.on_room_loaded(String(room.get("id", "")))
+	if ssf2_andar != null:
+		ssf2_andar.on_room_loaded(String(room.get("id", "")))
+	if win11_andar != null:
+		win11_andar.on_room_loaded(String(room.get("id", "")))
+	if andares != null:
+		andares.on_room_loaded(String(room.get("id", "")))
 
 func _unhandled_input(event: InputEvent) -> void:
+	if ssf2_andar != null and ssf2_andar.handle_input(event):
+		return
+	if win11_andar != null and win11_andar.handle_input(event):
+		return
+
 	if loki_cutscene != null and loki_cutscene.is_active:
 		return
 
 	if battle_mgr != null and battle_mgr.is_active:
 		return
+
+	if sacrificio != null and sacrificio.handle_input(event):
+		return
+
 
 	if dc_elevator != null and dc_elevator.handle_input(event):
 		return
@@ -373,7 +568,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 
 		if event.keycode == KEY_L:
-			start_loki_cutscene()
+			# o final completo: alarme na Diretoria, subsolo, despedida, 3D e epílogo
+			_cancel_gta_cameo()
+			sacrificio.start_alarm()
 			return
 
 		if event.keycode == KEY_F5:
@@ -383,11 +580,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 		if event.keycode == KEY_J:
 			trigger_cj_easter_egg()
-			return
-
-		if event.keycode == KEY_T:
-			var new_skin: String = player.cycle_skin()
-			_show_toast("Skin: %s  ([T] troca de novo)" % new_skin, 3.2)
 			return
 
 		if victory_banner_timer > 0.0 and event.keycode in [KEY_E, KEY_SPACE, KEY_ENTER, KEY_ESCAPE]:
@@ -415,6 +607,29 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode == KEY_E:
 			_try_interact()
 
+## Admin (F1): leva direto a um andar, com as missões dos andares anteriores concluídas.
+func admin_goto_floor(room_idx: int) -> void:
+	var salas: Array = config.get("salas", [])
+	if room_idx < 0 or room_idx >= salas.size():
+		return
+	for i in range(room_idx):
+		var unlock := String(salas[i].get("libera", ""))
+		if not unlock.is_empty():
+			completed_missions[unlock] = true
+	_cancel_gta_cameo()
+	dialogue_active = false
+	quiz_active = false
+	Engine.time_scale = 1.0
+	load_room(room_idx, float(salas[room_idx].get("elevador_x", 200.0)))
+
+
+func admin_set_mission(id: String, done: bool) -> void:
+	if done:
+		completed_missions[id] = true
+	else:
+		completed_missions.erase(id)
+
+
 func trigger_cj_easter_egg() -> void:
 	if gta_cameo == null or gta_cameo.is_running():
 		return
@@ -428,6 +643,10 @@ func _try_interact() -> void:
 	if gta_cameo != null and gta_cameo.is_running():
 		return
 	if dc_elevator != null and dc_elevator.try_open():
+		return
+	if win11_andar != null and win11_andar.try_interact():
+		return
+	if andares != null and andares.try_interact():
 		return
 	if dc_fx != null and dc_fx.try_interact():
 		return
@@ -452,7 +671,8 @@ func _try_interact() -> void:
 
 func _start_dialogue(npc: Dictionary) -> void:
 	dialogue_npc = npc
-	dialogue_lines = npc.get("dialogos", ["Olá!"])
+	var falas_ssf2: Array = ssf2_andar.falas(npc) if ssf2_andar != null else []
+	dialogue_lines = falas_ssf2 if not falas_ssf2.is_empty() else npc.get("dialogos", ["Olá!"])
 	dialogue_idx = 0
 	dialogue_active = true
 	var mid: String = String(npc.get("missao_id", ""))
@@ -464,19 +684,29 @@ func _advance_dialogue() -> void:
 	dialogue_idx += 1
 	if dialogue_idx >= dialogue_lines.size():
 		dialogue_active = false
+		if ssf2_andar != null and ssf2_andar.fim_do_dialogo(dialogue_npc):
+			return
 		if dialogue_npc.has("quiz_final"):
 			quiz_data = dialogue_npc["quiz_final"]
+			if andares != null and andares.iniciar_duelo(dialogue_npc):
+				return  # o duelo de perguntas do Colecionador toma o lugar do quiz
 			quiz_active = true
+		else:
+			var mission_id := String(dialogue_npc.get("missao_id", ""))
+			if mission_id != "":
+				completed_missions[mission_id] = true
+				_show_toast("Missão concluída: %s" % mission_id.replace("_", " ").capitalize(), 3.5)
 
 func _answer_quiz(choice_idx: int) -> void:
 	var correta: int = int(quiz_data.get("correta", 1))
 	if choice_idx == correta:
 		quiz_active = false
 		completed_missions["aprovacao_diretor"] = true
-		game_won = true
 		victory_banner_timer = 0.0
-		_show_toast("Onboarding concluído. O Arquivo Central precisa de você...", 2.0)
-		call_deferred("start_loki_cutscene")
+		_show_toast("Desafio concluído. O Data Center no subsolo foi liberado.", 4.5)
+		# A Diretoria é o último andar: aprovar o desafio libera o Data Center e começa o alarme do sacrifício final.
+		if sacrificio != null and not sacrificio.active():
+			sacrificio.call_deferred("start_alarm")
 	else:
 		if player.has_method("play_context"):
 			player.play_context("what")
@@ -484,6 +714,7 @@ func _answer_quiz(choice_idx: int) -> void:
 
 func _on_player_slammed_ground(impact_pos: Vector2) -> void:
 	shockwaves.append({"pos": impact_pos, "radius": 10.0, "alpha": 1.0})
+
 
 func _show_toast(msg: String, duration: float = 3.5) -> void:
 	toast_text = msg
@@ -499,6 +730,8 @@ func _process(delta: float) -> void:
 	elif battle_mgr != null and battle_mgr.is_active:
 		player.visible = false
 	elif loki_cutscene != null and loki_cutscene.is_active:
+		player.visible = false
+	elif sacrificio != null and sacrificio.hides_player():
 		player.visible = false
 	else:
 		player.visible = true
@@ -520,15 +753,11 @@ func _process(delta: float) -> void:
 	gta_door_open_progress = move_toward(gta_door_open_progress, gta_door_target, delta / 0.28)
 	if gta_cameo != null and gta_cameo.is_running():
 		var reaction_state = gta_cameo.timeline.sample(gta_cameo.timeline.elapsed)
-		gta_pam_reaction_strength = clampf(reaction_state.pam_reaction, 0.0, 1.0)
-		gta_erin_reaction_strength = clampf(reaction_state.erin_reaction, 0.0, 1.0)
 		gta_reaction_hold_strength = clampf(reaction_state.reaction_hold, 0.0, 1.0)
-		gta_npc_reaction_strength = maxf(gta_pam_reaction_strength, gta_erin_reaction_strength)
+		_update_gta_scares(reaction_state, delta)
 	else:
-		gta_pam_reaction_strength = 0.0
-		gta_erin_reaction_strength = 0.0
 		gta_reaction_hold_strength = 0.0
-		gta_npc_reaction_strength = move_toward(gta_npc_reaction_strength, gta_npc_reaction_target, delta / 0.18)
+		_update_gta_scares(null, delta)
 
 	if toast_timer > 0.0:
 		toast_timer = max(0.0, toast_timer - delta)
@@ -582,14 +811,8 @@ func _process(delta: float) -> void:
 		camera.zoom = Vector2.ONE * zoom_value
 		var normal_x: float = clamp(player.position.x, half_vp_w, max(half_vp_w, room_width - half_vp_w))
 		var visible_half_w := vp_size.x / (2.0 * zoom_value)
-		var event_time: float = gta_cameo.timeline.elapsed
-		var focus_blend := 0.0
-		if event_time >= 0.75 and event_time < 1.05:
-			focus_blend = smoothstep(0.75, 1.05, event_time)
-		elif event_time >= 1.05 and event_time < 7.45:
-			focus_blend = 1.0
-		elif event_time >= 7.45 and event_time < 8.15:
-			focus_blend = 1.0 - smoothstep(7.45, 8.15, event_time)
+		# a cena diz quando a câmera sai do estagiário e quando devolve
+		var focus_blend: float = cinematic_state.focus_blend
 		var authored_focus_x: float = cinematic_state.camera_focus_x * room_width
 		var cinematic_x := lerpf(normal_x, authored_focus_x, focus_blend)
 		var impulse: float = clampf(cinematic_state.camera_impulse, -1.0, 1.0)
@@ -599,11 +822,25 @@ func _process(delta: float) -> void:
 			clampf(cinematic_x, visible_half_w, maxf(visible_half_w, room_width - visible_half_w)),
 			lerpf(vp_size.y * 0.5, GTA_CINEMATIC_CAMERA_Y, vertical_focus) + absf(impulse) * 5.0
 		)
+	elif sacrificio != null and sacrificio.camera_blend > 0.001:
+		# câmera de cinema do final: aproxima, enquadra os dois e fecha no rosto
+		var blend: float = sacrificio.camera_blend
+		var zoom_value: float = lerpf(1.0, sacrificio.camera_zoom, blend)
+		camera.zoom = Vector2.ONE * zoom_value
+		var half_w := vp_size.x / (2.0 * zoom_value)
+		var half_h := vp_size.y / (2.0 * zoom_value)
+		var normal := Vector2(clamp(player.position.x, half_vp_w, max(half_vp_w, room_width - half_vp_w)), vp_size.y * 0.5)
+		var want: Vector2 = normal.lerp(sacrificio.camera_focus, blend)
+		camera.rotation = sacrificio.camera_roll
+		camera.position = Vector2(clampf(want.x, half_w, maxf(half_w, room_width - half_w)),
+			clampf(want.y, half_h, maxf(half_h, maxf(vp_size.y, sacrificio.world_h) - half_h))) + sacrificio.shake_offset
 	else:
 		camera.zoom = Vector2.ONE
 		camera.rotation = 0.0
 		var target_cam_x: float = clamp(player.position.x, half_vp_w, max(half_vp_w, room_width - half_vp_w))
 		camera.position = Vector2(target_cam_x, vp_size.y * 0.5)
+		if sacrificio != null:
+			camera.position += sacrificio.shake_offset
 
 	queue_redraw()
 

@@ -9,11 +9,16 @@
  const StageScript := preload("res://scripts/efetivado/efetivado_stage.gd")
  const ShardsScript := preload("res://scripts/efetivado/efetivado_shards.gd")
  const A := preload("res://scripts/efetivado/efetivado_anim.gd")
-@@ -195,6 +197,8 @@
+@@ -195,6 +197,13 @@
  	backdrop_cam.far = 120.0
  	backdrop_vp.add_child(backdrop_cam)
  	backdrop_cam.current = true
-+	# o elenco dos jogos extraídos assiste da antessala, do lado de fora da porta do Núcleo
++
++
++func _ensure_elenco() -> void:
++	if _elenco_montado or stage == null:
++		return
++	_elenco_montado = true
 +	CenaElenco.montar(stage.sets["antessala"], ElencoDados.carregar())
  
  

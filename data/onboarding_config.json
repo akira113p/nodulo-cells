@@ -1,446 +1,657 @@
 {
- "meta": {
-  "empresa": "Nódulo",
-  "titulo_jogo": "NÓDULO CELLS: Dia 1 no Andar Dead Cells",
-  "subtitulo": "Onboarding de Estagiários — o escritório onde cada andar é um jogo",
-  "andar_atual": "Prédio da Nódulo",
-  "engine_base": "Assets do Dead Cells (Motion Twin / Evil Empire) extraídos do res.pak com REA + tools/extract_dc_office.py. Uso acadêmico, sem fins lucrativos.",
-  "dica_edicao": "Cada andar é uma fase: termine a fase para o elevador liberar o próximo andar. [F5] recarrega JSON e sprites."
- },
- "player": {
-  "nome": "O Estagiário Decapitado",
-  "cargo": "Estagiário — Dia 1 no Andar Dead Cells",
-  "skin_padrao": "estagiario",
-  "pasta_sprites_custom": "res://assets/custom_override/player",
-  "pasta_sprites_office": "res://assets/sprites/skins/beheaded_suit",
-  "pasta_sprites_original": "res://assets/sprites/skins/beheaded_original",
-  "escala_sprite": 2.15,
-  "gravata_fisica": {
-   "ativa": true,
-   "cor_hex": "#c8232c",
-   "segmentos": 7,
-   "comprimento_segmento": 4.2,
-   "gravidade": 280.0
+  "meta": {
+    "empresa": "Nódulo",
+    "titulo_jogo": "NÓDULO CELLS: Dia 1 no prédio onde cada andar é um jogo",
+    "subtitulo": "Onboarding de Estagiários — o escritório onde cada andar é um jogo",
+    "andar_atual": "Prédio da Nódulo",
+    "engine_base": "Assets do Dead Cells (Motion Twin / Evil Empire) extraídos do res.pak com REA + tools/extract_dc_office.py. Uso acadêmico, sem fins lucrativos.",
+    "dica_edicao": "Cada andar é uma fase: termine a fase para o elevador liberar o próximo andar. [F5] recarrega JSON e sprites."
   },
-  "fisica_dead_cells": {
-   "vida_maxima": 100,
-   "velocidade_corrida": 290.0,
-   "bonus_speed_combo": 1.4,
-   "forca_pulo": -480.0,
-   "forca_pulo_duplo": -420.0,
-   "gravidade": 1250.0,
-   "coyote_time": 0.12,
-   "roll_velocidade": 490.0,
-   "roll_duracao": 0.4,
-   "roll_cooldown": 0.37,
-   "dive_attack_velocidade": 780.0
-  }
- },
- "cenario": {
-  "manifesto_assets": "res://assets/sprites/dc_office/manifest.json",
-  "bioma": "Escritório da Nódulo (andar temático do Dead Cells)",
-  "escala_mundo": 2.0
- },
- "missoes_onboarding": [
-  {
-   "id": "cracha_recepcao",
-   "titulo": "1. Check-in na Recepção",
-   "descricao": "Fale com a Guilhermina na Recepção (térreo) para receber o crachá e liberar o elevador."
+  "player": {
+    "nome": "O Estagiário",
+    "cargo": "Estagiário — Dia 1 na Nódulo",
+    "skin_padrao": "estagiario",
+    "pasta_sprites_custom": "res://assets/custom_override/player",
+    "pasta_sprites_office": "res://assets/sprites/skins/beheaded_suit",
+    "pasta_sprites_original": "res://assets/sprites/skins/beheaded_original",
+    "escala_sprite": 2.15,
+    "gravata_fisica": {
+      "ativa": true,
+      "cor_hex": "#c8232c",
+      "segmentos": 7,
+      "comprimento_segmento": 4.2,
+      "gravidade": 280.0
+    },
+    "fisica_dead_cells": {
+      "vida_maxima": 100,
+      "velocidade_corrida": 290.0,
+      "bonus_speed_combo": 1.4,
+      "forca_pulo": -480.0,
+      "forca_pulo_duplo": -420.0,
+      "gravidade": 1250.0,
+      "coyote_time": 0.12,
+      "roll_velocidade": 490.0,
+      "roll_duracao": 0.4,
+      "roll_cooldown": 0.37,
+      "dive_attack_velocidade": 780.0
+    }
   },
-  {
-   "id": "dossies_cultura",
-   "titulo": "2. Coletar os 3 Pergaminhos do Onboarding",
-   "descricao": "Um pergaminho está na Recepção e dois no Open Space (1º andar). Os três liberam o 2º andar."
+  "cenario": {
+    "manifesto_assets": "res://assets/sprites/dc_office/manifest.json",
+    "bioma": "Escritório da Nódulo (cada andar é um jogo)",
+    "escala_mundo": 2.0
   },
-  {
-   "id": "celula_dourada",
-   "titulo": "3. Recuperar a Célula Dourada",
-   "descricao": "A Lia escondeu uma célula de teste no topo das passarelas do Laboratório de Jogos (2º andar)."
-  },
-  {
-   "id": "aprovacao_diretor",
-   "titulo": "4. Desafio do Colecionador",
-   "descricao": "Suba até a Diretoria (3º andar) e responda ao desafio do Colecionador."
-  }
- ],
- "salas": [
-  {
-   "id": "saguao",
-   "nome": "Recepção",
-   "subtitulo": "Crachá • Acessos • Primeiros Passos",
-   "largura": 1280,
-   "cor_ambiente": "#1c2a24",
-   "plataformas": [
+  "missoes_onboarding": [
     {
-     "tipo": "viga_mesa",
-     "x": 540,
-     "top_y": 420
+      "id": "cracha_recepcao",
+      "titulo": "1. Check-in na Recepção",
+      "descricao": "Fale com a Guilhermina na Recepção (térreo) para receber o crachá e liberar o elevador."
     },
     {
-     "tipo": "viga_arquivo",
-     "x": 850,
-     "top_y": 395
+      "id": "dossies_cultura",
+      "titulo": "2. Coletar os 3 Pergaminhos do Onboarding",
+      "descricao": "Um pergaminho está na Recepção e dois no Open Space (1º andar). Os três liberam o 2º andar."
+    },
+    {
+      "id": "notebook_configurado",
+      "titulo": "3. Configurar o Notebook",
+      "descricao": "Sente na sua mesa do Open Space (E) e conclua as 5 tarefas do Windows 11: ligar, email, arquivos, intranet e setup. Com os 3 pergaminhos, libera o 3º andar."
+    },
+    {
+      "id": "celula_dourada",
+      "titulo": "4. Recuperar a Célula Dourada",
+      "descricao": "A Lia escondeu uma célula de teste no topo das passarelas do Laboratório de Jogos (2º andar)."
+    },
+    {
+      "id": "seguranca_aprovada",
+      "titulo": "5. Auditoria de Segurança",
+      "descricao": "Enfrente o treinamento educativo do Meta Knight sem cair em phishing."
+    },
+    {
+      "id": "crise_resolvida",
+      "titulo": "6. Sala de Crise",
+      "descricao": "Resolva o desafio de comunicação de prazo do Ganondorf."
+    },
+    {
+      "id": "aprovacao_diretor",
+      "titulo": "7. Desafio do Colecionador",
+      "descricao": "Suba até a Diretoria (5º andar) e responda ao desafio do Colecionador."
+    },
+    {
+      "id": "nucleo_salvo",
+      "titulo": "8. Alguém tem que ficar",
+      "descricao": "O banco de dados central está caindo. Desça ao Subsolo e chegue ao Núcleo, no fim do Data Center."
     }
-   ],
-   "npcs": [
+  ],
+  "salas": [
     {
-     "id": "recepcionista",
-     "sprite": "npc_librarian",
-     "nome": "Guilhermina",
-     "cargo": "Recepção & Madrinha do Onboarding",
-     "x": 285,
-     "y": 520,
-     "missao_id": "cracha_recepcao",
-     "dialogos": [
-      "Guilhermina: Bem-vindo(a) à Nódulo! Neste prédio cada andar é uma fase — e cada fase ensina uma parte do seu onboarding.",
-      "Guilhermina: Tome seu CRACHÁ! [A/D] corre, [Espaço] pula duas vezes, [Shift] rola e [E] conversa, abre portas e chama o elevador.",
-      "Guilhermina: O elevador só libera o próximo andar quando você conclui a fase atual. Seu crachá já libera o 1º andar.",
-      "Guilhermina: Ah, e o primeiro pergaminho do onboarding está logo ali, em cima da passarela. Boa sorte!"
-     ]
-    },
-    {
-     "id": "caixa",
-     "sprite": "npc_banker",
-     "nome": "Seu Moeda",
-     "cargo": "Acessos & Ponto Eletrônico",
-     "x": 700,
-     "y": 520,
-     "dialogos": [
-      "Seu Moeda: Seu e-mail, o chat da equipe e o acesso ao repositório já estão liberados. Confere tudo hoje mesmo!",
-      "Seu Moeda: O ponto eletrônico fica do lado do elevador. E o elevador? Cada andar dele é um jogo diferente — por enquanto, só o Dead Cells está aberto.",
-      "Seu Moeda: Se algum acesso falhar, avise cedo. Problema de acesso descoberto na sexta vira dor de cabeça na segunda!"
-     ]
-    }
-   ],
-   "itens": [
-    {
-     "id": "dossie_cultura",
-     "tipo": "dossie",
-     "missao_id": "dossies_cultura",
-     "titulo": "Pergaminho: Cultura",
-     "x": 540,
-     "y": 376,
-     "dica": "Cultura Nódulo: perguntar cedo evita retrabalho!"
-    }
-   ],
-   "portas": [
-    {
-     "x": 80,
-     "y": 520,
-     "destino_sala": 0,
-     "destino_x": 160,
-     "rotulo": "Saída / Rua",
-     "estilo": "rua"
-    },
-    {
-     "x": 1210,
-     "y": 520,
-     "destino_sala": 0,
-     "destino_x": 1150,
-     "rotulo": "Escada de emergência",
-     "estilo": "andar",
-     "trancada": true
-    }
-   ],
-   "andar": 0,
-   "andar_nome": "Térreo",
-   "fase": 1,
-   "elevador_x": 975,
-   "missoes": [
-    "cracha_recepcao"
-   ],
-   "libera": "cracha_recepcao"
-  },
-  {
-   "id": "salao",
-   "nome": "Open Space",
-   "subtitulo": "Equipes • Ferramentas • Café",
-   "largura": 2800,
-   "cor_ambiente": "#1a2622",
-   "plataformas": [
-    {
-     "tipo": "viga_mesa",
-     "x": 470,
-     "top_y": 420
-    },
-    {
-     "tipo": "viga_arquivo",
-     "x": 650,
-     "top_y": 340
-    },
-    {
-     "tipo": "viga_mesa",
-     "x": 970,
-     "top_y": 420
-    },
-    {
-     "tipo": "viga_arquivo",
-     "x": 1270,
-     "top_y": 340
-    },
-    {
-     "tipo": "viga_mesa",
-     "x": 1580,
-     "top_y": 420
-    },
-    {
-     "tipo": "viga_arquivo",
-     "x": 1900,
-     "top_y": 340
-    },
-    {
-     "tipo": "viga_mesa",
-     "x": 2220,
-     "top_y": 420
-    }
-   ],
-   "npcs": [
-    {
-     "id": "ferreiro",
-     "sprite": "npc_blacksmith",
-     "nome": "Mestre Forja",
-     "cargo": "Infraestrutura & TI",
-     "x": 420,
-     "y": 520,
-     "dialogos": [
-      "Mestre Forja: Notebook novo forjado e configurado! Agora é com você: instale o ambiente seguindo o guia do repositório.",
-      "Mestre Forja: Regra da forja: senha não se compartilha, nem com o colega mais simpático. Use o cofre de senhas da empresa."
-     ]
-    },
-    {
-     "id": "alfaiate",
-     "sprite": "npc_tailor",
-     "nome": "Alfaiate",
-     "cargo": "Pessoas & Cultura (RH)",
-     "x": 700,
-     "y": 520,
-     "dialogos": [
-      "Alfaiate: Aqui o traje é confortável, mas reunião com cliente pede roupa social. Na dúvida, pergunte!",
-      "Alfaiate: Feedback é costura fina: a gente faz ajustes pequenos toda semana em vez de um remendo enorme no fim do ano."
-     ]
-    },
-    {
-     "id": "escriba",
-     "sprite": "npc_scribe",
-     "nome": "Escriba",
-     "cargo": "Documentação & Processos",
-     "x": 1150,
-     "y": 520,
-     "dialogos": [
-      "Escriba: Tudo o que você aprender, registre na wiki. O próximo estagiário vai agradecer.",
-      "Escriba: Nos primeiros 30 dias, anote o fluxo do time: quem decide, quem revisa e onde as tarefas ficam."
-     ]
-    },
-    {
-     "id": "mercador",
-     "sprite": "npc_merchant",
-     "nome": "Mercador",
-     "cargo": "Compras & Suprimentos",
-     "x": 1460,
-     "y": 520,
-     "dialogos": [
-      "Mercador: Precisa de monitor, cadeira ou licença de software? Faça o pedido pelo portal, não pelo corredor.",
-      "Mercador: Pedido bem descrito sai em dois dias. Pedido 'urgente' sem descrição sai... nunca."
-     ]
-    },
-    {
-     "id": "doutora",
-     "sprite": "npc_doctor",
-     "nome": "Doutora Peste",
-     "cargo": "Saúde & Segurança",
-     "x": 1760,
-     "y": 520,
-     "dialogos": [
-      "Doutora Peste: Ajuste a altura da cadeira, pause a cada hora e beba água. Estagiário cansado não aprende.",
-      "Doutora Peste: A escada de emergência fica no térreo, do lado das placas verdes. Use-a só em emergência — no dia a dia, elevador."
-     ]
-    },
-    {
-     "id": "veterano",
-     "sprite": "npc_intern",
-     "nome": "Estagiário Veterano",
-     "cargo": "Buddy — Mentor de Integração",
-     "x": 2080,
-     "y": 520,
-     "dialogos": [
-      "Veterano: Eu sou seu buddy! Já fui estagiário aqui no ano passado e hoje fui efetivado.",
-      "Veterano: Dica de ouro: combine uma conversa rápida comigo todo dia na primeira semana. Pergunta boba não existe.",
-      "Veterano: Junte os três pergaminhos e pegue o elevador. O Laboratório de Jogos fica no 2º andar e o Colecionador, na Diretoria, no 3º."
-     ]
-    }
-   ],
-   "itens": [
-    {
-     "id": "dossie_2",
-     "tipo": "dossie_raro",
-     "missao_id": "dossies_cultura",
-     "titulo": "Pergaminho Raro: Acessos & Git",
-     "x": 650,
-     "y": 300,
-     "dica": "Checklist técnico do Dia 1: e-mail, repositório e ambiente prontos!"
-    },
-    {
-     "id": "dossie_3",
-     "tipo": "livro_manual",
-     "missao_id": "dossies_cultura",
-     "titulo": "Manual: Mapa da Equipe & Buddy",
-     "x": 1270,
-     "y": 300,
-     "dica": "Ter um buddy aumenta muito a confiança do estagiário na 1ª semana!"
-    }
-   ],
-   "portas": [],
-   "andar": 1,
-   "andar_nome": "1º andar",
-   "fase": 2,
-   "elevador_x": 230,
-   "missoes": [
-    "dossies_cultura"
-   ],
-   "libera": "dossies_cultura"
-  },
-  {
-   "id": "laboratorio",
-   "nome": "Laboratório de Jogos",
-   "subtitulo": "QA • Playtest • Fliperamas",
-   "largura": 1800,
-   "cor_ambiente": "#1a1f2e",
-   "andar": 2,
-   "andar_nome": "2º andar",
-   "fase": 3,
-   "elevador_x": 200,
-   "missoes": [
-    "celula_dourada"
-   ],
-   "libera": "celula_dourada",
-   "plataformas": [
-    {
-     "tipo": "viga_mesa",
-     "x": 520,
-     "top_y": 430
-    },
-    {
-     "tipo": "viga_arquivo",
-     "x": 780,
-     "top_y": 350
-    },
-    {
-     "tipo": "viga_mesa",
-     "x": 1040,
-     "top_y": 270
-    },
-    {
-     "tipo": "viga_arquivo",
-     "x": 1300,
-     "top_y": 350
-    },
-    {
-     "tipo": "viga_mesa",
-     "x": 1560,
-     "top_y": 430
-    }
-   ],
-   "npcs": [
-    {
-     "id": "testadora",
-     "sprite": "npc_gamer",
-     "nome": "Lia Headset",
-     "cargo": "QA — Testadora dos Mundos",
-     "x": 700,
-     "y": 520,
-     "dialogos": [
-      "Lia: Bem-vindo(a) ao Laboratório de Jogos! Aqui a gente testa os jogos de cada andar antes de abrir para o público.",
-      "Lia: Achou um bug? Anote os passos para reproduzir, o que esperava e o que aconteceu. Bug sem passos vira lenda urbana.",
-      "Lia: Escondi uma CÉLULA DOURADA no topo das passarelas. Considere seu primeiro teste de exploração!"
-     ]
-    },
-    {
-     "id": "gui_jr",
-     "sprite": "npc_guillain_kid",
-     "nome": "Gui Jr.",
-     "cargo": "Estagiário de QA",
-     "x": 1350,
-     "y": 520,
-     "dialogos": [
-      "Gui Jr.: Eu também comecei semana passada! Meu trabalho é jogar os jogos dos andares até eles quebrarem.",
-      "Gui Jr.: Dica de estagiário para estagiário: pergunte cedo. Eu fiquei dois dias travado numa senha que era só pedir.",
-      "Gui Jr.: Os fliperamas ali no meio estão em teste. Não conta pra Lia que eu bati o recorde no horário de trabalho."
-     ]
-    }
-   ],
-   "itens": [
-    {
-     "id": "celula_1",
-     "tipo": "celula_dourada",
-     "missao_id": "celula_dourada",
-     "titulo": "Célula Dourada",
-     "x": 1040,
-     "y": 228,
-     "dica": "Teste de exploração concluído: a Lia ficou orgulhosa."
-    }
-   ],
-   "portas": []
-  },
-  {
-   "id": "gabinete",
-   "nome": "Diretoria",
-   "subtitulo": "Sala do Diretor • Desafio Final",
-   "largura": 1280,
-   "cor_ambiente": "#221c14",
-   "plataformas": [
-    {
-     "tipo": "viga_mesa",
-     "x": 450,
-     "top_y": 420
-    },
-    {
-     "tipo": "viga_arquivo",
-     "x": 730,
-     "top_y": 395
-    }
-   ],
-   "npcs": [
-    {
-     "id": "diretor",
-     "sprite": "npc_collector",
-     "nome": "O Colecionador",
-     "cargo": "Diretor do Andar Dead Cells",
-     "x": 980,
-     "y": 520,
-     "missao_id": "aprovacao_diretor",
-     "dialogos": [
-      "Colecionador: Ah... carne nova no andar. Eu coleciono células, pergaminhos e... estagiários promissores.",
-      "Colecionador: Antes de assinar sua efetivação, quero ver se você entendeu o que importa nos primeiros dias."
-     ],
-     "quiz_final": {
-      "pergunta": "Colecionador: 'Qual é a melhor atitude de um estagiário nos primeiros dias na empresa?'",
-      "opcoes": [
-       "1) Ficar calado com dúvidas por duas semanas para não incomodar ninguém.",
-       "2) Seguir o guia de onboarding, alinhar expectativas com o buddy e o time e perguntar cedo!",
-       "3) Tentar resolver tudo sozinho de madrugada, sem avisar ninguém."
+      "id": "saguao",
+      "nome": "Recepção",
+      "subtitulo": "Crachá • Acessos • Primeiros Passos",
+      "largura": 1280,
+      "cor_ambiente": "#1c2a24",
+      "plataformas": [
+        {
+          "tipo": "viga_mesa",
+          "x": 540,
+          "top_y": 420
+        },
+        {
+          "tipo": "viga_arquivo",
+          "x": 850,
+          "top_y": 395
+        }
       ],
-      "correta": 1
-     }
-    }
-   ],
-   "itens": [
+      "npcs": [
+        {
+          "id": "recepcionista",
+          "sprite": "npc_librarian",
+          "nome": "Guilhermina",
+          "cargo": "Recepção & Madrinha do Onboarding",
+          "x": 285,
+          "y": 520,
+          "missao_id": "cracha_recepcao",
+          "dialogos": [
+            "Guilhermina: Bem-vindo(a) à Nódulo! Neste prédio cada andar é uma fase — e cada fase ensina uma parte do seu onboarding.",
+            "Guilhermina: Tome seu CRACHÁ! [A/D] corre, [Espaço] pula duas vezes, [Shift] rola e [E] conversa, abre portas e chama o elevador.",
+            "Guilhermina: O elevador só libera o próximo andar quando você conclui a fase atual. Seu crachá já libera o 1º andar.",
+            "Guilhermina: Ah, e o primeiro pergaminho do onboarding está logo ali, em cima da passarela. Boa sorte!"
+          ]
+        },
+        {
+          "id": "caixa",
+          "sprite": "npc_banker",
+          "nome": "Seu Moeda",
+          "cargo": "Acessos & Ponto Eletrônico",
+          "x": 700,
+          "y": 520,
+          "dialogos": [
+            "Seu Moeda: Seu e-mail, o chat da equipe e o acesso ao repositório já estão liberados. Confere tudo hoje mesmo!",
+            "Seu Moeda: O ponto eletrônico fica do lado do elevador. E o elevador? Cada andar dele é um jogo diferente. Se aparecer uma moeda esquisita rolando pela copa, juro que não é minha!",
+            "Seu Moeda: Se algum acesso falhar, avise cedo. Problema de acesso descoberto na sexta vira dor de cabeça na segunda!"
+          ]
+        },
+        {
+          "id": "ssf2_pit",
+          "sprite": "npc_ssf2_pit",
+          "nome": "Pit",
+          "cargo": "Mensageiro do Onboarding",
+          "x": 490,
+          "y": 520,
+          "dialogos": [
+            "Pit: Opa, novato! Sou o Pit, o mensageiro do onboarding. Levo recado de andar em andar — voando, porque o elevador vive cheio.",
+            "Pit: Dica de quem voa muito: o calendário da equipe é sagrado. Reunião marcada é compromisso, não sugestão!",
+            "Pit: Perdeu alguma coisa? Pergunte na recepção. A Guilhermina fica sabendo de tudo antes de todo mundo."
+          ]
+        },
+        {
+          "id": "ssf2_pacman",
+          "sprite": "npc_ssf2_pacman",
+          "nome": "Pac-Man",
+          "cargo": "Copa & Facilities",
+          "x": 1150,
+          "y": 520,
+          "dialogos": [
+            "Pac-Man: Waka waka! Eu cuido da copa e dos corredores. Conheço este prédio como um labirinto que eu mesmo limpei.",
+            "Pac-Man: Regra da copa: lavou, guardou. E nunca, NUNCA coma o lanche com nome de um colega.",
+            "Pac-Man: Viu uns fantasminhas no corredor de madrugada? Calma, é só o pessoal da TI de plantão."
+          ]
+        }
+      ],
+      "itens": [
+        {
+          "id": "dossie_cultura",
+          "tipo": "dossie",
+          "missao_id": "dossies_cultura",
+          "titulo": "Pergaminho: Cultura",
+          "x": 540,
+          "y": 376,
+          "dica": "Cultura Nódulo: perguntar cedo evita retrabalho!"
+        }
+      ],
+      "portas": [
+        {
+          "x": 80,
+          "y": 520,
+          "destino_sala": 0,
+          "destino_x": 160,
+          "rotulo": "Saída / Rua",
+          "estilo": "rua"
+        },
+        {
+          "x": 1210,
+          "y": 520,
+          "destino_sala": 0,
+          "destino_x": 1150,
+          "rotulo": "Escada de emergência",
+          "estilo": "andar",
+          "trancada": true
+        }
+      ],
+      "andar": 0,
+      "andar_nome": "Térreo",
+      "fase": 1,
+      "elevador_x": 975,
+      "missoes": [
+        "cracha_recepcao"
+      ],
+      "libera": "cracha_recepcao"
+    },
     {
-     "id": "frasco_cafe",
-     "tipo": "caneca_cafe",
-     "titulo": "Frasco de Café",
-     "x": 450,
-     "y": 376,
-     "dica": "Energia máxima! Corrida acelerada por alguns segundos."
+      "id": "salao",
+      "nome": "Open Space",
+      "subtitulo": "Equipes • Ferramentas • Café",
+      "largura": 2800,
+      "cor_ambiente": "#1a2622",
+      "plataformas": [
+        {
+          "tipo": "viga_mesa",
+          "x": 470,
+          "top_y": 420
+        },
+        {
+          "tipo": "viga_arquivo",
+          "x": 650,
+          "top_y": 340
+        },
+        {
+          "tipo": "viga_mesa",
+          "x": 970,
+          "top_y": 420
+        },
+        {
+          "tipo": "viga_arquivo",
+          "x": 1270,
+          "top_y": 340
+        },
+        {
+          "tipo": "viga_mesa",
+          "x": 1580,
+          "top_y": 420
+        },
+        {
+          "tipo": "viga_arquivo",
+          "x": 1900,
+          "top_y": 340
+        },
+        {
+          "tipo": "viga_mesa",
+          "x": 2220,
+          "top_y": 420
+        }
+      ],
+      "npcs": [
+        {
+          "id": "ferreiro",
+          "sprite": "npc_blacksmith",
+          "nome": "Mestre Forja",
+          "cargo": "Infraestrutura & TI",
+          "x": 420,
+          "y": 520,
+          "dialogos": [
+            "Mestre Forja: Notebook novo forjado e configurado! Agora é com você: instale o ambiente seguindo o guia do repositório.",
+            "Mestre Forja: Regra da forja: senha não se compartilha, nem com o colega mais simpático. Use o cofre de senhas da empresa."
+          ]
+        },
+        {
+          "id": "alfaiate",
+          "sprite": "npc_tailor",
+          "nome": "Alfaiate",
+          "cargo": "Pessoas & Cultura (RH)",
+          "x": 700,
+          "y": 520,
+          "dialogos": [
+            "Alfaiate: Aqui o traje é confortável, mas reunião com cliente pede roupa social. Na dúvida, pergunte!",
+            "Alfaiate: Feedback é costura fina: a gente faz ajustes pequenos toda semana em vez de um remendo enorme no fim do ano."
+          ]
+        },
+        {
+          "id": "escriba",
+          "sprite": "npc_scribe",
+          "nome": "Escriba",
+          "cargo": "Documentação & Processos",
+          "x": 1150,
+          "y": 520,
+          "dialogos": [
+            "Escriba: Tudo o que você aprender, registre na wiki. O próximo estagiário vai agradecer.",
+            "Escriba: Nos primeiros 30 dias, anote o fluxo do time: quem decide, quem revisa e onde as tarefas ficam."
+          ]
+        },
+        {
+          "id": "mercador",
+          "sprite": "npc_merchant",
+          "nome": "Mercador",
+          "cargo": "Compras & Suprimentos",
+          "x": 1460,
+          "y": 520,
+          "dialogos": [
+            "Mercador: Precisa de monitor, cadeira ou licença de software? Faça o pedido pelo portal, não pelo corredor.",
+            "Mercador: Pedido bem descrito sai em dois dias. Pedido 'urgente' sem descrição sai... nunca."
+          ]
+        },
+        {
+          "id": "doutora",
+          "sprite": "npc_doctor",
+          "nome": "Doutora Peste",
+          "cargo": "Saúde & Segurança",
+          "x": 1760,
+          "y": 520,
+          "dialogos": [
+            "Doutora Peste: Ajuste a altura da cadeira, pause a cada hora e beba água. Estagiário cansado não aprende.",
+            "Doutora Peste: A escada de emergência fica no térreo, do lado das placas verdes. Use-a só em emergência — no dia a dia, elevador."
+          ]
+        },
+        {
+          "id": "veterano",
+          "sprite": "npc_intern",
+          "nome": "Estagiário Veterano",
+          "cargo": "Buddy — Mentor de Integração",
+          "x": 2080,
+          "y": 520,
+          "dialogos": [
+            "Veterano: Eu sou seu buddy! Já fui estagiário aqui no ano passado e hoje fui efetivado.",
+            "Veterano: Dica de ouro: combine uma conversa rápida comigo todo dia na primeira semana. Pergunta boba não existe.",
+            "Veterano: Junte os três pergaminhos e pegue o elevador. O Laboratório de Jogos fica no 2º andar e o Colecionador, na Diretoria, no 3º."
+          ]
+        },
+        {
+          "id": "ssf2_rayman",
+          "sprite": "npc_ssf2_rayman",
+          "nome": "Rayman",
+          "cargo": "Logística & Malote",
+          "x": 2250,
+          "y": 520,
+          "dialogos": [
+            "Rayman: E aí! Sou o Rayman, da logística. Não tenho braço nem perna, mas ninguém entrega malote mais rápido que eu.",
+            "Rayman: Pedido de material vai pelo portal, com descrição. Mão flutuante eu tenho; mágica, não.",
+            "Rayman: Se a garrafa de café sumir de novo, não fui eu. Provavelmente."
+          ]
+        },
+        {
+          "id": "ssf2_gameandwatch",
+          "sprite": "npc_ssf2_gameandwatch",
+          "nome": "Mr. Game & Watch",
+          "cargo": "Help Desk (TI)",
+          "x": 2660,
+          "y": 520,
+          "dialogos": [
+            "Mr. Game & Watch: *bip bip bup* (Ele levanta uma plaquinha: \"Help Desk. Já abriu o chamado?\")",
+            "Mr. Game & Watch: *bip* (Na plaquinha: \"Antes de chamar, desligue e ligue de novo. Funciona desde 1980.\")",
+            "Mr. Game & Watch: *bup bip* (Na plaquinha: \"Senha forte é frase longa. Nada de 123456.\")"
+          ]
+        }
+      ],
+      "itens": [
+        {
+          "id": "dossie_2",
+          "tipo": "dossie_raro",
+          "missao_id": "dossies_cultura",
+          "titulo": "Pergaminho Raro: Acessos & Git",
+          "x": 650,
+          "y": 300,
+          "dica": "Checklist técnico do Dia 1: e-mail, repositório e ambiente prontos!"
+        },
+        {
+          "id": "dossie_3",
+          "tipo": "livro_manual",
+          "missao_id": "dossies_cultura",
+          "titulo": "Manual: Mapa da Equipe & Buddy",
+          "x": 1270,
+          "y": 300,
+          "dica": "Ter um buddy aumenta muito a confiança do estagiário na 1ª semana!"
+        }
+      ],
+      "portas": [],
+      "andar": 1,
+      "andar_nome": "1º andar",
+      "fase": 2,
+      "elevador_x": 230,
+      "missoes": [
+        "dossies_cultura",
+        "notebook_configurado"
+      ],
+      "libera": "notebook_configurado"
+    },
+    {
+      "id": "laboratorio",
+      "nome": "Laboratório de Jogos",
+      "subtitulo": "QA • Playtest • Fliperamas",
+      "largura": 1800,
+      "cor_ambiente": "#1a1f2e",
+      "andar": 2,
+      "andar_nome": "2º andar",
+      "fase": 3,
+      "elevador_x": 200,
+      "missoes": [
+        "celula_dourada"
+      ],
+      "libera": "celula_dourada",
+      "plataformas": [
+        {
+          "tipo": "viga_mesa",
+          "x": 520,
+          "top_y": 430
+        },
+        {
+          "tipo": "viga_arquivo",
+          "x": 780,
+          "top_y": 350
+        },
+        {
+          "tipo": "viga_mesa",
+          "x": 1040,
+          "top_y": 270
+        },
+        {
+          "tipo": "viga_arquivo",
+          "x": 1300,
+          "top_y": 350
+        },
+        {
+          "tipo": "viga_mesa",
+          "x": 1560,
+          "top_y": 430
+        }
+      ],
+      "npcs": [
+        {
+          "id": "testadora",
+          "sprite": "npc_gamer",
+          "nome": "Lia Headset",
+          "cargo": "QA — Testadora dos Mundos",
+          "x": 700,
+          "y": 520,
+          "dialogos": [
+            "Lia: Bem-vindo(a) ao Laboratório de Jogos! Aqui a gente testa os jogos de cada andar antes de abrir para o público.",
+            "Lia: Achou um bug? Anote os passos para reproduzir, o que esperava e o que aconteceu. Bug sem passos vira lenda urbana.",
+            "Lia: Escondi uma CÉLULA DOURADA no topo das passarelas. Considere seu primeiro teste de exploração!"
+          ]
+        },
+        {
+          "id": "gui_jr",
+          "sprite": "npc_guillain_kid",
+          "nome": "Gui Jr.",
+          "cargo": "Estagiário de QA",
+          "x": 1350,
+          "y": 520,
+          "dialogos": [
+            "Gui Jr.: Eu também comecei semana passada! Meu trabalho é jogar os jogos dos andares até eles quebrarem.",
+            "Gui Jr.: Dica de estagiário para estagiário: pergunte cedo. Eu fiquei dois dias travado numa senha que era só pedir.",
+            "Gui Jr.: Os fliperamas ali no meio estão em teste. Não conta pra Lia que eu bati o recorde no horário de trabalho."
+          ]
+        },
+        {
+          "id": "ssf2_link",
+          "sprite": "npc_ssf2_link",
+          "nome": "Link",
+          "cargo": "QA — Testador de Aventuras",
+          "x": 930,
+          "y": 520,
+          "dialogos": [
+            "Link: ...! (Ele aponta para o fliperama e faz um joinha. É um homem de poucas palavras.)",
+            "Link: ... (Ele mostra o caderno: cada bug anotado com os passos, o esperado e o que aconteceu. Caprichado.)",
+            "Link: Hyah! (Ele abre um baú imaginário e te entrega... um crachá de visitante. Valeu, Link.)"
+          ]
+        },
+        {
+          "id": "ssf2_zelda",
+          "sprite": "npc_ssf2_zelda",
+          "nome": "Zelda",
+          "cargo": "Product Owner dos Mundos",
+          "x": 1130,
+          "y": 520,
+          "dialogos": [
+            "Zelda: Bem-vindo(a) ao laboratório. Eu cuido do roadmap: decido o que entra em cada versão dos mundos.",
+            "Zelda: Conselho de PO: entenda o PORQUÊ da tarefa antes do como. Sabedoria economiza retrabalho.",
+            "Zelda: Só não conte ao Link: o fliperama dele está travado no mesmo chefe há três sprints."
+          ]
+        }
+      ],
+      "itens": [
+        {
+          "id": "celula_1",
+          "tipo": "celula_dourada",
+          "missao_id": "celula_dourada",
+          "titulo": "Célula Dourada",
+          "x": 1040,
+          "y": 228,
+          "dica": "Teste de exploração concluído: a Lia ficou orgulhosa."
+        }
+      ],
+      "portas": []
+    },
+    {
+      "id": "seguranca",
+      "nome": "Auditoria de Segurança",
+      "subtitulo": "Meta Knight • Phishing • Bloqueio de Tela",
+      "largura": 1480,
+      "cor_ambiente": "#151c2d",
+      "plataformas": [],
+      "npcs": [
+        {
+          "id": "ssf2_meta_knight",
+          "sprite": "npc_ssf2_meta_knight",
+          "nome": "Meta Knight",
+          "cargo": "Auditor de Segurança da Informação",
+          "x": 980,
+          "y": 520,
+          "missao_id": "seguranca_aprovada",
+          "dialogos": [
+            "Meta Knight: Golpe de phishing chega educado e com pressa. Link urgente? Confirme por outro canal.",
+            "Meta Knight: Bloqueie a tela ao levantar. Um cavaleiro nunca deixa a guarda aberta.",
+            "Meta Knight: Treinamento concluído. O andar de crise está liberado."
+          ]
+        }
+      ],
+      "itens": [],
+      "portas": [],
+      "andar": 3,
+      "andar_nome": "3º andar",
+      "fase": 4,
+      "elevador_x": 170,
+      "missoes": [
+        "seguranca_aprovada"
+      ],
+      "libera": "seguranca_aprovada"
+    },
+    {
+      "id": "crise",
+      "nome": "Sala de Crise",
+      "subtitulo": "Ganondorf • Prazos • Comunicação",
+      "largura": 1600,
+      "cor_ambiente": "#28151a",
+      "plataformas": [],
+      "npcs": [
+        {
+          "id": "ssf2_ganondorf",
+          "sprite": "npc_ssf2_ganondorf",
+          "nome": "Ganondorf",
+          "cargo": "CEO da Nódulo",
+          "x": 1120,
+          "y": 520,
+          "missao_id": "crise_resolvida",
+          "dialogos": [
+            "Ganondorf: Prazo combinado é prazo cumprido. Se vai atrasar, avise antes.",
+            "Ganondorf: Risco escondido vira crise. Risco comunicado vira plano.",
+            "Ganondorf: Você entendeu. Vá para a Diretoria."
+          ]
+        }
+      ],
+      "itens": [],
+      "portas": [],
+      "andar": 4,
+      "andar_nome": "4º andar",
+      "fase": 5,
+      "elevador_x": 170,
+      "missoes": [
+        "crise_resolvida"
+      ],
+      "libera": "crise_resolvida"
+    },
+    {
+      "id": "gabinete",
+      "nome": "Diretoria",
+      "subtitulo": "Sala do Diretor • Desafio Final",
+      "largura": 1280,
+      "cor_ambiente": "#221c14",
+      "plataformas": [
+        {
+          "tipo": "viga_mesa",
+          "x": 450,
+          "top_y": 420
+        },
+        {
+          "tipo": "viga_arquivo",
+          "x": 730,
+          "top_y": 395
+        }
+      ],
+      "npcs": [
+        {
+          "id": "diretor",
+          "sprite": "npc_collector",
+          "nome": "O Colecionador",
+          "cargo": "Diretor e colecionador de células",
+          "x": 980,
+          "y": 520,
+          "missao_id": "aprovacao_diretor",
+          "dialogos": [
+            "Colecionador: Ah... carne nova no andar. Eu coleciono células, pergaminhos e... estagiários promissores.",
+            "Colecionador: Antes de assinar sua efetivação, quero ver se você entendeu o que importa nos primeiros dias."
+          ],
+          "quiz_final": {
+            "pergunta": "Colecionador: 'Qual é a melhor atitude de um estagiário nos primeiros dias na empresa?'",
+            "opcoes": [
+              "1) Ficar calado com dúvidas por duas semanas para não incomodar ninguém.",
+              "2) Seguir o guia de onboarding, alinhar expectativas com o buddy e o time e perguntar cedo!",
+              "3) Tentar resolver tudo sozinho de madrugada, sem avisar ninguém."
+            ],
+            "correta": 1
+          }
+        }
+      ],
+      "itens": [
+        {
+          "id": "frasco_cafe",
+          "tipo": "caneca_cafe",
+          "titulo": "Frasco de Café",
+          "x": 450,
+          "y": 376,
+          "dica": "Energia máxima! Corrida acelerada por alguns segundos."
+        }
+      ],
+      "portas": [],
+      "andar": 5,
+      "andar_nome": "5º andar",
+      "fase": 6,
+      "elevador_x": 170,
+      "missoes": [
+        "aprovacao_diretor"
+      ],
+      "libera": "aprovacao_diretor"
+    },
+    {
+      "id": "datacenter",
+      "nome": "Data Center",
+      "subtitulo": "Subsolo • Banco de Dados Central • O Núcleo",
+      "largura": 3360,
+      "cor_ambiente": "#0c1719",
+      "plataformas": [],
+      "npcs": [
+        {
+          "id": "forja_dc",
+          "sprite": "npc_blacksmith",
+          "nome": "Mestre Forja",
+          "cargo": "Infraestrutura & TI",
+          "x": 880,
+          "y": 520,
+          "dialogos": [
+            "Mestre Forja: Os backups caíram junto. O Núcleo está corrompendo o banco inteiro!",
+            "Mestre Forja: Vinte anos de Nódulo lá dentro... e daqui de fora eu não consigo segurar."
+          ]
+        },
+        {
+          "id": "veterano_dc",
+          "sprite": "npc_intern",
+          "nome": "Estagiário Veterano",
+          "cargo": "Buddy — Mentor de Integração",
+          "x": 2330,
+          "y": 520,
+          "dialogos": [
+            "Estagiário Veterano: ..."
+          ]
+        }
+      ],
+      "itens": [],
+      "portas": [],
+      "andar": -1,
+      "andar_nome": "Subsolo",
+      "fase": 7,
+      "elevador_x": 170,
+      "requer": "aprovacao_diretor",
+      "missoes": [
+        "nucleo_salvo"
+      ]
     }
-   ],
-   "portas": [],
-   "andar": 3,
-   "andar_nome": "3º andar",
-   "fase": 4,
-   "elevador_x": 170,
-   "missoes": [
-    "aprovacao_diretor"
-   ]
-  }
- ]
+  ]
 }

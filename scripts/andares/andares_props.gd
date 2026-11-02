@@ -23,6 +23,7 @@ var _bolha_espera := 0.0
 var _lab_ativo := false
 var _lab_t := 0.0
 var _celula_feita_antes := false
+var prompt_managed_externally := true
 
 
 func setup(g: Node2D, ctrl: Node) -> void:
@@ -47,6 +48,15 @@ func atual() -> Dictionary:
 	if game == null or game.dialogue_active or game.quiz_active:
 		return {}
 	return Props.proximo(sala, game.player.position.x, dados.get("interativos", []))
+
+
+func prompt_candidate() -> Dictionary:
+	var it := atual()
+	if it.is_empty():
+		return {}
+	return {"x": float(it["x"]), "kind": "interaction", "handler_rank": 2,
+		"center": Vector2(float(it["x"]), float(game.ground_y) - 215.0), "key": "E",
+		"action": String(it.get("rotulo", "Usar"))}
 
 
 ## [E] perto de um adereço. true = tratou a tecla.
@@ -165,7 +175,7 @@ func _draw() -> void:
 		draw_circle(p, 12.0, Color(1.0, 0.8, 0.3, a * 0.25))
 	# o aviso de [E] do adereço mais perto
 	var it := atual()
-	if not it.is_empty():
+	if not prompt_managed_externally and not it.is_empty():
 		var rot := String(it.get("rotulo", ""))
 		var w := fonte.get_string_size(rot, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x + 58.0
 		var c := Vector2(float(it["x"]), float(game.ground_y) - 215.0 + sin(t * 5.0) * 2.0)

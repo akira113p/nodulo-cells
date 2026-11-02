@@ -5,7 +5,18 @@ extends Node2D
 ## jogador e do jogo, então game.gd não precisa chamar nada.
 
 const Assets := preload("res://scripts/world/dc_assets.gd")
+const VisualProfile := preload("res://scripts/world/dc_visual_profile.gd")
 const LOOK_AHEAD := 70.0
+
+const FLOOR_COLORS := {
+	&"carpet": Color("b7b8ad"),
+	&"sealed_concrete": Color("a7b8c8"),
+	&"rubber_tile": Color("83a7c4"),
+	&"executive_carpet": Color("c8aa72"),
+	&"anti_static": Color("75c5cf"),
+}
+const EVENT_WEIGHT := {&"run": 0.26, &"jump": 0.42, &"land": 0.68, &"roll": 0.58, &"dive": 1.0}
+const EVENT_EFFECT := {&"run": "fx_dust", &"jump": "fx_jump", &"land": "fx_land", &"roll": "fx_dash", &"dive": "fx_lethal_fall"}
 
 var game: Node2D
 var time := 0.0
@@ -40,6 +51,10 @@ var _zzz := 0.0
 var _ambient_t := 0.0
 var _coffee_cd := 0.0
 var _aura_t := 0.0
+## cacos da janela da recepção (o pulo do CJ)
+var _glass: Array = []
+var _glass_out: Node2D
+var _motes_reduced := false
 
 
 func _ready() -> void:
@@ -54,8 +69,95 @@ func _ready() -> void:
 	_additive.light_mask = 0
 	_additive.draw.connect(_draw_additive)
 	add_child(_additive)
+	# cacos que saem para a rua: atrás da parede e da moldura (só aparecem no vão da janela)
+	_glass_out = Node2D.new()
+	_glass_out.z_as_relative = false
+	_glass_out.z_index = -33
+	_glass_out.light_mask = 0
+	_glass_out.draw.connect(_draw_glass_out)
+	add_child(_glass_out)
 	if game != null and game.player.has_signal("slammed_ground"):
 		game.player.slammed_ground.connect(slam)
+
+
+func _current_room_id() -> String:
+	if game == null:
+		return "saguao"
+	var rooms: Array = game.config.get("salas", [])
+	if game.current_room_idx < 0 or game.current_room_idx >= rooms.size():
+		return "saguao"
+	return String(rooms[game.current_room_idx].get("id", "saguao"))
+
+
+func _reduced_effects() -> bool:
+	if game == null or game.get("sacrificio") == null:
+		return false
+	var glitch = game.sacrificio.get("glitch")
+	return glitch != null and bool(glitch.get("reduced"))
+
+
+## Orçamento público usado pelo runtime e pelos testes de qualidade. O modo
+## reduzido conserva o efeito que comunica a ação e corta apenas as camadas extras.
+func effect_budget(room_id := "", reduced := false) -> Dictionary:
+	var rid: String = room_id if not String(room_id).is_empty() else _current_room_id()
+	return VisualProfile.vfx_budget(rid, reduced)
+
+
+## Resposta visual declarativa de um movimento sobre o material do andar.
+## Não altera velocidade, colisão ou estado do jogador.
+func floor_response(event: StringName, room_id: String, speed: float, reduced := false) -> Dictionary:
+	var kind := event if EVENT_WEIGHT.has(event) else &"run"
+	var material := VisualProfile.floor_material(room_id)
+	var budget := effect_budget(room_id, reduced)
+	var velocity := clampf(absf(speed) / 900.0, 0.0, 1.0)
+	var weight := float(EVENT_WEIGHT[kind])
+	var intensity := clampf(weight * (0.62 + velocity * 0.78), 0.12, 1.0)
+	var density := float(VisualProfile.profile(room_id).get("ambient_density", 0.6))
+	var particle_cap := int(budget.get("particles", 1))
+	var light_cap := int(budget.get("lights", 1))
+	var decal_cap := int(budget.get("decals", 1))
+	var particles := clampi(roundi(2.0 + intensity * density * (12.0 if not reduced else 6.0)), 1, particle_cap)
+	var lights := clampi(roundi(maxf(0.0, intensity - 0.44) * (3.0 if not reduced else 1.2)), 0, light_cap)
+	var decals := clampi(roundi(maxf(0.0, intensity - 0.34) * (4.0 if kind in [&"land", &"dive"] else 1.5)), 0, decal_cap)
+	var color: Color = FLOOR_COLORS.get(material, Color("b7b8ad"))
+	return {
+		"effect": String(EVENT_EFFECT[kind]),
+		"material": material,
+		"intensity": intensity,
+		"particles": particles,
+		"lights": lights,
+		"decals": decals,
+		"scale": 0.72 + intensity * 0.9,
+		"alpha": 0.28 + intensity * (0.46 if not reduced else 0.3),
+		"color": color,
+	}
+
+
+func active_effect_count() -> int:
+	return _fx.size() + _parts.size()
+
+
+func ambient_effect_counts() -> Dictionary:
+	var dust := 0
+	var beams := 0
+	for mote in _motes:
+		if String(mote.get("kind", "dust")) == "beam":
+			beams += 1
+		else:
+			dust += 1
+	return {"particles": dust, "lights": beams, "total": dust + beams}
+
+
+func _trim_effect_budget() -> void:
+	var cap := int(effect_budget(_current_room_id(), _reduced_effects()).get("particles", 16))
+	while active_effect_count() > cap:
+		# Partículas secundárias cedem primeiro; o último sprite de ação permanece.
+		if not _parts.is_empty():
+			_parts.pop_front()
+		elif _fx.size() > 1:
+			_fx.pop_front()
+		else:
+			break
 
 
 ## Toca uma animação de efeito uma vez. anchor "bottom" encosta a base em pos.
@@ -91,8 +193,186 @@ func burst(pos: Vector2, color: Color) -> void:
 
 
 ## Fase concluída: explosão dourada, estrelas, anel, tremor e a placa na tela.
+## Vidro temperado da janela estourando (o pulo do CJ): a vidraça inteira vira cacos. Uns saem
+## para a rua (encolhem e caem lá fora, atrás da moldura), outros voam para dentro da recepção
+## (crescem, caem, quicam e ficam brilhando no chão). Cada caco gira em 3D: achata, brilha quando
+## fica de frente para a luz e reflete o fogo do CJ no começo. Tudo anda no tempo da cena dele
+## (câmera lenta junto com o salto).
+func glass_burst(at: Vector2, panes: Array) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	_glass.append({"kind": "flash", "pos": at, "age": 0.0, "life": 0.45})
+	_glass.append({"kind": "wave", "pos": at, "age": 0.0, "life": 0.24})
+	# os cacos grandes agora são 3D (gta_glass_shards_3d.gd); aqui ficam os miúdos e o pó
+	for i in range(70):
+		var pane: Rect2 = panes[i % panes.size()]
+		var p := Vector2(rng.randf_range(pane.position.x, pane.end.x), rng.randf_range(pane.position.y, pane.end.y))
+		if i < 40:
+			# perto do impacto os cacos são miúdos
+			p = at + Vector2(rng.randf_range(-38.0, 38.0), rng.randf_range(-44.0, 44.0))
+		var away := p - at
+		var dist := away.length()
+		var dir := away / maxf(dist, 1.0)
+		var out := rng.randf() < 0.6
+		var size := lerpf(2.5, 9.0, pow(rng.randf(), 1.7)) * lerpf(0.55, 1.2, clampf(dist / 80.0, 0.0, 1.0))
+		var sp := rng.randf_range(50.0, 230.0) * (1.0 if out else 1.6)
+		_glass.append({
+			"kind": "shard", "out": out, "pos": p, "z": 0.0,
+			"vel": dir * sp + Vector2(rng.randf_range(-30.0, 30.0), rng.randf_range(-150.0, 10.0)),
+			"vz": rng.randf_range(0.7, 2.2) * (1.0 if out else -1.0),
+			"pts": _shard_shape(rng, size), "rot": rng.randf() * TAU, "spin": rng.randf_range(-8.0, 8.0),
+			"flip": rng.randf() * TAU, "flip_v": rng.randf_range(-15.0, 15.0) * (1.0 if size < 12.0 else 0.6),
+			"age": 0.0, "life": rng.randf_range(1.8, 2.6) if out else rng.randf_range(5.0, 7.5),
+			"rest": false, "fire": clampf(1.0 - dist / 120.0, 0.15, 1.0), "seed": rng.randf() * TAU,
+		})
+	# pó de vidro brilhando no ar
+	for i in range(80):
+		var ang := rng.randf() * TAU
+		_glass.append({"kind": "dust", "pos": at + Vector2(cos(ang), sin(ang)) * rng.randf_range(0.0, 30.0),
+			"vel": Vector2(cos(ang), sin(ang) - 0.2) * rng.randf_range(80.0, 420.0), "age": 0.0,
+			"life": rng.randf_range(0.6, 1.6), "size": rng.randf_range(1.0, 2.4), "seed": rng.randf() * TAU})
+	# brasas do fogo do CJ espirrando com o vidro
+	for i in range(28):
+		var ang := rng.randf_range(-PI * 0.95, -PI * 0.05) if rng.randf() < 0.7 else rng.randf() * TAU
+		_glass.append({"kind": "ember", "pos": at + Vector2(rng.randf_range(-20.0, 20.0), rng.randf_range(-30.0, 20.0)),
+			"vel": Vector2(cos(ang), sin(ang)) * rng.randf_range(90.0, 330.0), "age": 0.0, "life": rng.randf_range(0.5, 1.3),
+			"size": rng.randf_range(1.5, 3.2)})
+	shake(11.0, 0.45)
+
+
+## Caco irregular (triângulo ou quadrilátero torto) em volta da origem.
+func _shard_shape(rng: RandomNumberGenerator, size: float) -> PackedVector2Array:
+	var n := 3 if rng.randf() < 0.6 else 4
+	var pts := PackedVector2Array()
+	var a0 := rng.randf() * TAU
+	for k in range(n):
+		var a := a0 + TAU * float(k) / float(n) + rng.randf_range(-0.5, 0.5)
+		pts.append(Vector2(cos(a), sin(a)) * size * rng.randf_range(0.45, 1.0) * (Vector2(1.0, 0.55) if k % 2 == 0 else Vector2.ONE))
+	return pts
+
+
+## Tempo da cena do CJ (câmera lenta no salto) para os cacos andarem junto com ele.
+func _glass_time_scale() -> float:
+	var cameo = game.get("gta_cameo")
+	if cameo != null and cameo.is_running():
+		return cameo.current_time_scale()
+	return 1.0
+
+
+func _update_glass(delta: float) -> void:
+	if _glass.is_empty():
+		return
+	var dt := delta * _glass_time_scale()
+	var gy: float = game.ground_y
+	for i in range(_glass.size() - 1, -1, -1):
+		var g: Dictionary = _glass[i]
+		g["age"] = float(g["age"]) + dt
+		if float(g["age"]) >= float(g["life"]):
+			_glass.remove_at(i)
+			continue
+		match String(g["kind"]):
+			"shard":
+				if bool(g["rest"]):
+					continue
+				var z: float = g["z"]
+				var k := 1.0 / (1.0 + z * 0.6) if z > -0.95 else 2.5
+				g["z"] = clampf(z + float(g["vz"]) * dt, -0.9, 3.0)
+				g["vz"] = float(g["vz"]) * (1.0 - 1.2 * dt)
+				g["vel"] = (g["vel"] as Vector2) * (1.0 - 0.6 * dt) + Vector2(0.0, 1250.0 * k * dt)
+				g["pos"] = (g["pos"] as Vector2) + (g["vel"] as Vector2) * k * dt
+				g["rot"] = float(g["rot"]) + float(g["spin"]) * dt
+				g["flip"] = float(g["flip"]) + float(g["flip_v"]) * dt
+				var floor_y := gy - 2.0 + maxf(0.0, -float(g["z"])) * 16.0
+				if not bool(g["out"]) and (g["pos"] as Vector2).y > floor_y:
+					# quica no chão da recepção e para, deitado
+					var v: Vector2 = g["vel"]
+					g["pos"] = Vector2((g["pos"] as Vector2).x, floor_y)
+					if absf(v.y) < 160.0:
+						g["rest"] = true
+						g["flip"] = PI * 0.5 - 0.12
+						g["vel"] = Vector2.ZERO
+					else:
+						g["vel"] = Vector2(v.x * 0.45, -absf(v.y) * 0.22)
+						g["spin"] = float(g["spin"]) * 0.5
+						g["flip_v"] = float(g["flip_v"]) * 0.5
+			"dust", "ember":
+				g["vel"] = (g["vel"] as Vector2) * (1.0 - (3.2 if g["kind"] == "dust" else 1.4) * dt) + Vector2(0.0, (60.0 if g["kind"] == "dust" else 420.0) * dt)
+				g["pos"] = (g["pos"] as Vector2) + (g["vel"] as Vector2) * dt
+	_glass_out.queue_redraw()
+
+
+## Caco na tela: girado, achatado pelo giro 3D, com borda clara e o brilho quando encara a luz.
+func _draw_shard(c: CanvasItem, g: Dictionary) -> void:
+	var z: float = g["z"]
+	var k := 1.0 / (1.0 + z * 0.6) if z > -0.95 else 2.5
+	var age: float = g["age"]
+	var fade := clampf((float(g["life"]) - age) / 0.8, 0.0, 1.0)
+	var face := cos(float(g["flip"]))
+	var rot: float = g["rot"]
+	var cs := cos(rot)
+	var sn := sin(rot)
+	var pts := PackedVector2Array()
+	for v in g["pts"]:
+		var q := Vector2(v.x, v.y * face) * k
+		pts.append((g["pos"] as Vector2) + Vector2(q.x * cs - q.y * sn, q.x * sn + q.y * cs))
+	var fire := float(g["fire"]) * exp(-age / 0.6)
+	var glass := Color(0.72, 0.86, 1.0).lerp(Color(1.0, 0.6, 0.25), fire)
+	var lit := 0.18 + 0.2 * absf(face)
+	if bool(g["rest"]):
+		lit = 0.2 + 0.5 * pow(maxf(0.0, sin(time * 2.3 + float(g["seed"]) * 5.0)), 18.0)
+	if absf(face) < 0.08:
+		# de lado: o caco vira um risco de luz
+		c.draw_line(pts[0], pts[pts.size() - 1], Color(Color.WHITE.lerp(glass, 0.4), 0.7 * fade), 1.0)
+		return
+	c.draw_colored_polygon(pts, Color(glass, lit * fade))
+	c.draw_line(pts[0], pts[1], Color(Color.WHITE.lerp(glass, 0.3), (0.45 + 0.5 * absf(face)) * fade), 1.0)
+	if absf(face) > 0.95 and not bool(g["rest"]):
+		# reflexo: o caco faísca quando passa de frente para a luz
+		var center := (g["pos"] as Vector2)
+		var arm := (3.0 + 4.0 * k) * (absf(face) - 0.95) / 0.05
+		c.draw_line(center - Vector2(arm, 0.0), center + Vector2(arm, 0.0), Color(1.0, 1.0, 1.0, 0.85 * fade), 1.0)
+		c.draw_line(center - Vector2(0.0, arm), center + Vector2(0.0, arm), Color(1.0, 1.0, 1.0, 0.85 * fade), 1.0)
+
+
+func _draw_glass_out() -> void:
+	for g in _glass:
+		if g["kind"] == "shard" and bool(g["out"]):
+			_draw_shard(_glass_out, g)
+
+
+func _draw_glass_in(c: CanvasItem) -> void:
+	for g in _glass:
+		if g["kind"] == "shard" and not bool(g["out"]):
+			_draw_shard(c, g)
+
+
+func _draw_glass_glow(c: CanvasItem) -> void:
+	var glow := Assets.tex("fx", "glow_white")
+	for g in _glass:
+		var age: float = g["age"]
+		var life: float = g["life"]
+		var a := clampf((life - age) / life, 0.0, 1.0)
+		match String(g["kind"]):
+			"flash":
+				if glow != null:
+					var sz := 90.0 + 420.0 * sqrt(age / life)
+					c.draw_texture_rect(glow, Rect2((g["pos"] as Vector2) - Vector2(sz, sz) * 0.5, Vector2(sz, sz)), false, Color(0.85, 0.95, 1.0, 0.9 * a * a))
+					c.draw_texture_rect(glow, Rect2((g["pos"] as Vector2) - Vector2(sz, sz) * 0.3, Vector2(sz, sz) * 0.6), false, Color(1.0, 0.7, 0.35, 0.6 * a * a))
+			"wave":
+				var r := 14.0 + 150.0 * sqrt(age / life)
+				c.draw_arc(g["pos"], r, 0.0, TAU, 48, Color(0.8, 0.92, 1.0, 0.32 * a), 1.0 + 3.0 * a)
+			"dust":
+				var tw := 0.55 + 0.45 * sin(time * 20.0 + float(g["seed"]) * 7.0)
+				c.draw_rect(Rect2((g["pos"] as Vector2) - Vector2.ONE * float(g["size"]) * 0.5, Vector2.ONE * float(g["size"])), Color(0.85, 0.95, 1.0, a * tw))
+			"ember":
+				var v: Vector2 = g["vel"]
+				c.draw_line(g["pos"], (g["pos"] as Vector2) - v * 0.025, Color(1.0, 0.62, 0.22, a), float(g["size"]))
+
+
 func phase_burst() -> void:
 	var p: Vector2 = game.player.position + Vector2(0, -60)
+	if game.dc_sfx != null and game.dc_sfx.has_method("play_cinematic"):
+		game.dc_sfx.play_cinematic("cinematic/swoosh_3")
 	spawn("fx_combo", p, 2.6, false, true, Color(1.0, 0.85, 0.4))
 	spawn("fx_stars", p + Vector2(-40, -20), 2.2, false, true, Color(1.0, 0.9, 0.5))
 	spawn("fx_stars", p + Vector2(40, -30), 2.2, true, true, Color(0.6, 1.0, 0.8))
@@ -149,11 +429,14 @@ func try_interact() -> bool:
 
 
 func slam(pos: Vector2) -> void:
-	spawn("fx_lethal_fall", pos + Vector2(0, -70), 1.7, false, true, Color(1.0, 0.85, 0.55))
+	var response := floor_response(&"dive", _current_room_id(), absf(game.player.velocity.y), _reduced_effects())
+	var floor_color: Color = response["color"]
+	spawn("fx_lethal_fall", pos + Vector2(0, -70), 1.25 + float(response["scale"]) * 0.28, false, true, floor_color.lerp(Color(1.0, 0.85, 0.55), 0.55))
 	spawn("fx_hit", pos + Vector2(0, -40), 2.2, false, true, Color(1.0, 0.9, 0.7))
-	spawn("fx_dust", pos, 3.2, false, false, Color(0.8, 0.85, 0.8, 0.9), 0.8, "bottom")
-	_parts.append({"kind": "ring", "pos": pos + Vector2(0, -8), "r": 20.0, "vr": 700.0, "life": 0.4, "max": 0.4, "col": Color(1.0, 0.8, 0.45), "w": 6.0, "flat": true})
-	for i in range(14):
+	spawn("fx_dust", pos, 1.8 + float(response["scale"]), false, false, Color(floor_color, float(response["alpha"])), 0.8, "bottom")
+	if int(response["decals"]) > 0:
+		_parts.append({"kind": "ring", "pos": pos + Vector2(0, -8), "r": 20.0, "vr": 700.0, "life": 0.4, "max": 0.4, "col": Color(1.0, 0.8, 0.45), "w": 6.0, "flat": true})
+	for i in range(mini(14, int(response["particles"]))):
 		var dir := -1.0 if i % 2 == 0 else 1.0
 		_parts.append({"kind": "debris", "pos": pos + Vector2(dir * randf() * 30.0, -6), "vel": Vector2(dir * randf_range(80, 320), randf_range(-420, -160)),
 			"life": randf_range(0.5, 0.9), "max": 0.9, "col": Color(0.35, 0.42, 0.36), "size": randf_range(3.0, 6.0), "g": 1400.0})
@@ -166,8 +449,10 @@ func _process(delta: float) -> void:
 		or (game.battle_mgr != null and game.battle_mgr.is_active) \
 		or (game.loki_cutscene != null and game.loki_cutscene.is_active)
 	visible = not hidden
-	if game.current_room_idx != _prev_room:
+	var reduced_now := _reduced_effects()
+	if game.current_room_idx != _prev_room or reduced_now != _motes_reduced:
 		_prev_room = game.current_room_idx
+		_motes_reduced = reduced_now
 		_prev_items.clear()
 		_init_motes()
 	if not hidden:
@@ -193,6 +478,14 @@ func _process(delta: float) -> void:
 			p["vel"] += Vector2(0, p.get("g", 0.0)) * delta
 			p["vel"] *= 0.985
 			p["pos"] += p["vel"] * delta
+			if p.has("spin"):
+				p["rot"] = float(p["rot"]) + float(p["spin"]) * delta
+				# os cacos quicam e param no chão
+				if p["pos"].y > game.ground_y - 2.0:
+					p["pos"].y = game.ground_y - 2.0
+					p["vel"] = Vector2(p["vel"].x * 0.35, -absf(p["vel"].y) * 0.18)
+					p["spin"] = float(p["spin"]) * 0.4
+	_update_glass(delta)
 	for i in range(_icons.size() - 1, -1, -1):
 		_icons[i]["t"] += delta
 		if float(_icons[i]["t"]) >= float(_icons[i]["life"]):
@@ -211,6 +504,7 @@ func _process(delta: float) -> void:
 		if m["pos"].y > game.ground_y:
 			m["pos"].y = 40.0
 	_update_camera(delta)
+	_trim_effect_budget()
 	_normal.queue_redraw()
 	_additive.queue_redraw()
 
@@ -222,16 +516,23 @@ func _watch_player(delta: float) -> void:
 	var vy: float = p.velocity.y
 	if on_ground and not _prev_ground:
 		var impact := absf(_prev_vy)
-		var s := 1.6 + clampf(impact / 900.0, 0.0, 1.0) * 1.2
-		spawn("fx_dust", feet, s, false, false, Color(0.75, 0.8, 0.76, 0.9), 1.0, "bottom")
+		var land := floor_response(&"land", _current_room_id(), impact, _reduced_effects())
+		var land_color: Color = land["color"]
+		var s := 1.0 + float(land["scale"])
+		spawn("fx_dust", feet, s, false, false, Color(land_color, float(land["alpha"])), 1.0, "bottom")
 		if impact > 420.0:
-			spawn("fx_land", feet + Vector2(0, 4), 1.3 + clampf(impact / 900.0, 0.0, 1.0) * 0.7, p.facing < 0, true, Color(0.75, 0.9, 1.0, 0.8), 1.0, "bottom")
+			if int(land["lights"]) > 0:
+				spawn("fx_land", feet + Vector2(0, 4), 0.8 + float(land["scale"]) * 0.7, p.facing < 0, true, Color(land_color.lerp(Color(0.75, 0.9, 1.0), 0.55), float(land["alpha"])), 1.0, "bottom")
 		_squash(Vector2(0.18, -0.2) * (0.6 + clampf(impact / 900.0, 0.0, 1.0)))
 		if impact > 760.0 and not p.is_diving:
 			shake(3.0, 0.14)
 	elif not on_ground and _prev_ground and vy < -200.0:
-		spawn("fx_dust", feet, 1.3, p.facing < 0, false, Color(0.75, 0.8, 0.76, 0.7), 1.3, "bottom")
-		spawn("fx_jump", feet + Vector2(0, 6), 1.1, p.facing < 0, true, Color(0.75, 0.9, 1.0, 0.7), 1.2, "bottom")
+		var jump := floor_response(&"jump", _current_room_id(), absf(vy), _reduced_effects())
+		var jump_color: Color = jump["color"]
+		spawn("fx_dust", feet, float(jump["scale"]), p.facing < 0, false, Color(jump_color, float(jump["alpha"])), 1.3, "bottom")
+		# O arco principal comunica o salto e deve existir em qualquer orçamento.
+		# O limitador global remove primeiro apenas partículas/camadas secundárias.
+		spawn("fx_jump", feet + Vector2(0, 6), 0.65 + float(jump["scale"]) * 0.45, p.facing < 0, true, Color(jump_color.lerp(Color(0.75, 0.9, 1.0), 0.62), float(jump["alpha"])), 1.2, "bottom")
 		_squash(Vector2(-0.14, 0.18))
 	if not on_ground and not _prev_ground and p.jumps_left < _prev_jumps:
 		_parts.append({"kind": "ring", "pos": feet + Vector2(0, -10), "r": 8.0, "vr": 260.0, "life": 0.3, "max": 0.3, "col": Color(0.6, 0.95, 1.0), "w": 3.0, "flat": true})
@@ -239,14 +540,19 @@ func _watch_player(delta: float) -> void:
 		spawn("fx_jump", feet + Vector2(0, 20), 1.4, p.facing < 0, true, Color(0.6, 0.95, 1.0, 0.85), 1.4, "bottom")
 		_squash(Vector2(-0.1, 0.14))
 	if p.is_rolling and not _prev_roll:
-		spawn("fx_airdash", p.position + Vector2(-p.facing * 30.0, -58.0), 1.5, p.facing < 0, true, Color(0.55, 0.85, 1.0, 0.9), 1.2)
-		spawn("fx_dash", p.position + Vector2(-p.facing * 18.0, -10.0), 1.6, p.facing < 0, true, Color(0.7, 0.9, 1.0, 0.8), 1.2, "bottom")
+		var roll := floor_response(&"roll", _current_room_id(), absf(p.velocity.x), _reduced_effects())
+		var roll_color: Color = roll["color"]
+		if int(roll["lights"]) > 0:
+			spawn("fx_airdash", p.position + Vector2(-p.facing * 30.0, -58.0), 0.9 + float(roll["scale"]) * 0.45, p.facing < 0, true, Color(roll_color.lerp(Color(0.55, 0.85, 1.0), 0.58), float(roll["alpha"])), 1.2)
+		spawn("fx_dash", p.position + Vector2(-p.facing * 18.0, -10.0), float(roll["scale"]), p.facing < 0, true, Color(roll_color.lerp(Color(0.7, 0.9, 1.0), 0.5), float(roll["alpha"])), 1.2, "bottom")
 		_squash(Vector2(0.14, -0.1))
 	if on_ground and absf(p.velocity.x) > 180.0 and not p.is_rolling:
 		_run_dust -= delta
 		if _run_dust <= 0.0:
-			_run_dust = 0.2
-			spawn("fx_dust", feet + Vector2(-p.facing * 18.0, 2), 0.9, p.facing < 0, false, Color(0.7, 0.76, 0.72, 0.45), 1.4, "bottom")
+			var run := floor_response(&"run", _current_room_id(), absf(p.velocity.x), _reduced_effects())
+			_run_dust = 0.3 if _reduced_effects() else 0.2
+			var run_color: Color = run["color"]
+			spawn("fx_dust", feet + Vector2(-p.facing * 18.0, 2), float(run["scale"]), p.facing < 0, false, Color(run_color, float(run["alpha"])), 1.4, "bottom")
 	# mola do squash & stretch (escala do nó do jogador, pivô nos pés)
 	_sq_vel += (Vector2.ONE - _sq) * 260.0 * delta
 	_sq_vel *= exp(-16.0 * delta)
@@ -378,12 +684,18 @@ func _update_camera(delta: float) -> void:
 func _init_motes() -> void:
 	_motes.clear()
 	var w: float = game.room_width
-	for i in range(70):
+	var room_data: Dictionary = game.config.get("salas", [])[game.current_room_idx]
+	var room_name := String(room_data.get("id", "saguao"))
+	var budget := effect_budget(room_name, _motes_reduced)
+	for i in range(int(budget.get("particles", 18))):
 		_motes.append({"kind": "dust", "pos": Vector2(randf() * w, randf_range(60.0, game.ground_y)), "vel": Vector2(randf_range(-6, 10), randf_range(-4, 6)),
 			"ph": randf() * TAU, "size": randf_range(1.0, 2.6), "col": Color(0.8, 0.88, 1.0)})
-	var layout: Dictionary = preload("res://scripts/world/dc_layouts.gd").room(String(game.config.get("salas", [])[game.current_room_idx].get("id", "")))
-	for lp in layout.get("lamps", []):
-		for k in range(6):
+	var layout: Dictionary = preload("res://scripts/world/dc_layouts.gd").room(room_name)
+	var lamps: Array = layout.get("lamps", [])
+	var beam_budget := int(budget.get("lights", 4))
+	if not lamps.is_empty():
+		for beam_i in range(beam_budget):
+			var lp: Array = lamps[beam_i % lamps.size()]
 			var home := Vector2(float(lp[0]), float(lp[1]) + 40.0)
 			_motes.append({"kind": "beam", "home": home, "pos": home + Vector2(randf_range(-60, 60), randf_range(0, 360)), "vel": Vector2(randf_range(-5, 5), randf_range(-6, 6)),
 				"ph": randf() * TAU, "size": randf_range(1.0, 2.0), "col": Color(1.0, 0.88, 0.62)})
@@ -424,6 +736,7 @@ func _draw_icons(c: CanvasItem) -> void:
 func _draw_normal() -> void:
 	_draw_fx(_normal, false)
 	_draw_icons(_normal)
+	_draw_glass_in(_normal)
 	for p in _parts:
 		if p["kind"] == "debris":
 			var a: float = clampf(p["life"] / p["max"], 0.0, 1.0)
@@ -432,6 +745,7 @@ func _draw_normal() -> void:
 
 func _draw_additive() -> void:
 	_draw_fx(_additive, true)
+	_draw_glass_glow(_additive)
 	var glow := Assets.tex("fx", "glow_white")
 	var head: Vector2 = game.player.position + Vector2(0.0, -136.0)
 	for ic in _icons:

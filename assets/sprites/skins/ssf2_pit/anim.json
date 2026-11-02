@@ -1,0 +1,98 @@
+{
+ "_skin": {
+  "escala": 0.9302,
+  "gravata": false,
+  "fonte": "Super Smash Flash 2"
+ },
+ "idle": {
+  "frames": 42,
+  "fps": 30.0,
+  "origem": [
+   30,
+   56
+  ]
+ },
+ "walk": {
+  "frames": 18,
+  "fps": 30.0,
+  "origem": [
+   30,
+   61
+  ]
+ },
+ "run": {
+  "frames": 14,
+  "fps": 30.0,
+  "origem": [
+   30,
+   53
+  ]
+ },
+ "jump": {
+  "frames": 14,
+  "fps": 30.0,
+  "origem": [
+   30,
+   56
+  ]
+ },
+ "jump2": {
+  "frames": 14,
+  "fps": 30.0,
+  "origem": [
+   29,
+   55
+  ]
+ },
+ "fall": {
+  "frames": 5,
+  "fps": 30.0,
+  "origem": [
+   28,
+   52
+  ]
+ },
+ "land": {
+  "frames": 5,
+  "fps": 30.0,
+  "origem": [
+   32,
+   53
+  ]
+ },
+ "roll": {
+  "frames": 16,
+  "fps": 30.0,
+  "origem": [
+   39,
+   52
+  ]
+ },
+ "look_self": {
+  "frames": 50,
+  "fps": 30.0,
+  "origem": [
+   32,
+   62
+  ]
+ },
+ "sit": {
+  "frames": 1,
+  "fps": 30.0,
+  "origem": [
+   35,
+   56
+  ]
+ },
+ "sleep": {
+  "frames": 37,
+  "fps": 30.0,
+  "origem": [
+   35,
+   57
+  ]
+ },
+ "oh_yes": {
+  "igual": "look_self"
+ }
+}

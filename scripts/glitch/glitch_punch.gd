@@ -637,7 +637,9 @@ func _spawn_particles() -> void:
 	var n_sp := int(float(cfg.particulas.faiscas) * maxf(0.3, manager.quality.particle_scale()))
 	var n_du := int(float(cfg.particulas.poeira) * (0.5 if manager.reduced else 1.0) * manager.quality.particle_scale())
 	var img: Image = null
-	if snapshot_tex != null:
+	if manager != null and manager.post != null and manager.post.has_method("snapshot_image"):
+		img = manager.post.snapshot_image()
+	if img == null and snapshot_tex != null:
 		img = snapshot_tex.get_image()
 	for i in n_sp:
 		var a := _rng.randf() * TAU

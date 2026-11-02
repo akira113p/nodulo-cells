@@ -29,12 +29,20 @@ func _run() -> void:
 	var m := Mapa.carregar()
 	for id in m["ordem"]:
 		s.subsolo.entrar(id, 150.0)
+		s.subsolo.invulneravel(999.0)
 		var a: Dictionary = Mapa.area(id)
 		var pontos := [0.15, 0.5, 0.85] if float(a["largura"]) > 2000.0 else [0.5]
 		for k in pontos.size():
 			var x: float = float(a["largura"]) * float(pontos[k])
-			game.player.position = Vector2(x, float(a["ground_y"]) if float(a["altura"]) <= 720.0 else float(a["plataformas"][mini(k * 3, (a["plataformas"] as Array).size() - 1)]["top_y"]))
+			var chao_visivel := float(a["altura"]) <= 720.0 and float(a["ground_y"]) < float(a["altura"]) + 80.0
+			var plataforma: Dictionary = {}
+			if not chao_visivel:
+				plataforma = a["plataformas"][mini(k * 3, (a["plataformas"] as Array).size() - 1)]
+				x = float(plataforma["x"])
+			var y: float = float(a["ground_y"]) if chao_visivel else float(plataforma["top_y"])
+			game.player.position = Vector2(x, y)
 			game.player.velocity = Vector2.ZERO
+			s.subsolo.checkpoint = game.player.position
 			await create_timer(1.2).timeout
 			var img: Image = root.get_viewport().get_texture().get_image()
 			img.save_png("%s/%s_%d.png" % [out, id, k])

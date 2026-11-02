@@ -23,6 +23,7 @@ var _sons: Node
 var _dica_camada: CanvasLayer
 var _dica: Label
 var _avisou_pergaminhos := false
+var prompt_managed_externally := true
 
 
 func setup(g: Node2D, p: Node2D) -> void:
@@ -68,6 +69,13 @@ func try_interact() -> bool:
 		return false
 	_entrar()
 	return true
+
+
+func prompt_candidate() -> Dictionary:
+	if estado != "fora" or not _perto_da_mesa() or game.is_player_control_frozen():
+		return {}
+	return {"x": MESA_X, "kind": "interaction", "handler_rank": 1,
+		"center": Vector2(MESA_X, float(game.ground_y) - 215.0), "key": "E", "action": "Usar o notebook"}
 
 
 func handle_input(_event: InputEvent) -> bool:
@@ -191,4 +199,4 @@ func concluir_se_possivel() -> void:
 
 func _process(_delta: float) -> void:
 	concluir_se_possivel()
-	_dica.visible = estado == "fora" and _perto_da_mesa() and not game.is_player_control_frozen()
+	_dica.visible = not prompt_managed_externally and estado == "fora" and _perto_da_mesa() and not game.is_player_control_frozen()

@@ -1,6 +1,7 @@
 extends SceneTree
 
 const MAIN_SCENE := preload("res://scenes/main.tscn")
+const Timeline := preload("res://scripts/gta_fire_cameo_timeline.gd")
 
 var failures := 0
 
@@ -45,24 +46,23 @@ func _initialize() -> void:
 		"camera must catch up using the authored focus instead of direct CJ tracking")
 	expect(catch_state.camera_focus_x > catch_state.actor_x,
 		"catch-up framing must remain briefly behind a left-moving CJ")
+	# voltas em plano aberto: a recepção inteira no quadro
+	var laps_t := (Timeline.turn_time(0) + Timeline.turn_time(1)) * 0.5 + 0.4
 	cameo.reset_event()
 	cameo.start_event()
-	cameo.advance_time(1.70)
+	cameo.advance_time(laps_t)
 	game._process(0.0)
-	var overshoot_state = cameo.timeline.sample(1.70)
-	var overshoot_half_w: float = viewport_width / (2.0 * game.camera.zoom.x)
-	var expected_overshoot_x := clampf(overshoot_state.camera_focus_x * game.room_width, overshoot_half_w, maxf(overshoot_half_w, game.room_width - overshoot_half_w))
-	expect(absf(game.camera.position.x - expected_overshoot_x) < 3.0,
-		"camera must perform one bounded overshoot before settling")
-	expect(overshoot_state.camera_focus_x < overshoot_state.actor_x,
-		"overshoot must pass the moving subject only once")
+	expect(game.camera.zoom.x < 1.1, "the laps play in a wide shot (zoom %.2f)" % game.camera.zoom.x)
 
+	# close na 1ª curva, de cara para a câmera
+	var close_t := Timeline.turn_time(0)
 	cameo.reset_event()
 	cameo.start_event()
-	cameo.advance_time(3.05)
+	cameo.advance_time(close_t)
 	game._process(0.0)
 	expect(game.camera.zoom.x > 1.45, "the main game camera must perform the CJ close-up")
-	var cinematic_x: float = cameo.timeline.sample(3.05).camera_focus_x * game.room_width
+	var close_half_w: float = viewport_width / (2.0 * game.camera.zoom.x)
+	var cinematic_x: float = clampf(cameo.timeline.sample(close_t).camera_focus_x * game.room_width, close_half_w, maxf(close_half_w, game.room_width - close_half_w))
 	expect(absf(game.camera.position.x - cinematic_x) < 3.0, "the main game camera must track CJ during the close-up")
 	expect(game.camera.position.y > 410.0, "the main game camera must frame CJ near the office floor")
 	var letterbox_amount = cameo.get("letterbox_amount")
@@ -73,40 +73,46 @@ func _initialize() -> void:
 	var bottom_bar := cameo.find_child("BottomBar", true, false) as ColorRect
 	expect(top_bar != null and top_bar.size.y >= 40.0, "top cinematic bar must be visible during the close shot")
 	expect(bottom_bar != null and bottom_bar.size.y >= 40.0, "bottom cinematic bar must be visible during the close shot")
-	expect(absf(game.camera.rotation) > 0.003 and absf(game.camera.rotation) <= 0.0061, "stumble must add one bounded cinematic camera impulse")
 	expect(is_equal_approx(cameo.camera.size, 6.6), "the 3D overlay camera must stay wide while the whole game view zooms")
+	# a recepcionista leva o susto quando ele faz a curva na frente do balcão
+	var guilhermina: Dictionary = game.gta_scares.get("recepcionista", {})
+	expect(not guilhermina.is_empty() and float(guilhermina["amt"]) >= 0.9, "Guilhermina gets scared when he turns in front of the desk")
 
+	# o vidro estourando dá um tranco na câmera
 	cameo.reset_event()
 	cameo.start_event()
-	cameo.advance_time(1.02)
+	cameo.advance_time(Timeline.GLASS_HIT + 0.05)
 	game._process(0.0)
-	var pam_first = game.get("gta_pam_reaction_strength")
-	var erin_first = game.get("gta_erin_reaction_strength")
-	expect(pam_first != null and pam_first >= 0.35, "Pam must recoil first")
-	expect(erin_first != null and erin_first <= 0.05, "Erin must not mirror Pam on the same frame")
+	expect(absf(game.camera.rotation) > 0.003 and absf(game.camera.rotation) <= 0.0061, "the glass smash adds one bounded cinematic camera impulse")
+
+	# sustos: o Pac-Man (do lado da porta de emergência) primeiro, a recepcionista ainda não
+	cameo.reset_event()
+	game.gta_scares.clear()
+	cameo.start_event()
+	cameo.advance_time(1.1)
+	game._process(0.0)
+	var pacman: Dictionary = game.gta_scares.get("ssf2_pacman", {})
+	var first_desk: Dictionary = game.gta_scares.get("recepcionista", {})
+	expect(not pacman.is_empty() and float(pacman["amt"]) >= 0.9 and int(pacman["count"]) == 1, "Pac-Man jumps first: CJ bursts out right next to him")
+	expect(first_desk.is_empty() or float(first_desk["amt"]) <= 0.05, "the receptionist is not scared before he gets there")
+	expect(game.gta_scare_hop("ssf2_pacman") >= 0.0, "scare hop must be bounded")
+	game._process(0.2)
+	expect(game.gta_scare_hop("ssf2_pacman") > 20.0, "Pac-Man hops in fright")
 	cameo.reset_event()
 	cameo.start_event()
-	cameo.advance_time(1.30)
+	var hold_t := Timeline.TAKEOFF + 0.14
+	cameo.advance_time(hold_t)
 	game._process(0.0)
-	var erin_delayed = game.get("gta_erin_reaction_strength")
-	expect(erin_delayed != null and erin_delayed >= 0.35, "Erin must perform a delayed double take")
-	cameo.reset_event()
-	cameo.start_event()
-	cameo.advance_time(6.70)
-	game._process(0.0)
-	var hold_state = cameo.timeline.sample(6.70)
+	var hold_state = cameo.timeline.sample(hold_t)
 	var hold_half_w: float = viewport_width / (2.0 * game.camera.zoom.x)
 	var expected_hold_x := clampf(hold_state.camera_focus_x * game.room_width, hold_half_w, maxf(hold_half_w, game.room_width - hold_half_w))
 	expect(absf(game.camera.position.x - expected_hold_x) < 3.0,
-		"camera must hold the office two-shot after CJ leaves")
-	expect(game.camera.zoom.x > 1.10 and game.camera.zoom.x < 1.20,
-		"reaction hold must use a restrained documentary zoom")
-	var pam_hold = game.get("gta_pam_reaction_strength")
-	var erin_hold = game.get("gta_erin_reaction_strength")
-	expect(typeof(pam_hold) == TYPE_FLOAT and pam_hold >= 0.0 and pam_hold <= 1.0,
-		"Pam reaction must remain bounded")
-	expect(typeof(erin_hold) == TYPE_FLOAT and erin_hold >= 0.0 and erin_hold <= 1.0,
-		"Erin reaction must remain bounded")
+		"camera must follow CJ back to the reception window")
+	expect(game.camera.zoom.x > 1.10 and game.camera.zoom.x < 1.45,
+		"the window leap uses a moderate push-in, not the close-up zoom")
+	for id in game.gta_scares:
+		var amt := float(game.gta_scares[id]["amt"])
+		expect(amt >= 0.0 and amt <= 1.0, "%s scare must remain bounded" % id)
 	cameo.reset_event()
 	game._process(0.0)
 	expect(game.camera.zoom.is_equal_approx(Vector2.ONE), "reset during close must restore neutral zoom")

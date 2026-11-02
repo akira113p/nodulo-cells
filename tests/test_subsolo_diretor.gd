@@ -32,16 +32,32 @@ func _run() -> void:
 		if r != true:
 			expect(false, "seção %s não terminou (erro de script?)" % secao)
 	Engine.time_scale = 1.0
-	game.queue_free()
+	# O jogo completo mantém vários players de áudio. Encerrar o processo no
+	# mesmo quadro de queue_free tornava este teste intermitente no runner:
+	# o mixer ainda segurava streams e o Godot relatava recursos em uso.
+	sub.parar()
+	_parar_audio(game)
+	game.free()
+	game = null
+	s = null
+	sub = null
 	await process_frame
 	Mapa.esvaziar_cache()
-	await create_timer(0.3, true, false, true).timeout
+	await create_timer(0.5, true, false, true).timeout
 	if falhas > 0:
 		push_error("SUBSOLO_DIRETOR falhou: %d" % falhas)
 		quit(1)
 		return
 	print("SUBSOLO_DIRETOR ok")
 	quit(0)
+
+
+func _parar_audio(no: Node) -> void:
+	for filho in no.get_children():
+		_parar_audio(filho)
+	if no is AudioStreamPlayer:
+		(no as AudioStreamPlayer).stop()
+		(no as AudioStreamPlayer).stream = null
 
 
 func _modelo() -> void:

@@ -1,0 +1,6 @@
+Os samplers PLUME e PYRECAST permitem uso, modificação e empacotamento dentro de jogos pessoais ou comerciais,
+sem crédito obrigatório; proíbem redistribuir os arquivos como um pacote de assets.
+
+A evidência de licença acompanha os ZIPs identificados por SHA-256 em `LOCK.json`. Os arquivos brutos permanecem
+fora do repositório conforme a cláusula de não redistribuição; o projeto guarda somente as sprites derivadas que
+foram selecionadas, recortadas, normalizadas e usadas pelo Data Center.

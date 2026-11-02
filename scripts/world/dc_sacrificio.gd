@@ -18,6 +18,7 @@ extends Node2D
 signal request_3d(frame: Image, break_uv: Vector2)
 
 const Arquivos := preload("res://scripts/sistema/arquivos.gd")
+const Barramentos := preload("res://scripts/sistema/barramentos.gd")
 const Celulas := preload("res://scripts/andares/celulas_logica.gd")
 const DcAssetsRef := preload("res://scripts/world/dc_assets.gd")
 const GlitchManagerScript := preload("res://scripts/glitch/glitch_manager.gd")
@@ -100,6 +101,8 @@ var _cuspe := 0.0
 var _music: AudioStreamPlayer
 var _alarm_player: AudioStreamPlayer
 var _sfx_player: AudioStreamPlayer
+var _accent_player: AudioStreamPlayer
+var _accent_cue := ""
 var _music_db_goal := -80.0
 var _alarm_db_goal := -80.0
 var _back: Node2D
@@ -123,6 +126,7 @@ var world_h := 720.0
 
 
 func _ready() -> void:
+	Barramentos.garantir()
 	_back = _layer("NucleoFundo", -25, false, _draw_back)
 	_back.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_floor = _layer("NucleoChao", -11, false, _draw_floor)
@@ -130,6 +134,10 @@ func _ready() -> void:
 	_sfx_player = AudioStreamPlayer.new()
 	_sfx_player.volume_db = -6.0
 	add_child(_sfx_player)
+	_accent_player = AudioStreamPlayer.new()
+	_accent_player.name = "AcentoCinematografico"
+	_accent_player.bus = Barramentos.EFEITOS
+	add_child(_accent_player)
 	_screen_layer = CanvasLayer.new()
 	_screen_layer.layer = 55
 	add_child(_screen_layer)
@@ -286,6 +294,7 @@ func on_room_loaded(room_id: String) -> void:
 		_prewarm_frames = 3
 		shake = 0.4
 		_play_sfx("apagao", -4.0)
+		_play_cinematic_accent("cinematic/downer_1", -7.0)
 		subsolo.entrar("antecamara")
 
 
@@ -345,7 +354,8 @@ func _start_farewell() -> void:
 		[15.9, func(): homenagem.todos_gesto(0.14)],
 		[16.9, func(): _cam(Vector2((BUDDY_X + DOOR_X) * 0.5, 452.0), 1.6, 1.4)],
 		# o Núcleo chama: a carga sobe, a câmera aproxima devagar da porta e dele, a sala treme
-		[CALL_T, [func(): _charge_goal = 1.3, func(): _play_sfx("nucleo_chamado", -2.0), func(): _face(-1),
+		[CALL_T, [func(): _charge_goal = 1.3, func(): _play_sfx("nucleo_chamado", -2.0),
+			func(): _play_cinematic_accent("cinematic/bass_drop_1", -6.0), func(): _face(-1),
 			func(): _cam(Vector2(DOOR_X - 30.0, game.ground_y - 150.0), 2.15, 0.55), func(): _music_db_goal = -24.0]],
 		# a quebra: duas explosões do catálogo na porta antes do corte (os flashes têm teto de 3 por segundo no SubsoloVfx)
 		[BREAK_T - 0.75, func(): subsolo.vfx.explosao(Vector2(DOOR_X - 30.0, game.ground_y), 1.0)],
@@ -373,6 +383,7 @@ func _cut_to_3d() -> void:
 	_alarm_db_goal = -80.0
 	_music.stop()
 	_alarm_player.stop()
+	_stop_cinematic_accent()
 	_flicker = false
 	_set_backdrop(false)
 	request_3d.emit(frame, uv)
@@ -439,6 +450,7 @@ func _show_end_card() -> void:
 
 
 func _finish() -> void:
+	_stop_cinematic_accent()
 	_begin("")
 	homenagem.modo("")
 	_fade_goal = 0.0
@@ -548,6 +560,31 @@ func _play_sfx(name: String, db := 0.0) -> void:
 func _sfx(name: String, vol := 0.0) -> void:
 	if game.dc_sfx != null:
 		game.dc_sfx.play(name, 0.05, vol)
+
+
+## Camada própria: não interrompe apagao/nucleo_chamado, que usam _sfx_player.
+func _play_cinematic_accent(name: String, db: float) -> bool:
+	var stream := Arquivos.audio("res://assets/audio/dc_sfx/%s.ogg" % name)
+	if stream == null or _accent_player == null:
+		return false
+	var reduced := game != null and game.get("sistema") != null and bool(game.sistema.opcoes.get("reduzir_efeitos", false))
+	_accent_player.stop()
+	_accent_player.stream = stream
+	_accent_player.volume_db = db - (6.0 if reduced else 0.0)
+	_accent_player.pitch_scale = 1.0
+	_accent_cue = name
+	_accent_player.play()
+	return true
+
+
+func _stop_cinematic_accent() -> void:
+	if _accent_player != null:
+		_accent_player.stop()
+	_accent_cue = ""
+
+
+func cinematic_accent_cue() -> String:
+	return _accent_cue if _accent_player != null and _accent_player.playing else ""
 
 
 func _play_music(name: String, db: float, from := 0.0) -> void:
@@ -1041,4 +1078,3 @@ func _draw_end_card(c: Node2D, vp: Vector2) -> void:
 		c.draw_string(font, Vector2((vp.x - w) * 0.5, float(ln[3])), String(ln[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, int(ln[1]), Color(ln[2], (ln[2] as Color).a * a))
 	var lw := 420.0 * a
 	c.draw_rect(Rect2((vp.x - lw) * 0.5, 318.0, lw, 2.0), Color(GOLD, a))
-

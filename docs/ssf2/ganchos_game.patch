@@ -1,22 +1,22 @@
---- a/scripts/game.gd
-+++ b/scripts/game.gd
-@@ -20,6 +20,7 @@
- const OperationsArenaScript = preload("res://scripts/combat/operations_arena.gd")
- const OperationsBossHudScript = preload("res://scripts/ui/operations_boss_hud.gd")
+--- a/scripts/game.gd	2026-10-31 11:38:32.323376819 -0300
++++ b/scripts/game.gd	2026-10-31 11:38:32.328907342 -0300
+@@ -18,6 +18,7 @@
+ const IntroQuartoScript = preload("res://scripts/intro/intro_quarto.gd")
+ const DcCjFxScript = preload("res://scripts/world/dc_cj_fx.gd")
  const AdminMenuScript = preload("res://scripts/ui/admin_menu.gd")
 +const SSF2AndarScript = preload("res://scripts/ssf2/ssf2_andar.gd")
  
  var config: Dictionary = {}
  var textures: Dictionary = {}
-@@ -38,6 +39,7 @@
- var operations_arena: Node2D
- var operations_hud: CanvasLayer
+@@ -34,6 +35,7 @@
+ ## o final 2D "alguém tem que ficar" (alarme, subsolo, despedida, epílogo)
+ var sacrificio: Node2D
  var admin_menu: CanvasLayer
 +var ssf2_andar: Node  # as lutas do SSF2 nos andares 3 e 4
  
  var battle_canvas: CanvasLayer
  var battle_mgr: Node2D = null
-@@ -201,6 +203,12 @@
+@@ -189,6 +191,12 @@
  	gta_cameo.window_smash.connect(_on_gta_window_smash)
  	gta_cameo.footprint.connect(dc_cj_fx.add_footprint)
  
@@ -29,8 +29,8 @@
  	_init_dust_motes()
  	reload_everything()
  	player.visible = true
-@@ -404,7 +412,8 @@
- 		or (operations_arena != null and operations_arena.locks_player()) \
+@@ -391,7 +399,8 @@
+ 		or (dc_elevator != null and dc_elevator.is_busy()) \
  		or (battle_mgr != null and battle_mgr.is_active) \
  		or (loki_cutscene != null and loki_cutscene.is_active) \
 -		or (sacrificio != null and sacrificio.locks_player())
@@ -39,10 +39,10 @@
  
  
  func _is_gta_cameo_overlap() -> bool:
-@@ -496,8 +505,13 @@
+@@ -481,8 +490,13 @@
+ 		dc_world.set_room(String(room.get("id", "")))
+ 	if sacrificio != null:
  		sacrificio.on_room_loaded(String(room.get("id", "")))
- 	if operations_arena != null:
- 		operations_arena.on_room_loaded(String(room.get("id", "")))
 +	if ssf2_andar != null:
 +		ssf2_andar.on_room_loaded(String(room.get("id", "")))
  
@@ -53,7 +53,7 @@
  	if loki_cutscene != null and loki_cutscene.is_active:
  		return
  
-@@ -628,7 +642,8 @@
+@@ -606,7 +620,8 @@
  
  func _start_dialogue(npc: Dictionary) -> void:
  	dialogue_npc = npc
@@ -63,7 +63,7 @@
  	dialogue_idx = 0
  	dialogue_active = true
  	var mid: String = String(npc.get("missao_id", ""))
-@@ -640,6 +655,8 @@
+@@ -618,6 +633,8 @@
  	dialogue_idx += 1
  	if dialogue_idx >= dialogue_lines.size():
  		dialogue_active = false

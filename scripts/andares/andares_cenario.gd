@@ -109,7 +109,11 @@ func _desenhar_cameras() -> void:
 			var ponta := lente + d * 330.0
 			var abre := n * 70.0
 			draw_colored_polygon(PackedVector2Array([lente, ponta + abre, ponta - abre]), Color(1.0, 0.25, 0.2, 0.05))
-		draw_rect(Rect2(topo.x - 7.0, topo.y, 14.0, 8.0), Color(0.12, 0.13, 0.16))
+		# placa, cabo e sombra assentam a câmera na arquitetura em vez de deixá-la flutuando.
+		draw_line(Vector2(topo.x, 36.0), topo, Color(0.035, 0.045, 0.07, 0.75), 2.0)
+		draw_circle(topo + Vector2(3.0, 5.0), 12.0, Color(0.0, 0.0, 0.0, 0.22))
+		draw_rect(Rect2(topo.x - 9.0, topo.y - 2.0, 18.0, 11.0), Color(0.12, 0.13, 0.16))
+		draw_rect(Rect2(topo.x - 7.0, topo.y, 14.0, 2.0), Color(0.5, 0.64, 0.82, 0.34))
 		draw_line(topo + Vector2(0, 8), pivo, Color(0.2, 0.22, 0.26), 4.0)
 		var corpo := PackedVector2Array([pivo - n * 9.0 - d * 6.0, pivo + n * 9.0 - d * 6.0, pivo + n * 7.0 + d * 30.0, pivo - n * 7.0 + d * 30.0])
 		draw_colored_polygon(corpo, Color(0.2, 0.23, 0.28))
@@ -120,6 +124,10 @@ func _desenhar_cameras() -> void:
 		draw_circle(pivo - d * 3.0 - n * 5.0, 2.6, Color(1.0, 0.15, 0.1, 1.0 if led_aceso else 0.25))
 		if led_aceso:
 			draw_circle(pivo - d * 3.0 - n * 5.0, 6.0, Color(1.0, 0.15, 0.1, 0.16))
+		# varredura sutil, curta e legível, sem criar os raios laterais que já foram removidos.
+		if perto:
+			var scan := pivo + d * (72.0 + fmod(t * 90.0 + float(i) * 51.0, 180.0))
+			draw_line(scan - n * 12.0, scan + n * 12.0, Color(0.35, 0.78, 1.0, 0.12), 1.0)
 	# a câmera mais perto "anota" o estagiário: um quadradinho de mira sobre ele
 	var melhor := 0
 	for i in CAMERAS_X.size():
@@ -140,7 +148,9 @@ func _desenhar_alerta() -> void:
 	var tam := Assets.font_size("adys_12")
 	for x in TVS_X:
 		var r := Rect2(x - 78.0, TV_Y - 46.0, 156.0, 92.0)
+		draw_rect(Rect2(r.position + Vector2(7.0, 9.0), r.size), Color(0.0, 0.0, 0.0, 0.28))
 		draw_rect(r.grow(6.0), Color(0.07, 0.07, 0.09))
+		draw_rect(r.grow(4.0), Color(0.38, 0.18, 0.18), false, 2.0)
 		draw_rect(r, Color(0.14, 0.03, 0.04))
 		var pisca := int(t * 1.6) % 2 == 0
 		draw_rect(Rect2(r.position, Vector2(r.size.x, 26.0)), Color(0.75, 0.1, 0.1, 0.95 if pisca else 0.45))
@@ -149,6 +159,9 @@ func _desenhar_alerta() -> void:
 		draw_string(Assets.font("berylium_27"), Vector2(r.position.x, r.position.y + 62.0), "00:%02d" % seg, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, Assets.font_size("berylium_27"), Color(1.0, 0.45, 0.35))
 		draw_rect(Rect2(r.position.x, r.end.y - 20.0, r.size.x, 20.0), Color(0, 0, 0, 0.55))
 		draw_string(fonte, Vector2(r.position.x + 6.0, r.end.y - 6.0), trecho_da_faixa(int(t * 7.0), 22), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 8.0, tam, Color(1.0, 0.8, 0.5))
+		for line_y in range(int(r.position.y) + 4, int(r.end.y), 5):
+			draw_line(Vector2(r.position.x + 2.0, line_y), Vector2(r.end.x - 2.0, line_y), Color(1.0, 0.72, 0.58, 0.035), 1.0)
+		draw_circle(r.end + Vector2(-7.0, 4.0), 2.0, Color(1.0, 0.32, 0.22, 0.85))
 		# brilho do tubo sobre a parede
 		draw_rect(r.grow(18.0), Color(1.0, 0.15, 0.1, 0.05))
 	# sirene no teto: base, lente e dois cones de luz que giram
@@ -161,6 +174,7 @@ func _desenhar_alerta() -> void:
 	draw_rect(Rect2(SIRENE.x - 16.0, SIRENE.y - 10.0, 32.0, 10.0), Color(0.12, 0.12, 0.15))
 	draw_circle(SIRENE + Vector2(0.0, 4.0), 13.0, Color(0.9, 0.1, 0.08))
 	draw_circle(SIRENE + Vector2(0.0, 4.0), 24.0, Color(1.0, 0.15, 0.1, 0.12 + 0.08 * sin(giro * 2.0)))
+	draw_arc(SIRENE + Vector2(0.0, 4.0), 31.0 + sin(giro * 2.0) * 3.0, 0.0, TAU, 24, Color(1.0, 0.3, 0.2, 0.12), 2.0)
 
 
 func _desenhar_celulas() -> void:
@@ -170,6 +184,8 @@ func _desenhar_celulas() -> void:
 		var p := posicao_celula(k, t)
 		var escala := 0.7 + 0.35 * float(k % 3) / 2.0
 		var alfa := 0.45 + 0.2 * sin(t * 1.3 + float(k))
+		# silhueta deslocada dá profundidade de vidro sem alterar a trajetória das células.
+		draw_circle(p + Vector2(5.0, 8.0), 8.0 * escala, Color(0.02, 0.04, 0.08, alfa * 0.24))
 		if glow != null:
 			draw_texture_rect(glow, Rect2(p - Vector2(36, 36) * escala, Vector2(72, 72) * escala), false, Color(1.0, 0.8, 0.3, alfa * 0.6))
 		if cel != null:

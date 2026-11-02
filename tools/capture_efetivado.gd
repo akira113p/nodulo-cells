@@ -20,7 +20,15 @@ func _initialize() -> void:
 	var cutscene = CutsceneScript.new()
 	root.add_child(cutscene)
 	await process_frame
-	cutscene.start_cutscene()
+	# --from2d=<png>: começa como na chegada vinda do subsolo 2D (quadro 2D + plano 0)
+	var from_png := ""
+	for a in args:
+		if a.begins_with("--from2d="):
+			from_png = a.trim_prefix("--from2d=")
+	if from_png != "":
+		cutscene.start_cutscene(Image.load_from_file(from_png))
+	else:
+		cutscene.start_cutscene()
 	# congela o relógio da cena sem mostrar o aviso de pausa
 	cutscene.set_process(false)
 	cutscene.audio.stop()
@@ -42,7 +50,12 @@ func _initialize() -> void:
 	for t in times:
 		# alguns quadros antes para as partículas e a névoa se assentarem
 		for k in range(24):
-			cutscene.seek(t - (23 - k) / 30.0)
+			var tt: float = t - (23 - k) / 30.0
+			if from_png != "" and tt < cutscene.START:
+				cutscene.vt = maxf(tt, cutscene.START - cutscene.INTRO)
+				cutscene._update_scene(0.0)
+			else:
+				cutscene.seek(tt)
 			await process_frame
 		await RenderingServer.frame_post_draw
 		var img := root.get_texture().get_image()

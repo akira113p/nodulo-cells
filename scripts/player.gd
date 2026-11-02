@@ -9,6 +9,8 @@ class_name OfficeCellsPlayer
 ##   3. casual_jacket     -> Jaqueta Casual (beheadedHotlineMiami)
 ##   4. alucard_exec      -> Executivo Senior (beheadedAlucardSkin)
 ##   5. beheaded_original -> Beheaded Classico (beheaded)
+## E 8 personagens do Super Smash Flash 2 (McLeodGaming), extraídos por tools/ssf2/extract_ssf2.py:
+## Link, Zelda, Ganondorf, Meta Knight, Pit, Mr. Game & Watch, Pac-Man e Rayman ([T] troca).
 ## Para usar sua propria skin customizada: coloque PNGs em `assets/custom_override/player/`.
 
 signal slammed_ground(impact_pos: Vector2)
@@ -46,19 +48,13 @@ var drop_through_timer: float = 0.0
 var speed_combo_timer: float = 0.0
 
 # Animacao e Sprites
-var current_skin: String = "beheaded_suit"
+var current_skin: String = "estagiario"
 var current_anim: String = "idle"
 var anim_frame: float = 0.0
 var sprite_scale: float = 1.45
 
 const SKIN_ORDER: Array[String] = [
-	"estagiario",
-	"beheaded_suit",
-	"office_intern",
-	"banker_suit",
-	"alucard_exec",
-	"casual_jacket",
-	"beheaded_original"
+	"estagiario"
 ]
 
 const Arquivos := preload("res://scripts/sistema/arquivos.gd")
@@ -70,13 +66,22 @@ const SKIN_LABELS := {
 	"alucard_exec": "Camisa Mostarda",
 	"casual_jacket": "Cardigã Rosa",
 	"beheaded_original": "Prisioneiro Clássico (Dead Cells)",
+	"ssf2_link": "Link (Super Smash Flash 2)",
+	"ssf2_zelda": "Zelda (Super Smash Flash 2)",
+	"ssf2_ganondorf": "Ganondorf (Super Smash Flash 2)",
+	"ssf2_meta_knight": "Meta Knight (Super Smash Flash 2)",
+	"ssf2_pit": "Pit (Super Smash Flash 2)",
+	"ssf2_gameandwatch": "Mr. Game & Watch (Super Smash Flash 2)",
+	"ssf2_pacman": "Pac-Man (Super Smash Flash 2)",
+	"ssf2_rayman": "Rayman (Super Smash Flash 2)",
 	"custom": "Skin Customizada (Override)"
 }
 ## Animações extras que algumas skins têm (ex.: estagiário); as que não têm caem no básico.
-const EXTRA_ANIMS := ["jump_top", "roll_start", "roll_end", "hey", "think", "knock", "look", "look_back",
+## jump2 é o pulo no ar (pulo duplo) das skins do Super Smash Flash 2.
+const EXTRA_ANIMS := ["jump_top", "jump2", "roll_start", "roll_end", "hey", "think", "knock", "look", "look_back",
 	"what", "no", "yes", "oh_yes", "wow", "me", "show", "look_self", "drink", "sit", "sleep", "wave"]
 ## Animações que tocam uma vez e param no último quadro.
-const ONE_SHOT := ["jump", "jump_top", "fall", "land", "roll_start", "roll_end", "hey", "knock", "look", "look_back",
+const ONE_SHOT := ["jump", "jump_top", "jump2", "fall", "land", "roll_start", "roll_end", "hey", "knock", "look", "look_back",
 	"what", "no", "yes", "oh_yes", "wow", "me", "show", "look_self", "drink", "sit", "wave"]
 
 ## Gravata do estagiário com física, como o cachecol do Dead Cells: presa ao nó desenhado
@@ -90,6 +95,11 @@ const TIE_COLORS := [Color8(214, 38, 48), Color8(255, 104, 108), Color8(140, 16,
 
 # Estrutura: skin_name -> { anim_name -> { "tex": Texture2D, "frames": int, "w": int, "h": int, "fps": float } }
 var animations: Dictionary = {}
+## Por skin (bloco "_skin" do anim.json): escala sobre sprite_scale e se usa a gravata de física.
+## As skins do Super Smash Flash 2 têm quadros recortados, com o ponto do chão de cada animação
+## em "origem", e a escala de cada personagem no SSF2 (o Meta Knight é baixinho, o Ganondorf é alto).
+var skin_scale: Dictionary = {}
+var skin_tie: Dictionary = {}
 
 var sprite_node: Sprite2D
 var tie_line: Line2D
@@ -112,9 +122,13 @@ var idle_time := 0.0
 # Rastro visual (afterimage) do Dodge Roll e Speed Combo igual Dead Cells
 var ghost_trails: Array[Dictionary] = []
 ## Animação de contexto (conversa, porta, elevador) tocada com o estagiário parado.
+## Andar roteirizado das cenas: direção (-1, 0, 1) e fração da corrida, mesmo com o controle travado.
+var auto_move := 0.0
+var auto_speed := 0.42
 var context_anim := ""
 var context_next := ""
 var context_hold := false
+
 
 const ANIM_META := {
 	"idle": {"frames": 16, "fps": 12.0},
@@ -155,7 +169,8 @@ func _ready() -> void:
 func setup_from_config(player_cfg: Dictionary) -> void:
 	cfg = player_cfg
 	sprite_scale = float(player_cfg.get("escala_sprite", 1.45))
-	current_skin = String(player_cfg.get("skin_padrao", "office_intern"))
+	# O protagonista tem uma identidade única; configuração externa não troca sua roupa.
+	current_skin = "estagiario"
 
 	physics_cfg = player_cfg.get("fisica_dead_cells", {})
 	run_speed = float(physics_cfg.get("velocidade_corrida", 290.0))
@@ -198,28 +213,34 @@ func _load_external_texture(res_path: String) -> Texture2D:
 func reload_all_skins() -> void:
 	animations.clear()
 	var folders := {
-		"estagiario": "res://assets/sprites/skins/estagiario",
-		"beheaded_suit": "res://assets/sprites/skins/beheaded_suit",
-		"office_intern": "res://assets/sprites/skins/office_intern",
-		"banker_suit": "res://assets/sprites/skins/banker_suit",
-		"casual_jacket": "res://assets/sprites/skins/casual_jacket",
-		"alucard_exec": "res://assets/sprites/skins/alucard_exec",
-		"beheaded_original": "res://assets/sprites/skins/beheaded_original",
-		"custom": String(cfg.get("pasta_sprites_custom", "res://assets/custom_override/player"))
+		"estagiario": "res://assets/sprites/skins/estagiario"
 	}
 	for skin_key in folders.keys():
 		animations[skin_key] = {}
 		var base_dir: String = folders[skin_key]
 		var skin_meta := _load_anim_meta(base_dir)
+		var skin_info: Dictionary = skin_meta.get("_skin", {})
+		skin_scale[skin_key] = float(skin_info.get("escala", 1.0))
+		skin_tie[skin_key] = bool(skin_info.get("gravata", true))
+		var loaded := {}
 		for anim_name in ANIM_META.keys() + EXTRA_ANIMS:
-			var strip_path := "%s/%s_strip.png" % [base_dir, anim_name]
-			var tex := _load_external_texture(strip_path)
+			var meta: Dictionary = skin_meta.get(anim_name, ANIM_META.get(anim_name, {"frames": 1, "fps": 12.0}))
+			# "igual": a animação reaproveita a tira de outra (ex.: oh_yes = look_self)
+			var file_anim := String(meta.get("igual", anim_name))
+			if file_anim != anim_name:
+				meta = skin_meta.get(file_anim, meta)
+			var strip_path := "%s/%s_strip.png" % [base_dir, file_anim]
+			if not loaded.has(strip_path):
+				loaded[strip_path] = _load_external_texture(strip_path)
+			var tex: Texture2D = loaded[strip_path]
 			if tex != null:
-				var meta: Dictionary = skin_meta.get(anim_name, ANIM_META.get(anim_name, {"frames": 1, "fps": 12.0}))
 				var fcount: int = int(meta.get("frames", 1))
 				var tw: int = tex.get_width()
 				var th: int = tex.get_height()
-				if tw > 0 and th > 0 and tw % th == 0:
+				# quadros recortados (com "origem") não são quadrados: vale o anim.json
+				if meta.has("origem") and fcount > 0 and tw % fcount == 0:
+					pass
+				elif tw > 0 and th > 0 and tw % th == 0:
 					fcount = max(1, int(tw / th))
 				var fw: int = max(1, int(tw / fcount))
 				animations[skin_key][anim_name] = {
@@ -228,10 +249,10 @@ func reload_all_skins() -> void:
 					"w": fw,
 					"h": th,
 					"fps": float(meta.get("fps", 12.0)),
-					"tie": meta.get("tie", [])
+					"tie": meta.get("tie", []),
+					"origem": meta.get("origem", [])
 				}
-	if animations.has("custom") and animations["custom"].size() > 0:
-		current_skin = "custom"
+	current_skin = "estagiario"
 	_apply_current_frame()
 
 ## fps e quadros por animação de uma skin (anim.json ao lado das tiras), se houver.
@@ -268,19 +289,7 @@ func get_skin_display_name() -> String:
 	return String(SKIN_LABELS.get(current_skin, current_skin))
 
 func cycle_skin() -> String:
-	var order: Array[String] = SKIN_ORDER.duplicate()
-	if animations.has("custom") and animations["custom"].size() > 0:
-		order.append("custom")
-	var idx := order.find(current_skin)
-	if idx < 0:
-		current_skin = order[0]
-	else:
-		current_skin = order[(idx + 1) % order.size()]
-	tie_pts.clear()
-	_apply_current_frame()
-	# roupa nova: ele se olha de cima a baixo
-	if has_anim("look_self") and on_ground and absf(velocity.x) < 10.0:
-		play_context("look_self")
+	current_skin = "estagiario"
 	return get_skin_display_name()
 
 func activate_speed_combo(duration: float = 8.0) -> void:
@@ -338,6 +347,9 @@ func update_player(delta: float, room_width: float, platforms: Array, input_lock
 		velocity.y = dive_speed
 	else:
 		var mult: float = speed_combo_mult if speed_combo_timer > 0.0 else 1.0
+		if input_locked and auto_move != 0.0:
+			move_dir = signf(auto_move)
+			mult = auto_speed
 		velocity.x = move_dir * run_speed * mult
 		if move_dir != 0.0:
 			facing = 1 if move_dir > 0.0 else -1
@@ -411,8 +423,11 @@ func update_player(delta: float, room_width: float, platforms: Array, input_lock
 	elif not on_ground:
 		if absf(velocity.y) < 130.0 and has_anim("jump_top"):
 			next_anim = "jump_top"
+		elif velocity.y < 0.0:
+			# depois do pulo duplo (jumps_left zerado), o pulo no ar da skin, se ela tiver
+			next_anim = "jump2" if jumps_left <= 0 and has_anim("jump2") else "jump"
 		else:
-			next_anim = "jump" if velocity.y < 0.0 else "fall"
+			next_anim = "fall"
 	elif land_timer > 0.0 and abs(velocity.x) < 10.0:
 		next_anim = "land"
 	elif abs(velocity.x) > 10.0:
@@ -457,7 +472,7 @@ func _update_idle(delta: float, input_locked: bool) -> void:
 func _advance_animation(delta: float) -> void:
 	var skin_map: Dictionary = animations.get(current_skin, {})
 	if not skin_map.has(current_anim):
-		skin_map = animations.get("office_intern", {})
+		skin_map = animations.get("estagiario", {})
 	if not skin_map.has(current_anim):
 		return
 	var data: Dictionary = skin_map[current_anim]
@@ -479,9 +494,11 @@ func _advance_animation(delta: float) -> void:
 	_apply_current_frame()
 
 func _apply_current_frame() -> void:
+	var src_skin := current_skin
 	var skin_map: Dictionary = animations.get(current_skin, {})
 	if not skin_map.has(current_anim):
-		skin_map = animations.get("office_intern", {})
+		src_skin = "estagiario"
+		skin_map = animations.get(src_skin, {})
 	if not skin_map.has(current_anim):
 		return
 	var data: Dictionary = skin_map[current_anim]
@@ -489,11 +506,19 @@ func _apply_current_frame() -> void:
 	var fw: int = int(data["w"])
 	var fh: int = int(data["h"])
 	var idx: int = clampi(int(floor(anim_frame)), 0, int(data["frames"]) - 1)
+	var s := sprite_scale * float(skin_scale.get(src_skin, 1.0))
 
 	sprite_node.texture = tex
 	sprite_node.region_enabled = true
 	sprite_node.region_rect = Rect2(idx * fw, 0, fw, fh)
-	sprite_node.scale = Vector2(facing * sprite_scale, sprite_scale)
+	sprite_node.scale = Vector2(facing * s, s)
+	var org: Array = data.get("origem", [])
+	if org.size() == 2:
+		# quadro recortado: o ponto do chão da animação vai para os pés (o offset espelha junto)
+		sprite_node.offset = Vector2(fw * 0.5 - float(org[0]), fh * 0.5 - float(org[1]))
+		sprite_node.position = Vector2(0, -0.5 * s)
+		return
+	sprite_node.offset = Vector2.ZERO
 	# No canvas 150x150 do Dead Cells, os pes do personagem ficam exatamente em y=76 (centro da imagem = 75).
 	# Portanto, position.y = -1.5 * sprite_scale coloca a sola dos pes 100% encostada no chao!
 	sprite_node.position = Vector2(0, -1.5 * sprite_scale)
@@ -608,8 +633,9 @@ func _draw_pixel_tie() -> void:
 
 
 func _update_tie_verlet(delta: float) -> void:
-	# o estagiário usa a gravata em pixels (_update_pixel_tie)
-	if not tie_enabled or current_skin == "estagiario" or not _current_anim_data().get("tie", []).is_empty():
+	# o estagiário usa a gravata em pixels (_update_pixel_tie); os personagens do SSF2 não usam gravata
+	if not tie_enabled or current_skin == "estagiario" or not bool(skin_tie.get(current_skin, true)) \
+			or not _current_anim_data().get("tie", []).is_empty():
 		tie_line.visible = false
 		return
 
@@ -658,7 +684,7 @@ func _spawn_ghost(col: Color) -> void:
 	if sprite_node.texture == null:
 		return
 	ghost_trails.append({
-		"pos": global_position + sprite_node.position,
+		"pos": global_position + sprite_node.position + sprite_node.offset * sprite_node.scale,
 		"tex": sprite_node.texture,
 		"rect": sprite_node.region_rect,
 		"scale": sprite_node.scale,

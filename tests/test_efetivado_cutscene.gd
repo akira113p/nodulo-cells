@@ -14,12 +14,14 @@ func _initialize() -> void:
 	cutscene.start_cutscene()
 	expect(cutscene.is_active and not cutscene.in_title, "start_cutscene must open the 3D part")
 	expect(cutscene.SHOTS.size() == 31, "the full scene has 31 shots")
+	var cinematic_audio = cutscene.get("cinematic_audio") as AudioStreamPlayer
+	expect(cinematic_audio != null, "the storm accent has a dedicated audio player")
 	var ch = cutscene.stage.character
 
 	cutscene.seek(4.0)
-	expect(cutscene.stage.active_name == "vault", "4 s is the farewell in the dark antechamber")
-	cutscene.seek(11.0)
-	expect(cutscene.stage.active_name == "control", "11 s is the blue room with the badge reader")
+	expect(cutscene.stage.active_name == "antessala", "4 s: the farewell in front of the Núcleo door (the same room the 2D shows)")
+	cutscene.seek(11.6)
+	expect(cutscene.stage.active_name == "antessala" and cutscene.stage.active._reader_ok, "11.6 s: he swiped the badge, the reader is green")
 	cutscene.seek(16.0)
 	expect(cutscene.stage.active_name == "gold" and is_zero_approx(ch.progress), "16 s: gold storm, still the intern")
 	var z_before: float = ch.position.z
@@ -31,8 +33,37 @@ func _initialize() -> void:
 	expect(is_equal_approx(ch.progress, 1.0), "after 28.4 s he wears only the dark suit")
 	cutscene.seek(33.5)
 	expect(ch.hand_world("L").y > ch.chest_world().y, "at 33.5 s his arms are open above the chest")
+	cutscene.seek(40.0)
+	if cinematic_audio != null:
+		expect(cinematic_audio.playing and absf(cinematic_audio.get_playback_position() - 3.1) < 0.35, "40 s: Riser 3 follows the timeline instead of restarting")
+		expect(cinematic_audio.volume_db >= -9.0 and cutscene.audio.volume_db <= -7.0, "40 s: the riser leads while the score ducks underneath")
+	cutscene.seek(44.0)
+	if cinematic_audio != null:
+		expect(not cinematic_audio.playing, "after the flash the storm riser is stopped")
 	cutscene.seek(60.0)
 	expect(cutscene.stage.active_name == "cable" and cutscene.stage.fx.cables[0].visible, "60 s: he holds the first line in the cable void")
+	# física: a corda segue a mão dele e balança (Verlet), não é um tubo fixo
+	cutscene.seek(60.0)
+	for _i in range(20):
+		cutscene._update_scene(1.0 / 30.0)
+	var rope: Dictionary = cutscene.stage.fx._ropes.get(0, {})
+	expect(not rope.is_empty(), "60 s: the held line is simulated as a rope")
+	if not rope.is_empty():
+		var pts: PackedVector3Array = rope["p"]
+		var hand: Vector3 = ch.hand_world("R")
+		var nearest := INF
+		for q in pts:
+			nearest = minf(nearest, q.distance_to(hand))
+		expect(nearest < 0.05, "the rope is pinned in his hand (%.3f m)" % nearest)
+	# a gravata da camisa branca pende do nó com física
+	cutscene.seek(4.0)
+	for _i in range(10):
+		cutscene._update_scene(1.0 / 30.0)
+	var tie: Array = ch._tie_p
+	expect(tie.size() == ch.TIE_SEGS + 1 and (tie[0] as Vector3).y - (tie.back() as Vector3).y > 0.3, "the white-shirt tie hangs from the knot")
+	# no trono os olhos acendem em verde
+	cutscene.seek(129.0)
+	expect(ch._eye_mats.size() > 0 and ch._eye_mats[0].emission_energy_multiplier > 1.0, "129 s: his eyes glow green on the throne")
 	cutscene.seek(126.0)
 	expect(cutscene.stage.active_name == "end", "126 s: the throne")
 	cutscene.seek(140.0)

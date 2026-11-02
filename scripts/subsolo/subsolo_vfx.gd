@@ -5,6 +5,7 @@ extends Node2D
 
 const CATALOGO := "res://assets/rea/catalogo.json"
 const SubsoloAssets := preload("res://scripts/subsolo/subsolo_assets.gd")
+const SubsoloFxAssets := preload("res://scripts/subsolo/subsolo_fx_assets.gd")
 const GTA_FIREBALL := preload("res://assets/sprites/gta_fx/fireball6.png")
 const FLASHES_POR_SEGUNDO := 3
 ## efeitos desenhados com a base no ponto (o resto, com o centro)
@@ -28,7 +29,9 @@ var _nucleo_carga := 0.0
 var _nucleo_acc := 0.0
 var _aditiva: Node2D
 var _normal: Node2D
+var _digital: Node2D
 var _arte := SubsoloAssets.new()
+var _fx_arte := SubsoloFxAssets.new()
 var _parede_ativa := false
 var _parede_x := 0.0
 var _parede_altura := 720.0
@@ -36,6 +39,10 @@ var _parede_tempo := 0.0
 var _parede_amostra: Dictionary = {}
 var _parede_reduzida := false
 var _avisos_explosao: Array = []
+var _ambiente_id := ""
+var _ambiente_emissores := {"digital": [], "vapor": [], "atmosfera": [], "sprinkler": [], "fogo": [], "glitch": []}
+var _ambiente_amostra := {"digital": [], "vapor": [], "atmosfera": [], "sprinkler": [], "fogo": [], "glitch": []}
+var _vendor_ativos: Array = []
 
 
 func _ready() -> void:
@@ -45,6 +52,17 @@ func _ready() -> void:
 	_normal = Node2D.new()
 	_normal.draw.connect(func(): _desenhar(_normal, false))
 	add_child(_normal)
+	_fx_arte.carregar()
+	_digital = Node2D.new()
+	_digital.name = "FalhasDigitais"
+	# O sampler chromatic_glitch usa uma função com sampler2D que o compilador
+	# do Godot 4.7.2 rejeita ao receber TEXTURE. O blend nativo mantém a arte
+	# nítida e o OVERCAST do mesmo pacote continua usado no sprinkler.
+	var digital_material := CanvasItemMaterial.new()
+	digital_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_digital.material = digital_material
+	_digital.draw.connect(_desenhar_digital)
+	add_child(_digital)
 	_aditiva = Node2D.new()
 	var m := CanvasItemMaterial.new()
 	m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
@@ -53,6 +71,121 @@ func _ready() -> void:
 	add_child(_aditiva)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_arte.carregar()
+
+
+func configurar_ambiente(id: String, area: Dictionary) -> void:
+	_ambiente_id = id
+	_ambiente_emissores = {"digital": [], "vapor": [], "atmosfera": [], "sprinkler": [], "fogo": [], "glitch": []}
+	_ambiente_amostra = {"digital": [], "vapor": [], "atmosfera": [], "sprinkler": [], "fogo": [], "glitch": []}
+	var gy := float(area.get("ground_y", 570.0))
+	var w := float(area.get("largura", 1280.0))
+	var h := float(area.get("altura", 720.0))
+	var rack_i := 0
+	for prop in area.get("props", []):
+		if String(prop.get("o", "")) != "server_rack":
+			continue
+		var escala := float(prop.get("s", 1.0))
+		var pos := Vector2(float(prop["x"]), float(prop.get("y", gy)) - 88.0 * escala)
+		if rack_i % 2 == 0:
+			_ambiente_emissores["digital"].append(pos)
+		if rack_i % 7 == 3:
+			_ambiente_emissores["vapor"].append(pos + Vector2(0.0, 42.0))
+		rack_i += 1
+	if id in ["poco_a", "poco_b"]:
+		var y := 260.0
+		var lado := 0
+		while y < h - 100.0:
+			_ambiente_emissores["vapor"].append(Vector2(130.0 if lado % 2 == 0 else w - 130.0, y))
+			if lado % 2 == 0:
+				_ambiente_emissores["atmosfera"].append(Vector2(w * 0.5, y + 120.0))
+			y += 420.0
+			lado += 1
+	if id in ["antecamara", "hub", "poco_b"]:
+		var x := 420.0
+		while x < w:
+			_ambiente_emissores["vapor"].append(Vector2(x, minf(gy - 120.0, h - 150.0)))
+			x += 760.0
+	if id == "fuga":
+		var lamp_i := 0
+		for lamp in area.get("lamps", []):
+			if lamp_i % 2 == 0:
+				_ambiente_emissores["sprinkler"].append(Vector2(float(lamp[0]), float(lamp[1]) + 115.0))
+			lamp_i += 1
+		var x := 360.0
+		while x < w:
+			_ambiente_emissores["fogo"].append(Vector2(x, gy - 20.0))
+			if int(x) % 720 == 0:
+				_ambiente_emissores["glitch"].append(Vector2(x + 90.0, gy - 120.0))
+			if int(x) % 840 == 360:
+				_ambiente_emissores["atmosfera"].append(Vector2(x + 160.0, gy - 46.0))
+			x += 420.0
+	if id == "corredor_racks":
+		for x in range(700, int(w), 920):
+			_ambiente_emissores["glitch"].append(Vector2(float(x), gy - 135.0))
+
+
+func limpar_ambiente() -> void:
+	configurar_ambiente("", {})
+
+
+func ambiente(jogador: Vector2, tempo: float) -> void:
+	_ambiente_amostra = amostra_ambiente(jogador, tempo)
+	if _ambiente_id != "":
+		_normal.queue_redraw()
+		_aditiva.queue_redraw()
+		_digital.queue_redraw()
+
+
+func amostra_ambiente(jogador: Vector2, tempo: float) -> Dictionary:
+	var saida := {"digital": [], "vapor": [], "atmosfera": [], "sprinkler": [], "fogo": [], "glitch": []}
+	var limite := 900.0
+	for tipo in _ambiente_emissores:
+		var indice := 0
+		for pos in _ambiente_emissores[tipo]:
+			var p: Vector2 = pos
+			if absf(p.x - jogador.x) > limite:
+				indice += 1
+				continue
+			if reduzido and (tipo in ["atmosfera", "glitch"] or indice % 2 == 1):
+				indice += 1
+				continue
+			var id := ""
+			var escala := 1.0
+			match String(tipo):
+				"digital":
+					id = "terminal_data_stream"
+					escala = 1.35
+				"vapor":
+					id = "steam_loop"
+					escala = 2.3
+				"atmosfera":
+					id = "ground_fog" if indice % 2 == 0 else "smoke_wisp"
+					escala = 2.0
+				"sprinkler":
+					id = "sprinkler_rain"
+					escala = 2.0
+				"fogo":
+					id = "fire_surface" if indice % 2 == 0 else "fire_cinders"
+					escala = 1.45
+				"glitch":
+					id = "glitch_stutter"
+					escala = 3.0
+			var e := _fx_arte.entry(id)
+			var frame := posmod(int(floor(tempo * float(e.get("fps", 1.0)))) + indice * 5, maxi(1, int(e.get("frames", 1))))
+			saida[tipo].append({"id": id, "pos": p, "frame": frame, "escala": escala, "alpha": 0.82})
+			indice += 1
+	return saida
+
+
+func falha_maquina(pos: Vector2) -> void:
+	_vendor_ativos.append({"id": "steam_burst", "pos": pos, "t": 0.0, "dur": 10.0 / 12.0, "escala": 3.0, "camada": "normal"})
+	_vendor_ativos.append({"id": "grinder_sparks", "pos": pos, "t": 0.0, "dur": 1.0, "escala": 1.45, "camada": "aditiva"})
+	if not reduzido:
+		_vendor_ativos.append({"id": "terminal_signal_tear", "pos": pos - Vector2(0.0, 30.0), "t": 0.0, "dur": 1.0, "escala": 1.25, "camada": "digital"})
+
+
+func contagem_vendor() -> int:
+	return _vendor_ativos.size()
 
 
 func definir_parede_fogo(ativa: bool, x: float, altura: float) -> void:
@@ -186,12 +319,13 @@ func fumaca(pos: Vector2) -> void:
 	_novo("fumaca", pos, 1.6, Color(0.55, 0.55, 0.6, 0.55), -1.0, Vector2(0.0, -55.0))
 
 
-func explosao(pos: Vector2, escala: float) -> void:
+func explosao(pos: Vector2, escala: float, permite_flash := true) -> void:
 	_novo("explosao_a", pos, escala * 2.0, Color(1.0, 0.85, 0.7, 1.0), -1.0, Vector2.ZERO, false, true)
 	faisca(pos + Vector2(0.0, -60.0 * escala), 2.0)
 	fumaca(pos + Vector2(randf_range(-30.0, 30.0), -40.0))
 	fumaca(pos + Vector2(randf_range(-60.0, 60.0), -70.0))
-	_flash(0.55)
+	if permite_flash:
+		_flash(0.55)
 
 
 func luz_emergencia(ligada: bool) -> void:
@@ -200,6 +334,13 @@ func luz_emergencia(ligada: bool) -> void:
 
 func definir_luzes(pontos: Array) -> void:
 	_luzes = pontos
+
+
+## Cor pura para as luminárias existentes: pares vermelhos e ímpares âmbar,
+## alternando lentamente sem mudar posição, alcance ou qualquer regra de fase.
+static func cor_alarme(tempo: float, indice: int) -> Color:
+	var alterna := posmod(int(floor(tempo * 1.35)) + indice, 2)
+	return Color(1.0, 0.58, 0.08, 1.0) if alterna == 1 else Color(1.0, 0.16, 0.12, 1.0)
 
 
 ## O Núcleo corrompido: quanto maior a carga (0 a 1,3), mais arcos e faíscas saem dele.
@@ -237,15 +378,21 @@ func _process(delta: float) -> void:
 		a["p"] = (a["p"] as Vector2) + (a["v"] as Vector2) * delta
 		if float(a["t"]) >= float(a["dur"]):
 			_ativos.remove_at(i)
+	for i in range(_vendor_ativos.size() - 1, -1, -1):
+		var a: Dictionary = _vendor_ativos[i]
+		a["t"] = float(a["t"]) + delta
+		if float(a["t"]) >= float(a["dur"]):
+			_vendor_ativos.remove_at(i)
 	if _nucleo_carga > 0.02:
 		_nucleo_acc += _nucleo_carga * 48.0 * delta
 		while _nucleo_acc >= 1.0:
 			_nucleo_acc -= 1.0
 			var d := Vector2.from_angle(randf_range(0.0, TAU)) * randf_range(40.0, 150.0) * (0.6 + _nucleo_carga)
 			_novo("faisca_b" if randf() < 0.5 else "curto_eletrico", _nucleo_pos + d, randf_range(0.8, 1.6), Color(1.0, 0.9, 0.6, 1.0), -1.0, d * 0.4)
-	if not _ativos.is_empty() or _luz_ligada or _parede_ativa or not _avisos_explosao.is_empty() or _nucleo_carga > 0.02:
+	if not _ativos.is_empty() or not _vendor_ativos.is_empty() or _luz_ligada or _parede_ativa or not _avisos_explosao.is_empty() or _nucleo_carga > 0.02 or _ambiente_id != "":
 		_aditiva.queue_redraw()
 		_normal.queue_redraw()
+		_digital.queue_redraw()
 
 
 func _desenhar(c: Node2D, aditivo: bool) -> void:
@@ -254,6 +401,7 @@ func _desenhar(c: Node2D, aditivo: bool) -> void:
 			c.draw_circle(aviso["pos"], float(aviso["raio"]), Color(0.95, 0.2, 0.1, float(aviso["alpha"])))
 	if _parede_ativa:
 		_desenhar_parede(c, aditivo)
+	_desenhar_ambiente(c, aditivo)
 	for a in _ativos:
 		var nome := String(a["n"])
 		if (nome == "fumaca") == aditivo:
@@ -289,8 +437,70 @@ func _desenhar(c: Node2D, aditivo: bool) -> void:
 		var halo := textura("luz_emergencia")
 		var pulso := 0.55 + 0.45 * sin(_relogio * 4.0)
 		if halo != null:
-			for l in _luzes:
-				c.draw_texture_rect(halo, Rect2((l as Vector2) - Vector2(160.0, 160.0), Vector2(320.0, 320.0)), false, Color(1.0, 0.2, 0.15, 0.5 * pulso))
+			for i in _luzes.size():
+				var cor := cor_alarme(_relogio, i)
+				cor.a = 0.5 * pulso
+				c.draw_texture_rect(halo, Rect2((_luzes[i] as Vector2) - Vector2(160.0, 160.0), Vector2(320.0, 320.0)), false, cor)
+
+
+func _desenhar_digital() -> void:
+	for efeito in _ambiente_amostra.get("digital", []):
+		_desenhar_fx(_digital, efeito)
+	for efeito in _ambiente_amostra.get("glitch", []):
+		_desenhar_fx(_digital, efeito, Color(0.8, 0.65, 1.0, float(efeito.get("alpha", 1.0))))
+	for ativo in _vendor_ativos:
+		if String(ativo.get("camada", "")) == "digital":
+			_desenhar_vendor(_digital, ativo)
+
+
+func _desenhar_ambiente(c: Node2D, aditivo: bool) -> void:
+	if aditivo:
+		for efeito in _ambiente_amostra.get("fogo", []):
+			if String(efeito["id"]) == "fire_cinders":
+				_desenhar_fx(c, efeito, Color(1.0, 0.68, 0.28, 0.66))
+	else:
+		for tipo in ["vapor", "atmosfera", "sprinkler", "fogo"]:
+			for efeito in _ambiente_amostra.get(tipo, []):
+				if tipo == "fogo" and String(efeito["id"]) == "fire_cinders":
+					continue
+				var cor := Color.WHITE
+				if tipo == "vapor":
+					cor = Color(0.72, 0.86, 0.94, 0.72)
+				elif tipo == "atmosfera":
+					cor = Color(0.34, 0.43, 0.52, 0.32)
+				elif tipo == "sprinkler":
+					cor = Color(0.5, 0.82, 1.0, 0.38)
+				elif tipo == "fogo":
+					cor = Color(1.0, 0.68, 0.34, 0.76)
+				_desenhar_fx(c, efeito, cor)
+	for ativo in _vendor_ativos:
+		if (String(ativo.get("camada", "")) == "aditiva") == aditivo:
+			_desenhar_vendor(c, ativo)
+
+
+func _desenhar_vendor(c: Node2D, ativo: Dictionary) -> void:
+	var id := String(ativo["id"])
+	var e := _fx_arte.entry(id)
+	if e.is_empty():
+		return
+	var frame := mini(int(float(ativo["t"]) * float(e["fps"])), int(e["frames"]) - 1)
+	var alpha := clampf((float(ativo["dur"]) - float(ativo["t"])) / 0.22, 0.0, 1.0)
+	_desenhar_fx(c, {"id": id, "pos": ativo["pos"], "frame": frame, "escala": ativo["escala"]}, Color(1.0, 1.0, 1.0, alpha))
+
+
+func _desenhar_fx(c: Node2D, efeito: Dictionary, cor := Color.WHITE) -> void:
+	var id := String(efeito["id"])
+	var e := _fx_arte.entry(id)
+	var tex := _fx_arte.texture(id)
+	if e.is_empty() or tex == null:
+		return
+	var escala := float(efeito.get("escala", 1.0))
+	var tam := Vector2(float(e["w"]), float(e["h"])) * escala
+	var pos: Vector2 = efeito["pos"]
+	var topo := pos - tam * 0.5
+	if id in ["steam_loop", "steam_burst", "fire_surface", "ground_fog"]:
+		topo.y = pos.y - tam.y * 0.78
+	c.draw_texture_rect_region(tex, Rect2(topo, tam), _regiao_quadro(e, int(efeito.get("frame", 0))), cor)
 
 
 func _regiao_quadro(e: Dictionary, frame: int) -> Rect2:
@@ -309,7 +519,6 @@ func _desenhar_parede(c: Node2D, aditivo: bool) -> void:
 	var fogo_dc := textura("fogo")
 	var fm_fogo: Dictionary = _meta.get("fogo", {})
 	if not aditivo:
-		# Calor local e línguas de fogo traseiras com texturas reais (GTA SA effects.fxp + halos do Dead Cells), sem draw_rect.
 		if halo != null:
 			for i in range(0, (amostra["primarias"] as Array).size(), 2):
 				var cy := float(amostra["primarias"][i]["y"])

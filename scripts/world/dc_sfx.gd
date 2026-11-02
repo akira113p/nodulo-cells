@@ -18,14 +18,20 @@ const VOLUME := {
 	"pick_cell": -4.0, "ui_select": -10.0, "ui_click": -12.0, "ui_back": -10.0, "ui_error": -8.0, "unlock": -5.0,
 	"knock": -5.0, "lock": -9.0, "drink": -7.0, "pour": -11.0, "duck": -10.0, "ping": -9.0, "rune_ping": -10.0,
 	"bonus": -8.0, "ui_error2": -9.0, "skin": -8.0, "new_item": -9.0, "jingle_win": -6.0, "voice": -9.0,
-	"dive": -8.0,
+	"dive": -8.0, "ssf2": -10.0,
+	"cinematic/riser_2": -6.0, "cinematic/swoosh_3": -5.0,
 }
-## voz de cada NPC (sprite do Dead Cells -> família de falas)
+## voz de cada NPC (sprite do Dead Cells -> família de falas); os personagens do Super Smash
+## Flash 2 falam com as próprias vozes do jogo (tools/ssf2/extract_ssf2.py)
 const VOICES := {
 	"npc_librarian": ["daughter_voice", 12], "npc_banker": ["architect", 8], "npc_blacksmith": ["forge", 8],
 	"npc_tailor": ["taylor", 8], "npc_scribe": ["scribe", 8], "npc_merchant": ["king", 8],
 	"npc_doctor": ["lady", 8], "npc_intern": ["boy", 8], "npc_gamer": ["lady", 8],
 	"npc_guillain_kid": ["boy", 8], "npc_collector": ["collector", 8],
+	"npc_ssf2_link": ["ssf2_link", 4], "npc_ssf2_zelda": ["ssf2_zelda", 5],
+	"npc_ssf2_ganondorf": ["ssf2_ganondorf", 5], "npc_ssf2_meta_knight": ["ssf2_meta_knight", 5],
+	"npc_ssf2_pit": ["ssf2_pit", 5], "npc_ssf2_gameandwatch": ["ssf2_gameandwatch", 6],
+	"npc_ssf2_pacman": ["ssf2_pacman", 5], "npc_ssf2_rayman": ["ssf2_rayman", 5],
 }
 ## sons de ambiente presos a móveis: decor -> [som, volume, alcance]
 const EMITTERS := {
@@ -40,6 +46,8 @@ var _streams := {}
 var _pool: Array[AudioStreamPlayer] = []
 var _loop: AudioStreamPlayer
 var _flag: AudioStreamPlayer
+var _cinematic: AudioStreamPlayer
+var _cinematic_name := ""
 var _emitters: Array[AudioStreamPlayer2D] = []
 var _prev := {}
 var _step_t := 0.0
@@ -62,6 +70,10 @@ func _ready() -> void:
 	_flag = AudioStreamPlayer.new()
 	_flag.bus = Barramentos.EFEITOS
 	add_child(_flag)
+	_cinematic = AudioStreamPlayer.new()
+	_cinematic.name = "AcentoCinematografico"
+	_cinematic.bus = Barramentos.EFEITOS
+	add_child(_cinematic)
 	if game != null and game.player.has_signal("slammed_ground"):
 		game.player.slammed_ground.connect(func(_pos): play("stomp"))
 
@@ -71,7 +83,7 @@ func _exit_tree() -> void:
 	for p in _pool:
 		p.stop()
 		p.stream = null
-	for p in [_loop, _flag]:
+	for p in [_loop, _flag, _cinematic]:
 		if p != null:
 			p.stop()
 			p.stream = null
@@ -88,7 +100,7 @@ func _stream(name: String, loop := false) -> AudioStream:
 	return _streams[name]
 
 
-func play(name: String, pitch_jitter := 0.06, volume_add := 0.0) -> void:
+func play(name: String, pitch_jitter := 0.06, volume_add := 0.0, pitch := 1.0) -> void:
 	var s := _stream(name)
 	if s == null:
 		return
@@ -99,9 +111,76 @@ func play(name: String, pitch_jitter := 0.06, volume_add := 0.0) -> void:
 			break
 	p.stream = s
 	var key := "step" if name.begins_with("step") else ("voice" if name.begins_with("voice/") else name)
+	if name.begins_with("ssf2/"):
+		key = "ssf2"
 	p.volume_db = float(VOLUME.get(key, -8.0)) + volume_add
-	p.pitch_scale = 1.0 + randf_range(-pitch_jitter, pitch_jitter)
+	p.pitch_scale = pitch * (1.0 + randf_range(-pitch_jitter, pitch_jitter))
 	p.play()
+
+
+## Voz reservada para acentos longos: passos, UI e outras rajadas do pool não a roubam.
+## Os dois acentos opcionais somem no modo de efeitos reduzidos.
+func play_cinematic(name: String) -> bool:
+	if _cinematic == null or (_reduced_effects() and name in ["cinematic/riser_2", "cinematic/swoosh_3"]):
+		return false
+	var stream := _stream(name)
+	if stream == null:
+		return false
+	_cinematic.stop()
+	_cinematic.stream = stream
+	_cinematic.volume_db = float(VOLUME.get(name, -18.0))
+	_cinematic.pitch_scale = 1.0
+	_cinematic_name = name
+	_cinematic.play()
+	return true
+
+
+func stop_cinematic() -> void:
+	if _cinematic != null:
+		_cinematic.stop()
+	_cinematic_name = ""
+
+
+func cinematic_cue() -> String:
+	return _cinematic_name if _cinematic != null and _cinematic.playing else ""
+
+
+## Decisão pura usada na mudança de estado do elevador e nos testes de regressão.
+func elevator_cinematic_cue(sacrifice_phase: String, to_floor: int) -> String:
+	return "cinematic/riser_2" if sacrifice_phase == "descer" and to_floor < 0 else ""
+
+
+func _reduced_effects() -> bool:
+	if game == null or game.get("sistema") == null:
+		return false
+	return bool(game.sistema.opcoes.get("reduzir_efeitos", false))
+
+
+## Paleta sonora da boss fight feita somente com sons ja extraidos do Dead Cells.
+func play_operations(cue: String) -> void:
+	match cue:
+		"paper": play("stomp", 0.08, -3.0, 1.25)
+		"cable": play("electric", 0.04, -1.0, 1.05)
+		"coffee": play("new_item", 0.05, -2.0, 0.82)
+		"printer": play("rune_ping", 0.03, -1.0, 1.15)
+		"phase":
+			play("electric", 0.02, 1.0, 0.86)
+			play_later("rune_ping", 0.10, 0.02)
+		"boss_hit": play("stomp", 0.08, -1.5, 0.78)
+		"boss_wave": play("electric", 0.06, -2.0, 0.74)
+		"victory": play("jingle_win", 0.0, 1.0)
+		"defeat": play("ui_error", 0.02, 0.0, 0.78)
+
+
+## Voz "blá-blá" do Dead Cells para uma fala roteirizada (sem caixa de diálogo aberta).
+func voice_family(family: String, count: int, pitch := 1.0) -> void:
+	var name := ""
+	for _try in range(4):
+		name = "voice/%s_%d" % [family, randi_range(1, count)]
+		if name != _last_voice:
+			break
+	_last_voice = name
+	play(name, 0.04, 0.0, pitch)
 
 
 ## Toca um som daqui a alguns segundos (ex.: o gole depois de levar a caneca à boca).
@@ -123,6 +202,7 @@ func _process(delta: float) -> void:
 	if busy:
 		_loop.stop()
 		_flag.stop()
+		stop_cinematic()
 		for e in _emitters:
 			e.stop()
 		_prev["emit_room"] = -1
@@ -136,6 +216,7 @@ func _process(delta: float) -> void:
 	_watch_world()
 	_watch_elevator()
 	_watch_ambient()
+	_pause_far_emitters()
 
 
 func _watch_player(delta: float) -> void:
@@ -148,8 +229,10 @@ func _watch_player(delta: float) -> void:
 		play("land", 0.06, clampf((impact - 500.0) / 120.0, -6.0, 3.0))
 	elif not on_ground and was_ground and vy < -200.0:
 		play("jump")
+		_skin_sound("jump")
 	if not on_ground and not was_ground and p.jumps_left < int(_prev.get("jumps", p.jumps_left)):
 		play("jump2")
+		_skin_sound("jump2")
 	if p.is_rolling and not bool(_prev.get("roll", false)):
 		play("roll")
 	if p.is_diving and not bool(_prev.get("dive", false)):
@@ -178,6 +261,14 @@ func _watch_player(delta: float) -> void:
 	_prev["jumps"] = p.jumps_left
 	_prev["roll"] = p.is_rolling
 	_prev["dive"] = p.is_diving
+
+
+## Com uma skin do Super Smash Flash 2, o personagem solta a voz dele no pulo, no pulo duplo
+## e na provocação ("ola"); as outras skins não têm esses arquivos e ficam em silêncio.
+func _skin_sound(event: String) -> void:
+	var skin := String(game.player.get("current_skin"))
+	if skin.begins_with("ssf2_"):
+		play("ssf2/%s_%s" % [skin.trim_prefix("ssf2_"), event], 0.03)
 
 
 func _on_rug(x: float) -> bool:
@@ -260,9 +351,11 @@ func _watch_gestures() -> void:
 			play("rune_ping", 0.05)
 		"oh_yes":
 			play("bonus", 0.0)
+			_skin_sound("ola")
 		"look_self":
 			play("skin", 0.0)
 			play_later("new_item", 0.5)
+			_skin_sound("ola")
 		"drink":
 			play("pour", 0.03)
 			play_later("drink", 0.85)
@@ -284,6 +377,10 @@ func _watch_elevator() -> void:
 				play("elev_button", 0.0)
 			"rise_out":
 				play("elev_start", 0.0)
+				var phase := String(game.sacrificio.phase) if game.get("sacrificio") != null else ""
+				var cue := elevator_cinematic_cue(phase, int(el.to_floor))
+				if cue != "":
+					play_cinematic(cue)
 				_loop.stream = _stream("elev_loop", true)
 				_loop.volume_db = float(VOLUME["elev_loop"])
 				_loop.play()
@@ -333,6 +430,14 @@ func _watch_ambient() -> void:
 		for x in arcades:
 			ax += float(x)
 		_emit(ARCADE_MUSIC[rid], ax / arcades.size(), -11.0, 640.0)
+
+
+## Som de ambiente longe da câmera fica pausado: decodificar vários Ogg ao mesmo tempo
+## custava alguns FPS no notebook.
+func _pause_far_emitters() -> void:
+	var cx: float = game.camera.get_screen_center_position().x if game.camera != null else 0.0
+	for e in _emitters:
+		e.stream_paused = absf(e.position.x - cx) > e.max_distance + 120.0
 
 
 func _emit(sound: String, x: float, vol: float, reach: float) -> void:

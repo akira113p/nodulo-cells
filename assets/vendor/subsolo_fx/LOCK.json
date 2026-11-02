@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "accessed": "2026-11-01",
+  "sources": {
+    "plume": {
+      "author": "godboyhappy",
+      "license": "LicenseRef-godboyhappy-game-use",
+      "license_evidence": "README: unlimited commercial use, no credit required",
+      "url": "https://godboyhappy.itch.io/plume-smoke-dust-debris-vfx",
+      "archive": "plume-smoke-dust-debris-vfx-free-sampler.zip",
+      "sha256": "4503eafda0e5319e597f9c7ed715c01137caab51c26fcba3a431673b9746eae6"
+    },
+    "pyrecast": {
+      "author": "godboyhappy",
+      "license": "LicenseRef-godboyhappy-game-use",
+      "license_evidence": "README: unlimited commercial use, no credit required",
+      "url": "https://godboyhappy.itch.io/pyrecast-godot-fire-vfx",
+      "archive": "pyrecast-godot-fire-vfx-free-sampler.zip",
+      "sha256": "c6a0b5b8d244e2dc69db78b07b0cf480d87f276178d6da6f11368722e7e43272"
+    }
+  }
+}

@@ -7,8 +7,10 @@ extends Node2D
 
 const Assets := preload("res://scripts/world/dc_assets.gd")
 const Layouts := preload("res://scripts/world/dc_layouts.gd")
-const S := 2.0
+const VisualProfile := preload("res://scripts/world/dc_visual_profile.gd")
+const Regras := preload("res://scripts/ui/dc_ui_regras.gd")
 const Poco := preload("res://scripts/world/dc_elevador_poco.gd")
+const S := 2.0
 const CEIL := 36.0
 const WIN_TOP := 84.0
 const WIN_BOTTOM := 432.0
@@ -31,10 +33,10 @@ const ROW_SIGNS := {
 }
 
 var game: Node2D
-var room_id := ""
-var layout: Dictionary = {}
 ## A instabilidade da realidade (scripts/glitch/realidade.gd, criada pelo sistema.gd): quando há um evento ela desenha o cenário distorcido.
 var realidade: Node = null
+var room_id := ""
+var layout: Dictionary = {}
 var time := 0.0
 
 var _layers := {}
@@ -46,6 +48,7 @@ var _cx := 640.0
 var _floor := 0
 var _row_items: Array = []
 var _row_width := 0.0
+var _visual_profile: Dictionary = {}
 
 
 func _ready() -> void:
@@ -90,16 +93,20 @@ func _add_layer(layer_name: String, z: int, lit: bool, additive: bool, drawer: C
 func set_room(new_room_id: String) -> void:
 	room_id = new_room_id
 	layout = Layouts.room(room_id)
+	_visual_profile = VisualProfile.profile(room_id)
+	for layer_name in _layers:
+		(_layers[layer_name] as CanvasItem).visible = true
 	var salas: Array = game.config.get("salas", [])
 	_floor = int(salas[game.current_room_idx].get("andar", game.current_room_idx)) if game.current_room_idx < salas.size() else 0
 	for l in _lights:
 		(l["node"] as Node).queue_free()
 	_lights.clear()
+	var light_tint: Color = _visual_profile.get("light_tint", Color.WHITE)
 	for lp in layout.get("lamps", []):
 		if _lamp_kind(lp) == "linear":
-			_add_light(Vector2(lp[0], lp[1] + 16.0), Color(1.0, 0.9, 0.72), 1.25, 420.0, 0.2)
+			_add_light(Vector2(lp[0], lp[1] + 16.0), Color(1.0, 0.9, 0.72).lerp(light_tint, 0.34), 1.25, 420.0, 0.2)
 		else:
-			_add_light(Vector2(lp[0], lp[1] + 40.0), Color(1.0, 0.82, 0.55), 1.2, 340.0, 0.35)
+			_add_light(Vector2(lp[0], lp[1] + 40.0), Color(1.0, 0.82, 0.55).lerp(light_tint, 0.34), 1.2, 340.0, 0.35)
 	for w in layout.get("windows", []):
 		_add_light(Vector2((w[0] + w[1]) * 0.5, 260.0), Color(0.5, 0.68, 1.0), 0.55, (w[1] - w[0]) * 0.8, 0.0)
 	if layout.has("elevator"):
@@ -129,6 +136,37 @@ func set_room(new_room_id: String) -> void:
 
 func _lamp_kind(lp: Array) -> String:
 	return String(lp[2]) if lp.size() > 2 else "dome"
+
+
+## Cópia segura do perfil que dirige apenas apresentação. Sistemas de jogo não
+## podem mutar a direção visual compartilhada entre os andares.
+func visual_profile() -> Dictionary:
+	if _visual_profile.is_empty():
+		_visual_profile = VisualProfile.profile(room_id)
+	return _visual_profile.duplicate(true)
+
+
+## Geometria declarativa de sombra para móveis apoiados no chão. Camadas
+## distantes recebem penumbra menor e mais clara; o primeiro plano ancora mais.
+func contact_shadow_for(rect: Rect2, layer: String) -> Dictionary:
+	if rect.size.x <= 0.0 or rect.size.y <= 0.0:
+		return {}
+	var factor := 0.78
+	var opacity := 0.64
+	match layer:
+		"back":
+			factor = 0.52
+			opacity = 0.34
+		"front":
+			factor = 1.0
+			opacity = 0.88
+	var base_alpha := float(visual_profile().get("contact_shadow", 0.36))
+	return {
+		"center": Vector2(rect.get_center().x, rect.end.y - 1.0),
+		"rx": clampf(rect.size.x * 0.34 * factor, 8.0, 92.0),
+		"ry": clampf(rect.size.y * 0.045 * factor, 2.5, 11.0),
+		"alpha": clampf(base_alpha * opacity, 0.06, 0.48),
+	}
 
 
 func _add_light(pos: Vector2, color: Color, energy: float, light_range: float, flicker: float) -> Dictionary:
@@ -233,6 +271,8 @@ func _decor_rect(d: Dictionary) -> Rect2:
 func _draw_tex(c: CanvasItem, t: Texture2D, r: Rect2, mod: Color, flip := false) -> void:
 	if t == null:
 		return
+	if realidade != null and realidade.ativo and realidade.desenhar(c, t, r, mod, flip, String(c.name)):
+		return
 	if flip:
 		r = Rect2(r.position, Vector2(-r.size.x, r.size.y))
 	c.draw_texture_rect(t, r, false, mod)
@@ -242,11 +282,31 @@ func _draw_tex(c: CanvasItem, t: Texture2D, r: Rect2, mod: Color, flip := false)
 func _tile(c: CanvasItem, t: Texture2D, r: Rect2, scale: float, mod: Color, origin := Vector2.ZERO) -> void:
 	if t == null or r.size.x <= 0.0 or r.size.y <= 0.0:
 		return
+	if realidade != null and realidade.ativo and realidade.desenhar_tile(c, t, r, scale, mod, origin, String(c.name)):
+		return
 	c.draw_texture_rect_region(t, r, Rect2((r.position - origin) / scale, r.size / scale), mod)
 
 
 func _ambient() -> Color:
 	return layout.get("ambient", Color(0.78, 0.8, 0.86))
+
+
+func _layer_modulate(layer: String) -> Color:
+	var key := "%s_tint" % layer
+	var tint: Color = visual_profile().get(key, Color.WHITE)
+	# O perfil dá assinatura ao andar sem recolorir ou apagar a arte original.
+	return Color.WHITE.lerp(tint, 0.18)
+
+
+func _draw_contact_shadow(c: CanvasItem, d: Dictionary, layer: String) -> void:
+	if String(d.get("at", "floor")) in ["wall", "ceil"]:
+		return
+	var shadow := contact_shadow_for(_decor_rect(d), layer)
+	if shadow.is_empty():
+		return
+	c.draw_set_transform(shadow["center"], 0.0, Vector2(float(shadow["rx"]), float(shadow["ry"])))
+	c.draw_circle(Vector2.ZERO, 1.0, Color(0.018, 0.025, 0.04, float(shadow["alpha"])))
+	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _door_open_amount(door_x: float) -> float:
@@ -271,8 +331,6 @@ func _hash(i: int) -> float:
 
 func _draw_par_tiled(c: CanvasItem, t: Texture2D, f: float, scale: float, bottom: float, mod: Color) -> void:
 	if t == null:
-	if realidade != null and realidade.ativo and realidade.desenhar(c, t, r, mod, flip, String(c.name)):
-		return
 		return
 	var w := t.get_width() * scale
 	var h := t.get_height() * scale
@@ -282,18 +340,17 @@ func _draw_par_tiled(c: CanvasItem, t: Texture2D, f: float, scale: float, bottom
 		_draw_tex(c, t, Rect2(x, bottom - h, w, h), mod)
 		x += w
 
-	if realidade != null and realidade.ativo and realidade.desenhar_tile(c, t, r, scale, mod, origin, String(c.name)):
-		return
 
 func _draw_backdrop(c: CanvasItem) -> void:
 	var v := _vis
+	var bg_tint := _layer_modulate("background")
 	# o horizonte fica na altura dos olhos; quanto mais alto o andar, mais os
 	# prédios próximos afundam e mais céu e cidade distante aparecem
 	var lift := float(_floor) * 70.0
 	var horizon := 330.0
-	var top := Color(0.02, 0.03, 0.08)
-	var mid := Color(0.08, 0.07, 0.19)
-	var low := Color(0.3, 0.16, 0.32)
+	var top := Color(0.02, 0.03, 0.08) * bg_tint
+	var mid := Color(0.08, 0.07, 0.19) * bg_tint
+	var low := Color(0.3, 0.16, 0.32) * bg_tint
 	c.draw_polygon(PackedVector2Array([v.position, Vector2(v.end.x, v.position.y), Vector2(v.end.x, horizon - 150.0), Vector2(v.position.x, horizon - 150.0)]),
 		PackedColorArray([top, top, mid, mid]))
 	c.draw_polygon(PackedVector2Array([Vector2(v.position.x, horizon - 150.0), Vector2(v.end.x, horizon - 150.0), Vector2(v.end.x, horizon + 30.0), Vector2(v.position.x, horizon + 30.0)]),
@@ -618,7 +675,7 @@ func _draw_window_glints(c: CanvasItem) -> void:
 # ------------------------------------------------------------------ parede, janelas, pilares
 func _draw_wall(c: CanvasItem) -> void:
 	var gy: float = game.ground_y
-	var amb := _ambient()
+	var amb := _ambient() * _layer_modulate("background")
 	var v := _vis
 	var x0 := maxf(v.position.x, -60.0)
 	var x1 := minf(v.end.x, game.room_width + 60.0)
@@ -666,6 +723,7 @@ func _draw_wall(c: CanvasItem) -> void:
 	else:
 		for w in layout.get("windows", []):
 			_draw_window_frame(c, float(w[0]), float(w[1]), amb)
+		_draw_broken_window(c, amb)
 	_tile(c, _ot("ceiling_tile"), Rect2(x0, -4.0, x1 - x0, CEIL + 4.0), S, amb * Color(0.7, 0.7, 0.75, 1.0), Vector2(0, -4.0))
 	_draw_logo(c)
 	_draw_posters(c, amb)
@@ -683,6 +741,99 @@ func _wall_edge_shadow(c: CanvasItem, a: float, b: float) -> void:
 		c.draw_polygon(PackedVector2Array([Vector2(a, CEIL), Vector2(a + 40, CEIL), Vector2(a + 40, gy), Vector2(a, gy)]), PackedColorArray([dark, clear, clear, dark]))
 	if b < game.room_width:
 		c.draw_polygon(PackedVector2Array([Vector2(b - 40, CEIL), Vector2(b, CEIL), Vector2(b, gy), Vector2(b - 40, gy)]), PackedColorArray([clear, dark, dark, clear]))
+
+
+## Buraco que o CJ deixou no vidro da recepção (fica até o fim do jogo).
+## vidraças que o CJ estourou (vidro temperado: a placa inteira cai) e onde ele bateu
+var broken_panes: Array = []
+var broken_at := Vector2.ZERO
+
+
+## Vidraça (entre os montantes e a travessa da janela) que contém pos, em px do mundo.
+func window_pane_at(pos: Vector2) -> Rect2:
+	for w in layout.get("windows", []):
+		var a := float(w[0])
+		var b := float(w[1])
+		if pos.x < a or pos.x > b:
+			continue
+		var n := maxi(1, int(round((b - a) / 130.0)))
+		var i := clampi(int((pos.x - a) / ((b - a) / float(n))), 0, n - 1)
+		var x0 := a + (b - a) * float(i) / float(n) + 5.0
+		var x1 := a + (b - a) * float(i + 1) / float(n) - 5.0
+		if pos.y < 300.0:
+			return Rect2(x0, WIN_TOP + 2.0, x1 - x0, 298.0 - WIN_TOP)
+		return Rect2(x0, 305.0, x1 - x0, WIN_BOTTOM - 4.0 - 305.0)
+	return Rect2()
+
+
+## A vidraça estourada: só sobram dentes de vidro presos na moldura, trincas nas vidraças
+## vizinhas e caquinhos brilhando no peitoril.
+func _draw_broken_window(c: CanvasItem, amb: Color) -> void:
+	if broken_panes.is_empty() or room_id != "saguao":
+		return
+	for i in range(broken_panes.size()):
+		_draw_broken_pane(c, amb, broken_panes[i], 7741 + i * 31)
+
+
+func _draw_broken_pane(c: CanvasItem, amb: Color, r: Rect2, seed: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	var glass := Color(0.74, 0.87, 1.0, 0.24) * Color(amb, 1.0)
+	var edge := Color(0.9, 0.97, 1.0, 0.6)
+	# dentes de vidro presos nas quatro bordas da vidraça, apontando para o buraco
+	var sides := [[r.position, Vector2(r.end.x, r.position.y), Vector2(0, 1)],
+		[Vector2(r.position.x, r.end.y), r.end, Vector2(0, -1)],
+		[r.position, Vector2(r.position.x, r.end.y), Vector2(1, 0)],
+		[Vector2(r.end.x, r.position.y), r.end, Vector2(-1, 0)]]
+	for sd in sides:
+		var p0: Vector2 = sd[0]
+		var p1: Vector2 = sd[1]
+		var inward: Vector2 = sd[2]
+		var length := p0.distance_to(p1)
+		var along := (p1 - p0) / length
+		var u := 0.0
+		while u < length - 3.0:
+			var w := rng.randf_range(6.0, 20.0)
+			var depth := rng.randf_range(4.0, 22.0) * (1.6 if u < 12.0 or u > length - 26.0 else 1.0)
+			var a := p0 + along * u
+			var b := p0 + along * minf(u + w, length)
+			var tip := a.lerp(b, rng.randf_range(0.2, 0.8)) + inward * depth
+			c.draw_colored_polygon(PackedVector2Array([a, b, tip]), glass)
+			c.draw_line(a, tip, edge, 1.0)
+			c.draw_line(tip, b, Color(edge, 0.35), 1.0)
+			u += w + rng.randf_range(0.0, 6.0)
+	# trincas correndo pelas vidraças vizinhas a partir da vidraça estourada
+	var crack := Color(0.88, 0.96, 1.0, 0.32)
+	for i in range(10):
+		var side := i % 3
+		var start := Vector2.ZERO
+		var dir := Vector2.ZERO
+		if side == 0:
+			start = Vector2(rng.randf_range(r.position.x, r.end.x), r.position.y - 6.0)
+			dir = Vector2(rng.randf_range(-0.6, 0.6), -1.0).normalized()
+		elif side == 1:
+			start = Vector2(r.position.x - 6.0, rng.randf_range(r.position.y, r.end.y))
+			dir = Vector2(-1.0, rng.randf_range(-0.7, 0.5)).normalized()
+		else:
+			start = Vector2(r.end.x + 6.0, rng.randf_range(r.position.y, r.end.y))
+			dir = Vector2(1.0, rng.randf_range(-0.7, 0.5)).normalized()
+		var pt := start
+		for k in range(rng.randi_range(3, 6)):
+			var nxt := pt + dir.rotated(rng.randf_range(-0.22, 0.22)) * rng.randf_range(12.0, 32.0)
+			nxt.y = clampf(nxt.y, WIN_TOP + 3.0, WIN_BOTTOM - 3.0)
+			c.draw_line(pt, nxt, Color(crack, crack.a * (1.0 - k * 0.14)), 1.0)
+			if rng.randf() < 0.35:
+				c.draw_line(nxt, nxt + dir.rotated(rng.randf_range(-1.2, 1.2)) * rng.randf_range(5.0, 12.0), Color(crack, 0.22), 1.0)
+			pt = nxt
+	# caquinhos no peitoril e no chão embaixo da janela, brilhando de vez em quando
+	var gy: float = game.ground_y
+	for i in range(26):
+		var on_sill := i < 12
+		var x := rng.randf_range(r.position.x - 30.0, r.end.x + 30.0)
+		var y := WIN_BOTTOM - 1.0 if on_sill else gy - rng.randf_range(0.0, 3.0) + rng.randf_range(0.0, 12.0)
+		var sz := rng.randf_range(2.0, 5.0)
+		var glint := pow(maxf(0.0, sin(time * 1.7 + float(i) * 2.39)), 24.0)
+		c.draw_rect(Rect2(x, y - 1.5, sz, 1.5), Color(0.8, 0.92, 1.0, 0.55 + 0.45 * glint))
 
 
 func _draw_window_frame(c: CanvasItem, a: float, b: float, amb: Color) -> void:
@@ -773,9 +924,10 @@ func _draw_decor(c: CanvasItem, d: Dictionary, amb: Color) -> void:
 # ------------------------------------------------------------------ móveis, portas, passarelas, luminárias
 
 func _draw_props_mid(c: CanvasItem) -> void:
-	var amb := _ambient()
+	var amb := _ambient() * _layer_modulate("mid")
 	for d in layout.get("decor", []):
 		if String(d.get("z", "mid")) == "mid":
+			_draw_contact_shadow(c, d, "mid")
 			_draw_decor(c, d, amb)
 	_draw_doors(c, amb)
 	_draw_platforms(c, amb)
@@ -850,7 +1002,7 @@ func _draw_elevator(c: CanvasItem, amb: Color, front: bool) -> void:
 		var arrow := ""
 		if el != null:
 			var f: int = el.display_floor()
-			label = "T" if f == 0 else str(f)
+			label = "T" if f == 0 else ("S" if f < 0 else str(f))
 			if el.is_traveling() or el.ding > 0.0:
 				arrow = "▲ " if el.to_floor > el.from_floor else "▼ "
 		c.draw_string(Assets.font("adys_12"), sr.position + Vector2(0, sr.size.y - 2.0), arrow + label, HORIZONTAL_ALIGNMENT_CENTER, sr.size.x, Assets.font_size("adys_12"), Color(1.0, 0.5, 0.2))
@@ -956,9 +1108,10 @@ func _draw_elevator_front(c: CanvasItem) -> void:
 
 
 func _draw_props_front(c: CanvasItem) -> void:
-	var amb := _ambient()
+	var amb := _ambient() * _layer_modulate("foreground")
 	for d in layout.get("decor", []):
 		if String(d.get("z", "mid")) == "front":
+			_draw_contact_shadow(c, d, "front")
 			_draw_decor(c, d, amb)
 			if String(d.get("o", "")) == "reception":
 				var r := _decor_rect(d)
@@ -988,6 +1141,9 @@ func _draw_platforms(c: CanvasItem, amb: Color) -> void:
 				_draw_tex(c, _ot("railing"), Rect2(x, top - float(rail["h"]) * S + 2.0, pw, float(rail["h"]) * S), mod)
 			_draw_tex(c, _ot("catwalk"), Rect2(x, top - 2.0, pw, float(walk["h"]) * S), mod)
 			x += pw
+		# Filetes de contato separam claramente superfície jogável e fundo.
+		c.draw_line(Vector2(px - hw, top - 2.0), Vector2(px + hw, top - 2.0), Color(0.82, 0.9, 1.0, 0.46) * amb, 2.0)
+		c.draw_line(Vector2(px - hw, top + 5.0), Vector2(px + hw, top + 5.0), Color(0.01, 0.015, 0.025, 0.62), 4.0)
 
 
 func _draw_doors(c: CanvasItem, amb: Color) -> void:
@@ -1210,11 +1366,16 @@ func _draw_glows(c: CanvasItem) -> void:
 
 func _draw_floor(c: CanvasItem) -> void:
 	var gy: float = game.ground_y
-	_tile(c, _ot("floor_tile"), Rect2(_vis.position.x, gy - 4.0, _vis.size.x, 152.0), S, _ambient() * Color(1.1, 1.1, 1.15, 1.0), Vector2(0, gy - 4.0))
+	var floor_tint := _ambient() * _layer_modulate("foreground")
+	_tile(c, _ot("floor_tile"), Rect2(_vis.position.x, gy - 4.0, _vis.size.x, 152.0), S, floor_tint * Color(1.1, 1.1, 1.15, 1.0), Vector2(0, gy - 4.0))
+	# Uma borda iluminada e outra escura dão espessura ao piso sem nova colisão.
+	c.draw_rect(Rect2(_vis.position.x, gy - 4.0, _vis.size.x, 2.0), Color(0.72, 0.84, 0.94, 0.44) * floor_tint)
+	c.draw_rect(Rect2(_vis.position.x, gy + 1.0, _vis.size.x, 5.0), Color(0.015, 0.02, 0.035, 0.48))
 	c.draw_rect(Rect2(_vis.position.x, gy + 148.0, _vis.size.x, 40.0), Color(0.03, 0.035, 0.05))
 	for d in layout.get("decor", []):
 		if String(d.get("z", "mid")) == "floor":
-			_draw_decor(c, d, _ambient() * Color(0.9, 0.9, 0.9, 1.0))
+			_draw_contact_shadow(c, d, "front")
+			_draw_decor(c, d, floor_tint * Color(0.9, 0.9, 0.9, 1.0))
 
 
 # ------------------------------------------------------------------ NPCs e itens
@@ -1231,39 +1392,76 @@ func npc_rect(npc: Dictionary) -> Rect2:
 	var a := Assets.entry("anims", String(npc.get("sprite", "npc_merchant")))
 	if a.is_empty():
 		return Rect2(float(npc.get("x", 0.0)) - 40.0, game.ground_y - 160.0, 80.0, 160.0)
+	var nx := float(npc.get("x", 0.0))
+	if a.has("corpo"):
+		# personagens do SSF2: o retângulo é o corpo parado (o quadro tem folga para a provocação)
+		var s := float(a.get("escala", S))
+		var pe: Array = a["pe"]
+		var body: Array = a["corpo"]
+		return Rect2(Vector2(nx + (float(body[0]) - float(pe[0])) * s, game.ground_y + (float(body[1]) - float(pe[1])) * s),
+			Vector2(float(body[2]) - float(body[0]), float(body[3]) - float(body[1])) * s)
 	var size := Vector2(float(a["w"]), float(a["h"])) * S
-	return Rect2(Vector2(float(npc.get("x", 0.0)) - size.x * 0.5, game.ground_y - size.y + 2.0), size)
+	return Rect2(Vector2(nx - size.x * 0.5, game.ground_y - size.y + 2.0), size)
 
 
-func _npc_reaction(idx: int) -> float:
+## Canto do quadro inteiro de um NPC em relação aos pés e a escala do desenho. Os do SSF2
+## têm escala própria e o ponto do chão em "pe" (o quadro é simétrico, então espelhar não o tira do lugar).
+func _npc_frame(npc: Dictionary, a: Dictionary) -> Array:
+	if a.has("pe"):
+		var s := float(a.get("escala", S))
+		return [Vector2(-float(a["w"]) * 0.5, -float(a["pe"][1])) * s, s]
+	return [npc_rect(npc).position - Vector2(float(npc.get("x", 0.0)), game.ground_y), S]
+
+
+## Susto do NPC com o CJ passando (só na recepção): {amt, dir, hop, count} ou {}.
+func _npc_scare(npc: Dictionary) -> Dictionary:
 	if game.current_room_idx != 0:
-		return 0.0
-	if idx == 0:
-		return game.gta_pam_reaction_strength
-	if idx == 1:
-		return game.gta_erin_reaction_strength
-	return 0.0
+		return {}
+	return game.gta_scares.get(String(npc.get("id", "")), {})
 
 
 func _draw_actors(c: CanvasItem) -> void:
 	var amb := _ambient()
-	var shadow := Color(0, 0, 0, 0.4)
 	for i in range(game.active_npcs.size()):
 		var npc: Dictionary = game.active_npcs[i]
 		var r := npc_rect(npc)
-		if r.end.x < _vis.position.x or r.position.x > _vis.end.x:
-			continue
-		var reaction := _npc_reaction(i)
-		var recoil := -1.0 if i == 0 else 1.0
-		var nx: float = float(npc.get("x", 0.0)) + recoil * reaction * 18.0
-		c.draw_set_transform(Vector2(nx, game.ground_y), 0.0, Vector2(1.0, 0.22))
-		c.draw_circle(Vector2.ZERO, r.size.x * 0.34, shadow)
-		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		var a := Assets.anim(npc_anim_name(npc))
+		var fr := _npc_frame(npc, a)
+		var reach: float = maxf(r.size.x * 0.5, float(a.get("w", 0.0)) * 0.5 * float(fr[1]))
+		var x0 := float(npc.get("x", 0.0))
+		if x0 + reach < _vis.position.x or x0 - reach > _vis.end.x:
+			continue
+		# susto com o CJ: recua para longe dele, pula e treme, olhando para ele
+		var sc := _npc_scare(npc)
+		var reaction := float(sc.get("amt", 0.0))
+		var recoil := float(sc.get("dir", 1.0))
+		var hop: float = game.gta_scare_hop(String(npc.get("id", ""))) if not sc.is_empty() else 0.0
+		var nx: float = x0 + recoil * reaction * 16.0 + sin(time * 46.0 + float(i) * 1.7) * 2.2 * reaction
+		var gl: Dictionary = realidade.ator(String(npc.get("id", "")), Vector2(x0, game.ground_y - r.size.y * 0.5), r.size) if realidade != null and realidade.ativo else {}
+		if not gl.is_empty():  # a instabilidade da realidade alcançou o personagem: desloca, duplica ou some por um quadro
+			if bool(gl.get("sumir", false)):
+				continue
+			nx += float((gl["off"] as Vector2).x)
+		var shadow_k := 1.0 - clampf(hop / 120.0, 0.0, 0.5)
+		# sombra de contato: penumbra larga e um núcleo escuro sob os pés
+		var sombra: Dictionary = Regras.sombra_npc(r)
+		c.draw_set_transform(Vector2(nx, game.ground_y), 0.0, Vector2(shadow_k, 0.22 * shadow_k))
+		c.draw_circle(Vector2.ZERO, float(sombra["rx"]) * 1.15, Color(0, 0, 0, 0.3))
+		c.draw_circle(Vector2.ZERO, float(sombra["rx"]) * 0.7, Color(0, 0, 0, 0.5))
+		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		var flip: bool = game.player.position.x < nx
+		if reaction > 0.05 and game.gta_cj_x >= 0.0:
+			flip = game.gta_cj_x < nx
 		var frame := int(time * float(a.get("fps", 8.0)) + float(i) * 3.7)
-		c.draw_set_transform(Vector2(nx, game.ground_y), recoil * reaction * 0.075, Vector2.ONE)
-		Assets.draw_anim_frame(c, a, frame, r.position - Vector2(float(npc.get("x", 0.0)), game.ground_y) - Vector2(0, reaction * 4.0), S, flip, amb * Color(1.25, 1.25, 1.25, 1.0))
+		c.draw_set_transform(Vector2(nx, game.ground_y - hop), recoil * reaction * 0.08, Vector2.ONE)
+		# luz de contorno: filete quente do lado da luminária mais próxima e frio do lado da cidade
+		var lado: float = Regras.lado_da_luz(x0, layout.get("lamps", []))
+		if lado != 0.0:
+			Assets.draw_anim_frame(c, a, frame, fr[0] + Vector2(2.0 * lado, -reaction * 4.0), fr[1], flip, Color(1.0, 0.72, 0.4, 0.3))
+			Assets.draw_anim_frame(c, a, frame, fr[0] + Vector2(-2.0 * lado, -reaction * 4.0), fr[1], flip, Color(0.4, 0.65, 1.0, 0.24))
+		for cp in gl.get("copias", []):
+			Assets.draw_anim_frame(c, a, frame, fr[0] + (cp["off"] as Vector2), fr[1], flip, (cp["cor"] as Color) * Color(2, 2, 2, 1))
+		Assets.draw_anim_frame(c, a, frame, fr[0] - Vector2(0, reaction * 4.0), fr[1], flip, amb * Color(1.25, 1.25, 1.25, 1.0))
 		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	for it in game.active_items:
 		var ip := _item_pos(it)
@@ -1346,9 +1544,14 @@ func _draw_foreground(c: CanvasItem) -> void:
 	var x := first * step + shift + 200.0
 	# só plantas: as silhuetas de cadeira e armário cortadas na borda pareciam um borrão
 	var kinds := ["plant_tall", "plant_small", "plant_tall"]
+	if room_id == "datacenter":
+		kinds = ["server_rack", "server_rack", "cabinet"]
 	while x < _vis.end.x + 400.0:
 		var k: String = kinds[posmod(int(first), kinds.size())]
 		var e := _oe(k)
+		# na antessala do Núcleo (o 3D ao vivo) nada passa na frente da cena
+		if room_id == "datacenter" and x > 1560.0:
+			e = {}
 		if not e.is_empty():
 			var s := 4.2 if k.begins_with("plant") else 3.4
 			var size := Vector2(float(e["w"]), float(e["h"])) * s
