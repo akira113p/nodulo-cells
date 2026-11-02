@@ -260,7 +260,7 @@ func _pintar() -> void:
 		var ev: Dictionary = eventos[eventos.size() - 1 - k]
 		var t := relogio - float(ev["t0"])
 		a[k] = Vector4((ev["origem"] as Vector2).x, float(Campo.quadro(t, fps)) / fps, float(ev["vel"]), float(ev["dur"]))
-		b[k] = Vector4(float(ev["forca"]) * (0.6 if reduzido else 1.0) * _quadro_limpo(ev, t), float(int(ev["semente"]) % 997) * 0.37, 0.0, 0.0)
+		b[k] = Vector4(float(ev["forca"]) * (0.6 if reduzido else 1.0) * _quadro_limpo(ev, t), float(int(ev["semente"]) % 997) * 0.37, (ev["origem"] as Vector2).y, 0.0)
 		var paleta: Array = cfg.get("presets", {}).get(String(ev["preset"]), {}).get("paleta", ["1c0b3d", "e0268f", "7af0ff"])
 		for n in 3:
 			var cor := Color(String(paleta[n]))
