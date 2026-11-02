@@ -37,7 +37,8 @@ func tocar(nome: String, db := 0.0) -> void:
 	for p in _vozes:
 		if not p.playing:
 			p.stream = _sons[nome]
-			p.volume_db = db
+			p.volume_db = db + randf_range(-1.5, 1.0)
+			p.pitch_scale = randf_range(0.92, 1.08)
 			p.play()
 			return
 

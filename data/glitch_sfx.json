@@ -17,85 +17,113 @@
  },
  "db_base": 0.0,
  "pitch": [
-  0.94,
-  1.06
+  0.8,
+  1.25
  ],
  "intervalo_minimo": 0.09,
  "simultaneos": 3,
  "efeitos": {
   "rgb_split": {
    "clips": [
-    1
+    1,
+    3,
+    6
    ]
   },
   "block_corrupt": {
    "clips": [
     1,
-    2
+    2,
+    4,
+    3
    ]
   },
   "tile_corrupt": {
    "clips": [
-    2
+    2,
+    5,
+    3
    ]
   },
   "pixelate": {
    "clips": [
-    2
+    2,
+    1,
+    5
    ]
   },
   "datamosh": {
    "clips": [
     2,
-    3
+    3,
+    4,
+    1
    ]
   },
   "h_tear": {
    "clips": [
     1,
-    3
+    3,
+    6,
+    5
    ]
   },
   "wave_warp": {
    "clips": [
-    3
+    3,
+    4,
+    1
    ]
   },
   "sprite_dissolve": {
    "clips": [
-    3
+    3,
+    2,
+    6
    ]
   },
   "scanlines_crt": {
    "clips": [
-    6
+    6,
+    5,
+    3
    ]
   },
   "vhs_tracking": {
    "clips": [
-    6
+    6,
+    4,
+    2
    ]
   },
   "static_noise": {
    "clips": [
-    6
+    6,
+    1,
+    4
    ]
   },
   "spider_verse": {
    "clips": [
-    5
+    5,
+    2,
+    6
    ],
    "subida": 4,
    "dur_subida": 1.2
   },
   "flash_hit": {
    "clips": [
-    5
+    5,
+    2,
+    6
    ]
   },
   "shockwave": {
    "clips": [
-    5
+    5,
+    2,
+    6
    ]
   }
  }

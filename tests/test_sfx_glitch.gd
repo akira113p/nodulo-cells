@@ -29,7 +29,7 @@ func _run() -> void:
 			expect(int(c) >= 1 and int(c) <= 6, "%s usa só os sons 1 a 6" % efeito)
 	expect(Sfx.escolher(t, "nao_existe", 1.0, 0.5, 0.5, false).is_empty(), "efeito sem som devolve vazio")
 	expect(Sfx.escolher(t, "static_burst", 1.0, 0.5, 0.5, false).is_empty(), "os efeitos que já têm som próprio ficam de fora")
-	var a: Array = Sfx.escolher(t, "rgb_split", 0.4, 0.5, 0.5, false)
+	var a: Array = Sfx.escolher(t, "rgb_split", 0.4, 0.0, 0.5, false)
 	expect(a.size() == 1 and int(a[0]["clip"]) == 1 and float(a[0]["atraso"]) == 0.0, "rgb_split toca o som 1 na hora")
 	var baixo: Array = Sfx.escolher(t, "rgb_split", 0.4, 0.5, 0.0, false)
 	var alto: Array = Sfx.escolher(t, "rgb_split", 0.4, 0.5, 1.0, false)
@@ -40,10 +40,10 @@ func _run() -> void:
 	var visto := {}
 	for s in [0.0, 0.3, 0.6, 0.99]:
 		visto[int(Sfx.escolher(t, "block_corrupt", 0.4, s, 0.5, false)[0]["clip"])] = true
-	expect(visto.has(1) and visto.has(2) and visto.size() == 2, "o sorteio passa por todos os sons do efeito")
+	expect(visto.has(1) and visto.has(2) and visto.size() == (t["efeitos"]["block_corrupt"]["clips"] as Array).size() and visto.size() >= 3, "o sorteio passa por todos os sons do efeito, e cada efeito tem 3 ou mais para variar")
 	expect(Sfx.escolher(t, "spider_verse", 0.6, 0.5, 0.5, false).size() == 1, "spider_verse curto toca só a pancada")
 	var longo: Array = Sfx.escolher(t, "spider_verse", 3.0, 0.5, 0.5, false)
-	expect(longo.size() == 2 and int(longo[0]["clip"]) == 5 and int(longo[1]["clip"]) == 4, "spider_verse longo toca a pancada e a subida")
+	expect(longo.size() == 2 and (t["efeitos"]["spider_verse"]["clips"] as Array).map(func(c): return int(c)).has(int(longo[0]["clip"])) and int(longo[1]["clip"]) == 4, "spider_verse longo toca a pancada e a subida")
 	expect(absf(float(longo[1]["atraso"]) - (3.0 - 1.55)) < 0.01, "a subida termina junto com o efeito")
 	expect(float(Sfx.escolher(t, "spider_verse", 1.3, 0.5, 0.5, false)[1]["atraso"]) == 0.0, "efeito mais curto que a subida começa a subida na hora")
 	if falhas > 0:

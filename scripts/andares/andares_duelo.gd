@@ -29,6 +29,12 @@ var _t_ataque := 0.0
 var _semente := 11
 var _inv := 0.0
 var _hit_t := 0.0
+var _parts: Array = []  ## partículas dos efeitos: {t, pos, vel, vida, max, cor, r, g}
+var _carga := 0.0  ## segundos que faltam para o próximo disparo, enquanto o Colecionador carrega
+var _avisou := false
+var _hitstop := 0.0
+const VEL_SAIDA := 1050.0  ## a célula sai disparada e freia até VEL_PROJETIL
+const TEMPO_CARGA := 0.4
 
 
 func iniciar(g: Node2D, o_npc: Dictionary, d: Dictionary) -> void:
@@ -128,6 +134,7 @@ func _atualizar(delta: float) -> void:
 	_t_fase += delta
 	_inv = maxf(0.0, _inv - delta)
 	_hit_t = maxf(0.0, _hit_t - delta)
+	_particulas(delta)
 	match fase:
 		"ataque":
 			_passo_do_ataque(delta)
@@ -151,20 +158,41 @@ func _corpo_do_jogador() -> Rect2:
 
 
 func _passo_do_ataque(delta: float) -> void:
+	if _hitstop > 0.0:  # quadro congelado no impacto: nada anda por um instante
+		_hitstop -= delta
+		return
 	_t_ataque += delta
+	if not agenda.is_empty() and not _avisou and float(agenda[0]["t"]) - _t_ataque <= TEMPO_CARGA:
+		_avisou = true
+		_carga = TEMPO_CARGA
+		_som("electric", 0.7, -2.0)
+	_carga = maxf(0.0, _carga - delta)
 	while not agenda.is_empty() and float(agenda[0]["t"]) <= _t_ataque:
 		var a: Dictionary = agenda.pop_front()
+		_avisou = false
 		var y: float = game.ground_y - (158.0 if bool(a["alto"]) else 24.0)
-		projeteis.append({"pos": Vector2(COLECIONADOR_X - 50.0, y), "alto": bool(a["alto"])})
+		var saida := Vector2(COLECIONADOR_X - 50.0, y)
+		projeteis.append({"pos": saida, "alto": bool(a["alto"]), "v": VEL_SAIDA, "trilha": [], "fagulha": 0.0})
 		_fx_mundo.tocar("lancamento", Vector2(COLECIONADOR_X - 50.0, game.ground_y - 90.0), 1.0, Color(1.0, 0.85, 0.4))
+		_lancar(saida)
 	var corpo := _corpo_do_jogador()
 	for p in projeteis.duplicate():
 		var pos: Vector2 = p["pos"]
-		pos.x -= VEL_PROJETIL * delta
+		p["v"] = lerpf(float(p["v"]), VEL_PROJETIL, 1.0 - exp(-7.0 * delta))
+		pos.x -= float(p["v"]) * delta
 		p["pos"] = pos
+		var tr: Array = p["trilha"]
+		tr.push_front(pos)
+		if tr.size() > 7:
+			tr.pop_back()
+		p["fagulha"] = float(p["fagulha"]) - delta
+		if float(p["fagulha"]) <= 0.0:
+			p["fagulha"] = 0.05
+			_faiscas(pos, 1, 0.0, 0.7, 60.0, 160.0, Color(1.0, 0.8, 0.35), 0.3, 260.0)
 		if _inv <= 0.0 and Duelo.acertou_projetil(corpo, Rect2(pos - Vector2(14, 14), Vector2(28, 28))):
 			_levou_dano(p)
 		elif pos.x < 60.0:
+			_impacto(Vector2(64.0, pos.y), false)
 			projeteis.erase(p)
 	if fase != "ataque":
 		return
@@ -175,6 +203,7 @@ func _passo_do_ataque(delta: float) -> void:
 
 
 func _levou_dano(p: Dictionary) -> void:
+	var ponto: Vector2 = p["pos"]
 	Duelo.tomar_dano(e)
 	projeteis.erase(p)
 	_inv = 0.6
@@ -185,6 +214,10 @@ func _levou_dano(p: Dictionary) -> void:
 		game.dc_fx.shake(5.0, 0.25)
 	var onde: Vector2 = game.player.position + Vector2(0.0, -50.0)
 	_fx_mundo.tocar("impacto", onde, 1.3)
+	_impacto(ponto, true)
+	if "velocity" in game.player:  # o golpe empurra o estagiário para longe de quem lançou
+		game.player.velocity.x = -330.0
+		game.player.velocity.y = minf(float(game.player.velocity.y), -170.0)
 	if game.player is CanvasItem:
 		var tw := create_tween()
 		(game.player as CanvasItem).modulate = Color(1.0, 0.45, 0.4)
@@ -265,6 +298,7 @@ func _desenhar_mundo() -> void:
 	if fase == "ataque" and glow != null:
 		var k := 0.6 + 0.4 * sin(t * 12.0)
 		_mundo.draw_texture_rect(glow, Rect2(centro - Vector2(150, 150), Vector2(300, 300)), false, Color(1, 0.85, 0.4, 0.45 * k))
+	_desenhar_efeitos()
 	var cel := Assets.prop("cell", false)
 	for p in projeteis:
 		var pos: Vector2 = p["pos"]
@@ -282,6 +316,93 @@ func _desenhar_mundo() -> void:
 		if bool(p["alto"]):
 			# aviso: este passa por cima de quem está no chão
 			_mundo.draw_line(Vector2(pos.x, pos.y + 18.0), Vector2(pos.x, game.ground_y), Color(1.0, 0.6, 0.3, 0.25), 2.0)
+
+
+# --- lançamento e impacto -----------------------------------------------------------------------------
+
+func _som(nome: String, tom: float, db: float) -> void:
+	var sfx = game.get("dc_sfx") if game != null else null
+	if sfx != null:
+		sfx.play(nome, 0.08, db, tom)
+
+
+## Faíscas que saem de `pos` para o lado `ang` (rad) abrindo `abertura` (rad), com velocidade entre `vmin` e `vmax` e gravidade `g`.
+func _faiscas(pos: Vector2, n: int, ang: float, abertura: float, vmin: float, vmax: float, cor: Color, vida: float, g: float) -> void:
+	for k in n:
+		var a := ang + randf_range(-abertura, abertura)
+		var v := randf_range(vmin, vmax)
+		_parts.append({"t": "fagulha", "pos": pos, "vel": Vector2.from_angle(a) * v, "vida": vida * randf_range(0.7, 1.2), "max": vida, "cor": cor, "r": randf_range(1.5, 3.0), "g": g})
+
+
+## O disparo: clarão na mão do Colecionador, anel de choque, leque de faíscas para onde a célula vai, poeira e um tranco na câmera.
+func _lancar(pos: Vector2) -> void:
+	_parts.append({"t": "clarao", "pos": pos, "vel": Vector2.ZERO, "vida": 0.14, "max": 0.14, "cor": Color(1.0, 0.95, 0.75), "r": 54.0, "g": 0.0})
+	_parts.append({"t": "anel", "pos": pos, "vel": Vector2.ZERO, "vida": 0.32, "max": 0.32, "cor": Color(1.0, 0.8, 0.35), "r": 110.0, "g": 0.0})
+	_faiscas(pos, 14, PI, 0.55, 260.0, 620.0, Color(1.0, 0.85, 0.4), 0.4, 320.0)
+	_faiscas(pos, 5, -PI * 0.5, 0.9, 40.0, 120.0, Color(0.9, 0.85, 0.75, 0.6), 0.5, -60.0)
+	if game.dc_fx != null:
+		game.dc_fx.shake(3.0, 0.14)
+	_som("electric", 1.35, -1.0)
+
+
+## O impacto: clarão grande, dois anéis, faíscas para todo lado e cacos da célula que caem; no estagiário também congela um instante.
+func _impacto(pos: Vector2, no_jogador: bool) -> void:
+	var f := 1.0 if no_jogador else 0.55
+	_parts.append({"t": "clarao", "pos": pos, "vel": Vector2.ZERO, "vida": 0.12, "max": 0.12, "cor": Color(1.0, 0.97, 0.85), "r": 70.0 * f, "g": 0.0})
+	_parts.append({"t": "anel", "pos": pos, "vel": Vector2.ZERO, "vida": 0.36, "max": 0.36, "cor": Color(1.0, 0.85, 0.45), "r": 150.0 * f, "g": 0.0})
+	_parts.append({"t": "anel", "pos": pos, "vel": Vector2.ZERO, "vida": 0.24, "max": 0.24, "cor": Color(1.0, 0.4, 0.3), "r": 80.0 * f, "g": 0.0})
+	var lado := 0.0 if no_jogador else PI
+	_faiscas(pos, int(22.0 * f), lado - PI * 0.5 if not no_jogador else 0.0, PI if no_jogador else 0.9, 140.0, 520.0 * f + 120.0, Color(1.0, 0.82, 0.35), 0.55, 520.0)
+	for k in int(10.0 * f):
+		_parts.append({"t": "caco", "pos": pos, "vel": Vector2.from_angle(randf_range(-PI, 0.0)) * randf_range(120.0, 380.0), "vida": 0.7, "max": 0.7, "cor": Color(1.0, 0.8, 0.3), "r": randf_range(2.0, 4.5), "g": 900.0})
+	if no_jogador:
+		_hitstop = 0.07
+		_som("stomp", 0.85, -0.5)
+	else:
+		_som("stomp", 1.2, -5.0)
+		if game.dc_fx != null:
+			game.dc_fx.shake(2.0, 0.1)
+
+
+func _particulas(delta: float) -> void:
+	var k := 0.12 if _hitstop > 0.0 else 1.0  # durante o quadro congelado as partículas quase não andam
+	for q in _parts.duplicate():
+		q["vida"] = float(q["vida"]) - delta * k
+		q["pos"] = (q["pos"] as Vector2) + (q["vel"] as Vector2) * delta * k
+		q["vel"] = (q["vel"] as Vector2) + Vector2(0.0, float(q["g"])) * delta * k
+		if float(q["vida"]) <= 0.0:
+			_parts.erase(q)
+
+
+func _desenhar_efeitos() -> void:
+	if _carga > 0.0 and not agenda.is_empty():  # carregando: um anel fecha na mão do Colecionador e o brilho cresce
+		var a := 1.0 - _carga / TEMPO_CARGA
+		var mao := Vector2(COLECIONADOR_X - 50.0, game.ground_y - (158.0 if bool(agenda[0]["alto"]) else 24.0))
+		_mundo.draw_arc(mao, lerpf(90.0, 12.0, a), 0.0, TAU, 32, Color(1.0, 0.85, 0.4, 0.35 + 0.5 * a), 2.0 + 2.0 * a)
+		_mundo.draw_circle(mao, 6.0 + 16.0 * a, Color(1.0, 0.95, 0.7, 0.4 + 0.5 * a))
+	for p in projeteis:  # rastro: cópias que ficam para trás, esticadas pela velocidade da célula
+		var tr: Array = p["trilha"]
+		for i in tr.size():
+			var f := 1.0 - float(i) / float(tr.size())
+			_mundo.draw_circle(tr[i], 12.0 * f, Color(1.0, 0.8, 0.3, 0.32 * f))
+		var esticar := clampf(float(p["v"]) / 120.0, 1.0, 8.0)
+		_mundo.draw_line(p["pos"], (p["pos"] as Vector2) + Vector2(esticar * 9.0, 0.0), Color(1.0, 0.95, 0.7, 0.8), 7.0)
+	for q in _parts:
+		var a := 1.0 - float(q["vida"]) / float(q["max"])
+		var cor: Color = q["cor"]
+		var pos: Vector2 = q["pos"]
+		match String(q["t"]):
+			"clarao":
+				_mundo.draw_circle(pos, float(q["r"]) * (0.5 + 0.5 * a), Color(cor, 1.0 - a))
+				for r in 6:
+					var d := Vector2.from_angle(float(r) * TAU / 6.0 + 0.3)
+					_mundo.draw_line(pos, pos + d * float(q["r"]) * (1.0 + a), Color(cor, 0.9 * (1.0 - a)), 3.0)
+			"anel":
+				_mundo.draw_arc(pos, float(q["r"]) * sqrt(a), 0.0, TAU, 40, Color(cor, 1.0 - a), 1.0 + 5.0 * (1.0 - a))
+			"fagulha":
+				_mundo.draw_line(pos, pos - (q["vel"] as Vector2) * 0.035, Color(cor, 1.0 - a), float(q["r"]))
+			"caco":
+				_mundo.draw_rect(Rect2(pos - Vector2.ONE * float(q["r"]), Vector2.ONE * float(q["r"]) * 2.0), Color(cor, 1.0 - a))
 
 
 func _desenhar_tela(c: CanvasItem) -> void:

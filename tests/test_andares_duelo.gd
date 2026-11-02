@@ -112,9 +112,16 @@ func _erro_chama_celulas() -> bool:
 	expect(int(tela.e["i"]) == 0 and int(tela.e["paciencia"]) == 5, "o erro não avança nem tira paciência")
 	# o estagiário parado no chão leva a primeira célula
 	game.player.position = Vector2(tela.ARENA_X, game.ground_y)
+	var viu_partes := 0
+	var viu_carga := false
+	var viu_parada := false
 	for i in 80:
 		tela._process(0.05)
+		viu_partes = maxi(viu_partes, tela._parts.size())
+		viu_carga = viu_carga or tela._carga > 0.0
+		viu_parada = viu_parada or tela._hitstop > 0.0
 	expect(int(tela.e["vidas"]) < 3, "a célula baixa acerta quem está no chão (vidas %d)" % int(tela.e["vidas"]))
+	expect(viu_carga and viu_partes > 20 and viu_parada, "o Colecionador carrega antes de lançar, o disparo e o impacto soltam partículas e o impacto congela um instante")
 	game.andares.encerrar()
 	return true
 

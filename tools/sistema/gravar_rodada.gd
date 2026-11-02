@@ -42,6 +42,8 @@ func _run() -> void:
 			await _slots()
 		"realidade":
 			await _realidade()
+		"duelo":
+			await _duelo()
 	game.queue_free()
 	await create_timer(0.3).timeout
 	quit(0)
@@ -183,3 +185,33 @@ func _realidade() -> void:
 		print("GRAVAR t=%2d fase=%s eventos=%d forca=%s" % [k + 1, sac.phase, re.eventos.size(), re.eventos[0]["forca"] if not re.eventos.is_empty() else "-"])
 	print("GRAVAR realidade disparou: ", re.disparados)
 
+
+## O duelo do Colecionador na Diretoria: erra de propósito e o estagiário toma a primeira célula parado (carga, disparo e impacto) e desvia da segunda pulando.
+func _duelo() -> void:
+	game.andares.encerrar()
+	game.completed_missions.erase("aprovacao_diretor")
+	var sala := 0
+	for i in game.config["salas"].size():
+		if String(game.config["salas"][i].get("id", "")) == "gabinete":
+			sala = i
+	game.load_room(sala, 400.0)
+	var npc := {}
+	for n in game.active_npcs:
+		if String(n.get("id", "")) == "diretor":
+			npc = n
+	game.player.position = Vector2(float(npc.get("x", 980.0)) - 70.0, game.ground_y)
+	for i in 10:
+		await _tecla(KEY_E)
+		await create_timer(0.3).timeout
+		if game.andares.estado == "duelo" and game.andares.tela != null:
+			break
+	var tela = game.andares.tela
+	if tela == null:
+		print("GRAVAR duelo não abriu")
+		return
+	tela.comecar()
+	await create_timer(0.5).timeout
+	tela.responder((int(tela.e["perguntas"][int(tela.e["i"])]["correta"]) + 1) % 3)
+	game.player.position = Vector2(tela.ARENA_X, game.ground_y)
+	await create_timer(5.0).timeout
+	print("GRAVAR duelo vidas=", tela.e["vidas"], " fase=", tela.fase)

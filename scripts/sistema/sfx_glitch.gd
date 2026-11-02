@@ -16,6 +16,7 @@ var _streams := {}
 var _ultimo := -9.0
 var _relogio := 0.0
 var _rng := RandomNumberGenerator.new()
+var _ultimo_clip := ""  ## o último som tocado: o mesmo som seguido é trocado por outro, para não repetir
 var tocados := 0  ## quantos sons já tocou (os testes olham)
 
 
@@ -84,6 +85,11 @@ func _tocar(item: Dictionary) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	var id := str(item["clip"])
+	var todos: Array = (cfg.get("arquivos", {}) as Dictionary).keys()
+	if id == _ultimo_clip and todos.size() > 1 and _rng.randf() < 0.75:
+		todos.erase(id)
+		id = str(todos[_rng.randi() % todos.size()])
+	_ultimo_clip = id
 	if not _streams.has(id):
 		_streams[id] = Arquivos.audio(String(cfg.get("arquivos", {}).get(id, "")))
 	var stream: AudioStream = _streams[id]
@@ -103,6 +109,6 @@ func _tocar(item: Dictionary) -> void:
 		_jogadores.append(p)
 	var tom: Array = cfg.get("pitch", [0.94, 1.06])
 	p.stream = stream
-	p.volume_db = float(item["db"])
+	p.volume_db = float(item["db"]) + _rng.randf_range(-2.5, 1.0)
 	p.pitch_scale = _rng.randf_range(float(tom[0]), float(tom[1]))
-	p.play()
+	p.play(_rng.randf_range(0.0, 0.12) if _rng.randf() < 0.4 else 0.0)
