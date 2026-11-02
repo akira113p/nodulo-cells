@@ -93,6 +93,7 @@ Tudo lido dos arquivos originais com o REA; a origem de cada arquivo, com SHA-25
   (`assets/rea/subsolo_darksouls`; evidência em `docs/rea/subsolo_darksouls_evidence.json`).
 - **OpenGameArt, CC0** (`assets/externos/`, licenças em `assets/externos/LICENCAS.md`): Animated Explosions (Luis Zuno),
   Free Pixel Effects Pack e Free VFX Asset Pack (CodeManu / DavitMasia), usados nas explosões e nos rasgos entre universos.
+- **Sons de glitch** (`assets/audio/glitch_sfx/`): seis sons cortados de um único áudio (`videoplayback`, 17 s) que o autor do projeto forneceu em 2026-11-02. A origem e a licença do áudio original não foram confirmadas (é um download no formato de streaming do YouTube, sem página de origem registrada); trocar por sons de licença conhecida, como CC0, antes de qualquer publicação.
 
 ## Outras referências
 

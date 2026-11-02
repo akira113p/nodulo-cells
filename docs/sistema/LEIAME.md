@@ -39,6 +39,27 @@ Tudo em `scripts/sistema/` e criado pelo `sistema.gd`: **nenhum gancho novo** no
 - **Planta dos andares:** o painel do elevador mostra um corte do prédio com os andares empilhados, a célula de cada universo, a cabine que desliza até o andar escolhido e o que falta para liberar. As teclas são as mesmas (W/S/E/Esc).
 - **Glitch estilo Aranhaverso** (`glitch_aranhaverso.gd`, efeito `spider_verse`): o estagiário se parte em duas cópias, magenta e ciano, que saltam de lugar em poucos quadros por segundo, e às vezes o corpo é fatiado em faixas que escorregam. O `glitch_sprites.gd` passa a pedir esse efeito e um efeito de mundo/tela (rasgo, blocos, piso, ondas, RGB) sozinho, mais vezes e por mais tempo quanto maior a intensidade, em vez de depender só das janelas do roteiro. Sem flashes; no modo Reduzir efeitos a separação cai para 3 px.
 
+## Quinta rodada: elevador no Subsolo, viagem com poço, glitch com cacos e glitch no Subsolo inteiro
+
+- **Elevador que sumia no Subsolo:** as áreas 1 a 6 do Subsolo escondem o `dc_world` e desenham a própria cena, então a cabine por onde o estagiário desceu não era desenhada (sobrava só o aviso "E Elevador"), e só voltava no fim do Data Center. O `elevador_subsolo.gd` desenha o batente, o visor e as portas na antecâmara, no mesmo lugar e com o mesmo desenho do `dc_world` (duas instâncias: atrás e na frente do estagiário). Só aparece quando o Subsolo está ativo, na antecâmara e com o mundo normal escondido.
+- **Viagem em três fases** (`elevador_vfx.gd`, `elevador_som.gd`): arrancada (até 14% do caminho), cruzeiro e freada (depois de 82%). Entre 16% e 84% o poço cobre a tela e a troca de sala fica escondida: painéis e vigas em paralaxe, cabos, trilhos com brilho que corre, uma porta com plaquinha para cada andar que o estagiário cruza (na velocidade real, a mesma curva do visor) e a cabine tremendo com o estagiário dentro (o último quadro do sprite dele). A luz da cabine cai um instante na arrancada. A câmera do jogo treme pelo `dc_fx.shake` na arrancada, a cada andar, na freada e na chegada. Sons sintetizados por cima dos efeitos do Dead Cells que o `dc_sfx` já toca: zumbido que sobe de tom com a velocidade, tranco, batida de metal por andar (no máximo 4 por segundo), rangido de freio e um sino mais cheio. "Reduzir efeitos": tremor em 30%, sem faíscas, sem clarões e sem a queda de luz.
+- **Glitch do estagiário, segunda versão** (`glitch_aranhaverso.gd`, desenho em `glitch_sprites.gd`): o estagiário fica preso a 12 quadros por segundo durante o efeito e, a cada quadro, sorteia camadas: de 2 a 4 cópias coloridas (ciano, magenta, amarelo, verde), cacos de polígono do próprio sprite deslocados e às vezes pintados de uma cor, polígonos de cor chapada em volta do corpo com linhas finas ligando os vértices, troca de cor chapada do corpo, da cabeça ou das pernas (às vezes preto) e as fatias que escorregam. Parte dos quadros sai limpa, menos quanto mais forte o efeito. Tudo se mede pela caixa opaca do sprite, não pelo quadro inteiro. Nos picos (parâmetro `burst`) a tela ganha por três quadros um pontilhado rosa de meio-tom e uma estrela de contorno (`quadrinho.gd`). O efeito agora conta como 1 flash no catálogo (a rajada); no modo Reduzir efeitos a separação cai para 3 px e a rajada some.
+- **Glitch no Subsolo inteiro:** o gerenciador só ligava em alarme, descer e corredor e o roteiro não tinha atos para o Subsolo. O `assets/glitch/timeline.json` ganhou os atos S1 a S6 (uma por área, na ordem do mapa) e S7 (o corredor), com a intensidade subindo de 0,50 até 0,90 na fuga em chamas, janelas de efeitos sorteados em cada um e um pico de `spider_verse` no apagão da chegada e na entrada de cada área. O diretor ganhou o portão `area` (só vale com o jogador naquela área), e o `sistema.gd` liga o gerenciador se o Subsolo começar por outro caminho (save, atalho).
+- **Sons de glitch** (`sfx_glitch.gd`, `data/glitch_sfx.json`, `assets/audio/glitch_sfx/`): seis sons cortados de um arquivo único que o autor forneceu (origem e licença não confirmadas; ver o `LEIAME.md` da pasta e `CREDITOS.md`). Foram ligados aos efeitos pelo som medido, sem ouvir:
+
+| Som | Duração | Medida | Efeitos |
+|---|---|---|---|
+| 1 | 1,0 s | chiado agudo e picotado (centro de energia em 4 kHz, 16 rajadas) | `rgb_split`, `block_corrupt`, `h_tear` |
+| 2 | 1,2 s | médio e gaguejante (3 kHz, 14 rajadas) | `tile_corrupt`, `pixelate`, `datamosh`, `block_corrupt` |
+| 3 | 1,7 s | começa agudo e desce a 500 Hz | `wave_warp`, `sprite_dissolve`, `datamosh`, `h_tear` |
+| 4 | 1,6 s | sobe até o golpe (pico em 86%) | subida do `spider_verse` longo |
+| 5 | 0,9 s | pancada forte (pico em 14%) | `spider_verse`, `flash_hit`, `shockwave` |
+| 6 | 1,6 s | estática muito aguda (8 kHz) | `scanlines_crt`, `vhs_tracking`, `static_noise` |
+
+Os efeitos que já tinham som próprio sintetizado (`static_burst`, `data_chirps` e companhia) ficaram de fora. Se um som não combinar, basta trocar o número em `data/glitch_sfx.json`.
+
+Limites: só o estagiário ganha os cacos e as cópias (os NPCs e chefes seguem só com os efeitos de mundo e de tela que já existiam); nenhum dos sons novos foi ouvido por quem escreveu, e a tabela acima é palpite medido.
+
 ## Exportação
 
 `export_presets.cfg` (preset "Linux") e `tools/baixar_template_linux.py`, que baixa **só** o template Linux de release (74 MB) do pacote oficial de 1,28 GB, por requisições HTTP com Range. Para gerar:
