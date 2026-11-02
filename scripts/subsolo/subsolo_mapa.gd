@@ -4,7 +4,14 @@ extends RefCounted
 
 const CAMINHO := "res://data/subsolo_mapa.json"
 
+const Gerador := preload("res://scripts/subsolo/subsolo_gerador.gd")
+
 static var _cache := {}
+## Com `gerar` ligado o poço de subida (poco_b) tem as plataformas montadas pelo gerador a cada partida; os testes (sem janela) e o
+## modo fixo ficam com a rota do JSON.
+static var gerar := DisplayServer.get_name() != "headless"
+static var semente := 0
+static var _gerados := {}
 
 
 static func carregar(caminho := CAMINHO) -> Dictionary:
@@ -21,8 +28,19 @@ static func carregar(caminho := CAMINHO) -> Dictionary:
 
 
 static func area(id: String) -> Dictionary:
-	return (carregar()["areas"] as Dictionary).get(id, {})
+	var a: Dictionary = (carregar()["areas"] as Dictionary).get(id, {})
+	if gerar and id == "poco_b" and not a.is_empty():
+		if semente == 0:
+			semente = maxi(1, int(Time.get_ticks_usec() % 1000000))
+		var chave := "%s:%d" % [id, semente]
+		if not _gerados.has(chave):
+			var g: Dictionary = a.duplicate(true)
+			g["plataformas"] = Gerador.poco_subida(semente, a)
+			_gerados[chave] = g
+		return _gerados[chave]
+	return a
 
 
 static func esvaziar_cache() -> void:
 	_cache.clear()
+	_gerados.clear()

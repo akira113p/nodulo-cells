@@ -79,6 +79,14 @@ Ganchos: `dc_world._draw_tex` e `_tile` (o `dc_world` roteia céu, lua, nuvens, 
 
 Gravar: `tools/sistema/gravar_rodada.gd -- realidade` (alarme da Diretoria) e `-- subsolo`.
 
+## Oitava rodada: impacto do duelo, sons que variam e primeiro passo do mundo gerado
+
+`andares_duelo.gd` (duelo do Colecionador na Diretoria): ele carrega por 0,4 s antes de cada disparo (anel que fecha na mão e brilho que cresce); o disparo solta clarão, anel de choque, leque de faíscas e um tranco na câmera; a célula sai a 1050 px/s e freia até 300, com rastro e esticada pela velocidade; o impacto no estagiário solta clarão, dois anéis, faíscas com gravidade e cacos, congela 0,07 s, empurra o estagiário para trás e toca a pancada; a célula que bate na parede também solta faíscas. Gravar: `gravar_rodada.gd -- duelo`.
+
+Sons: cada efeito de glitch tem 3 ou 4 sons (`data/glitch_sfx.json`), tom de 0,8 a 1,25, variação de volume e de ponto de partida, e o mesmo som quase nunca toca duas vezes seguidas; o elevador também varia tom e volume. A lavagem de tinta ficou localizada (só parte das colunas pinga, até 130 a 480 px, e uma mancha em volta da origem) e os eventos duram de 3,5 a 4 s.
+
+Mundo gerado, primeiro passo: `scripts/subsolo/subsolo_gerador.gd` monta a rota de plataformas do poço de subida (`poco_b`) a cada partida (passos de 100 a 120 px, vão de até 200 px entre as bordas, plataformas que caem nunca seguidas, ramos laterais, e a ponte que desaba continua ligada). O `subsolo_mapa.gd` só usa o gerador com `Mapa.gerar` ligado, que fica desligado sem janela, então os testes seguem com a rota do JSON. O resto do mundo (salas ligadas sem recarregar, andares com paredes e tetos, profundidade em camadas) ainda não foi feito: o motor só tem chão, plataformas de mão única e o limite da sala, então salas ligadas em grafo precisam primeiro de paredes e tetos sólidos.
+
 ## Exportação
 
 `export_presets.cfg` (preset "Linux") e `tools/baixar_template_linux.py`, que baixa **só** o template Linux de release (74 MB) do pacote oficial de 1,28 GB, por requisições HTTP com Range. Para gerar:
