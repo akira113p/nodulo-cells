@@ -9,7 +9,9 @@
   * { box-sizing:border-box; margin:0; padding:0; }
   html, body { height:100%; background:var(--fundo); color:var(--texto); font-family:"Segoe UI", Ubuntu, "Helvetica Neue", Arial, sans-serif; overflow:hidden; }
   .slide { position:absolute; inset:0; display:none; flex-direction:column; justify-content:center; padding:5vh 6vw 9vh; gap:2.4vh; }
-  .slide.ativo { display:flex; animation:entra .5s steps(6) both; }
+  .slide.ativo { display:flex; animation:suave .4s ease-out both; }
+  @keyframes suave { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+  .slide.aranha.ativo { animation:entra .5s steps(6) both; }
   /* entrada "em dois": 12 quadros por segundo, com tremor e deslocamento como no Aranhaverso */
   @keyframes entra { 0% { opacity:0; transform:translate(-40px,8px) skewX(-8deg); filter:hue-rotate(90deg); } 50% { opacity:1; transform:translate(10px,-4px) skewX(3deg); } 100% { opacity:1; transform:none; filter:none; } }
   h1 { font-size:clamp(34px,6vw,84px); line-height:1.02; letter-spacing:-.02em; }
@@ -38,26 +40,22 @@
   .dica { position:fixed; left:2vw; bottom:1.6vh; font-size:13px; color:var(--suave); opacity:.5; }
   @media (max-width:800px) { .linha { flex-direction:column; } .numeros { grid-template-columns:repeat(2,1fr); } }
   /* fundo: pontilhado de quadrinho que respira */
-  body::before { content:""; position:fixed; inset:-20px; pointer-events:none; z-index:0; opacity:.13;
+  body.aranha::before { content:""; position:fixed; inset:-20px; pointer-events:none; z-index:0; opacity:.13;
     background-image:radial-gradient(circle, #ff3ea5 1.2px, transparent 1.6px), radial-gradient(circle, #38cbd0 1.2px, transparent 1.6px);
     background-size:14px 14px, 14px 14px; background-position:0 0, 7px 7px; animation:pontos 2s steps(4) infinite; }
   @keyframes pontos { 50% { background-position:3px 2px, 10px 9px; opacity:.2; } }
   .slide { z-index:1; }
   /* títulos fora de registro: ciano e magenta tremendo a 12 quadros por segundo */
-  h1, h2 { text-shadow:-3px 0 rgba(0,230,255,.75), 3px 0 rgba(255,40,170,.75); animation:registro 1.4s steps(1) infinite; }
+  .aranha h1, .aranha h2 { text-shadow:-3px 0 rgba(0,230,255,.75), 3px 0 rgba(255,40,170,.75); animation:registro 1.4s steps(1) infinite; }
   @keyframes registro { 0%,70% { text-shadow:-3px 0 rgba(0,230,255,.75), 3px 0 rgba(255,40,170,.75); transform:none; }
     76% { text-shadow:-7px 1px rgba(0,230,255,.9), 6px -1px rgba(255,40,170,.9); transform:translateX(2px) skewX(-4deg); }
     84% { text-shadow:2px 0 rgba(0,230,255,.75), -4px 0 rgba(255,40,170,.75); transform:translateX(-2px); }
     92% { text-shadow:-3px 0 rgba(0,230,255,.75), 3px 0 rgba(255,40,170,.75); transform:none; } }
   /* quadros das figuras: sombra de cor deslocada (impressão desalinhada) que pula ao trocar de slide */
-  figure img, figure video { box-shadow:-6px 5px 0 rgba(0,230,255,.55), 6px -5px 0 rgba(255,40,170,.55); }
-  .slide.ativo figure { animation:quadro .6s steps(5) both; }
-  .slide.ativo figure:nth-child(2) { animation-delay:.12s; }
+  .aranha figure img, .aranha figure video { box-shadow:-6px 5px 0 rgba(0,230,255,.55), 6px -5px 0 rgba(255,40,170,.55); }
+  .slide.aranha.ativo figure { animation:quadro .6s steps(5) both; }
+  .slide.aranha.ativo figure:nth-child(2) { animation-delay:.12s; }
   @keyframes quadro { 0% { opacity:0; transform:rotate(-3deg) scale(.92); clip-path:polygon(0 0,40% 0,20% 100%,0 100%); } 40% { opacity:1; clip-path:polygon(0 0,85% 0,65% 100%,0 100%); } 100% { transform:none; clip-path:polygon(0 0,100% 0,100% 100%,0 100%); } }
-  /* capa: linhas de velocidade girando e a estrela do quadrinho */
-  .capa::after { content:""; position:absolute; inset:-30%; z-index:-1; opacity:.18; pointer-events:none;
-    background:repeating-conic-gradient(from 0deg at 72% 40%, #ffd04d 0 2deg, transparent 2deg 9deg); animation:gira 6s steps(24) infinite; }
-  @keyframes gira { to { transform:rotate(30deg); } }
   /* o corte entre slides: cacos de cor chapada e pontilhado que atravessam a tela */
   #corte { position:fixed; inset:0; pointer-events:none; z-index:50; display:none; }
   #corte.vai { display:block; }
@@ -67,11 +65,23 @@
   #corte i:nth-child(3) { background:radial-gradient(circle,#ffd04d 2px,transparent 2.6px) 0 0/12px 12px; clip-path:polygon(25% 0,75% 0,60% 100%,10% 100%); animation-delay:.08s; }
   #corte i:nth-child(4) { background:#120a3a; clip-path:polygon(35% 0,62% 0,50% 100%,22% 100%); animation-delay:.02s; }
   @keyframes caco { 0% { transform:translateX(-110%) skewX(-20deg); } 45% { transform:translateX(0) skewX(-6deg); } 100% { transform:translateX(115%) skewX(10deg); } }
-  /* números que entram pulando */
-  .slide.ativo .numero { animation:pula .5s steps(5) both; }
-  .slide.ativo .numero:nth-child(2) { animation-delay:.08s; } .slide.ativo .numero:nth-child(3) { animation-delay:.16s; } .slide.ativo .numero:nth-child(4) { animation-delay:.24s; }
-  @keyframes pula { 0% { opacity:0; transform:scale(.4) rotate(-12deg); } 60% { opacity:1; transform:scale(1.12) rotate(3deg); } 100% { transform:none; } }
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; } #corte { display:none !important; } }
+  /* Loki: a porta da TVA que se abre em laranja, a linha do tempo sagrada que se ramifica e o brilho verde e dourado */
+  .loki { background:radial-gradient(circle at 50% 120%, rgba(255,140,30,.18), transparent 60%); }
+  .loki h2 { color:#e8c45a; text-shadow:0 0 18px rgba(120,255,140,.45); font-family:Georgia, "Times New Roman", serif; letter-spacing:.04em; }
+  .loki figure img { border-color:#c9a23a; box-shadow:0 0 0 2px rgba(201,162,58,.35), 0 0 28px rgba(80,220,120,.25); }
+  .loki::before { content:""; position:absolute; inset:0; pointer-events:none; opacity:.08;
+    background:repeating-linear-gradient(0deg, #ffb347 0 1px, transparent 1px 4px); }
+  .linha-tempo { position:absolute; left:0; right:0; bottom:4vh; height:90px; pointer-events:none; opacity:.85; }
+  .linha-tempo path { fill:none; stroke:#ffb347; stroke-width:2.5; filter:drop-shadow(0 0 6px #ff9a2a); stroke-dasharray:1600; stroke-dashoffset:1600; }
+  .loki.ativo .linha-tempo path { animation:ramo 2.2s ease-out forwards; }
+  .loki.ativo .linha-tempo path:nth-child(2) { animation-delay:.6s; stroke:#7dff8a; filter:drop-shadow(0 0 6px #3cff6a); }
+  .loki.ativo .linha-tempo path:nth-child(3) { animation-delay:1s; }
+  @keyframes ramo { to { stroke-dashoffset:0; } }
+  #porta { position:fixed; left:50%; top:50%; width:0; height:0; z-index:50; pointer-events:none; display:none; transform:translate(-50%,-50%);
+    border:3px solid #ffb347; background:radial-gradient(ellipse, rgba(255,170,60,.95), rgba(255,110,20,.6) 60%, rgba(255,90,0,0)); box-shadow:0 0 60px 20px rgba(255,140,30,.6); }
+  #porta.vai { display:block; animation:porta .8s ease-in-out both; }
+  @keyframes porta { 0% { width:4px; height:0; opacity:1; } 35% { width:4px; height:70vh; } 70% { width:46vw; height:70vh; opacity:1; } 100% { width:110vw; height:110vh; opacity:0; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; } #corte, #porta { display:none !important; } .linha-tempo path { stroke-dashoffset:0; } }
 </style>
 </head>
 <body>
@@ -104,12 +114,13 @@
   </div>
 </section>
 
-<section class="slide">
-  <h2>Antes e depois</h2>
+<section class="slide loki">
+  <h2>A cena final: Efetivado</h2>
   <div class="linha">
     <figure><img src="imagens/historico_git/2026-10-27_72e13d7/artifacts/efetivado_cutscene_contact_before_polish.png" alt="Antes"><figcaption><b>27/10, antes</b> · cena final sem polimento</figcaption></figure>
     <figure><img src="imagens/historico_git/2026-10-27_72e13d7/artifacts/efetivado_cutscene_contact.png" alt="Depois"><figcaption><b>27/10, depois</b> · luz, cor e enquadramento</figcaption></figure>
   </div>
+  <svg class="linha-tempo" viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0 60 H420 C520 60 560 20 700 20 H1200"/><path d="M420 60 C520 60 560 85 700 85 H1000"/><path d="M0 60 H1200"/></svg>
 </section>
 
 <section class="slide">
@@ -120,7 +131,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide aranha">
   <h2>Referência: Aranhaverso</h2>
   <div class="linha">
     <figure><img src="imagens/sessao_2026-11-02/2026-11-02_1414_7f78ded3_ref_sheet.png" alt="Referência"><figcaption><b>Referência</b> · quadros do making of do Imageworks (Across the Spider-Verse)</figcaption></figure>
@@ -136,7 +147,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide aranha">
   <h2>O glitch, versão por versão</h2>
   <div class="linha">
     <figure><video src="videos/2026-11-02_01_alarme_diretoria_cacos_e_linha_de_frente.mp4" controls loop playsinline></video><figcaption><b>1ª versão</b> · cacos e cores espalhados: poluído demais</figcaption></figure>
@@ -144,7 +155,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide aranha">
   <h2>O glitch hoje</h2>
   <div class="linha">
     <figure><video src="videos/2026-11-03_12_alarme_sem_pingadas.mp4" controls loop playsinline></video><figcaption><b>03/11</b> · uma mancha só onde a rachadura nasce, efeitos raros e sem pingadas</figcaption></figure>
@@ -223,6 +234,7 @@
   <p>Nódulo Cells – Onboarding de Estagiários</p>
 </section>
 
+<div id="porta"></div>
 <div id="corte"><i></i><i></i><i></i><i></i></div>
 <div class="barra" id="barra"></div>
 <div class="dica">← → ou clique · F tela cheia</div>
@@ -235,7 +247,10 @@
   function mostrar(n) {
     const antes = atual;
     atual = Math.max(0, Math.min(slides.length - 1, n));
-    if (antes !== atual) { corte.classList.remove('vai'); void corte.offsetWidth; corte.classList.add('vai'); setTimeout(() => corte.classList.remove('vai'), 650); }
+    const alvo = slides[atual];
+    document.body.classList.toggle('aranha', alvo.classList.contains('aranha'));
+    const efeito = alvo.classList.contains('aranha') ? corte : alvo.classList.contains('loki') ? document.getElementById('porta') : null;
+    if (antes !== atual && efeito) { efeito.classList.remove('vai'); void efeito.offsetWidth; efeito.classList.add('vai'); setTimeout(() => efeito.classList.remove('vai'), 900); }
     slides.forEach((s, i) => {
       s.classList.toggle('ativo', i === atual);
       s.querySelectorAll('video').forEach(v => {
