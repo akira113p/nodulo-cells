@@ -17,6 +17,7 @@ const SfxGlitch := preload("res://scripts/sistema/sfx_glitch.gd")
 const PainelSlots := preload("res://scripts/sistema/painel_slots.gd")
 const Quadrinho := preload("res://scripts/sistema/quadrinho.gd")
 const Realidade := preload("res://scripts/glitch/realidade.gd")
+const Guia := preload("res://scripts/sistema/guia.gd")
 const ElevadorSubsolo := preload("res://scripts/sistema/elevador_subsolo.gd")
 const Glifos := preload("res://scripts/sistema/glifos.gd")
 const Assets := preload("res://scripts/world/dc_assets.gd")
@@ -41,6 +42,7 @@ var elevador_vfx: Node = null
 var sfx_glitch: Node = null
 var quadrinho: Node = null
 var realidade: Node = null
+var guia: CanvasLayer = null
 var elevador_subsolo: Array = []
 var _glitch_ligado_antes := false
 var transicao: CanvasLayer = null
@@ -77,6 +79,9 @@ func setup(g: Node) -> void:
 	realidade = Realidade.new()
 	realidade.game = g
 	add_child(realidade)
+	guia = Guia.new()  # a seta que mostra para onde ir
+	guia.game = g
+	add_child(guia)
 	recarregar_opcoes()
 
 

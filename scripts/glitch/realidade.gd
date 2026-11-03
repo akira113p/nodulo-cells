@@ -161,7 +161,7 @@ func _gatilhos() -> void:
 			"corredor":
 				_pendente.append({"em": relogio + 0.6, "preset": "varredura", "origem": "jogador", "forca": 0.9})
 		_fase_antes = fase
-		_proximo = relogio + 6.0
+		_proximo = relogio + 20.0
 	for i in range(_pendente.size() - 1, -1, -1):
 		if relogio >= float(_pendente[i]["em"]):
 			var p: Dictionary = _pendente[i]
@@ -171,7 +171,7 @@ func _gatilhos() -> void:
 	# eventos periódicos enquanto o glitch do final roda, mais frequentes e fortes com a intensidade dele
 	if g != null and g.running and fase in ["alarme", "descer", "corredor", "subsolo"] and _visivel() and relogio >= _proximo and not ativo:
 		var inten := float(g.intensity)
-		_proximo = relogio + lerpf(9.0, 4.0, clampf(inten, 0.0, 1.0))
+		_proximo = relogio + lerpf(45.0, 25.0, clampf(inten, 0.0, 1.0))  # raros: o glitch toda hora poluía a cena
 		var nomes := ["rachadura", "duas_realidades", "varredura"]
 		disparar(String(nomes[_rng.randi() % nomes.size()]), _perto(), clampf(0.55 + 0.45 * inten, 0.0, 1.0))
 

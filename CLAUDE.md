@@ -1,6 +1,6 @@
 # Nódulo Cells – Onboarding de Estagiários
 
-Jogo 2D em Godot 4.7.2 (trabalho de faculdade), pasta de trabalho `/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells`, branch `feat/lutas-ssf2`. O Godot fica em `/home/samuel/Área de trabalho/aaatestee2/tools/Godot_v4.7.2-stable_linux.x86_64`. O usuário joga pelo atalho da área de trabalho, que roda o `jogar.sh` (Godot de depuração direto desta pasta), então o que está no disco aparece na hora.
+Jogo 2D em Godot 4.7.2 (trabalho de faculdade), pasta de trabalho `/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells`, branch `main` (a única no GitHub privado `Samu0990/the-office-cells`; não crie outras, o usuário não quer bagunça de branches). O Godot fica em `/home/samuel/Área de trabalho/aaatestee2/tools/Godot_v4.7.2-stable_linux.x86_64`. O usuário joga pelo atalho da área de trabalho, que roda o `jogar.sh` (Godot de depuração direto desta pasta), então o que está no disco aparece na hora.
 
 ## Como o usuário quer trabalhar
 

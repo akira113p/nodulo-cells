@@ -36,6 +36,8 @@ func _draw() -> void:
 	for ev in real.eventos:
 		var t: float = real.relogio - float(ev["t0"])
 		var resta: float = float(ev["dur"]) - t
+		if t > 0.7:  # só no estalo do começo; depois a borda some (parada na tela poluía)
+			continue
 		var alfa := clampf(resta / 1.2, 0.0, 1.0) * clampf(t / 0.3, 0.0, 1.0) * float(ev["forca"])
 		var raio: float = float(ev["vel"]) * t
 		if alfa <= 0.0 or raio > 2400.0:

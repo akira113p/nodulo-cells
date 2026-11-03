@@ -2,7 +2,8 @@
  "meta": {
   "seed": 1337,
   "versao": 2,
-  "nota": "Atos ancorados nas fases do final (dc_sacrificio). Portões: stage (estágio) e act (tempo desde o começo do ato). Condições t/x disparam a primeira que valer, ou todas com all; t_max dispara de qualquer jeito. Fusão (do: fusao, peca: minecraft/minerador/vigia/gta/carro/smash/estabiliza): os universos entram como cenário no corredor (scripts/glitch/glitch_fusao.gd, assets/glitch/fusao.json); o Caos (A4) espera a luta do Smash."
+  "nota": "Atos ancorados nas fases do final (dc_sacrificio). Portões: stage (estágio) e act (tempo desde o começo do ato). Condições t/x disparam a primeira que valer, ou todas com all; t_max dispara de qualquer jeito. Fusão (do: fusao, peca: minecraft/minerador/vigia/gta/carro/smash/estabiliza): os universos entram como cenário no corredor (scripts/glitch/glitch_fusao.gd, assets/glitch/fusao.json); o Caos (A4) espera a luta do Smash.",
+  "nota_frequencia": "janelas aleatórias 2,5x mais espaçadas em 2026-11-03 (o glitch acontecia toda hora e poluía a cena)"
  },
  "acts": [
   {
@@ -828,8 +829,8 @@
   {
    "act": "A1",
    "every": [
-    4.0,
-    7.0
+    10.0,
+    17.5
    ],
    "pick": [
     "rgb_split",
@@ -847,8 +848,8 @@
   {
    "act": "A2",
    "every": [
-    2.5,
-    5.0
+    6.25,
+    12.5
    ],
    "pick": [
     "h_tear",
@@ -868,8 +869,8 @@
   {
    "act": "A3",
    "every": [
-    1.4,
-    3.2
+    3.5,
+    8.0
    ],
    "pick": [
     "block_corrupt",
@@ -891,8 +892,8 @@
   {
    "act": "A4",
    "every": [
-    0.7,
-    1.8
+    1.75,
+    4.5
    ],
    "pick": [
     "vhs_tracking",
@@ -918,8 +919,8 @@
   {
    "act": "S1",
    "every": [
-    3.0,
-    5.5
+    7.5,
+    13.75
    ],
    "pick": [
     "rgb_split",
@@ -937,8 +938,8 @@
   {
    "act": "S2",
    "every": [
-    2.6,
-    5.0
+    6.5,
+    12.5
    ],
    "pick": [
     "rgb_split",
@@ -958,8 +959,8 @@
   {
    "act": "S3",
    "every": [
-    2.4,
-    4.5
+    6.0,
+    11.25
    ],
    "pick": [
     "h_tear",
@@ -977,8 +978,8 @@
   {
    "act": "S4",
    "every": [
-    2.2,
-    4.2
+    5.5,
+    10.5
    ],
    "pick": [
     "block_corrupt",
@@ -1000,8 +1001,8 @@
   {
    "act": "S5",
    "every": [
-    1.6,
-    3.4
+    4.0,
+    8.5
    ],
    "pick": [
     "block_corrupt",
@@ -1023,8 +1024,8 @@
   {
    "act": "S6",
    "every": [
-    2.2,
-    4.0
+    5.5,
+    10.0
    ],
    "pick": [
     "h_tear",
@@ -1042,8 +1043,8 @@
   {
    "act": "S7",
    "every": [
-    1.8,
-    3.6
+    4.5,
+    9.0
    ],
    "pick": [
     "block_corrupt",
