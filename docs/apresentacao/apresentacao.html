@@ -9,8 +9,9 @@
   * { box-sizing:border-box; margin:0; padding:0; }
   html, body { height:100%; background:var(--fundo); color:var(--texto); font-family:"Segoe UI", Ubuntu, "Helvetica Neue", Arial, sans-serif; overflow:hidden; }
   .slide { position:absolute; inset:0; display:none; flex-direction:column; justify-content:center; padding:5vh 6vw 9vh; gap:2.4vh; }
-  .slide.ativo { display:flex; animation:entra .35s ease-out; }
-  @keyframes entra { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+  .slide.ativo { display:flex; animation:entra .5s steps(6) both; }
+  /* entrada "em dois": 12 quadros por segundo, com tremor e deslocamento como no Aranhaverso */
+  @keyframes entra { 0% { opacity:0; transform:translate(-40px,8px) skewX(-8deg); filter:hue-rotate(90deg); } 50% { opacity:1; transform:translate(10px,-4px) skewX(3deg); } 100% { opacity:1; transform:none; filter:none; } }
   h1 { font-size:clamp(34px,6vw,84px); line-height:1.02; letter-spacing:-.02em; }
   h2 { font-size:clamp(26px,3.6vw,52px); color:var(--ouro); }
   h3 { font-size:clamp(16px,1.6vw,22px); color:var(--teal); text-transform:uppercase; letter-spacing:.12em; }
@@ -36,6 +37,41 @@
   .rodape { position:fixed; right:2vw; bottom:1.6vh; font-size:13px; color:var(--suave); opacity:.7; }
   .dica { position:fixed; left:2vw; bottom:1.6vh; font-size:13px; color:var(--suave); opacity:.5; }
   @media (max-width:800px) { .linha { flex-direction:column; } .numeros { grid-template-columns:repeat(2,1fr); } }
+  /* fundo: pontilhado de quadrinho que respira */
+  body::before { content:""; position:fixed; inset:-20px; pointer-events:none; z-index:0; opacity:.13;
+    background-image:radial-gradient(circle, #ff3ea5 1.2px, transparent 1.6px), radial-gradient(circle, #38cbd0 1.2px, transparent 1.6px);
+    background-size:14px 14px, 14px 14px; background-position:0 0, 7px 7px; animation:pontos 2s steps(4) infinite; }
+  @keyframes pontos { 50% { background-position:3px 2px, 10px 9px; opacity:.2; } }
+  .slide { z-index:1; }
+  /* títulos fora de registro: ciano e magenta tremendo a 12 quadros por segundo */
+  h1, h2 { text-shadow:-3px 0 rgba(0,230,255,.75), 3px 0 rgba(255,40,170,.75); animation:registro 1.4s steps(1) infinite; }
+  @keyframes registro { 0%,70% { text-shadow:-3px 0 rgba(0,230,255,.75), 3px 0 rgba(255,40,170,.75); transform:none; }
+    76% { text-shadow:-7px 1px rgba(0,230,255,.9), 6px -1px rgba(255,40,170,.9); transform:translateX(2px) skewX(-4deg); }
+    84% { text-shadow:2px 0 rgba(0,230,255,.75), -4px 0 rgba(255,40,170,.75); transform:translateX(-2px); }
+    92% { text-shadow:-3px 0 rgba(0,230,255,.75), 3px 0 rgba(255,40,170,.75); transform:none; } }
+  /* quadros das figuras: sombra de cor deslocada (impressão desalinhada) que pula ao trocar de slide */
+  figure img, figure video { box-shadow:-6px 5px 0 rgba(0,230,255,.55), 6px -5px 0 rgba(255,40,170,.55); }
+  .slide.ativo figure { animation:quadro .6s steps(5) both; }
+  .slide.ativo figure:nth-child(2) { animation-delay:.12s; }
+  @keyframes quadro { 0% { opacity:0; transform:rotate(-3deg) scale(.92); clip-path:polygon(0 0,40% 0,20% 100%,0 100%); } 40% { opacity:1; clip-path:polygon(0 0,85% 0,65% 100%,0 100%); } 100% { transform:none; clip-path:polygon(0 0,100% 0,100% 100%,0 100%); } }
+  /* capa: linhas de velocidade girando e a estrela do quadrinho */
+  .capa::after { content:""; position:absolute; inset:-30%; z-index:-1; opacity:.18; pointer-events:none;
+    background:repeating-conic-gradient(from 0deg at 72% 40%, #ffd04d 0 2deg, transparent 2deg 9deg); animation:gira 6s steps(24) infinite; }
+  @keyframes gira { to { transform:rotate(30deg); } }
+  /* o corte entre slides: cacos de cor chapada e pontilhado que atravessam a tela */
+  #corte { position:fixed; inset:0; pointer-events:none; z-index:50; display:none; }
+  #corte.vai { display:block; }
+  #corte i { position:absolute; inset:0; animation:caco .45s steps(5) both; }
+  #corte i:nth-child(1) { background:#ff2fb3; clip-path:polygon(0 0,55% 0,30% 100%,0 100%); }
+  #corte i:nth-child(2) { background:#19e3ff; clip-path:polygon(45% 0,100% 0,100% 100%,70% 100%); animation-delay:.04s; }
+  #corte i:nth-child(3) { background:radial-gradient(circle,#ffd04d 2px,transparent 2.6px) 0 0/12px 12px; clip-path:polygon(25% 0,75% 0,60% 100%,10% 100%); animation-delay:.08s; }
+  #corte i:nth-child(4) { background:#120a3a; clip-path:polygon(35% 0,62% 0,50% 100%,22% 100%); animation-delay:.02s; }
+  @keyframes caco { 0% { transform:translateX(-110%) skewX(-20deg); } 45% { transform:translateX(0) skewX(-6deg); } 100% { transform:translateX(115%) skewX(10deg); } }
+  /* números que entram pulando */
+  .slide.ativo .numero { animation:pula .5s steps(5) both; }
+  .slide.ativo .numero:nth-child(2) { animation-delay:.08s; } .slide.ativo .numero:nth-child(3) { animation-delay:.16s; } .slide.ativo .numero:nth-child(4) { animation-delay:.24s; }
+  @keyframes pula { 0% { opacity:0; transform:scale(.4) rotate(-12deg); } 60% { opacity:1; transform:scale(1.12) rotate(3deg); } 100% { transform:none; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; } #corte { display:none !important; } }
 </style>
 </head>
 <body>
@@ -187,6 +223,7 @@
   <p>Nódulo Cells – Onboarding de Estagiários</p>
 </section>
 
+<div id="corte"><i></i><i></i><i></i><i></i></div>
 <div class="barra" id="barra"></div>
 <div class="dica">← → ou clique · F tela cheia</div>
 <div class="rodape" id="rodape"></div>
@@ -194,8 +231,11 @@
 <script>
   const slides = [...document.querySelectorAll('.slide')];
   let atual = 0;
+  const corte = document.getElementById('corte');
   function mostrar(n) {
+    const antes = atual;
     atual = Math.max(0, Math.min(slides.length - 1, n));
+    if (antes !== atual) { corte.classList.remove('vai'); void corte.offsetWidth; corte.classList.add('vai'); setTimeout(() => corte.classList.remove('vai'), 650); }
     slides.forEach((s, i) => {
       s.classList.toggle('ativo', i === atual);
       s.querySelectorAll('video').forEach(v => {
