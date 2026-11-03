@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nódulo Cells – Progresso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+  /* Layout: um andar por slide; a parte do jogo vira etiqueta acima do título e o contador é o visor do elevador. */
+  :root { --f-titulo:"Chakra Petch", "Segoe UI", sans-serif; --f-texto:Barlow, "Segoe UI", Ubuntu, sans-serif; --f-dado:"JetBrains Mono", "DejaVu Sans Mono", monospace; --led:#ff8a3d; --fundo:#0b1417; --painel:#122128; --borda:#1f3a44; --teal:#38cbd0; --ouro:#ffd04d; --texto:#e8f1f3; --suave:#9fb4ba; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; background:var(--fundo); color:var(--texto); font-family:var(--f-texto); overflow:hidden; }
+  .slide { position:absolute; inset:0; display:none; flex-direction:column; justify-content:center; padding:5vh 6vw 9vh; gap:2.4vh; }
+  .slide.ativo { display:flex; animation:suave .4s ease-out both; }
+  @keyframes suave { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+  .slide.aranha.ativo { animation:entra .5s steps(6) both; }
+  /* entrada "em dois": 12 quadros por segundo, com tremor e deslocamento como no Aranhaverso */
+  @keyframes entra { 0% { opacity:0; transform:translate(-40px,8px) skewX(-8deg); filter:hue-rotate(90deg); } 50% { opacity:1; transform:translate(10px,-4px) skewX(3deg); } 100% { opacity:1; transform:none; filter:none; } }
+  h1, h2 { font-family:var(--f-titulo); text-wrap:balance; }
+  h1 { font-size:clamp(34px,6vw,84px); line-height:1.02; letter-spacing:-.02em; }
+  h2 { font-size:clamp(26px,3.6vw,52px); color:var(--ouro); }
+  h3 { font-size:clamp(16px,1.6vw,22px); color:var(--teal); text-transform:uppercase; letter-spacing:.12em; }
+  p, li { font-size:clamp(16px,1.6vw,24px); color:var(--suave); line-height:1.45; }
+  li { margin:.35em 0 .35em 1.2em; }
+  strong { color:var(--texto); }
+  .capa h1 span { color:var(--teal); }
+  .capa { background:radial-gradient(circle at 75% 30%, #1d3f4a 0, transparent 55%), radial-gradient(circle at 20% 80%, #3a1440 0, transparent 50%); }
+  .linha { display:flex; gap:2vw; align-items:stretch; min-height:0; flex:1; }
+  .linha > * { flex:1; min-width:0; }
+  figure { display:flex; flex-direction:column; gap:.8vh; min-height:0; }
+  figure img, figure video { width:100%; height:100%; max-height:58vh; object-fit:contain; background:#000; border:1px solid var(--borda); border-radius:10px; }
+  figcaption { font-size:clamp(13px,1.2vw,17px); color:var(--suave); }
+  figcaption b { color:var(--ouro); }
+  .texto { flex:.8; display:flex; flex-direction:column; justify-content:center; gap:1.6vh; }
+  .numeros { display:grid; grid-template-columns:repeat(4,1fr); gap:2vw; }
+  .numero { background:var(--painel); border:1px solid var(--borda); border-radius:12px; padding:3vh 1.5vw; }
+  .numero b { display:block; font-size:clamp(34px,5vw,72px); color:var(--ouro); line-height:1; }
+  .numero span { font-size:clamp(13px,1.3vw,18px); color:var(--suave); }
+  .tempo { display:flex; flex-direction:column; gap:1.4vh; border-left:3px solid var(--teal); padding-left:2vw; }
+  .tempo p b { color:var(--ouro); margin-right:.6em; }
+  .barra { position:fixed; left:0; bottom:0; height:4px; background:var(--teal); transition:width .3s; }
+  .rodape { position:fixed; right:2vw; bottom:1.6vh; font-size:13px; color:var(--suave); opacity:.7; }
+  .dica { position:fixed; left:2vw; bottom:1.6vh; font-size:13px; color:var(--suave); opacity:.5; }
+  @media (max-width:800px) { .linha { flex-direction:column; } .numeros { grid-template-columns:repeat(2,1fr); } }
+  /* fundo: pontilhado de quadrinho que respira */
+  body.aranha::before { content:""; position:fixed; inset:-20px; pointer-events:none; z-index:0; opacity:.13;
+    background-image:radial-gradient(circle, #ff3ea5 1.2px, transparent 1.6px), radial-gradient(circle, #38cbd0 1.2px, transparent 1.6px);
+    background-size:14px 14px, 14px 14px; background-position:0 0, 7px 7px; animation:pontos 2s steps(4) infinite; }
+  @keyframes pontos { 50% { background-position:3px 2px, 10px 9px; opacity:.2; } }
+  .slide { z-index:1; }
+  /* títulos fora de registro: ciano e magenta tremendo a 12 quadros por segundo */
+  .aranha h1, .aranha h2 { text-shadow:-3px 0 rgba(0,230,255,.75), 3px 0 rgba(255,40,170,.75); animation:registro 1.4s steps(1) infinite; }
+  @keyframes registro { 0%,70% { text-shadow:-3px 0 rgba(0,230,255,.75), 3px 0 rgba(255,40,170,.75); transform:none; }
+    76% { text-shadow:-7px 1px rgba(0,230,255,.9), 6px -1px rgba(255,40,170,.9); transform:translateX(2px) skewX(-4deg); }
+    84% { text-shadow:2px 0 rgba(0,230,255,.75), -4px 0 rgba(255,40,170,.75); transform:translateX(-2px); }
+    92% { text-shadow:-3px 0 rgba(0,230,255,.75), 3px 0 rgba(255,40,170,.75); transform:none; } }
+  /* quadros das figuras: sombra de cor deslocada (impressão desalinhada) que pula ao trocar de slide */
+  .aranha figure img, .aranha figure video { box-shadow:-6px 5px 0 rgba(0,230,255,.55), 6px -5px 0 rgba(255,40,170,.55); }
+  .slide.aranha.ativo figure { animation:quadro .6s steps(5) both; }
+  .slide.aranha.ativo figure:nth-child(2) { animation-delay:.12s; }
+  @keyframes quadro { 0% { opacity:0; transform:rotate(-3deg) scale(.92); clip-path:polygon(0 0,40% 0,20% 100%,0 100%); } 40% { opacity:1; clip-path:polygon(0 0,85% 0,65% 100%,0 100%); } 100% { transform:none; clip-path:polygon(0 0,100% 0,100% 100%,0 100%); } }
+  /* o corte entre slides: cacos de cor chapada e pontilhado que atravessam a tela */
+  #corte { position:fixed; inset:0; pointer-events:none; z-index:50; display:none; }
+  #corte.vai { display:block; }
+  #corte i { position:absolute; inset:0; animation:caco .45s steps(5) both; }
+  #corte i:nth-child(1) { background:#ff2fb3; clip-path:polygon(0 0,55% 0,30% 100%,0 100%); }
+  #corte i:nth-child(2) { background:#19e3ff; clip-path:polygon(45% 0,100% 0,100% 100%,70% 100%); animation-delay:.04s; }
+  #corte i:nth-child(3) { background:radial-gradient(circle,#ffd04d 2px,transparent 2.6px) 0 0/12px 12px; clip-path:polygon(25% 0,75% 0,60% 100%,10% 100%); animation-delay:.08s; }
+  #corte i:nth-child(4) { background:#120a3a; clip-path:polygon(35% 0,62% 0,50% 100%,22% 100%); animation-delay:.02s; }
+  @keyframes caco { 0% { transform:translateX(-110%) skewX(-20deg); } 45% { transform:translateX(0) skewX(-6deg); } 100% { transform:translateX(115%) skewX(10deg); } }
+  /* Loki: a porta da TVA que se abre em laranja, a linha do tempo sagrada que se ramifica e o brilho verde e dourado */
+  .loki { background:radial-gradient(circle at 50% 120%, rgba(255,140,30,.18), transparent 60%); }
+  .loki h2 { color:#e8c45a; text-shadow:0 0 18px rgba(120,255,140,.45); font-family:Georgia, "Times New Roman", serif; letter-spacing:.04em; }
+  .loki figure img { border-color:#c9a23a; box-shadow:0 0 0 2px rgba(201,162,58,.35), 0 0 28px rgba(80,220,120,.25); }
+  .loki::before { content:""; position:absolute; inset:0; pointer-events:none; opacity:.08;
+    background:repeating-linear-gradient(0deg, #ffb347 0 1px, transparent 1px 4px); }
+  .linha-tempo { position:absolute; left:0; right:0; bottom:4vh; height:90px; pointer-events:none; opacity:.85; }
+  .linha-tempo path { fill:none; stroke:#ffb347; stroke-width:2.5; filter:drop-shadow(0 0 6px #ff9a2a); stroke-dasharray:1600; stroke-dashoffset:1600; }
+  .loki.ativo .linha-tempo path { animation:ramo 2.2s ease-out forwards; }
+  .loki.ativo .linha-tempo path:nth-child(2) { animation-delay:.6s; stroke:#7dff8a; filter:drop-shadow(0 0 6px #3cff6a); }
+  .loki.ativo .linha-tempo path:nth-child(3) { animation-delay:1s; }
+  @keyframes ramo { to { stroke-dashoffset:0; } }
+  #porta { position:fixed; left:50%; top:50%; width:0; height:0; z-index:50; pointer-events:none; display:none; transform:translate(-50%,-50%);
+    border:3px solid #ffb347; background:radial-gradient(ellipse, rgba(255,170,60,.95), rgba(255,110,20,.6) 60%, rgba(255,90,0,0)); box-shadow:0 0 60px 20px rgba(255,140,30,.6); }
+  #porta.vai { display:block; animation:porta .8s ease-in-out both; }
+  @keyframes porta { 0% { width:4px; height:0; opacity:1; } 35% { width:4px; height:70vh; } 70% { width:46vw; height:70vh; opacity:1; } 100% { width:110vw; height:110vh; opacity:0; } }
+  /* transição Loki: a "poda" (a tela vira brasas laranja que sobem), o letreiro que troca de fonte a cada quadro e a porta da TVA */
+  #tva { position:fixed; inset:0; z-index:60; display:none; pointer-events:none; background:radial-gradient(circle at 50% 60%, #3a1a05, #0a0603 75%); }
+  #tva.vai { display:block; }
+  #tva canvas { position:absolute; inset:0; width:100%; height:100%; }
+  #tva .titulo { position:absolute; left:0; right:0; top:50%; transform:translateY(-50%); text-align:center; font-size:clamp(56px,11vw,170px); letter-spacing:.06em; opacity:0; }
+  #tva::after { content:""; position:absolute; inset:0; background:repeating-linear-gradient(0deg, rgba(0,0,0,.35) 0 2px, transparent 2px 4px); }
+  /* escritório: a interface do jogo (estagiário, vida, crachá) no canto */
+  .escritorio::before { content:"ESTAGIÁRIO"; position:absolute; top:2.2vh; left:2vw; font:700 15px/1 "Segoe UI", sans-serif; color:#ffd04d; letter-spacing:.05em;
+    padding:6px 10px 18px; background:linear-gradient(#5ccf4a,#5ccf4a) 10px calc(100% - 8px)/150px 7px no-repeat, rgba(0,0,0,.45); border-radius:6px; }
+  .escritorio::after { content:"🪪 0/3"; position:absolute; top:2.4vh; left:calc(2vw + 190px); font:600 14px/1 sans-serif; color:#e8f1f3; opacity:.8; }
+  .escritorio { padding-top:11vh; }
+  .escritorio h2 { color:#ffd04d; text-transform:uppercase; letter-spacing:.06em; }
+  /* subsolo: escuro com a luz de emergência vermelha pulsando */
+  .subsolo { background:radial-gradient(ellipse at 50% 0%, rgba(255,40,30,.22), transparent 55%), #070d10; }
+  .subsolo::before { content:""; position:absolute; inset:0; pointer-events:none; box-shadow:inset 0 0 160px rgba(200,20,20,.55); animation:emerg 1.8s ease-in-out infinite; }
+  .subsolo h2 { color:#ff6b5a; }
+  @keyframes emerg { 50% { box-shadow:inset 0 0 90px rgba(200,20,20,.2); } }
+  /* porta do elevador entre os andares */
+  #elevador { position:fixed; inset:0; z-index:55; pointer-events:none; display:none; }
+  #elevador.vai { display:block; }
+  #elevador i { position:absolute; top:0; bottom:0; width:50%; background:linear-gradient(90deg,#5b6770,#9aa7af 45%,#6d7a83); box-shadow:inset 0 0 0 2px #2b343a; }
+  #elevador i:first-child { left:0; animation:portaE .9s ease-in-out both; }
+  #elevador i:last-child { right:0; animation:portaD .9s ease-in-out both; }
+  #elevador b { position:absolute; left:50%; top:6vh; transform:translateX(-50%); z-index:2; font:700 30px monospace; color:#ff8a3d; background:#140804; padding:6px 18px; border-radius:6px; animation:visor .9s steps(1) both; }
+  @keyframes portaE { 0% { transform:translateX(-100%); } 40%,60% { transform:none; } 100% { transform:translateX(-100%); } }
+  @keyframes portaD { 0% { transform:translateX(100%); } 40%,60% { transform:none; } 100% { transform:translateX(100%); } }
+  @keyframes visor { 0% { opacity:0; } 30%,75% { opacity:1; } 100% { opacity:0; } }
+  /* mapa do prédio */
+  .predio { display:flex; flex-direction:column; gap:6px; flex:0 0 26%; }
+  .predio button { all:unset; cursor:pointer; display:flex; gap:12px; align-items:center; padding:10px 14px; background:var(--painel); border:1px solid var(--borda); border-radius:8px; color:var(--texto); font-size:clamp(14px,1.3vw,19px); }
+  .predio button b { color:var(--ouro); width:1.6em; text-align:center; font-size:1.2em; }
+  .predio button.sel, .predio button:hover { border-color:var(--ouro); background:#1e2f1a; }
+  .predio button.sub { background:#1a0c0c; }
+  /* por dentro: a grade do labirinto */
+  .grade { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; aspect-ratio:5/3; max-height:46vh; }
+  .grade span { background:#132830; border:2px solid #24505a; border-radius:6px; position:relative; }
+  .grade span.rota { animation:acende 4s steps(1) infinite; animation-delay:calc(var(--k) * .35s); }
+  .grade span.ini { border-color:#5ccf4a; } .grade span.fim { border-color:#ffd04d; }
+  @keyframes acende { 0% { background:#132830; } 8%,70% { background:#2b6b4a; } 100% { background:#132830; } }
+  .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:1.4vw; }
+  .card { background:var(--painel); border:1px solid var(--borda); border-left:4px solid #ff6b5a; border-radius:10px; padding:2vh 1.2vw; }
+  .card h4 { color:var(--texto); font-size:clamp(15px,1.3vw,20px); margin-bottom:.5vh; } .card p { font-size:clamp(13px,1.1vw,16px); }
+  .card p b { color:#5ccf4a; }
+  /* etiqueta da parte do jogo acima do título */
+  .escritorio h2::before, .subsolo h2::before, .aranha h2::before, .loki h2::before { display:block; font:500 clamp(11px,1vw,14px)/1.4 var(--f-dado); letter-spacing:.18em; text-transform:uppercase; color:var(--teal); text-shadow:none; margin-bottom:.6vh; }
+  .escritorio h2::before { content:"Escritório · andares"; }
+  .subsolo h2::before { content:"Subsolo · Data Center"; color:#ff6b5a; }
+  .aranha h2::before { content:"Glitch · Aranhaverso"; color:#ff3ea5; }
+  .loki h2::before { content:"Cena final · TVA"; color:#7dff8a; font-family:var(--f-dado); }
+  figcaption, .dica { font-family:var(--f-dado); letter-spacing:.02em; }
+  /* o contador é o visor do elevador */
+  .rodape { font:700 15px/1 var(--f-dado); color:var(--led); background:#140804; border:1px solid #3a1a0a; padding:6px 12px; border-radius:6px; opacity:1; text-shadow:0 0 8px rgba(255,138,61,.6); font-variant-numeric:tabular-nums; }
+  .numero b { font-family:var(--f-titulo); font-variant-numeric:tabular-nums; }
+  .tempo p b { font-family:var(--f-dado); font-size:.85em; }
+  :focus-visible { outline:2px solid var(--ouro); outline-offset:3px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; } #corte, #porta, #tva, #elevador { display:none !important; } .linha-tempo path { stroke-dashoffset:0; } }
+</style>
+</head>
+<body>
+
+<section class="slide capa ativo">
+  <h3>Trabalho de faculdade · Godot 4.7.2</h3>
+  <h1>Nódulo Cells<br><span>Onboarding de Estagiários</span></h1>
+  <p>O progresso do jogo de 26/10 a 03/11/2026, com vídeos gravados dentro do jogo.</p>
+</section>
+
+<section class="slide escritorio">
+  <h2>O jogo</h2>
+  <div class="linha">
+    <div class="texto">
+      <p>Um estagiário vive o primeiro dia na <strong>Nódulo</strong>, uma empresa de tecnologia. Cada andar é uma fase de onboarding: crachá na recepção, dossiês da cultura, notebook configurado, segurança, crise e a aprovação da Diretoria.</p>
+      <p>A ação tem o ritmo de um jogo de plataforma no estilo <strong>Dead Cells</strong>; quando o Núcleo do Data Center cai, a realidade da empresa começa a falhar e o estagiário desce ao <strong>Subsolo</strong>.</p>
+    </div>
+    <figure><img src="imagens/atual_projeto/artifacts/professional_visual_polish/crise_center_settled.png" alt="Sala de crise"><figcaption><b>Hoje</b> · a Sala de Crise</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Linha do tempo</h2>
+  <div class="tempo">
+    <p><b>26/10</b>Primeira versão: o escritório, a física do Dead Cells e uma luta de chefe.</p>
+    <p><b>27/10</b>Vários andares com elevador, passada visual 2.5D, sons e a cena final "Efetivado".</p>
+    <p><b>28/10 a 01/11</b>Andares com desafios próprios, Subsolo com 7 áreas, polimento visual de cada sala, abertura no quarto.</p>
+    <p><b>02/11</b>Glitch no estilo Aranhaverso, elevador novo, tela de saves, duelo da Diretoria e o primeiro mundo gerado.</p>
+    <p><b>03/11</b>Glitch mais limpo e setas que mostram para onde ir.</p>
+  </div>
+</section>
+
+<section class="slide loki">
+  <h2>Cena final: Loki × o nosso 3D</h2>
+  <div class="linha">
+    <figure><video id="lokiRef" src="videos/loki_referencia.mp4" controls playsinline></video><figcaption><b>Referência</b> · Loki, "Glorioso Propósito"</figcaption></figure>
+    <figure><video id="lokiJogo" src="videos/loki_jogo_3d.mp4" muted playsinline></video><figcaption><b>Nosso jogo</b> · a mesma cena refeita em 3D, tocando junto</figcaption></figure>
+  </div>
+  <svg class="linha-tempo" viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0 60 H420 C520 60 560 20 700 20 H1200"/><path d="M420 60 C520 60 560 85 700 85 H1000"/><path d="M0 60 H1200"/></svg>
+</section>
+<section class="slide escritorio">
+  <h2>O prédio da Nódulo</h2>
+  <div class="linha">
+    <div class="predio" id="predio">
+      <button data-m="v:videos/2026-11-02_08_duelo_diretoria_lancamento_e_impacto.mp4" data-t="Diretoria: o duelo com o Colecionador"><b>5</b>Diretoria</button>
+      <button data-m="i:imagens/andares/andar_4.jpg" data-t="Sala de Crise: prazo estourando"><b>4</b>Sala de Crise</button>
+      <button data-m="i:imagens/andares/andar_3.jpg" data-t="Auditoria de Segurança"><b>3</b>Auditoria de Segurança</button>
+      <button data-m="i:imagens/andares/andar_2.jpg" data-t="Laboratório de Jogos: a Célula Dourada"><b>2</b>Laboratório de Jogos</button>
+      <button data-m="i:imagens/andares/andar_1.jpg" data-t="Open Space: os pergaminhos do onboarding"><b>1</b>Open Space</button>
+      <button data-m="i:imagens/andares/andar_0.jpg" data-t="Recepção: o crachá"><b>T</b>Recepção</button>
+      <button class="sub" data-m="v:videos/2026-11-02_10_labirinto_dos_racks.mp4" data-t="Subsolo: o Data Center e o labirinto"><b>S</b>Subsolo</button>
+    </div>
+    <figure id="predioMidia"><img src="imagens/andares/andar_0.jpg" alt=""><figcaption>Clique num andar</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide escritorio">
+  <h2>Os cenários</h2>
+  <div class="linha">
+    <figure><img src="imagens/historico_git/2026-11-01_d0db25a/artifacts/subsolo_polish_final/corredor_racks_0.png" alt="Subsolo"><figcaption><b>01/11</b> · corredor dos racks no Subsolo</figcaption></figure>
+    <figure><img src="imagens/atual_projeto/artifacts/professional_visual_polish/seguranca_left_settled.png" alt="Segurança"><figcaption><b>Hoje</b> · andar da Segurança</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide aranha">
+  <h2>Referência: Aranhaverso</h2>
+  <div class="linha">
+    <figure><img src="imagens/sessao_2026-11-02/2026-11-02_1414_7f78ded3_ref_sheet.png" alt="Referência"><figcaption><b>Referência</b> · quadros do making of do Imageworks (Across the Spider-Verse)</figcaption></figure>
+    <div class="texto">
+      <p>O que tiramos do filme para o glitch do jogo:</p>
+      <ul>
+        <li>animação presa a <strong>12 quadros por segundo</strong></li>
+        <li>duas versões da realidade, com cópias <strong>fora de registro</strong> em ciano e magenta</li>
+        <li>uma <strong>paleta fria</strong> por evento, em vez de cores aleatórias</li>
+        <li>pontilhado de quadrinho e manchas de tinta</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide aranha">
+  <h2>O glitch, versão por versão</h2>
+  <div class="linha">
+    <figure><video src="videos/2026-11-02_01_alarme_diretoria_cacos_e_linha_de_frente.mp4" controls loop playsinline></video><figcaption><b>1ª versão</b> · cacos e cores espalhados: poluído demais</figcaption></figure>
+    <figure><video src="videos/2026-11-02_05_alarme_tinta_violeta_e_laranja.mp4" controls loop playsinline></video><figcaption><b>2ª versão</b> · tinta cobrindo a cena: grande demais</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide aranha">
+  <h2>O glitch hoje</h2>
+  <div class="linha">
+    <figure><video src="videos/2026-11-03_12_alarme_sem_pingadas.mp4" controls loop playsinline></video><figcaption><b>03/11</b> · uma mancha só onde a rachadura nasce, efeitos raros e sem pingadas</figcaption></figure>
+    <div class="texto">
+      <p>O glitch não é um filtro na tela: ele mexe nos <strong>objetos do mundo</strong> (mesa, personagens, parede, janela) em ordem, a partir de onde nasce, e tudo volta ao normal no fim.</p>
+      <p>Depois do retorno nos testes, ficou mais raro e localizado.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide escritorio">
+  <h2>Duelo da Diretoria</h2>
+  <div class="linha">
+    <figure><video src="videos/2026-11-02_08_duelo_diretoria_lancamento_e_impacto.mp4" controls loop playsinline></video><figcaption><b>02/11</b> · carga, lançamento e impacto das células</figcaption></figure>
+    <div class="texto">
+      <p>Errar uma pergunta do Colecionador faz ele <strong>carregar e lançar</strong> células. O lançamento tem clarão, anel de choque e faíscas; o impacto <strong>congela um instante</strong>, empurra o estagiário e solta cacos.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide escritorio">
+  <h2>O elevador</h2>
+  <div class="linha">
+    <figure><video src="videos/2026-11-02_07_elevador_paleta_violeta.mp4" controls loop playsinline></video><figcaption><b>02/11</b> · a viagem entre os andares</figcaption></figure>
+    <div class="texto">
+      <p>A viagem mostra o <strong>poço passando</strong>, as portas de cada andar e a cabine, com tranco na partida, freio e chegada, e sons feitos no próprio jogo.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide subsolo">
+  <h2>Mundo gerado no Subsolo</h2>
+  <div class="linha">
+    <figure><video src="videos/2026-11-02_10_labirinto_dos_racks.mp4" controls loop playsinline></video><figcaption><b>02/11</b> · o labirinto dos racks</figcaption></figure>
+    <div class="texto">
+      <p>O corredor reto virou um <strong>labirinto de 5 × 3 salas</strong> ligadas por portas e poços, como no Dead Cells: a cada partida o caminho muda, sem tela de carregamento entre as salas.</p>
+      <p>As paredes do meio impedem ir reto até a saída.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide subsolo">
+  <h2>Setas para onde ir</h2>
+  <div class="linha">
+    <figure><video src="videos/2026-11-03_11_setas_no_labirinto.mp4" controls loop playsinline></video><figcaption><b>03/11</b> · a seta dourada no labirinto</figcaption></figure>
+    <div class="texto">
+      <p>Uma seta dourada aponta para <strong>quem dá a missão</strong>, para o item mais perto, para o <strong>elevador</strong> com a sala concluída e, no labirinto, para a próxima porta ou poço do caminho.</p>
+      <p>Fora da tela, ela fica na borda apontando a direção.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Por dentro</h2>
+  <div class="linha">
+    <div class="texto">
+      <ul>
+        <li><strong>Godot 4.7.2</strong> e GDScript, com cerca de 64 mil linhas de código</li>
+        <li><strong>34 shaders</strong> próprios, como a lavagem de tinta do glitch e a paleta do elevador</li>
+        <li><strong>86 testes automáticos</strong> que rodam o jogo sem janela a cada mudança</li>
+        <li>um <strong>gravador</strong> que joga sozinho e grava os vídeos desta apresentação</li>
+        <li>o <strong>gerador do labirinto</strong>: sorteia as ligações entre as 15 salas e garante que dá para chegar na saída</li>
+      </ul>
+    </div>
+    <figure><div class="grade"><span class=""></span><span class=""></span><span class="rota" style="--k:4"></span><span class="rota" style="--k:5"></span><span class="rota" style="--k:6"></span><span class="rota" style="--k:1"></span><span class="rota" style="--k:2"></span><span class="rota" style="--k:3"></span><span class=""></span><span class="rota" style="--k:7"></span><span class="rota ini" style="--k:0"></span><span class=""></span><span class=""></span><span class=""></span><span class="rota fim" style="--k:8"></span></div><figcaption><b>Labirinto</b> · do começo (verde) à saída (dourado), um caminho sorteado entre as salas</figcaption></figure>
+  </div>
+</section>
+<section class="slide">
+  <h2>Bastidores: o que deu errado no caminho</h2>
+  <div class="cards">
+    <div class="card"><h4>O elevador sumia</h4><p>Ao chegar no Subsolo, a cabine desaparecia. <b>Agora ela fica lá, na antecâmara.</b></p></div>
+    <div class="card"><h4>Quadrados no lugar de símbolos</h4><p>Estrelas e notas musicais viravam quadrados com código. <b>Copiamos os desenhos para a fonte.</b></p></div>
+    <div class="card"><h4>Texto de depuração na tela</h4><p>Um painel de números cobria o jogo inteiro. <b>Some quando o jogo começa.</b></p></div>
+    <div class="card"><h4>Tinta cobrindo tudo</h4><p>A primeira lavagem de tinta pintava a tela inteira de rosa. <b>Virou uma mancha só onde o glitch nasce.</b></p></div>
+    <div class="card"><h4>Começava no fim</h4><p>O jogo abria na última fase e pulava a abertura. <b>Agora há três slots de save.</b></p></div>
+    <div class="card"><h4>O slide do Loki vazio</h4><p>Até esta apresentação teve bug: a transição escondia o slide. <b>Corrigido.</b></p></div>
+  </div>
+</section>
+<section class="slide">
+  <h2>Em números</h2>
+  <div class="numeros">
+    <div class="numero"><b data-alvo="7">0</b><span>fases, do térreo ao Data Center</span></div>
+    <div class="numero"><b data-alvo="153">0</b><span>versões salvas no Git</span></div>
+    <div class="numero"><b data-alvo="86">0</b><span>testes automáticos passando</span></div>
+    <div class="numero"><b data-alvo="64">0</b><span>mil linhas de código</span></div>
+  </div>
+  <p>Godot 4.7.2 · GDScript · 34 shaders próprios · sons sintetizados no jogo.</p>
+</section>
+
+<section class="slide">
+  <h2>Próximos passos</h2>
+  <ul>
+    <li>Ligar todas as áreas do Subsolo como salas encaixadas, sem recarregar</li>
+    <li>Tetos sólidos, salas especiais e profundidade em camadas (paralaxe)</li>
+    <li>Glitch ainda mais próximo da referência do filme</li>
+    <li>Nova versão exportada para jogar fora do editor</li>
+  </ul>
+</section>
+
+<section class="slide capa">
+  <h1>Obrigado!</h1>
+  <p>Nódulo Cells – Onboarding de Estagiários</p>
+</section>
+
+<div id="tva"><canvas></canvas></div>
+<div id="elevador"><i></i><i></i><b>▲ 5</b></div>
+<div id="porta"></div>
+<div id="corte"><i></i><i></i><i></i><i></i></div>
+<div class="barra" id="barra"></div>
+<div class="dica">← → ou clique · F tela cheia</div>
+<div class="rodape" id="rodape"></div>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  let atual = 0;
+  const corte = document.getElementById('corte');
+  function mostrar(n) {
+    const antes = atual;
+    atual = Math.max(0, Math.min(slides.length - 1, n));
+    const alvo = slides[atual];
+    document.body.classList.toggle('aranha', alvo.classList.contains('aranha'));
+    if (antes !== atual && alvo.classList.contains('loki')) loki();
+    if (antes !== atual && alvo.classList.contains('escritorio') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const el = document.getElementById('elevador'); el.querySelector('b').textContent = (atual > antes ? '▲ ' : '▼ ') + (1 + (atual % 5));
+      el.classList.remove('vai'); void el.offsetWidth; el.classList.add('vai'); setTimeout(() => el.classList.remove('vai'), 950);
+    }
+    alvo.querySelectorAll('[data-alvo]').forEach(b => { const fim = +b.dataset.alvo, t0 = performance.now();
+      (function conta(agora) { const k = Math.min(1, (agora - t0) / 1400); b.textContent = Math.round(fim * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(conta); })(t0); });
+    const efeito = alvo.classList.contains('aranha') ? corte : null;
+    if (antes !== atual && efeito) { efeito.classList.remove('vai'); void efeito.offsetWidth; efeito.classList.add('vai'); setTimeout(() => efeito.classList.remove('vai'), 900); }
+    slides.forEach((s, i) => {
+      s.classList.toggle('ativo', i === atual);
+      s.querySelectorAll('video').forEach(v => {
+        if (i === atual) { v.currentTime = 0; v.play().catch(() => {}); } else { v.pause(); }
+      });
+    });
+    document.getElementById('barra').style.width = ((atual + 1) / slides.length * 100) + '%';
+    document.getElementById('rodape').textContent = (atual > 0 ? '▲ ' : '■ ') + String(atual + 1).padStart(2, '0') + ' / ' + slides.length;
+    try { history.replaceState(null, '', '#' + (atual + 1)); } catch (e) {}
+  }
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); mostrar(atual + 1); }
+    else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); mostrar(atual - 1); }
+    else if (e.key === 'Home') mostrar(0);
+    else if (e.key === 'End') mostrar(slides.length - 1);
+    else if (e.key.toLowerCase() === 'f') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }
+  });
+  document.addEventListener('click', e => {
+    if (e.target.closest('video')) return;
+    mostrar(e.clientX < innerWidth * 0.3 ? atual - 1 : atual + 1);
+  });
+  // a poda: brasas laranja sobem; depois o letreiro troca de fonte e cor a cada quadro (como a abertura de Loki); por fim a porta da TVA abre
+  const fontes = ['Georgia, serif', 'Impact, sans-serif', '"Courier New", monospace', '"Trebuchet MS", sans-serif', '"Palatino Linotype", Palatino, serif', 'cursive', 'fantasy', '"Times New Roman", serif', 'Verdana, sans-serif', 'monospace'];
+  const coresLoki = ['#e8c45a', '#7dff8a', '#ffb347', '#f4f0d8', '#46d36a'];
+  let lokiAtivo = false;
+  function loki() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || lokiAtivo) return;
+    lokiAtivo = true;
+    const tva = document.getElementById('tva'), cv = tva.querySelector('canvas'), ctx = cv.getContext('2d');
+    cv.width = innerWidth; cv.height = innerHeight;
+    const brasas = Array.from({ length: 220 }, () => ({ x: Math.random() * cv.width, y: cv.height * (0.4 + Math.random() * 0.7), v: 60 + Math.random() * 220, r: 1 + Math.random() * 3.5, f: Math.random() * 6 }));
+    tva.classList.add('vai');
+    const t0 = performance.now();
+    function passo(agora) {
+      const t = (agora - t0) / 1000;
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      for (const b of brasas) {
+        const y = b.y - b.v * t, a = Math.max(0, 1 - t / 1.6);
+        ctx.fillStyle = `rgba(255,${120 + Math.floor(80 * Math.sin(b.f + t * 9))},30,${a})`;
+        ctx.beginPath(); ctx.arc(b.x + Math.sin(b.f + t * 3) * 12, y, b.r, 0, 6.3); ctx.fill();
+      }
+      if (t < 1.1) { requestAnimationFrame(passo); return; }
+      tva.classList.remove('vai');
+      const porta = document.getElementById('porta');
+      porta.classList.remove('vai'); void porta.offsetWidth; porta.classList.add('vai');
+      setTimeout(() => { porta.classList.remove('vai'); lokiAtivo = false; }, 900);
+    }
+    requestAnimationFrame(passo);
+  }
+  // o vídeo do jogo acompanha o de referência
+  const ref = document.getElementById('lokiRef'), jogo = document.getElementById('lokiJogo');
+  ref.addEventListener('play', () => jogo.play().catch(() => {}));
+  ref.addEventListener('pause', () => jogo.pause());
+  setInterval(() => { if (!ref.paused && Math.abs(jogo.currentTime - ref.currentTime) > 0.15) jogo.currentTime = ref.currentTime; }, 400);
+  // o mapa do prédio
+  document.querySelectorAll('#predio button').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    document.querySelectorAll('#predio button').forEach(x => x.classList.toggle('sel', x === b));
+    const [tipo, src] = b.dataset.m.split(':'), fig = document.getElementById('predioMidia');
+    fig.innerHTML = (tipo === 'v' ? '<video src="' + src + '" autoplay loop muted playsinline controls></video>' : '<img src="' + src + '" alt="">') + '<figcaption><b>' + b.dataset.t + '</b></figcaption>';
+  }));
+  mostrar((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>
