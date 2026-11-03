@@ -4,16 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nódulo Cells – Progresso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
-  :root { --fundo:#0b1417; --painel:#122128; --borda:#1f3a44; --teal:#38cbd0; --ouro:#ffd04d; --texto:#e8f1f3; --suave:#9fb4ba; }
+  /* Layout: um andar por slide; a parte do jogo vira etiqueta acima do título e o contador é o visor do elevador. */
+  :root { --f-titulo:"Chakra Petch", "Segoe UI", sans-serif; --f-texto:Barlow, "Segoe UI", Ubuntu, sans-serif; --f-dado:"JetBrains Mono", "DejaVu Sans Mono", monospace; --led:#ff8a3d; --fundo:#0b1417; --painel:#122128; --borda:#1f3a44; --teal:#38cbd0; --ouro:#ffd04d; --texto:#e8f1f3; --suave:#9fb4ba; }
   * { box-sizing:border-box; margin:0; padding:0; }
-  html, body { height:100%; background:var(--fundo); color:var(--texto); font-family:"Segoe UI", Ubuntu, "Helvetica Neue", Arial, sans-serif; overflow:hidden; }
+  html, body { height:100%; background:var(--fundo); color:var(--texto); font-family:var(--f-texto); overflow:hidden; }
   .slide { position:absolute; inset:0; display:none; flex-direction:column; justify-content:center; padding:5vh 6vw 9vh; gap:2.4vh; }
   .slide.ativo { display:flex; animation:suave .4s ease-out both; }
   @keyframes suave { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
   .slide.aranha.ativo { animation:entra .5s steps(6) both; }
   /* entrada "em dois": 12 quadros por segundo, com tremor e deslocamento como no Aranhaverso */
   @keyframes entra { 0% { opacity:0; transform:translate(-40px,8px) skewX(-8deg); filter:hue-rotate(90deg); } 50% { opacity:1; transform:translate(10px,-4px) skewX(3deg); } 100% { opacity:1; transform:none; filter:none; } }
+  h1, h2 { font-family:var(--f-titulo); text-wrap:balance; }
   h1 { font-size:clamp(34px,6vw,84px); line-height:1.02; letter-spacing:-.02em; }
   h2 { font-size:clamp(26px,3.6vw,52px); color:var(--ouro); }
   h3 { font-size:clamp(16px,1.6vw,22px); color:var(--teal); text-transform:uppercase; letter-spacing:.12em; }
@@ -124,6 +128,18 @@
   .card { background:var(--painel); border:1px solid var(--borda); border-left:4px solid #ff6b5a; border-radius:10px; padding:2vh 1.2vw; }
   .card h4 { color:var(--texto); font-size:clamp(15px,1.3vw,20px); margin-bottom:.5vh; } .card p { font-size:clamp(13px,1.1vw,16px); }
   .card p b { color:#5ccf4a; }
+  /* etiqueta da parte do jogo acima do título */
+  .escritorio h2::before, .subsolo h2::before, .aranha h2::before, .loki h2::before { display:block; font:500 clamp(11px,1vw,14px)/1.4 var(--f-dado); letter-spacing:.18em; text-transform:uppercase; color:var(--teal); text-shadow:none; margin-bottom:.6vh; }
+  .escritorio h2::before { content:"Escritório · andares"; }
+  .subsolo h2::before { content:"Subsolo · Data Center"; color:#ff6b5a; }
+  .aranha h2::before { content:"Glitch · Aranhaverso"; color:#ff3ea5; }
+  .loki h2::before { content:"Cena final · TVA"; color:#7dff8a; font-family:var(--f-dado); }
+  figcaption, .dica { font-family:var(--f-dado); letter-spacing:.02em; }
+  /* o contador é o visor do elevador */
+  .rodape { font:700 15px/1 var(--f-dado); color:var(--led); background:#140804; border:1px solid #3a1a0a; padding:6px 12px; border-radius:6px; opacity:1; text-shadow:0 0 8px rgba(255,138,61,.6); font-variant-numeric:tabular-nums; }
+  .numero b { font-family:var(--f-titulo); font-variant-numeric:tabular-nums; }
+  .tempo p b { font-family:var(--f-dado); font-size:.85em; }
+  :focus-visible { outline:2px solid var(--ouro); outline-offset:3px; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; } #corte, #porta, #tva, #elevador { display:none !important; } .linha-tempo path { stroke-dashoffset:0; } }
 </style>
 </head>
@@ -351,7 +367,7 @@
       });
     });
     document.getElementById('barra').style.width = ((atual + 1) / slides.length * 100) + '%';
-    document.getElementById('rodape').textContent = (atual + 1) + ' / ' + slides.length;
+    document.getElementById('rodape').textContent = (atual > 0 ? '▲ ' : '■ ') + String(atual + 1).padStart(2, '0') + ' / ' + slides.length;
     try { history.replaceState(null, '', '#' + (atual + 1)); } catch (e) {}
   }
   document.addEventListener('keydown', e => {
