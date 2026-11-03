@@ -121,11 +121,8 @@
 </section>
 
 <section class="slide loki">
-  <h2>A cena final: Efetivado</h2>
-  <div class="linha">
-    <figure><img src="imagens/historico_git/2026-10-27_72e13d7/artifacts/efetivado_cutscene_contact_before_polish.png" alt="Antes"><figcaption><b>27/10, antes</b> · cena final sem polimento</figcaption></figure>
-    <figure><img src="imagens/historico_git/2026-10-27_72e13d7/artifacts/efetivado_cutscene_contact.png" alt="Depois"><figcaption><b>27/10, depois</b> · luz, cor e enquadramento</figcaption></figure>
-  </div>
+  <h2>Cena final: Loki × o nosso 3D</h2>
+  <figure><img src="imagens/atual_projeto/artifacts/efetivado_comparacao_3d.png" alt="Comparação Loki e jogo" style="max-height:72vh"><figcaption><b>Lado a lado</b> · à esquerda de cada par, o vídeo de referência (Loki, "Glorioso Propósito"); à direita, a mesma cena refeita em 3D no jogo, no mesmo instante</figcaption></figure>
   <svg class="linha-tempo" viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0 60 H420 C520 60 560 20 700 20 H1200"/><path d="M420 60 C520 60 560 85 700 85 H1000"/><path d="M0 60 H1200"/></svg>
 </section>
 
@@ -240,7 +237,7 @@
   <p>Nódulo Cells – Onboarding de Estagiários</p>
 </section>
 
-<div id="tva"><canvas></canvas><div class="titulo">EFETIVADO</div></div>
+<div id="tva"><canvas></canvas></div>
 <div id="porta"></div>
 <div id="corte"><i></i><i></i><i></i><i></i></div>
 <div class="barra" id="barra"></div>
@@ -287,12 +284,11 @@
   function loki() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || lokiAtivo) return;
     lokiAtivo = true;
-    const tva = document.getElementById('tva'), cv = tva.querySelector('canvas'), titulo = tva.querySelector('.titulo'), ctx = cv.getContext('2d');
+    const tva = document.getElementById('tva'), cv = tva.querySelector('canvas'), ctx = cv.getContext('2d');
     cv.width = innerWidth; cv.height = innerHeight;
     const brasas = Array.from({ length: 220 }, () => ({ x: Math.random() * cv.width, y: cv.height * (0.4 + Math.random() * 0.7), v: 60 + Math.random() * 220, r: 1 + Math.random() * 3.5, f: Math.random() * 6 }));
     tva.classList.add('vai');
     const t0 = performance.now();
-    let quadro = -1;
     function passo(agora) {
       const t = (agora - t0) / 1000;
       ctx.clearRect(0, 0, cv.width, cv.height);
@@ -301,15 +297,7 @@
         ctx.fillStyle = `rgba(255,${120 + Math.floor(80 * Math.sin(b.f + t * 9))},30,${a})`;
         ctx.beginPath(); ctx.arc(b.x + Math.sin(b.f + t * 3) * 12, y, b.r, 0, 6.3); ctx.fill();
       }
-      const q = Math.floor(t * 12);
-      if (t > 0.45 && t < 1.55 && q !== quadro) {
-        quadro = q;
-        titulo.style.opacity = 1;
-        titulo.style.fontFamily = fontes[q % fontes.length];
-        titulo.style.color = coresLoki[(q * 3) % coresLoki.length];
-        titulo.style.textShadow = q % 3 === 0 ? '0 0 30px rgba(125,255,138,.7)' : '0 0 24px rgba(255,160,50,.6)';
-      } else if (t >= 1.55) { titulo.style.opacity = 0; }
-      if (t < 1.7) { requestAnimationFrame(passo); return; }
+      if (t < 1.1) { requestAnimationFrame(passo); return; }
       tva.classList.remove('vai');
       const porta = document.getElementById('porta');
       porta.classList.remove('vai'); void porta.offsetWidth; porta.classList.add('vai');
