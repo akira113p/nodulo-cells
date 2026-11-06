@@ -173,6 +173,8 @@ func _squash(amount: Vector2) -> void:
 
 
 func shake(amount: float, duration: float) -> void:
+	if _reduced_effects():
+		amount *= 0.3  # "Reduzir efeitos": o tremor da câmera cai a 30%
 	if amount >= _shake * (_shake_t / maxf(_shake_dur, 0.001)):
 		_shake = amount
 		_shake_t = duration

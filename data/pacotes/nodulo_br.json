@@ -1,0 +1,39 @@
+{
+  "empresa": {"nome": "Nódulo Brasil", "pais": "Brasil", "idioma": "pt-BR", "versao": "1.0", "vigencia": "2026-11-01 a 2027-10-31"},
+  "regulacao": {
+    "lei_dados": "LGPD",
+    "canal_etica": "Canal de Ética Nódulo (anônimo), ramal 0800 e portal interno",
+    "overrides": {}
+  },
+  "vaga": {
+    "area": "Atendimento",
+    "promessas": [
+      {"id": "p_1on1", "texto": "1:1 semanal com o gestor", "dono": "gestor", "chamado": "c1_lideranca", "dia": 7},
+      {"id": "p_feedback", "texto": "feedback específico", "dono": "gestor", "chamado": "c2_feedback", "dia": 14},
+      {"id": "p_plano", "texto": "plano dos 90 dias", "dono": "rh", "chamado": "c3_expectativa", "dia": 5},
+      {"id": "p_prioridades", "texto": "prioridades combinadas", "dono": "gestor", "chamado": "c4_demandas", "dia": 21},
+      {"id": "p_prazo", "texto": "prazo avisado cedo", "dono": "equipe", "chamado": "c5_prazo", "dia": 30}
+    ]
+  },
+  "gatilhos": [
+    {"promessa": "p_1on1", "quando": "nao_acontece", "para": "estagiario",
+     "mensagem": "Vimos que o 1:1 ainda não aconteceu. Quer que a gente avise seu gestor?",
+     "respostas": ["Sim, avisem", "Prefiro falar eu"],
+     "retornos": ["Combinado. Avisamos o gestor hoje, sem expor o que você contou aqui.", "Tudo bem. Se em uma semana não houver 1:1, a gente volta a conversar."]},
+    {"promessa": "p_1on1", "quando": "nao_acontece", "para": "gestor",
+     "mensagem": "Seu estagiário está sem 1:1 combinado. Reserve 30 minutos fixos por semana ainda nesta semana."},
+    {"promessa": "p_feedback", "quando": "nao_acontece", "para": "gestor",
+     "mensagem": "Seu estagiário não recebeu feedback específico. Dê um exemplo concreto do que foi bem e do que ajustar."},
+    {"promessa": "p_plano", "quando": "ninguem_falou", "para": "estagiario",
+     "mensagem": "Parece que ninguém te apresentou o plano dos 90 dias. Quer que o RH marque essa conversa?",
+     "respostas": ["Quero, marquem", "Já vou pedir ao gestor", "Depois"],
+     "retornos": ["Marcado: o RH vai propor um horário ao seu gestor.", "Boa. O plano deve ter metas por mês e uma data de revisão.", "Sem pressa, mas o plano é uma promessa da vaga."]},
+    {"promessa": "p_prazo", "quando": "ninguem_falou", "para": "gestor",
+     "mensagem": "Um estagiário da área não foi avisado dos prazos com antecedência. Avise a equipe com pelo menos cinco dias úteis."}
+  ],
+  "mudancas": [
+    {"versao": "1.1", "itens": ["reg_lgpd"],
+     "motivo": "O canal de incidentes de dados passou a responder em 24 horas",
+     "mensagem": "Atualizamos o treinamento de LGPD: o canal de incidentes agora responde em 24 horas. Refaça só esse treinamento, leva uns 3 minutos."}
+  ]
+}

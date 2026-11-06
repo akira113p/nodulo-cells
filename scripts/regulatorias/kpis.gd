@@ -250,3 +250,51 @@ func risco(config: Dictionary, feitas: Dictionary) -> int:
 
 static func nome_risco(r: int) -> String:
 	return ["baixo", "médio", "alto"][clampi(r, 0, 2)]
+
+
+## Regra aberta do risco por promessa (Mesa do RH), com o motivo por extenso. Não substitui `risco()`: aquele continua igual.
+## `sinais`: {promessas: {id: acontece|nao_acontece|ninguem_falou}, donos: {id: gestor|rh|equipe}, textos: {id: texto da promessa},
+## pulso_min: 0 se não há, nts: 0 se não há, ofensiva_quebrou: bool, dia: int, conclusao: 0..1}.
+## Promessa que não acontece (ou que ninguém contou) vale 1 ponto; se o dono é o gestor, vale o dobro (pouca liderança). Nota de pulso
+## 2 ou menos vale 2, utilidade abaixo de 3 vale 1, ofensiva quebrada vale 1 e conclusão abaixo de 40% depois do dia 15 vale 1.
+## 5 pontos ou mais é alto, 2 ou mais é médio. Devolve {pontos, nivel (0, 1 ou 2), motivos: [texto]}.
+const RISCO_MEDIO := 2
+const RISCO_ALTO := 5
+
+
+static func motivos_risco(sinais: Dictionary) -> Dictionary:
+	var pontos := 0
+	var motivos: Array = []
+	var prom: Dictionary = sinais.get("promessas", {})
+	var donos: Dictionary = sinais.get("donos", {})
+	var textos: Dictionary = sinais.get("textos", {})
+	for pid in prom:
+		var v := String(prom[pid])
+		if v != "nao_acontece" and v != "ninguem_falou":
+			continue
+		var gestor := String(donos.get(pid, "")) == "gestor"
+		var w := 2 if gestor else 1
+		pontos += w
+		var nome := String(textos.get(pid, pid))
+		if v == "nao_acontece":
+			motivos.append("Promessa que não acontece: %s%s" % [nome, " (do gestor: peso dobrado, pouca liderança por perto)" if gestor else ""])
+		else:
+			motivos.append("Promessa que ninguém contou: %s%s" % [nome, " (do gestor: peso dobrado)" if gestor else ""])
+	var pulso := int(sinais.get("pulso_min", 0))
+	if pulso >= 1 and pulso <= 2:
+		pontos += 2
+		motivos.append("Pesquisa de pulso com nota %d (quebra de expectativa)" % pulso)
+	var nts := float(sinais.get("nts", 0.0))
+	if nts > 0.0 and nts < 3.0:
+		pontos += 1
+		motivos.append("Treinamento achado pouco útil (nota %.1f de 5)" % nts)
+	if bool(sinais.get("ofensiva_quebrou", false)):
+		pontos += 1
+		motivos.append("Ofensiva quebrada: dias sem entrar no jogo")
+	if int(sinais.get("dia", 0)) >= 15 and float(sinais.get("conclusao", 1.0)) < 0.4:
+		pontos += 1
+		motivos.append("Menos de 40%% dos treinamentos feitos depois do dia 15 (%d%%)" % int(round(float(sinais.get("conclusao", 0.0)) * 100.0)))
+	var nivel := 2 if pontos >= RISCO_ALTO else (1 if pontos >= RISCO_MEDIO else 0)
+	if motivos.is_empty():
+		motivos.append("Nenhum sinal de alerta nas promessas nem nas pesquisas")
+	return {"pontos": pontos, "nivel": nivel, "motivos": motivos}

@@ -481,10 +481,10 @@
       "missoes": [
         "dossies_cultura",
         "notebook_configurado",
+        "chamados_resolvidos",
         "reg_lgpd",
         "reg_fraude",
-        "reg_assedio",
-        "chamados_resolvidos"
+        "reg_assedio"
       ],
       "libera": "notebook_configurado"
     },

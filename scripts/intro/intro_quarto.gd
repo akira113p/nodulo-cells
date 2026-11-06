@@ -612,7 +612,7 @@ func _draw_ui() -> void:
 			ui.draw_string(item_font, p + Vector2(-26, 0), "›", HORIZONTAL_ALIGNMENT_LEFT, -1, is_, Color(1.0, 0.78, 0.45, a * (0.6 + 0.4 * glow)))
 		ui.draw_string(item_font, p, menu_items[i], HORIZONTAL_ALIGNMENT_LEFT, -1, is_, col)
 		_menu_rects.append(Rect2(p + Vector2(-30, -is_), Vector2(260, is_ + 12)))
-	ui.draw_string(small, Vector2(VIEW.x - 380, VIEW.y - 34), "[↑↓] escolher   [Enter] confirmar", HORIZONTAL_ALIGNMENT_LEFT, -1, ss, Color(0.7, 0.68, 0.62, 0.6 * a))
+	ui.draw_string(small, Vector2(VIEW.x - 380, VIEW.y - 34), "[W/S] escolher   [Enter] confirmar", HORIZONTAL_ALIGNMENT_LEFT, -1, ss, Color(0.7, 0.68, 0.62, 0.6 * a))
 
 
 ## Cartão sobre o preto: "No dia seguinte" e o relógio do quarto marcando 07:52.

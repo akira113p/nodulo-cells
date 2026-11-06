@@ -33,6 +33,7 @@ var _room := -1
 var _toast_shown := ""
 var _toast_age := 0.0
 var _flash := 0.0
+var _banner_espera: Array = []  ## [título, subtítulo] do flash_banner adiado enquanto o cartão do andar aparece
 var _banner_t := 0.0
 var _celulas: Array = []  # as sete células, uma por andar (data/andares_desafios.json)
 var _celulas_vistas: Array = []  # quais células já estavam acesas (só as novas voam até o HUD)
@@ -101,6 +102,10 @@ func _process(delta: float) -> void:
 	_toast_age += delta
 	_flash = maxf(0.0, _flash - delta * 3.0)
 	_banner_t = maxf(0.0, _banner_t - delta)
+	if not _banner_espera.is_empty() and game.biome_banner_timer <= 0.0:
+		var e: Array = _banner_espera
+		_banner_espera = []
+		flash_banner(String(e[0]), String(e[1]))
 	_labels.queue_redraw()
 	_hud.queue_redraw()
 
@@ -111,8 +116,12 @@ func _font(font_name: String) -> Font:
 	return Assets.font(font_name)
 
 
+## Piso de leitura: nenhuma fonte do HUD sai menor que MIN_FONTE px (a adys_12 original some em 720p e no vídeo comprimido do pitch).
+const MIN_FONTE := 14
+
+
 func _size(font_name: String) -> int:
-	return Assets.font_size(font_name)
+	return maxi(Assets.font_size(font_name), MIN_FONTE)
 
 
 func _text(c: CanvasItem, font_name: String, pos: Vector2, s: String, col: Color, align := HORIZONTAL_ALIGNMENT_LEFT, width := -1.0) -> void:
@@ -665,10 +674,21 @@ func _draw_elevator_travel(c: CanvasItem, vp: Vector2) -> void:
 
 ## Placa grande no meio da tela com clarão (fase concluída, andar liberado).
 func flash_banner(title: String, sub: String) -> void:
+	if game != null and game.biome_banner_timer > 0.0:  # o cartão do andar ainda está na tela: espera ele sair para não empilhar
+		_banner_espera = [title, sub]
+		return
 	_banner_title = title
 	_banner_sub = sub
 	_banner_t = 2.6
-	_flash = 1.0
+	_flash = 0.3 if _efeitos_reduzidos() else 1.0  # "Reduzir efeitos": o clarão da tela cheia a 30%
+
+
+## A opção "Reduzir efeitos" está ligada (a mesma flag do glitch).
+func _efeitos_reduzidos() -> bool:
+	if game == null or game.get("sacrificio") == null:
+		return false
+	var g = game.sacrificio.get("glitch")
+	return g != null and bool(g.get("reduced"))
 
 
 func _draw_flash_banner(c: CanvasItem, vp: Vector2) -> void:

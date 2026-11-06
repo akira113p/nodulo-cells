@@ -56,6 +56,8 @@ func _run() -> void:
 			await _tarefas()
 		"conflito":
 			await _conflito()
+		"mesa":
+			await _mesa()
 	game.queue_free()
 	await create_timer(0.3).timeout
 	quit(0)
@@ -227,7 +229,7 @@ func _abertura() -> void:
 		Salvar.apagar(Salvar.caminho_do_slot(n + 1))
 	game._open_title()
 	await create_timer(1.6).timeout
-	# "Iniciar" (primeiro item do menu quando não há save)
+	# "Jogar" (primeiro item): com os 3 slots vazios o jogo novo começa direto no slot 1, sem a tela dos slots
 	await _tecla(KEY_ENTER)
 	# a cena inteira dura CARD + 3.4 s (~30 s), grava mais um para ver o fade
 	await create_timer(32.0).timeout
@@ -485,3 +487,102 @@ func _desviar(t: Node) -> void:
 			e.physical_keycode = k
 			e.pressed = false
 			Input.parse_input_event(e)
+
+
+## mesa: a Promessa Jogável em ~70 s. Dia 1 no celular (promessas da vaga), a Central de Chamados com a checagem "Não acontece", a mensagem
+## do RH e a resposta, a Mesa do RH (placar, coorte com selo DEMONSTRAÇÃO, motivo, gatilho enviado), Brasil para Portugal (LGPD para RGPD),
+## "Publicar atualização" e o aviso no celular. O chamado em si é abreviado (ele inteiro está em `-- conflito`): o resultado entra pelo mesmo sinal.
+func _mesa() -> void:
+	var sis = game.sistema
+	var Pacote = load("res://scripts/jornada/pacote.gd")
+	Pacote.redefinir()
+	sis.kpis.grava = false
+	sis.kpis.conflitos = {}
+	sis.kpis.checagens = {}
+	sis.kpis.pulsos = {}
+	sis.kpis.treinos = {}
+	sis.jornada.grava = false
+	sis.jornada.mensagens = []
+	sis.jornada.respostas = []
+	sis.jornada.disparados = []
+	sis.jornada.enviados = []
+	sis.jornada.revisar = {}
+	game.completed_missions.clear()  # começa no dia 1: só os dois treinamentos abaixo contam
+	for id in ["reg_lgpd", "reg_cyber"]:
+		sis.kpis.registrar_treino({"id": id, "acertos": 4, "total": 4, "medalha": "ouro", "nts": 5, "dia": 1})
+	sis.pacote_trocou()
+	game.load_room(0, 640.0)
+	await create_timer(2.0).timeout
+	# 1) dia 1: o RH conta as promessas da vaga no celular
+	var dia_real: Callable = sis.jornada.dia_fn
+	sis.jornada.dia_fn = func() -> int: return 1
+	sis.jornada.mensagens = []  # o sistema pode ter mandado as boas-vindas sozinho durante a espera; aqui elas saem no dia 1
+	sis.jornada.iniciar()
+	sis.jornada.dia_fn = dia_real
+	await create_timer(3.0).timeout
+	await _tecla(KEY_M)
+	await create_timer(4.5).timeout
+	await _tecla(KEY_1)
+	await create_timer(2.5).timeout
+	await _tecla(KEY_M)
+	await create_timer(0.8).timeout
+	# 2) Central de Chamados: o chamado do 1:1 e a checagem de realidade "Não acontece"
+	var t = sis.conflito
+	sis.abrir_chamados()
+	await create_timer(2.0).timeout
+	t.iniciar(0)
+	await create_timer(2.5).timeout
+	t.res_final = t.Logica.resultado(t.e, t.ch)
+	t.resolvido.emit(t.res_final)
+	t.fase = "checagem"
+	t.sel = 1
+	await create_timer(3.0).timeout
+	t.responder_checagem(1)
+	await create_timer(0.8).timeout
+	t.fechar()
+	await create_timer(2.5).timeout
+	# 3) a mensagem do RH chega; ele responde e a resposta volta para a Mesa
+	await _tecla(KEY_M)
+	await create_timer(4.0).timeout
+	await _tecla(KEY_1)
+	await create_timer(3.0).timeout
+	await _tecla(KEY_M)
+	await create_timer(0.8).timeout
+	# 4) Mesa do RH
+	await _tecla(KEY_G)
+	await create_timer(3.5).timeout
+	await _tecla(KEY_TAB)
+	await create_timer(3.0).timeout
+	await _tecla(KEY_2)
+	await create_timer(3.5).timeout
+	await _tecla(KEY_ENTER)
+	await create_timer(2.5).timeout
+	await _tecla(KEY_ENTER)
+	await create_timer(3.5).timeout
+	await _tecla(KEY_ESCAPE)
+	await create_timer(0.5).timeout
+	await _tecla(KEY_3)
+	await create_timer(2.5).timeout
+	await _tecla(KEY_DOWN)
+	await create_timer(0.8).timeout
+	await _tecla(KEY_ENTER)
+	await create_timer(3.0).timeout
+	await _tecla(KEY_4)
+	await create_timer(2.0).timeout
+	await _tecla(KEY_DOWN)
+	await _tecla(KEY_ENTER)
+	await create_timer(3.5).timeout
+	await _tecla(KEY_DOWN)
+	await _tecla(KEY_ENTER)
+	await create_timer(3.5).timeout
+	await _tecla(KEY_G)
+	await create_timer(2.0).timeout
+	# 5) o aviso da atualização no celular e o treinamento devolvido no painel da jornada
+	await _tecla(KEY_M)
+	await create_timer(4.5).timeout
+	await _tecla(KEY_M)
+	await create_timer(0.8).timeout
+	await _tecla(KEY_H)
+	await create_timer(3.5).timeout
+	print("GRAVAR mesa: mensagens=", sis.jornada.mensagens.size(), " respostas=", sis.jornada.respostas.size(), " pacote=", Pacote.ativo_id, " v", Pacote.versao_publicada(), " revisar=", sis.jornada.revisar.keys())
+	Pacote.redefinir()

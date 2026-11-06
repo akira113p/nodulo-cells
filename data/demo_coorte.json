@@ -1,0 +1,390 @@
+{
+ "rotulo": "DEMONSTRAÇÃO",
+ "aviso": "Dados simulados e determinísticos para demonstração. Nenhum estagiário aqui é real.",
+ "coorte": [
+  {
+   "id": "01",
+   "rotulo": "DEMONSTRAÇÃO",
+   "area": "Atendimento",
+   "dia": 3,
+   "promessas": {
+    "p_1on1": "acontece",
+    "p_feedback": "acontece",
+    "p_plano": "ninguem_falou",
+    "p_prioridades": "acontece",
+    "p_prazo": "nao_acontece"
+   },
+   "conclusao": 0.0,
+   "nts": 0.0,
+   "pulso_min": 0
+  },
+  {
+   "id": "02",
+   "rotulo": "DEMONSTRAÇÃO",
+   "area": "Atendimento",
+   "dia": 34,
+   "promessas": {
+    "p_1on1": "nao_acontece",
+    "p_feedback": "ninguem_falou",
+    "p_plano": "acontece",
+    "p_prioridades": "acontece",
+    "p_prazo": "acontece"
+   },
+   "conclusao": 0.73,
+   "nts": 4.7,
+   "pulso_min": 4
+  },
+  {
+   "id": "03",
+   "rotulo": "DEMONSTRAÇÃO",
+   "area": "Atendimento",
+   "dia": 61,
+   "promessas": {
+    "p_1on1": "nao_acontece",
+    "p_feedback": "ninguem_falou",
+    "p_plano": "ninguem_falou",
+    "p_prioridades": "acontece",
+    "p_prazo": "acontece"
+   },
+   "conclusao": 1.0,
+   "nts": 4.6,
+   "pulso_min": 4
+  },
+  {
+   "id": "04",
+   "rotulo": "DEMONSTRAÇÃO",
+   "area": "Atendimento",
+   "dia": 85,
+   "promessas": {
+    "p_1on1": "ninguem_falou",
+    "p_feedback": "nao_acontece",
+    "p_plano": "nao_acontece",
+    "p_prioridades": "nao_acontece",
+    "p_prazo": "acontece"
+   },
+   "conclusao": 1.0,
+   "nts": 4.4,
+   "pulso_min": 4
+  },
+  {
+   "id": "05",
+   "rotulo": "DEMONSTRAÇÃO",
+   "area": "Atendimento",
+   "dia": 22,
+   "promessas": {
+    "p_1on1": "ninguem_falou",
+    "p_feedback": "nao_acontece",
+    "p_plano": "acontece",
+    "p_prioridades": "acontece",
+    "p_prazo": "acontece"
+   },
+   "conclusao": 0.58,
+   "nts": 2.7,
+   "pulso_min": 5
+  },
+  {
+   "id": "06",
+   "rotulo": "DEMONSTRAÇÃO",
+   "area": "Atendimento",
+   "dia": 52,
+   "promessas": {
+    "p_1on1": "ninguem_falou",
+    "p_feedback": "acontece",
+    "p_plano": "acontece",
+    "p_prioridades": "nao_acontece",
+    "p_prazo": "acontece"
+   },
+   "conclusao": 1.0,
+   "nts": 3.3,
+   "pulso_min": 5
+  },
+  {
+   "id": "07",
+   "rotulo": "DEMONSTRAÇÃO",
+   "area": "Atendimento",
+   "dia": 76,
+   "promessas": {
+    "p_1on1": "acontece",
+    "p_feedback": "acontece",
+    "p_plano": "acontece",
+    "p_prioridades": "acontece",
+    "p_prazo": "acontece"
+   },
+   "conclusao": 1.0,
+   "nts": 4.3,
+   "pulso_min": 5
+  },
+  {
+   "id": "08",
+   "rotulo": "DEMONSTRAÇÃO",
+   "area": "Atendimento",
+   "dia": 8,
+   "promessas": {
+    "p_1on1": "nao_acontece",
+    "p_feedback": "ninguem_falou",
+    "p_plano": "acontece",
+    "p_prioridades": "ninguem_falou",
+    "p_prazo": "acontece"
+   },
+   "conclusao": 0.27,
+   "nts": 2.5,
+   "pulso_min": 3
+  },
+  {
+   "id": "09",
+   "rotulo": "DEMONSTRAÇÃO",
+   "area": "Financeiro",
+   "dia": 39,
+   "promessas": {
+    "p_1on1": "acontece",
+    "p_feedback": "acontece",
+    "p_plano": "acontece",
+    "p_prioridades": "acontece",
+    "p_prazo": "nao_acontece"
+   },
+   "conclusao": 1.0,
+   "nts": 4.0,
+   "pulso_min": 4
+  },
+  {
+   "id": "10",
+   "rotulo": "DEMONSTRAÇÃO",
+   "area": "Financeiro",
+   "dia": 66,
+   "promessas": {
+    "p_1on1": "acontece",
+    "p_feedback": "acontece",
+    "p_plano": "acontece",
+    "p_prioridades": "nao_acontece",
+    "p_prazo": "acontece"
+   },
+   "conclusao": 1.0,
+   "nts": 3.2,
+   "pulso_min": 3
+  },
+  {
+   "id": "11",
+   "rotulo": "DEMONSTRAÇÃO",
+   "area": "Financeiro",
+   "dia": 87,
+   "promessas": {
+    "p_1on1": "acontece",
+    "p_feedback": "acontece",
+    "p_plano": "acontece",
+    "p_prioridades": "acontece",
+    "p_prazo": "acontece"
+   },
+   "conclusao": 1.0,
+   "nts": 4.7,
+   "pulso_min": 5
+  },
+  {
+   "id": "12",
+   "rotulo": "DEMONSTRAÇÃO",
+   "area": "Financeiro",
+   "dia": 27,
+   "promessas": {
+    "p_1on1": "acontece",
+    "p_feedback": "acontece",
+    "p_plano": "acontece",
+    "p_prioridades": "acontece",
+    "p_prazo": "ninguem_falou"
+   },
+   "conclusao": 0.77,
+   "nts": 4.0,
+   "pulso_min": 5
+  },
+  {
+   "id": "13",
+   "rotulo": "DEMONSTRAÇÃO",
+   "area": "Financeiro",
+   "dia": 55,
+   "promessas": {
+    "p_1on1": "acontece",
+    "p_feedback": "nao_acontece",
+    "p_plano": "acontece",
+    "p_prioridades": "acontece",
+    "p_prazo": "acontece"
+   },
+   "conclusao": 1.0,
+   "nts": 3.8,
+   "pulso_min": 5
+  },
+  {
+   "id": "14",
+   "rotulo": "DEMONSTRAÇÃO",
+   "area": "Financeiro",
+   "dia": 79,
+   "promessas": {
+    "p_1on1": "nao_acontece",
+    "p_feedback": "ninguem_falou",
+    "p_plano": "acontece",
+    "p_prioridades": "acontece",
+    "p_prazo": "acontece"
+   },
+   "conclusao": 1.0,
+   "nts": 4.5,
+   "pulso_min": 5
+  },
+  {
+   "id": "15",
+   "rotulo": "DEMONSTRAÇÃO",
+   "area": "Tecnologia",
+   "dia": 12,
+   "promessas": {
+    "p_1on1": "acontece",
+    "p_feedback": "nao_acontece",
+    "p_plano": "nao_acontece",
+    "p_prioridades": "acontece",
+    "p_prazo": "ninguem_falou"
+   },
+   "conclusao": 0.28,
+   "nts": 4.3,
+   "pulso_min": 2
+  },
+  {
+   "id": "16",
+   "rotulo": "DEMONSTRAÇÃO",
+   "area": "Tecnologia",
+   "dia": 43,
+   "promessas": {
+    "p_1on1": "acontece",
+    "p_feedback": "acontece",
+    "p_plano": "nao_acontece",
+    "p_prioridades": "acontece",
+    "p_prazo": "acontece"
+   },
+   "conclusao": 1.0,
+   "nts": 3.0,
+   "pulso_min": 4
+  },
+  {
+   "id": "17",
+   "rotulo": "DEMONSTRAÇÃO",
+   "area": "Tecnologia",
+   "dia": 69,
+   "promessas": {
+    "p_1on1": "ninguem_falou",
+    "p_feedback": "acontece",
+    "p_plano": "acontece",
+    "p_prioridades": "acontece",
+    "p_prazo": "acontece"
+   },
+   "conclusao": 1.0,
+   "nts": 3.1,
+   "pulso_min": 4
+  },
+  {
+   "id": "18",
+   "rotulo": "DEMONSTRAÇÃO",
+   "area": "Tecnologia",
+   "dia": 89,
+   "promessas": {
+    "p_1on1": "acontece",
+    "p_feedback": "acontece",
+    "p_plano": "acontece",
+    "p_prioridades": "acontece",
+    "p_prazo": "nao_acontece"
+   },
+   "conclusao": 1.0,
+   "nts": 3.9,
+   "pulso_min": 4
+  },
+  {
+   "id": "19",
+   "rotulo": "DEMONSTRAÇÃO",
+   "area": "Tecnologia",
+   "dia": 31,
+   "promessas": {
+    "p_1on1": "nao_acontece",
+    "p_feedback": "ninguem_falou",
+    "p_plano": "acontece",
+    "p_prioridades": "acontece",
+    "p_prazo": "acontece"
+   },
+   "conclusao": 0.95,
+   "nts": 5.0,
+   "pulso_min": 3
+  },
+  {
+   "id": "20",
+   "rotulo": "DEMONSTRAÇÃO",
+   "area": "Marketing",
+   "dia": 58,
+   "promessas": {
+    "p_1on1": "acontece",
+    "p_feedback": "acontece",
+    "p_plano": "acontece",
+    "p_prioridades": "acontece",
+    "p_prazo": "ninguem_falou"
+   },
+   "conclusao": 1.0,
+   "nts": 4.3,
+   "pulso_min": 3
+  },
+  {
+   "id": "21",
+   "rotulo": "DEMONSTRAÇÃO",
+   "area": "Marketing",
+   "dia": 82,
+   "promessas": {
+    "p_1on1": "acontece",
+    "p_feedback": "nao_acontece",
+    "p_plano": "acontece",
+    "p_prioridades": "ninguem_falou",
+    "p_prazo": "nao_acontece"
+   },
+   "conclusao": 1.0,
+   "nts": 4.4,
+   "pulso_min": 2
+  },
+  {
+   "id": "22",
+   "rotulo": "DEMONSTRAÇÃO",
+   "area": "Marketing",
+   "dia": 18,
+   "promessas": {
+    "p_1on1": "acontece",
+    "p_feedback": "acontece",
+    "p_plano": "acontece",
+    "p_prioridades": "nao_acontece",
+    "p_prazo": "acontece"
+   },
+   "conclusao": 0.52,
+   "nts": 2.7,
+   "pulso_min": 4
+  },
+  {
+   "id": "23",
+   "rotulo": "DEMONSTRAÇÃO",
+   "area": "Marketing",
+   "dia": 47,
+   "promessas": {
+    "p_1on1": "acontece",
+    "p_feedback": "acontece",
+    "p_plano": "acontece",
+    "p_prioridades": "acontece",
+    "p_prazo": "acontece"
+   },
+   "conclusao": 1.0,
+   "nts": 2.6,
+   "pulso_min": 3
+  },
+  {
+   "id": "24",
+   "rotulo": "DEMONSTRAÇÃO",
+   "area": "Marketing",
+   "dia": 73,
+   "promessas": {
+    "p_1on1": "acontece",
+    "p_feedback": "acontece",
+    "p_plano": "acontece",
+    "p_prioridades": "acontece",
+    "p_prazo": "acontece"
+   },
+   "conclusao": 1.0,
+   "nts": 4.1,
+   "pulso_min": 4
+  }
+ ]
+}

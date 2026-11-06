@@ -10,6 +10,7 @@ signal pulso_respondido(dia: int, nota: int)
 
 const Assets := preload("res://scripts/world/dc_assets.gd")
 const DADOS := "res://data/regulatorias.json"
+const Pacote := preload("res://scripts/jornada/pacote.gd")
 
 const OURO := Color(1.0, 0.82, 0.38)
 const VERDE := Color(0.45, 0.9, 0.6)
@@ -37,7 +38,7 @@ var ui: Control
 
 static func carregar() -> Dictionary:
 	var d = JSON.parse_string(FileAccess.get_file_as_string(DADOS))
-	return d if typeof(d) == TYPE_DICTIONARY else {}
+	return Pacote.aplicar_override(d) if typeof(d) == TYPE_DICTIONARY else {}  # o pacote da empresa troca o treinamento de dados (LGPD/RGPD)
 
 
 func _init() -> void:

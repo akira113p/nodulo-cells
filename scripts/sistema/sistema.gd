@@ -20,6 +20,9 @@ const Kpis := preload("res://scripts/regulatorias/kpis.gd")
 const Regulatoria := preload("res://scripts/regulatorias/regulatoria.gd")
 const KpiHud := preload("res://scripts/regulatorias/kpi_hud.gd")
 const Conflito := preload("res://scripts/conflito/conflito_tela.gd")
+const Jornada := preload("res://scripts/jornada/jornada.gd")
+const CelularHud := preload("res://scripts/jornada/celular_hud.gd")
+const MesaRh := preload("res://scripts/jornada/mesa_rh.gd")
 const Realidade := preload("res://scripts/glitch/realidade.gd")
 const Guia := preload("res://scripts/sistema/guia.gd")
 const ElevadorSubsolo := preload("res://scripts/sistema/elevador_subsolo.gd")
@@ -51,6 +54,9 @@ var kpis: RefCounted = null  # indicadores da jornada de 90 dias (conclusão, NT
 var regulatorias: CanvasLayer = null  # o treinamento jogável e a pesquisa de pulso
 var kpi_hud: CanvasLayer = null
 var conflito: CanvasLayer = null  # a Central de Chamados (Sala de Problemas)
+var jornada: RefCounted = null  # a conversa RH-estagiário, os gatilhos das promessas e o pacote da empresa (Promessa Jogável)
+var celular: CanvasLayer = null  # o celular do estagiário [M]
+var mesa: CanvasLayer = null  # a Mesa do RH [G]
 var dados_treinos: Dictionary = {}
 var espera_contato := 25.0  # segundos de jogo livre antes de a pesquisa de um ponto de contato aparecer
 var _livre_contato := 0.0
@@ -112,6 +118,22 @@ func setup(g: Node) -> void:
 	conflito.resolvido.connect(_chamado_resolvido)
 	conflito.checagem_feita.connect(_chamado_checagem)
 	add_child(conflito)
+	jornada = Jornada.new()
+	jornada.kpis = kpis
+	jornada.grava = autosave_ativo
+	jornada.dia_fn = func() -> int: return kpis.dia_virtual(game.config, game.completed_missions)
+	if autosave_ativo:
+		jornada.carregar()
+		pacote_trocou()  # o pacote guardado (Brasil ou Portugal) vale já no primeiro treinamento
+	jornada.mensagem_chegou.connect(_mensagem_chegou)
+	celular = CelularHud.new()  # os dois modais por último: leem as teclas antes de todos
+	celular.sistema = self
+	celular.jornada = jornada
+	add_child(celular)
+	mesa = MesaRh.new()
+	mesa.sistema = self
+	mesa.jornada = jornada
+	add_child(mesa)
 	recarregar_opcoes()
 
 
@@ -156,6 +178,12 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.keycode == KEY_H and kpi_hud != null and pausa == null and painel == null:
 		kpi_hud.alternar()  # painel da jornada de 90 dias
+		return
+	if event.keycode == KEY_M and celular != null and pausa == null and painel == null:
+		celular.alternar()  # celular com o RH da Nódulo
+		return
+	if event.keycode == KEY_G and mesa != null and pausa == null and painel == null:
+		mesa.alternar()  # Mesa do RH (demonstração)
 		return
 	if pausa == null and painel == null and event.keycode in [KEY_P, KEY_ESCAPE] and pode_pausar():
 		abrir_pausa()
@@ -216,6 +244,7 @@ func _process(delta: float) -> void:
 	_checar_notebook()
 	_checar_final()
 	_checar_contato(delta)
+	_checar_boas_vindas()
 	_glitch_no_subsolo()
 	_esconder_depuracao()
 	if realidade != null and game.dc_world != null and game.dc_world.realidade != realidade:
@@ -293,6 +322,16 @@ func _ao_fim_da_abertura() -> void:
 ## "Jogar" no menu: a tela dos 3 slots. Slot vazio começa um jogo novo (com a abertura); slot cheio continua do andar salvo ou se apaga.
 func abrir_slots() -> void:
 	if slots != null:
+		return
+	var algum_save := false
+	for n in Salvar.SLOTS:
+		algum_save = algum_save or Salvar.existe(Salvar.caminho_do_slot(n + 1))
+	if not algum_save:  # 1ª vez: com os 3 slots vazios, "Jogar" já começa o jogo novo no slot 1 (sem a tela dos slots)
+		Salvar.usar_slot(1)
+		Salvar.apagar()
+		_assinatura = ""
+		if game.title_screen != null:
+			game.title_screen.start_scene()
 		return
 	slots = PainelSlots.new()
 	slots.salas = game.config.get("salas", [])
@@ -437,6 +476,7 @@ func abrir_treinamento(id: String) -> bool:
 func _treino_concluido(res: Dictionary) -> void:
 	var id := String(res["id"])
 	kpis.registrar_treino(res)
+	jornada.treino_concluido(id)  # se estava devolvido para revisar, a revisão acabou
 	game.completed_missions[id] = true
 	game._show_toast("Treinamento concluído: medalha de %s (%d de %d de primeira)" % [res["medalha"], res["acertos"], res["total"]], 4.5)
 
@@ -464,6 +504,22 @@ func _chamado_resolvido(res: Dictionary) -> void:
 
 func _chamado_checagem(id: String, opcao: String) -> void:
 	kpis.registrar_checagem(id, opcao)
+	jornada.gatilho_checagem(id, opcao)  # a promessa quebrou? o pacote da empresa diz quem recebe qual mensagem
+
+
+## As boas-vindas do dia 1 só chegam com o jogo livre: nunca no menu inicial nem durante a abertura.
+func _checar_boas_vindas() -> void:
+	if jornada != null and jornada.mensagens.is_empty() and not game.intro_active and game.title_screen == null:
+		jornada.iniciar()
+
+
+func _mensagem_chegou(_m: Dictionary) -> void:
+	game._show_toast("Nova mensagem do RH Nódulo: aperte [M] para abrir o celular", 4.0)
+
+
+## O pacote da empresa mudou (ou foi carregado): o treinamento de dados que o jogo mostra e abre passa a ser o do país.
+func pacote_trocou() -> void:
+	dados_treinos = Regulatoria.carregar().get("treinamentos", {})
 
 
 func _pulso_respondido(dia: int, nota: int) -> void:
