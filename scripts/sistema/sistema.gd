@@ -19,6 +19,7 @@ const Quadrinho := preload("res://scripts/sistema/quadrinho.gd")
 const Kpis := preload("res://scripts/regulatorias/kpis.gd")
 const Regulatoria := preload("res://scripts/regulatorias/regulatoria.gd")
 const KpiHud := preload("res://scripts/regulatorias/kpi_hud.gd")
+const Conflito := preload("res://scripts/conflito/conflito_tela.gd")
 const Realidade := preload("res://scripts/glitch/realidade.gd")
 const Guia := preload("res://scripts/sistema/guia.gd")
 const ElevadorSubsolo := preload("res://scripts/sistema/elevador_subsolo.gd")
@@ -49,6 +50,7 @@ var guia: CanvasLayer = null
 var kpis: RefCounted = null  # indicadores da jornada de 90 dias (conclusão, NTS, rampagem, risco, ofensiva)
 var regulatorias: CanvasLayer = null  # o treinamento jogável e a pesquisa de pulso
 var kpi_hud: CanvasLayer = null
+var conflito: CanvasLayer = null  # a Central de Chamados (Sala de Problemas)
 var dados_treinos: Dictionary = {}
 var espera_contato := 25.0  # segundos de jogo livre antes de a pesquisa de um ponto de contato aparecer
 var _livre_contato := 0.0
@@ -104,6 +106,12 @@ func setup(g: Node) -> void:
 	kpi_hud = KpiHud.new()
 	kpi_hud.sistema = self
 	add_child(kpi_hud)
+	conflito = Conflito.new()  # depois do treinamento e do painel: lê as teclas primeiro
+	conflito.sistema = self
+	conflito.kpis = kpis
+	conflito.resolvido.connect(_chamado_resolvido)
+	conflito.checagem_feita.connect(_chamado_checagem)
+	add_child(conflito)
 	recarregar_opcoes()
 
 
@@ -419,6 +427,8 @@ func salvar_agora() -> bool:
 
 ## O diálogo de um NPC com `treinamento` termina abrindo o treinamento regulatório dele (a missão só conclui ao terminar as cartas).
 func abrir_treinamento(id: String) -> bool:
+	if id == "chamados":
+		return abrir_chamados()
 	if regulatorias == null or kpis.treinos.has(id):
 		return false
 	return regulatorias.abrir(id)
@@ -429,6 +439,31 @@ func _treino_concluido(res: Dictionary) -> void:
 	kpis.registrar_treino(res)
 	game.completed_missions[id] = true
 	game._show_toast("Treinamento concluído: medalha de %s (%d de %d de primeira)" % [res["medalha"], res["acertos"], res["total"]], 4.5)
+
+
+## O NPC com "treinamento": "chamados" abre a Central de Chamados. Os 5 chamados são opcionais; 3 resolvidos concluem a missão.
+## Sempre devolve true (tratou a conversa), para o jogo não concluir a missão sozinho.
+func abrir_chamados() -> bool:
+	if conflito == null:
+		return false
+	conflito.kpis = kpis
+	if not conflito.ativa and not conflito.abrir():
+		game._show_toast("A Central de Chamados está fora do ar.", 3.0)
+	return true
+
+
+func _chamado_resolvido(res: Dictionary) -> void:
+	kpis.registrar_conflito(res)
+	var n: int = kpis.chamados_resolvidos()
+	if n >= Kpis.CHAMADOS_PARA_MISSAO and not bool(game.completed_missions.get("chamados_resolvidos", false)):
+		game.completed_missions["chamados_resolvidos"] = true
+		game._show_toast("Missão concluída: chamados resolvidos! Medalha de Resolução: %s" % kpis.medalha_resolucao(), 4.5)
+	else:
+		game._show_toast("Problema resolvido: medalha de %s (%d de 5 chamados)" % [res["medalha"], n], 3.5)
+
+
+func _chamado_checagem(id: String, opcao: String) -> void:
+	kpis.registrar_checagem(id, opcao)
 
 
 func _pulso_respondido(dia: int, nota: int) -> void:

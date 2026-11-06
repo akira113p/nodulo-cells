@@ -123,3 +123,15 @@ Esta rodada traz para dentro do jogo o que veio da mentoria com a Ane (Quinto An
 - **Trilha de 90 dias:** pontos de contato nos dias 1, 5, 15, 45 e 90 abrem uma pesquisa de um clique depois de 25 s de jogo livre, e a ofensiva (dias seguidos jogando, como no Duolingo) é guardada em `user://kpis.cfg`.
 - **Abertura:** a cena 3D ficou só com as animações feitas à mão (porta, luz, sons) e o celular com as mensagens; o movimento capturado do vídeo saiu.
 - Gravar: `... gravar_rodada.gd -- jornada` (e `-- abertura`). Testes novos: `test_regulatorias`; `test_intro_quarto` e `test_terralux_integration` foram adaptados.
+
+## Décima rodada: Central de Chamados (Sala de Problemas)
+
+Um modo de conversa difícil com esquiva, 100% original, que treina as soft skills que as empresas avaliam em estagiários (comunicação, pensamento crítico, resolução independente de problemas, gestão de agenda, resiliência e flexibilidade) e liga cada problema a um padrão de turnover dos primeiros 90 dias.
+
+- **Como entra no jogo:** o NPC "Central de Chamados", no Open Space, tem `"treinamento": "chamados"`; `sistema.abrir_treinamento` roteia esse id para `scripts/conflito/conflito_tela.gd` (sem mexer no `game.gd`). Os cinco chamados são opcionais; a missão `chamados_resolvidos` (específica, dia 10) conclui com três resolvidos.
+- **Os cinco chamados** (`data/conflito.json`), cada um com a promessa da vaga que representa: A Cadeira Vazia (1:1 semanal com o gestor), Digitando... (feedback específico), Oferta Brilhante (plano dos 90 dias), Pilha de Pedidos (prioridades combinadas) e Prazo Rachado (prazo avisado cedo).
+- **Laço de turno:** quatro verbos (Ouvir, Investigar, Propor, Combinar), tensão do problema que muda o padrão de ataque, estresse da Célula dourada nas batidas, vitória em "Problema resolvido" e derrota gentil com dica, nova tentativa e Modo Apoio depois de duas falhas. "Reduzir efeitos" anda os ataques na metade da velocidade.
+- **Padrões de esquiva** (`conflito_padroes.gd`): oito funções puras do tempo, com colisão círculo a círculo. `tools/conflito/simular_padroes.py` prova com busca de rota que todos têm saída (jogador a 120 px/s, folga de 6 px); `tests/test_conflito.gd` repete a prova em grade mais grossa.
+- **Depois de cada chamado resolvido:** a checagem de realidade ("No seu estágio de verdade, isso acontece?": Acontece, Não acontece ou Ninguém me falou). Os KPIs guardam `conflitos{}` e `checagens{}`; o painel [H] ganhou o radar hexagonal das seis soft skills e a medalha Resolução; `Kpis.para_rh()` e `exportar_rh()` entregam o JSON para o futuro Painel RH.
+- **Arte e som:** `tools/conflito/gerar_sprites.py` e `tools/audio/gerar_conflito_audio.py`; depois de gerar, rode `godot --headless --import`.
+- Gravar: `... gravar_rodada.gd -- conflito`. Teste novo: `test_conflito`.

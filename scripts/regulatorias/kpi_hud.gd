@@ -104,6 +104,52 @@ func _desenhar() -> void:
 			prox = c
 			break
 	ui.draw_string(f, Vector2(x, y), "Ofensiva: %d  ·  próximo contato: %s" % [k.streak, ("dia %d" % prox) if prox > 0 else "nenhum"], HORIZONTAL_ALIGNMENT_LEFT, 420, s - 2, Color(0.8, 0.82, 0.9))
+	_radar(f, s, p)
+
+
+const NOMES_HAB := {"comunicacao": "Comunicação", "pensamento_critico": "Pensamento crítico", "resolucao": "Resolução independente",
+	"agenda": "Gestão de agenda", "resiliencia": "Resiliência", "flexibilidade": "Flexibilidade"}
+
+
+## O radar hexagonal das seis soft skills da Central de Chamados e a medalha Resolução (painel à esquerda do principal).
+func _radar(f: Font, s: int, p: Rect2) -> void:
+	var k: RefCounted = sistema.kpis
+	var q := Rect2(p.position.x - 336.0, p.position.y + 70.0, 322.0, 392.0)
+	ui.draw_rect(q, Color(0.05, 0.06, 0.12, 0.94))
+	ui.draw_rect(q, CIANO.darkened(0.4), false, 2.0)
+	var x := q.position.x + 20.0
+	ui.draw_string(f, Vector2(x, q.position.y + 30.0), "SOFT SKILLS (CHAMADOS)", HORIZONTAL_ALIGNMENT_LEFT, -1, s - 1, OURO)
+	var radar: Dictionary = k.radar()
+	var c := Vector2(q.position.x + q.size.x * 0.5, q.position.y + 124.0)
+	var raio := 72.0
+	var pts: Array = []
+	for i in Kpis.HABILIDADES.size():
+		var dir := Vector2.from_angle(-PI * 0.5 + i * TAU / 6.0)
+		ui.draw_line(c, c + dir * raio, Color(0.3, 0.33, 0.42), 1.0)
+		var v = radar[Kpis.HABILIDADES[i]]
+		pts.append(c + dir * raio * (float(v) / 100.0 if v != null else 0.0))
+	for anel in [0.5, 1.0]:
+		var ring := PackedVector2Array()
+		for i in 7:
+			ring.append(c + Vector2.from_angle(-PI * 0.5 + i * TAU / 6.0) * raio * anel)
+		ui.draw_polyline(ring, Color(0.35, 0.4, 0.5), 1.0)
+	for i in 6:
+		var a: Vector2 = pts[i]
+		var b: Vector2 = pts[(i + 1) % 6]
+		if absf((a - c).cross(b - c)) > 1.0:
+			ui.draw_colored_polygon(PackedVector2Array([c, a, b]), Color(OURO.r, OURO.g, OURO.b, 0.35))
+		ui.draw_line(a, b, OURO, 2.0)
+		ui.draw_circle(a, 3.0, OURO)
+	var y := q.position.y + 226.0
+	for h in Kpis.HABILIDADES:
+		var v = radar[h]
+		ui.draw_string(f, Vector2(x, y), String(NOMES_HAB[h]), HORIZONTAL_ALIGNMENT_LEFT, 220, s - 3, Color(0.8, 0.82, 0.9))
+		ui.draw_string(f, Vector2(x + 236.0, y), "%d" % int(round(float(v))) if v != null else "sem dado", HORIZONTAL_ALIGNMENT_LEFT, -1, s - 3, VERDE if v != null and float(v) >= 70.0 else (OURO if v != null else Color(0.55, 0.58, 0.68)))
+		y += 20.0
+	var med: String = k.medalha_resolucao()
+	var cm := OURO if med == "ouro" else (Color(0.8, 0.85, 0.95) if med == "prata" else (Color(0.85, 0.55, 0.3) if med == "bronze" else Color(0.25, 0.27, 0.34)))
+	ui.draw_circle(Vector2(x + 8.0, y + 12.0), 8.0, cm)
+	ui.draw_string(f, Vector2(x + 24.0, y + 17.0), "Resolução: %s  ·  %d de 5 chamados" % [med if med != "" else "sem medalha", k.chamados_resolvidos()], HORIZONTAL_ALIGNMENT_LEFT, 290, s - 3, Color(0.8, 0.82, 0.9))
 
 
 func _indicador(f: Font, s: int, x: float, y: float, nome: String, valor: String, nota: String, bom: bool) -> void:

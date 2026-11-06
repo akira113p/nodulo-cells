@@ -1,0 +1,232 @@
+{
+  "meta": {
+    "titulo": "Central de Chamados (Sala de Problemas)",
+    "regra": "Cinco chamados opcionais. Cada um é um problema real de início de carreira ligado a um padrão de turnover nos primeiros 90 dias. O estagiário resolve conversando (Ouvir, Investigar, Propor, Combinar) e desviando da pressão (esquiva). Ninguém é derrotado: quem esgota recebe uma dica e tenta de novo. Três chamados resolvidos concluem a missão.",
+    "resolvidos_para_missao": 3
+  },
+  "verbos": {
+    "ouvir": {"nome": "Ouvir", "habilidade": "comunicacao", "ajuda": "Escute com atenção: a pista mostra o que está por trás do problema."},
+    "investigar": {"nome": "Investigar", "habilidade": "pensamento_critico", "ajuda": "Faça a pergunta que revela a causa."},
+    "propor": {"nome": "Propor", "habilidade": "resolucao", "ajuda": "Leve uma solução sua. Só depois de entender a causa."},
+    "combinar": {"nome": "Combinar", "habilidade": "agenda", "ajuda": "Feche data, formato e responsável. Só depois de propor."}
+  },
+  "travas": {
+    "propor": "Ainda não entendi a causa. Investigue antes de propor.",
+    "combinar": "Combinar o quê? Faça uma proposta antes."
+  },
+  "checagem": {
+    "pergunta": "No seu estágio de verdade, isso acontece?",
+    "opcoes": [
+      {"id": "acontece", "t": "Acontece"},
+      {"id": "nao_acontece", "t": "Não acontece"},
+      {"id": "ninguem_falou", "t": "Ninguém me falou"}
+    ]
+  },
+  "chamados": [
+    {
+      "id": "c1_lideranca",
+      "nome": "A Cadeira Vazia",
+      "padrao_turnover": "lideranca",
+      "padrao_nome": "liderança longe",
+      "promessa": "1:1 semanal com o gestor",
+      "sprite": "mon_c1",
+      "tom": 1.0,
+      "abertura": "Há três semanas não falo com meu gestor. Acho que ele nem sabe meu nome.",
+      "pistas": ["Ele lidera 14 pessoas e vive em reunião.", "Ninguém marcou um encontro fixo com ele."],
+      "padroes": [{"id": "anel"}, {"id": "linhas"}, {"id": "guiada"}, {"id": "chuva"}],
+      "turnos": {
+        "investigar": {
+          "fala": "Não sei se o problema sou eu ou a agenda dele.",
+          "opcoes": [
+            {"t": "Vocês têm algum encontro fixo marcado?", "tipo": "certa", "retorno": "Não. Nunca marcamos nada. A falta é de ritual, não de vontade."},
+            {"t": "Ele te ignora, né?", "tipo": "reativa", "retorno": "Não é bem isso... agora fiquei mais chateado."},
+            {"t": "Isso passa, é só o começo.", "tipo": "evasiva", "retorno": "Já faz três semanas. Não está passando."}
+          ]
+        },
+        "propor": {
+          "fala": "E o que eu faço com isso?",
+          "opcoes": [
+            {"t": "Pedir a ele um 1:1 semanal curto.", "tipo": "certa", "retorno": "Pedir é simples. Eu consigo fazer isso."},
+            {"t": "Reclamar no grupo da equipe.", "tipo": "reativa", "retorno": "Todo mundo viu. Agora ele vai me evitar mais."},
+            {"t": "Esperar ele te chamar.", "tipo": "evasiva", "retorno": "E se ele nunca chamar?"}
+          ]
+        },
+        "combinar": {
+          "fala": "Como peço sem atrapalhar a agenda dele?",
+          "opcoes": [
+            {"t": "Terça, 15 minutos, com três itens de pauta.", "tipo": "certa", "retorno": "Ficou objetivo. Mando o convite hoje."},
+            {"t": "Cobrar: quando você vai ter tempo pra mim?", "tipo": "reativa", "retorno": "Soou como cobrança. Ele vai ficar na defensiva."},
+            {"t": "Mandar um: quando puder, me chama.", "tipo": "evasiva", "retorno": "Isso some na caixa de entrada dele."}
+          ]
+        }
+      },
+      "dica": "O gestor não é o vilão: falta um encontro fixo na agenda dos dois.",
+      "real": "Pedir um 1:1 recorrente curto, com pauta. Se o gestor não tem agenda, procurar buddy ou mentor.",
+      "licao": "Proximidade não aparece sozinha: peça um ritual fixo."
+    },
+    {
+      "id": "c2_feedback",
+      "nome": "Digitando...",
+      "padrao_turnover": "feedback",
+      "padrao_nome": "ausência de feedback",
+      "promessa": "feedback específico",
+      "sprite": "mon_c2",
+      "tom": 1.0595,
+      "abertura": "Entrego tudo no prazo e ninguém diz se está bom.",
+      "pistas": ["Ninguém comentou minhas três últimas entregas.", "Eu nunca perguntei o que seria uma entrega boa."],
+      "padroes": [{"id": "espiral"}, {"id": "onda"}, {"id": "guiada"}, {"id": "chuva"}],
+      "turnos": {
+        "investigar": {
+          "fala": "Será que errei e ninguém me conta?",
+          "opcoes": [
+            {"t": "Você já pediu feedback específico sobre uma entrega?", "tipo": "certa", "retorno": "Nunca pedi. Só fico esperando alguém falar."},
+            {"t": "Então está tudo ruim, não é?", "tipo": "reativa", "retorno": "Eu não disse isso. Agora estou com mais medo."},
+            {"t": "Sem notícia, boa notícia.", "tipo": "evasiva", "retorno": "Será? Fico sem saber o que melhorar."}
+          ]
+        },
+        "propor": {
+          "fala": "E como eu consigo esse retorno?",
+          "opcoes": [
+            {"t": "Perguntar: o que eu mantenho e o que eu mudo?", "tipo": "certa", "retorno": "Pergunta curta, fácil de responder. Vou usar."},
+            {"t": "Reclamar no corredor que ninguém dá retorno.", "tipo": "reativa", "retorno": "Vão achar que eu só sei reclamar."},
+            {"t": "Entregar mais coisas até alguém comentar.", "tipo": "evasiva", "retorno": "Mais trabalho, o mesmo silêncio."}
+          ]
+        },
+        "combinar": {
+          "fala": "Quando eu faço isso?",
+          "opcoes": [
+            {"t": "Marcar uma revisão quinzenal de 20 minutos.", "tipo": "certa", "retorno": "Com data, vira rotina. Mando o convite."},
+            {"t": "Parar de entregar até alguém falar.", "tipo": "reativa", "retorno": "Isso só atrasa o time e me prejudica."},
+            {"t": "Perguntar quando lembrar.", "tipo": "evasiva", "retorno": "Eu nunca lembro. Sem data não acontece."}
+          ]
+        }
+      },
+      "dica": "Silêncio não significa aprovação: falta pedir retorno específico.",
+      "real": "Pedir feedback ativo e específico, com cadência e resumo por escrito.",
+      "licao": "Silêncio não é aprovação: peça retorno específico, com data."
+    },
+    {
+      "id": "c3_expectativa",
+      "nome": "Oferta Brilhante",
+      "padrao_turnover": "expectativa",
+      "padrao_nome": "expectativa desalinhada",
+      "promessa": "plano dos 90 dias",
+      "sprite": "mon_c3",
+      "tom": 1.1225,
+      "abertura": "Vim criar jogos, mas só faço planilha.",
+      "pistas": ["Na entrevista falaram em criar jogos.", "Ninguém me mostrou um plano dos 90 dias."],
+      "padroes": [{"id": "grade"}, {"id": "anel"}, {"id": "pendulo"}, {"id": "onda"}],
+      "turnos": {
+        "investigar": {
+          "fala": "Me sinto enganado.",
+          "opcoes": [
+            {"t": "O que diz o seu plano dos 90 dias?", "tipo": "certa", "retorno": "Não recebi plano nenhum. Ninguém alinhou o que eu faria."},
+            {"t": "Foi enganação, né?", "tipo": "reativa", "retorno": "Talvez. Mas se foi mal-entendido, perdi a chance de saber."},
+            {"t": "Todo começo é assim.", "tipo": "evasiva", "retorno": "Mas ninguém disse quando isso muda."}
+          ]
+        },
+        "propor": {
+          "fala": "Quero ser justo com todo mundo.",
+          "opcoes": [
+            {"t": "Mostrar ao gestor a diferença entre o combinado e o real.", "tipo": "certa", "retorno": "Com exemplos, ele entende. Vou preparar."},
+            {"t": "Pedir demissão hoje.", "tipo": "reativa", "retorno": "Sem conversar? Perco a chance de resolver."},
+            {"t": "Fazer a planilha e não falar nada.", "tipo": "evasiva", "retorno": "Daqui a seis meses estarei igual."}
+          ]
+        },
+        "combinar": {
+          "fala": "Como deixo isso firme?",
+          "opcoes": [
+            {"t": "Fechar um plano 30-60-90 por escrito.", "tipo": "certa", "retorno": "Escrito, ninguém esquece. Proponho hoje."},
+            {"t": "Exigir mudar de área já.", "tipo": "reativa", "retorno": "Isso é ultimato. Ele vai se fechar."},
+            {"t": "Acertar de boca e confiar.", "tipo": "evasiva", "retorno": "De boca, cada um lembra de um jeito."}
+          ]
+        }
+      },
+      "dica": "A vaga prometeu uma coisa e a rotina entrega outra: falta alinhar o combinado.",
+      "real": "Conversa de alinhamento cedo, com plano 30-60-90 escrito e metas claras.",
+      "licao": "Expectativa calada vira frustração: alinhe cedo, por escrito."
+    },
+    {
+      "id": "c4_demandas",
+      "nome": "Pilha de Pedidos",
+      "padrao_turnover": "demandas",
+      "padrao_nome": "excesso de demandas",
+      "promessa": "prioridades combinadas",
+      "sprite": "mon_c4",
+      "tom": 0.9439,
+      "abertura": "Todo mundo pediu algo para hoje. Não dou conta.",
+      "pistas": ["Três pessoas me pediram coisas diferentes para hoje.", "Ninguém sabe o que eu já tenho na fila."],
+      "padroes": [{"id": "chuva", "taxa": 6.0}, {"id": "linhas", "vel": 170.0, "passo": 0.9}, {"id": "espiral"}, {"id": "chuva", "taxa": 3.0}],
+      "turnos": {
+        "investigar": {
+          "fala": "Qual eu faço primeiro?",
+          "opcoes": [
+            {"t": "Quem decide a prioridade, e qual prazo é real?", "tipo": "certa", "retorno": "O gestor decide, mas eu nunca mostrei a fila para ele."},
+            {"t": "Aceita tudo e vira a noite.", "tipo": "reativa", "retorno": "Aí entrego tudo pela metade e esgotado."},
+            {"t": "Ignora até alguém cobrar.", "tipo": "evasiva", "retorno": "E quem cobrar mais alto leva?"}
+          ]
+        },
+        "propor": {
+          "fala": "Como eu mostro isso?",
+          "opcoes": [
+            {"t": "Listar pedidos com prazo e esforço; o gestor prioriza.", "tipo": "certa", "retorno": "Lista na mão, ele escolhe. Boa."},
+            {"t": "Fazer só o que for mais fácil.", "tipo": "reativa", "retorno": "O fácil nem sempre é o importante."},
+            {"t": "Esperar alguém notar o excesso.", "tipo": "evasiva", "retorno": "Ninguém vai notar sozinho."}
+          ]
+        },
+        "combinar": {
+          "fala": "E com quem pediu?",
+          "opcoes": [
+            {"t": "Responder: A hoje, B quinta.", "tipo": "certa", "retorno": "Claro e honesto. Cada um sabe o que esperar."},
+            {"t": "Dizer sim para todos.", "tipo": "reativa", "retorno": "Sim para todos é não para alguém, sem avisar."},
+            {"t": "Responder vou ver e sumir.", "tipo": "evasiva", "retorno": "Quem pediu fica sem resposta e cobra de novo."}
+          ]
+        }
+      },
+      "dica": "O problema não é o volume: ninguém combinou a ordem das coisas.",
+      "real": "Tornar a carga visível e negociar prioridade e prazo com quem decide.",
+      "licao": "Sim, nesta ordem vence sim a tudo."
+    },
+    {
+      "id": "c5_prazo",
+      "nome": "Prazo Rachado",
+      "padrao_turnover": "prazo",
+      "padrao_nome": "prazo comunicado tarde",
+      "promessa": "prazo avisado cedo",
+      "sprite": "mon_c5",
+      "tom": 0.8909,
+      "abertura": "A entrega de sexta não fecha. Faltam dois dias de trabalho.",
+      "pistas": ["O cliente espera a entrega na sexta.", "Eu soube do atraso na segunda e não falei."],
+      "padroes": [{"id": "anel", "inter": 1.0}, {"id": "espiral", "vel": 120.0}, {"id": "pendulo"}, {"id": "onda"}],
+      "turnos": {
+        "investigar": {
+          "fala": "O relógio está correndo.",
+          "opcoes": [
+            {"t": "Qual o impacto e desde quando você sabe?", "tipo": "certa", "retorno": "Impacto alto, e sei desde segunda. Demorei a falar."},
+            {"t": "De quem foi a culpa?", "tipo": "reativa", "retorno": "Procurar culpado agora só gasta tempo."},
+            {"t": "Quem sabe dá tempo.", "tipo": "evasiva", "retorno": "Faltam dois dias de trabalho. Não dá."}
+          ]
+        },
+        "propor": {
+          "fala": "O que eu faço agora?",
+          "opcoes": [
+            {"t": "Avisar hoje, com novo prazo e plano.", "tipo": "certa", "retorno": "Aviso cedo dá tempo de o cliente se ajustar."},
+            {"t": "Entregar incompleto sem avisar.", "tipo": "reativa", "retorno": "O cliente descobre sozinho e perde a confiança."},
+            {"t": "Esperar sexta para ver se dá.", "tipo": "evasiva", "retorno": "Na sexta já é tarde para qualquer plano."}
+          ]
+        },
+        "combinar": {
+          "fala": "E depois do aviso?",
+          "opcoes": [
+            {"t": "Mandar atualização diária até a nova data.", "tipo": "certa", "retorno": "Previsível. O cliente para de adivinhar."},
+            {"t": "Prometer sexta mesmo assim.", "tipo": "reativa", "retorno": "Prometer o impossível de novo piora tudo."},
+            {"t": "Não falar mais nada.", "tipo": "evasiva", "retorno": "Silêncio depois do aviso vira nova crise."}
+          ]
+        }
+      },
+      "dica": "Má notícia fica pior quanto mais tarde chega: o prazo precisa ser avisado cedo.",
+      "real": "Avisar cedo, com impacto, novo prazo e plano; manter atualizações curtas.",
+      "licao": "Má notícia envelhece mal: avise cedo, com plano."
+    }
+  ]
+}

@@ -21,6 +21,8 @@ func _initialize() -> void:
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var modo := args[0] if args.size() > 0 else "elevador"
+	if args.has("antiga"):  # segundo argumento: grava com a faxina visual do Subsolo desligada (o "antes" do A/B)
+		load("res://scripts/subsolo/subsolo_limpo.gd").ativo = false
 	root.size = Vector2i(1280, 720)
 	game = MAIN.instantiate()
 	root.add_child(game)
@@ -50,6 +52,10 @@ func _run() -> void:
 			await _abertura()
 		"jornada":
 			await _jornada()
+		"tarefas":
+			await _tarefas()
+		"conflito":
+			await _conflito()
 	game.queue_free()
 	await create_timer(0.3).timeout
 	quit(0)
@@ -309,3 +315,173 @@ func _labirinto() -> void:
 		game.player.position = pos
 		game.player.velocity = Vector2.ZERO
 		await create_timer(1.6).timeout
+
+
+## tarefas: o labirinto com as estações (semente 11): a porta trancada, a lista de tarefas no HUD, uma estação aberta com [E] (a real, se o script
+## do tipo existe; resolvida pela API de teste para o vídeo mostrar o cartão de aprendizado), as outras feitas pela API e a sobrecarga na última.
+func _tarefas() -> void:
+	var sac = game.sacrificio
+	game.completed_missions["aprovacao_diretor"] = true
+	game.load_room(5, 200.0)
+	await create_timer(0.5).timeout
+	sac._begin("descer")
+	await create_timer(0.5).timeout
+	game.load_room(6, 170.0)
+	await create_timer(0.8).timeout
+	var Mapa = load("res://scripts/subsolo/subsolo_mapa.gd")
+	Mapa.semente = 11
+	Mapa.esvaziar_cache()
+	var sub = sac.subsolo
+	sub.entrar("corredor_racks")
+	await create_timer(1.0).timeout
+	for i in 25:  # passa as falas da chegada, que prendem o estagiário
+		if not game.is_player_control_frozen() and not game.dialogue_active:
+			break
+		await _tecla(KEY_E)
+		await create_timer(0.25).timeout
+	var est: Array = sub.tarefas.estacoes
+	print("GRAVAR tarefas: ", est.size(), " estações: ", est.map(func(e): return "%s %s %s" % [e["tipo"], e["sala"], e["x"]]))
+	var porta: Dictionary = sub._area["saida"]
+	game.player.position = Vector2(float(porta["x"]) - 60.0, float(porta["y_min"]) + 520.0)
+	game.player.velocity = Vector2.ZERO
+	await create_timer(0.3).timeout
+	game.player.position.x = float(porta["x"]) + 5.0
+	await create_timer(1.8).timeout
+	game.player.position = Vector2(float(est[0]["x"]) - 220.0, float(est[0]["y"]))
+	game.player.velocity = Vector2.ZERO
+	await create_timer(1.5).timeout
+	game.player.position = Vector2(float(est[0]["x"]), float(est[0]["y"]))
+	await create_timer(1.2).timeout
+	await _tecla(KEY_E)
+	await create_timer(2.0).timeout
+	print("GRAVAR tarefa aberta: ", sub.tarefa_aberta())
+	if sub.tarefa_aberta():
+		sub.painel.tarefa.resolver_para_teste()
+		await create_timer(3.0).timeout
+		await _tecla(KEY_E)
+		await create_timer(0.8).timeout
+	for k in range(1, est.size()):
+		game.player.position = Vector2(float(est[k]["x"]), float(est[k]["y"]))
+		game.player.velocity = Vector2.ZERO
+		await create_timer(1.2).timeout
+		sub.concluir_tarefa(String(est[k]["id"]))
+		await create_timer(0.9).timeout
+	await create_timer(4.0).timeout
+	print("GRAVAR tarefas feitas: ", sub.tarefas.feitas(), "/", sub.tarefas.total(), " saída aberta: ", bool(sub.requisitos.get("tarefas_completas", false)))
+
+
+## conflito: o chamado 1 da Central de Chamados inteiro, do NPC do Open Space à checagem de realidade e ao radar (tecla H). Um "robô" desvia
+## das mensagens apertando as teclas de verdade (A, D, W, S).
+func _conflito() -> void:
+	var sis = game.sistema
+	sis.kpis.grava = false
+	sis.kpis.conflitos = {}
+	sis.kpis.checagens = {}
+	game.completed_missions.erase("chamados_resolvidos")
+	var npc := {}
+	for sala in game.config["salas"]:
+		for n in sala.get("npcs", []):
+			if String(n.get("id", "")) == "central_chamados":
+				npc = n
+	game.load_room(1, float(npc["x"]) - 170.0)
+	await create_timer(1.5).timeout
+	game._start_dialogue(npc)
+	for i in (npc["dialogos"] as Array).size():
+		await create_timer(2.4).timeout
+		game._advance_dialogue()
+	await create_timer(1.0).timeout
+	var t = sis.conflito
+	print("GRAVAR Central aberta: ", t.ativa, " fase: ", t.fase)
+	await create_timer(2.5).timeout
+	t.iniciar(0)
+	await create_timer(1.8).timeout
+	var errou := false
+	var guarda := 0
+	while t.fase != "fim" and guarda < 60:
+		guarda += 1
+		match String(t.fase):
+			"pausa":
+				t.responder_pausa(0)
+				await create_timer(1.0).timeout
+			"menu":
+				var passo := int(t.e["passo"])
+				if int(t.e["pistas"]) == 0:
+					t.escolher_verbo("ouvir")
+				elif passo == 0 and not errou:
+					t.escolher_verbo("investigar")
+					await create_timer(1.6).timeout
+					errou = true
+					t.escolher_opcao(_pos_opcao(t, "investigar", "reativa"))
+				elif passo == 0:
+					t.escolher_verbo("investigar")
+					await create_timer(1.6).timeout
+					t.escolher_opcao(_pos_opcao(t, "investigar", "certa"))
+				elif passo == 1:
+					t.escolher_verbo("propor")
+					await create_timer(1.6).timeout
+					t.escolher_opcao(_pos_opcao(t, "propor", "certa"))
+				else:
+					t.escolher_verbo("combinar")
+					await create_timer(1.6).timeout
+					t.escolher_opcao(_pos_opcao(t, "combinar", "certa"))
+				await create_timer(0.2).timeout
+			"retorno":
+				await create_timer(2.6).timeout
+				t.continuar()
+			"ataque":
+				await _desviar(t)
+			_:
+				await create_timer(0.2).timeout
+	print("GRAVAR chamado: fase=", t.fase, " tensão=", t.e["tensao"], " estresse=", t.e["estresse"], " passos=", t.e["passo"])
+	await create_timer(3.5).timeout
+	t.continuar()
+	await create_timer(2.5).timeout
+	t.responder_checagem(0)
+	await create_timer(2.5).timeout
+	t.fechar()
+	await create_timer(1.0).timeout
+	sis.kpi_hud.alternar()
+	await create_timer(4.0).timeout
+	print("GRAVAR KPIs: conflitos=", sis.kpis.conflitos.keys(), " checagens=", sis.kpis.checagens, " medalha=", sis.kpis.medalha_resolucao())
+
+
+func _pos_opcao(t: Node, verbo: String, tipo: String) -> int:
+	var ord: Array = t.Logica.ordem(t.e, verbo)
+	for p in ord.size():
+		if String(t.ch["turnos"][verbo]["opcoes"][int(ord[p])]["tipo"]) == tipo:
+			return p
+	return 0
+
+
+func _desviar(t: Node) -> void:
+	var teclas := {KEY_A: false, KEY_D: false, KEY_W: false, KEY_S: false}
+	while t.fase == "ataque" and not t.ataque.is_empty():
+		var a: Dictionary = t.ataque
+		var jog: Vector2 = a["jog"]
+		var caixa: Vector2 = a["caixa"]
+		var d: Vector2 = (caixa * 0.5 + Vector2(0.0, caixa.y * 0.2) - jog) * 0.012
+		var b: PackedFloat32Array = a["bal"]
+		var i := 0
+		while i + 3 < b.size():
+			var v := jog - Vector2(b[i], b[i + 1])
+			var dist := v.length() - b[i + 2]
+			if dist < 75.0:
+				d += v.normalized() * (75.0 - dist) / 75.0 * 2.0
+			i += 4
+		var quer := {KEY_A: d.x < -0.2, KEY_D: d.x > 0.2, KEY_W: d.y < -0.2, KEY_S: d.y > 0.2}
+		for k in quer:
+			if quer[k] != teclas[k]:
+				teclas[k] = quer[k]
+				var e := InputEventKey.new()
+				e.keycode = k
+				e.physical_keycode = k
+				e.pressed = quer[k]
+				Input.parse_input_event(e)
+		await create_timer(0.04).timeout
+	for k in teclas:
+		if teclas[k]:
+			var e := InputEventKey.new()
+			e.keycode = k
+			e.physical_keycode = k
+			e.pressed = false
+			Input.parse_input_event(e)

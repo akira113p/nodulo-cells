@@ -436,6 +436,7 @@ func gta_scare_hop(id: String) -> float:
 func is_player_control_frozen() -> bool:
 	return dialogue_active or quiz_active or intro_active or not pending_door.is_empty() \
 		or (sistema != null and sistema.regulatorias != null and sistema.regulatorias.ativa) \
+		or (sistema != null and sistema.conflito != null and sistema.conflito.ativa) \
 		or (dc_elevator != null and dc_elevator.is_busy()) \
 		or (battle_mgr != null and battle_mgr.is_active) \
 		or (loki_cutscene != null and loki_cutscene.is_active) \

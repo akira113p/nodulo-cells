@@ -189,6 +189,12 @@ Tudo lido dos arquivos originais com o REA; a origem de cada arquivo, com SHA-25
   Free Pixel Effects Pack e Free VFX Asset Pack (CodeManu / DavitMasia), usados nas explosões e nos rasgos entre universos.
 - **Sons de glitch** (`assets/audio/glitch_sfx/`): seis sons cortados de um único áudio (`videoplayback`, 17 s) que o autor do projeto forneceu em 2026-11-02. A origem e a licença do áudio original não foram confirmadas (é um download no formato de streaming do YouTube, sem página de origem registrada); trocar por sons de licença conhecida, como CC0, antes de qualquer publicação.
 
+## Criação própria (Central de Chamados / Sala de Problemas)
+
+- **Arte** (`assets/conflito/`): os cinco problemas (A Cadeira Vazia, Digitando..., Oferta Brilhante, Pilha de Pedidos e Prazo Rachado), a Célula dourada e as balas foram desenhados por código em `tools/conflito/gerar_sprites.py` (Pillow, paleta de 16 cores). Criação própria do projeto, CC0.
+- **Música e sons** (`assets/audio/conflito/`): sintetizados do zero em `tools/audio/gerar_conflito_audio.py` (numpy; nenhuma amostra nem trecho de outra obra). Trilha em Fá lídio, 6/8, 96 BPM, com um motivo de seis notas criado para o projeto, em três camadas, e dez efeitos curtos. Criação própria do projeto, CC0.
+- **Padrões de esquiva, textos e personagens** (`data/conflito.json`, `scripts/conflito/`): criação própria. O gênero (encontro por turnos em que se resolve o conflito conversando e se desvia de projéteis) não é protegido; nenhum nome, personagem, fala, música, sprite, fonte, ícone ou layout de jogo existente foi usado ou imitado.
+
 ## Outras referências
 
 - Nomes e referências a outras franquias pertencem aos seus donos.

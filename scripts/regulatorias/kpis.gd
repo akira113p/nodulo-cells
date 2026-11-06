@@ -7,6 +7,11 @@ extends RefCounted
 
 const CONTATOS := [1, 5, 15, 45, 90]
 const DIAS_TOTAL := 90
+## Central de Chamados (Sala de Problemas): as seis soft skills do radar, a ordem das medalhas e as respostas da checagem de realidade.
+const HABILIDADES := ["comunicacao", "pensamento_critico", "resolucao", "agenda", "resiliencia", "flexibilidade"]
+const MEDALHAS := ["bronze", "prata", "ouro"]
+const CHECAGENS := ["acontece", "nao_acontece", "ninguem_falou"]
+const CHAMADOS_PARA_MISSAO := 3
 
 var caminho := "user://kpis.cfg"
 var grava := false
@@ -15,6 +20,8 @@ var pulsos := {}          # dia do ponto de contato -> nota 1..5
 var streak := 0
 var ultimo_dia := ""
 var ofensiva_quebrou := false
+var conflitos := {}       # id do chamado -> melhor resultado {medalha, tentativas, estresse, erros, habilidades, padrao, promessa, apoio, jogadas}
+var checagens := {}       # id do chamado -> "acontece" | "nao_acontece" | "ninguem_falou" ("isso acontece no seu estágio de verdade?")
 var hoje_fn: Callable = func() -> String: return Time.get_date_string_from_system()
 
 
@@ -27,6 +34,8 @@ func carregar() -> void:
 	streak = int(c.get_value("kpis", "streak", 0))
 	ultimo_dia = String(c.get_value("kpis", "ultimo_dia", ""))
 	ofensiva_quebrou = bool(c.get_value("kpis", "ofensiva_quebrou", false))
+	conflitos = c.get_value("kpis", "conflitos", {})
+	checagens = c.get_value("kpis", "checagens", {})
 
 
 func salvar() -> void:
@@ -38,6 +47,8 @@ func salvar() -> void:
 	c.set_value("kpis", "streak", streak)
 	c.set_value("kpis", "ultimo_dia", ultimo_dia)
 	c.set_value("kpis", "ofensiva_quebrou", ofensiva_quebrou)
+	c.set_value("kpis", "conflitos", conflitos)
+	c.set_value("kpis", "checagens", checagens)
 	c.save(caminho)
 
 
@@ -71,6 +82,91 @@ func registrar_treino(res: Dictionary) -> void:
 func registrar_pulso(dia: int, nota: int) -> void:
 	pulsos[str(dia)] = clampi(nota, 1, 5)
 	salvar()
+
+
+static func _rank(r: Dictionary) -> int:
+	return MEDALHAS.find(String(r.get("medalha", "bronze"))) * 1000 - int(r.get("estresse", 0))
+
+
+## Um chamado resolvido: guarda o melhor resultado (medalha, depois menos estresse) e conta quantas vezes foi resolvido.
+func registrar_conflito(res: Dictionary) -> void:
+	var id := String(res["id"])
+	var antes = conflitos.get(id, null)
+	var jogadas := int(antes.get("jogadas", 1)) + 1 if antes is Dictionary else 1
+	if not (antes is Dictionary) or _rank(res) > _rank(antes):
+		conflitos[id] = res.duplicate(true)
+		conflitos[id]["jogadas"] = jogadas
+	else:
+		conflitos[id]["jogadas"] = jogadas
+	salvar()
+
+
+func registrar_checagem(id: String, opcao: String) -> void:
+	if opcao in CHECAGENS:
+		checagens[id] = opcao
+		salvar()
+
+
+func chamados_resolvidos() -> int:
+	return conflitos.size()
+
+
+## O radar das seis soft skills (0..100): média dos chamados resolvidos; null = sem evidência ainda.
+func radar() -> Dictionary:
+	var r := {}
+	for h in HABILIDADES:
+		var soma := 0.0
+		var n := 0
+		for id in conflitos:
+			var v = (conflitos[id].get("habilidades", {}) as Dictionary).get(h, null)
+			if v != null:
+				soma += float(v)
+				n += 1
+		r[h] = soma / float(n) if n > 0 else null
+	return r
+
+
+func radar_media() -> float:
+	var soma := 0.0
+	var n := 0
+	var r := radar()
+	for h in r:
+		if r[h] != null:
+			soma += float(r[h])
+			n += 1
+	return soma / float(n) if n > 0 else 0.0
+
+
+## "" sem chamado; bronze com 1; prata com 3; ouro com os 5 e radar médio de 70 ou mais.
+func medalha_resolucao() -> String:
+	var n := conflitos.size()
+	if n >= 5 and radar_media() >= 70.0:
+		return "ouro"
+	if n >= CHAMADOS_PARA_MISSAO:
+		return "prata"
+	return "bronze" if n >= 1 else ""
+
+
+## Os dados da Central de Chamados para o futuro Painel RH: resultados, checagens de realidade, radar e o quadro por padrão de turnover.
+func para_rh() -> Dictionary:
+	var por_padrao := {}
+	for id in conflitos:
+		por_padrao[String(conflitos[id].get("padrao", id))] = {"chamado": id, "promessa": String(conflitos[id].get("promessa", "")),
+			"medalha": String(conflitos[id].get("medalha", "")), "checagem": String(checagens.get(id, ""))}
+	return {"conflitos": conflitos.duplicate(true), "checagens": checagens.duplicate(), "radar": radar(), "radar_media": radar_media(),
+		"medalha_resolucao": medalha_resolucao(), "resolvidos": conflitos.size(), "por_padrao": por_padrao}
+
+
+func para_rh_json() -> String:
+	return JSON.stringify(para_rh(), "  ")
+
+
+func exportar_rh(caminho := "user://painel_rh.json") -> bool:
+	var f := FileAccess.open(caminho, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(para_rh_json())
+	return true
 
 
 func conclusao(total_reg: int) -> float:

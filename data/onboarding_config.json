@@ -30,7 +30,8 @@
       "turnover_pre_90d": "principal — meta: derrubar evasão antes do dia 90",
       "nps": "pesquisa de satisfação ao fim de cada fase",
       "conclusao_regulatorio": "100% exigido para auditoria",
-      "rampage": "tempo até o estagiário executar uma tarefa real do início ao fim"
+      "rampage": "tempo até o estagiário executar uma tarefa real do início ao fim",
+      "soft_skills": "radar de 6 soft skills e medalha Resolução (Central de Chamados); a checagem de realidade vira dado para o RH"
     }
   },
   "player": {
@@ -128,6 +129,14 @@
       "descricao": "Sente na sua mesa do Open Space (E) e conclua as 5 tarefas do Windows 11: ligar, email, arquivos, intranet e setup. Com os 3 pergaminhos, libera o 3º andar.",
       "fase": "especifica",
       "dia": 7
+    },
+    {
+      "id": "chamados_resolvidos",
+      "titulo": "Chamados: resolva 3 problemas (fale com a Central de Chamados)",
+      "descricao": "Na Sala de Problemas do Open Space, resolva 3 dos 5 chamados conversando e desviando da pressão. Treina comunicação, pensamento crítico, resolução de problemas, agenda, resiliência e flexibilidade.",
+      "fase": "especifica",
+      "dia": 10,
+      "kpi": "soft_skills"
     },
     {
       "id": "celula_dourada",
@@ -403,6 +412,21 @@
           "treinamento": "reg_assedio"
         },
         {
+          "id": "central_chamados",
+          "sprite": "npc_gamer",
+          "nome": "Central de Chamados",
+          "cargo": "Atendimento de Problemas",
+          "x": 900,
+          "y": 520,
+          "missao_id": "chamados_resolvidos",
+          "dialogos": [
+            "Central de Chamados: Aqui chegam os problemas de quem está começando: gestor sumido, silêncio nas entregas, vaga que não bate com a rotina, pedido demais e prazo estourando.",
+            "Central de Chamados: Você resolve conversando: Ouvir, Investigar, Propor e Combinar. A pressão vem em mensagens; desvie com [W A S D] ou as setas.",
+            "Central de Chamados: São cinco chamados e todos são opcionais. Resolva três e a missão está concluída."
+          ],
+          "treinamento": "chamados"
+        },
+        {
           "id": "ssf2_rayman",
           "sprite": "npc_ssf2_rayman",
           "nome": "Rayman",
@@ -459,7 +483,8 @@
         "notebook_configurado",
         "reg_lgpd",
         "reg_fraude",
-        "reg_assedio"
+        "reg_assedio",
+        "chamados_resolvidos"
       ],
       "libera": "notebook_configurado"
     },
