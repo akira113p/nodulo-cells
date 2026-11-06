@@ -137,17 +137,12 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	body.load_file(BODY_PATH)
-	_load_face()
+	# Mocap foi tirado: a cena 3D fica só com as animações hand-keyed (porta, luz, sons, cartão).
+	# O personagem some; o celular com as mensagens ancora na câmera. Ver memory/abertura-sem-mocap-2026-11-06.md.
 	_build_view()
 	_build_world()
 	_build_ui()
 	_build_audio()
-	_prepare_drops()
-	for s in body.contacts:
-		for seg in body.contacts[s]:
-			_steps.append((float(seg[0]) - 1.0) / 30.0)
-	_steps.sort()
 	start_menu()
 
 
@@ -236,6 +231,8 @@ func _build_world() -> void:
 	world.add_child(human)
 	sk = human.skeletons["A"]
 	_dress_casual()
+	# mocap fora: o estagiário não aparece mais na cena 3D (ver memory/abertura-sem-mocap-2026-11-06.md).
+	human.visible = false
 	# cabelo castanho-escuro como no vídeo (a luz quente deixava o castanho do modelo alaranjado)
 	for mi in human.find_children("*short02*", "MeshInstance3D", true, false):
 		var hm := mi as MeshInstance3D
@@ -756,34 +753,33 @@ func _curve(keys: Array, x: float) -> float:
 
 
 func _update_actor(tt: float) -> void:
-	if tt < CUT:
-		# antes do primeiro quadro com corpo ele já está parado na soleira, atrás da porta que abre
-		var pose := body.sample(maxf(tt, body.t0))
-		body.apply(sk, pose)
-		human.set_face({"sad": 0.3, "eyeClose": 0.2, "browUp": 0.1}, tt)
-		_footsteps(tt)
-		return
-	# close: sentado no pé da cama, de frente para a porta; o tronco endireita para o rosto
-	body.apply(sk, body.sample(body.duration()))
-	_upright_for_close(tt)
+	# sem mocap: o corpo fica escondido. O celular aparece na janela do close, ancorado na câmera.
 	if tt >= INSERT - 0.7 and tt < BACK + 0.4:
-		_hold_phone(tt)
-	_apply_face(tt)
+		_hold_phone_sem_corpo(tt)
+	elif phone != null:
+		phone.visible = false
 
 
-func _footsteps(tt: float) -> void:
-	if state != "cena":
+## Celular na frente da câmera (sem mão): levanta do colo até a linha dos olhos e volta.
+func _hold_phone_sem_corpo(tt: float) -> void:
+	if phone == null or camera == null:
 		return
-	for i in _steps.size():
-		var st: float = _steps[i]
-		if tt >= st and _last_t < st and _last_t >= 0.0:
-			_sfx_play("passo_%d" % (1 + i % 4), -17.0 if st < 2.0 else -13.0)
-			if footfall != null and human != null:
-				var fl := human.foot_world("L")
-				var fr := human.foot_world("R")
-				var fpos := fl if fl.y <= fr.y else fr
-				fpos.y = FLOOR_Y
-				footfall.step(fpos)
+	var cam := camera.global_transform
+	var fwd := -cam.basis.z
+	var up := cam.basis.y
+	var k := A.sr(tt, INSERT - 0.7, INSERT - 0.05) * (1.0 - A.sr(tt, BACK - 0.1, BACK + 0.4))
+	var lap := cam.origin + fwd * 0.42 + up * -0.18
+	var held := cam.origin + fwd * 0.34 + up * (-0.02 + sin(tt * 1.3) * 0.003)
+	var center := lap.lerp(held, k)
+	var to_eye := (cam.origin - center).normalized()
+	var pb := Basis((up - to_eye * up.dot(to_eye)).normalized().cross(to_eye), (up - to_eye * up.dot(to_eye)).normalized(), to_eye) * Basis(Vector3.BACK, 0.06 + 0.01 * sin(tt * 0.9))
+	phone.visible = true
+	phone.global_transform = Transform3D(pb, center)
+
+
+func _footsteps(_tt: float) -> void:
+	# mocap fora: passos não têm fonte (sem corpo); os sons de CUES continuam marcando chegada e saída.
+	pass
 
 
 # ------------------------------------------------------------------ close e celular
@@ -1039,20 +1035,9 @@ func _hand(side: String) -> Transform3D:
 	return Transform3D(g.basis.orthonormalized(), g.origin.lerp(m.origin, 0.55))
 
 
-## Pré-calcula, na pose de cada instante de soltura, onde o objeto estava e com que velocidade
-## saiu da mão (para a queda ser contínua com o gesto).
+## Sem mocap os objetos nunca são "soltos da mão": ficam onde o setup colocou. _fall não é mais chamado.
 func _prepare_drops() -> void:
-	for d in [["Chaves", KEYS_DROP, "r"], ["Papel", PAPER_TOSS, "r"], ["Capacete", HELMET_DROP, "both"], ["Mochila", BAG_DROP, "l"]]:
-		var p := []
-		for dt in [-1.0 / 30.0, 0.0]:
-			body.apply(sk, body.sample(float(d[1]) + dt))
-			sk.force_update_all_bone_transforms()
-			var side: String = d[2]
-			if side == "both":
-				p.append((_hand("l").origin + _hand("r").origin) * 0.5)
-			else:
-				p.append(_hand(side).origin)
-		_drops[d[0]] = {"t": float(d[1]), "p": p[1], "v": (p[1] - p[0]) * 30.0}
+	pass
 
 
 ## Posição de um objeto solto: lançamento do ponto e velocidade da mão, gravidade, um quique
@@ -1081,155 +1066,61 @@ func _fall(name: String, tt: float, rest_y: float, bounce := 0.25) -> Vector3:
 
 
 func _update_props(tt: float) -> void:
-	var yaw_b := Basis(Vector3.UP, 0.0)
-	# chaves: na mão direita até a cômoda
-	var keys: Node3D = props.get("Chaves")
-	if keys != null:
-		keys.visible = tt < CUT
-		if tt < KEYS_DROP:
-			var h := _hand("r")
-			keys.global_transform = Transform3D(h.basis, h.origin + h.basis.y * -0.02)
-		else:
-			var p := _fall("Chaves", tt, 0.818, 0.1)
-			keys.global_transform = Transform3D(Basis(Vector3.RIGHT, PI / 2) * Basis(Vector3.UP, 0.6), p)
-	# papel: aparece na mão esquerda, passa para a direita e é jogado na cômoda
-	var paper: Node3D = props.get("Papel")
-	if paper != null:
-		paper.visible = tt >= 3.4 and tt < CUT
-		if tt < PAPER_GRAB:
-			var h := _hand("l")
-			paper.global_transform = Transform3D(h.basis * Basis(Vector3.RIGHT, PI / 2), h.origin + h.basis.z * 0.03)
-		elif tt < PAPER_TOSS:
-			var h := _hand("r")
-			paper.global_transform = Transform3D(h.basis * Basis(Vector3.RIGHT, PI / 2), h.origin + h.basis.z * 0.03)
-		else:
-			var p := _fall("Papel", tt, 0.818, 0.05)
-			var spin := minf(tt - PAPER_TOSS, 0.3) * 6.0
-			paper.global_transform = Transform3D(Basis(Vector3.UP, 0.5 + spin), p)
-	# capacete: pendurado na mão esquerda; nas duas mãos; larga no chão
-	var helmet: Node3D = props.get("Capacete")
-	if helmet != null:
-		helmet.visible = tt < CUT
-		if tt < HELMET_DROP:
-			var hl := _hand("l")
-			var hr := _hand("r")
-			var both := A.sr(tt, HELMET_BOTH - 0.25, HELMET_BOTH + 0.1)
-			var hang := hl.origin + Vector3(0, -0.11, 0)
-			var mid := (hl.origin + hr.origin) * 0.5 + Vector3(0, -0.02, 0)
-			var b := hl.basis.slerp(Basis.looking_at(hr.origin - hl.origin + Vector3(0, 0.001, 0), Vector3.UP), both)
-			helmet.global_transform = Transform3D(b, hang.lerp(mid, both))
-		else:
-			var p := _fall("Capacete", tt, 0.13, 0.3)
-			var tumble := minf(tt - HELMET_DROP, 0.45) * 5.0
-			helmet.global_transform = Transform3D(Basis(Vector3(0.3, 0, 1).normalized(), tumble) * yaw_b, p)
-	# mochila: nas costas; a direita puxa a alça, passa para a esquerda; larga no chão
-	var bag: Node3D = props.get("Mochila")
-	if bag != null:
-		bag.visible = tt < CUT
-		# a mochila pende das alças: fica em pé encostada nas costas e só acompanha um terço da
-		# inclinação do tronco (presa ao peito ela virava uma mochila a jato quando ele se curvava)
-		var chest := _global("spine_03")
-		var cb := chest.basis.orthonormalized() * sk.get_bone_global_rest(sk.find_bone("spine_03")).basis.orthonormalized().inverse()
-		var cf := cb * Vector3(0, 0, 1)
-		var flat_f := Vector3(cf.x, 0, cf.z).normalized()
-		var upright := Basis(Vector3.UP, atan2(flat_f.x, flat_f.z))
-		var bb := Basis(upright.get_rotation_quaternion().slerp(cb.get_rotation_quaternion(), 0.33))
-		var back := Transform3D(bb, chest.origin - flat_f * 0.04 + Vector3(0, -0.06, 0))
-		if tt < BAG_GRAB:
-			bag.global_transform = back
-		elif tt < BAG_DROP:
-			var hr := _hand("r")
-			var hl := _hand("l")
-			var in_r := Transform3D(upright * Basis(Vector3.UP, 0.5), hr.origin + Vector3(0, -0.2, 0))
-			var in_l := Transform3D(upright * Basis(Vector3.UP, 0.5), hl.origin + Vector3(0, -0.2, 0))
-			var k1 := A.sr(tt, BAG_GRAB, BAG_GRAB + 0.7)
-			var k2 := A.sr(tt, BAG_TO_LEFT - 0.15, BAG_TO_LEFT + 0.2)
-			bag.global_transform = back.interpolate_with(in_r, k1).interpolate_with(in_l, k2)
-		else:
-			var p := _fall("Mochila", tt, 0.16, 0.12)
-			var tilt := minf(tt - BAG_DROP, 0.35) * 3.4
-			bag.global_transform = Transform3D(Basis(Vector3.RIGHT, -tilt), p)
-		for c in bag.find_children("Mochila_alca*", "", true, false):
-			# as alças de malha rígida ficavam como argolas soltas no ar; a mochila pende sem elas
-			(c as Node3D).visible = false
-	# celular: só no fim
+	# sem mocap os objetos (chaves/papel/capacete/mochila) não têm mão que os segure: ficam invisíveis.
+	# O celular aparece no close pela _hold_phone_sem_corpo e _update_actor.
+	for nm in ["Chaves", "Papel", "Capacete", "Mochila"]:
+		var n: Node3D = props.get(nm)
+		if n != null:
+			n.visible = false
 	var buzz := A.pulse(tt, BUZZ, BUZZ + 0.05, BUZZ + 0.45, BUZZ + 0.5) + A.pulse(tt, BUZZ + 0.75, BUZZ + 0.8, BUZZ + 1.2, BUZZ + 1.25)
 	var awake := A.sr(tt, BUZZ, BUZZ + 0.1) * (1.0 - A.sr(tt, BACK + 2.0, BACK + 3.0))
 	phone.set_time(tt - CHAT if tt >= CHAT else -1.0, awake)
 	if tt < INSERT - 0.7 or tt >= BACK + 0.4:
 		phone.visible = false
-	var scr: OmniLight3D = lights["tela"]
-	scr.light_energy = 0.0
-	if tt >= BUZZ and tt < BACK + 3.0:
-		# a tela acesa ilumina o rosto por baixo (o aparelho fica abaixo do quadro do close)
-		var head := _global("head").origin
-		var pel := _global("pelvis").basis.orthonormalized() * sk.get_bone_global_rest(sk.find_bone("pelvis")).basis.inverse()
-		var fwd := pel * Vector3(0, 0, 1)
-		fwd.y = 0.0
-		scr.global_position = head + fwd.normalized() * 0.3 + Vector3(0, -0.42, 0)
-		scr.light_energy = awake * (0.3 + buzz * 0.15) * (0.4 if tt >= BACK else 1.0)
-		if tt >= INSERT - 0.2 and tt < BACK:
-			# no inserto a tela fica sem luz própria: de perto ela estourava a mão
-			scr.light_energy = 0.0
-
+	return
 
 # ------------------------------------------------------------------ câmera
 
 func _update_camera(tt: float) -> void:
+	# sem mocap: plano aberto do quarto (porta e luz) e, no close, câmera fixa que aproxima o celular.
+	# A tela do celular ancora no espaço (ver _hold_phone_sem_corpo) e a lente só muda de distância.
 	var key: SpotLight3D = lights["rosto"]
 	var rim: OmniLight3D = lights["contra"]
+	camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+	camera.keep_aspect = Camera3D.KEEP_HEIGHT
 	if tt < CUT:
-		# plano aberto 16:9 do jogo: a câmera acompanha o ator da porta até a cama, com atraso suave
-		var px := 0.0
-		for dt in [-0.6, -0.3, 0.0, 0.3, 0.6]:
-			px += (body.sample(clampf(tt + dt, body.t0, CUT)) as Dictionary)["pelvis"].x / 5.0
-		camera.projection = Camera3D.PROJECTION_PERSPECTIVE
-		camera.keep_aspect = Camera3D.KEEP_HEIGHT
 		camera.near = 0.05
 		camera.far = 60.0
 		camera.fov = 34.0
-		var cx := clampf(px * 0.8, -0.4, 0.9)
-		camera.global_position = Vector3(cx, 1.3, 4.1)
-		camera.look_at(Vector3(cx * 0.9, 0.9, 1.0), Vector3.UP)
+		var drift := sin(tt * 0.35) * 0.04
+		camera.global_position = Vector3(drift, 1.3, 4.1)
+		camera.look_at(Vector3(0, 0.95, 1.0), Vector3.UP)
 		key.light_energy = 0.0
 		rim.light_energy = 0.0
 		return
-	camera.projection = Camera3D.PROJECTION_PERSPECTIVE
-	camera.keep_aspect = Camera3D.KEEP_HEIGHT
 	camera.near = 0.03
 	camera.far = 30.0
-	var head := _global("head")
-	var hpos := head.origin + Vector3(0, 0.08, 0)
-	var pel := _global("pelvis").basis.orthonormalized() * sk.get_bone_global_rest(sk.find_bone("pelvis")).basis.inverse()
-	var fwd := pel * Vector3(0, 0, 1)
-	fwd.y = 0.0
-	fwd = fwd.normalized()
-	var left := Vector3.UP.cross(fwd).normalized()
-	if tt >= INSERT and tt < BACK:
-		# o olhar dele: a câmera fica de frente para a tela, entre os olhos e o aparelho, e o celular
-		# ocupa quase a altura do quadro para as mensagens se lerem; aproxima devagar enquanto chegam
+	# ponto onde o celular é segurado no close (bate com _hold_phone_sem_corpo)
+	var anchor := Vector3(0, 1.15, 2.9)
+	if tt >= INSERT and tt < BACK and phone != null:
 		var ph := phone.global_transform
-		var eyes := hpos + fwd * 0.06
-		var dir := (ph.basis.z * 0.88 + (eyes - ph.origin).normalized() * 0.12).normalized()
 		var push := A.sr(tt, INSERT, BACK)
 		var dist := lerpf(0.33, 0.255, push)
-		var hand_cam := Vector3(sin(tt * 0.7) * 0.0012, sin(tt * 0.9 + 0.5) * 0.001, 0)
-		camera.global_position = ph.origin + dir * dist + ph.basis.y * 0.004 + hand_cam
-		camera.look_at(ph.origin + ph.basis.y * 0.004, ph.basis.y.rotated(dir, -0.03))
+		var dir := ph.basis.z
+		camera.global_position = ph.origin + dir * dist
+		camera.look_at(ph.origin, Vector3.UP)
 		camera.fov = 40.0
 	else:
-		# close frontal parado, olhos a ~28% do alto; lente longa, fundo escuro desfocado
 		var drift := Vector3(sin(tt * 0.31) * 0.002, sin(tt * 0.47 + 1.0) * 0.0015, 0)
-		camera.global_position = hpos + fwd * 0.82 + left * 0.0 + Vector3(0, -0.06, 0) + drift
-		camera.look_at(hpos + Vector3(0, -0.1, 0), Vector3.UP)
-		camera.fov = 25.0
-	key.global_position = hpos + fwd * 0.75 - left * 0.5 + Vector3(0, 0.3, 0)
-	key.look_at(hpos, Vector3.UP)
-	rim.global_position = hpos - fwd * 0.4 + left * 0.3 + Vector3(0, 0.25, 0)
-	# no inserto a luz do rosto pegaria em cheio na mão a 30 cm da lente: o quadro fica com a tela
+		camera.global_position = anchor + Vector3(0, 0.0, 0.5) + drift
+		camera.look_at(anchor, Vector3.UP)
+		camera.fov = 28.0
+	key.global_position = anchor + Vector3(-0.5, 0.3, 0.75)
+	key.look_at(anchor, Vector3.UP)
+	rim.global_position = anchor + Vector3(0.3, 0.25, -0.4)
 	var ins := 1.0 if (tt >= INSERT and tt < BACK) else 0.0
-	key.light_energy = lerpf(1.3, 0.22, ins)
-	rim.light_energy = lerpf(0.7, 0.25, ins)
+	key.light_energy = lerpf(0.9, 0.22, ins)
+	rim.light_energy = lerpf(0.45, 0.25, ins)
 
 
 # ------------------------------------------------------------------ som

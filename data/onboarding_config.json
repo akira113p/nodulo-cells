@@ -1,11 +1,37 @@
 {
   "meta": {
     "empresa": "Nódulo",
-    "titulo_jogo": "NÓDULO CELLS: Dia 1 no prédio onde cada andar é um jogo",
-    "subtitulo": "Onboarding de Estagiários — o escritório onde cada andar é um jogo",
+    "titulo_jogo": "NÓDULO CELLS: o prédio onde cada andar é um jogo",
+    "subtitulo": "Onboarding de Estagiários em 90 dias — cada andar do prédio é um mundo de jogo",
     "andar_atual": "Prédio da Nódulo",
     "engine_base": "Assets do Dead Cells (Motion Twin / Evil Empire) extraídos do res.pak com REA + tools/extract_dc_office.py. Uso acadêmico, sem fins lucrativos.",
-    "dica_edicao": "Cada andar é uma fase: termine a fase para o elevador liberar o próximo andar. [F5] recarrega JSON e sprites."
+    "dica_edicao": "Cada andar é uma fase: termine a fase para o elevador liberar o próximo andar. [F5] recarrega JSON e sprites.",
+    "wrapper_narrativo": "O prédio da Nódulo é um 'metaverso de onboarding': cada andar emula um universo de jogo conhecido (plataforma, luta, dungeon, puzzle), e o estagiário avança coletando certificações regulatórias como se fossem chaves. Estilo inspirado em Jogador Nº 1, sem reproduzir personagens nem falas.",
+    "vilao": "Atalho de Onboarding — a empresa fictícia que faz integração por planilha e mata engajamento. O estagiário derrota esse vilão terminando os 90 dias com todos os certificados e NPS positivo.",
+    "jornada_90_dias": {
+      "pontos_contato": [
+        1,
+        5,
+        15,
+        45,
+        90
+      ],
+      "fase_regulamentar_dias": [
+        0,
+        30
+      ],
+      "fase_especifica_dias": [
+        30,
+        90
+      ],
+      "ofensiva_diaria": true
+    },
+    "kpis": {
+      "turnover_pre_90d": "principal — meta: derrubar evasão antes do dia 90",
+      "nps": "pesquisa de satisfação ao fim de cada fase",
+      "conclusao_regulatorio": "100% exigido para auditoria",
+      "rampage": "tempo até o estagiário executar uma tarefa real do início ao fim"
+    }
   },
   "player": {
     "nome": "O Estagiário",
@@ -43,44 +69,100 @@
   },
   "missoes_onboarding": [
     {
+      "id": "reg_lgpd",
+      "titulo": "R1. LGPD — Dados em jogo",
+      "descricao": "Treinamento regulatório obrigatório: identifique o que é dado pessoal e sensível na mesa da Guilhermina e proteja antes do prazo. Concluir libera selo LGPD.",
+      "fase": "regulamentar",
+      "dia": 1,
+      "kpi": "conclusao_regulatorio"
+    },
+    {
+      "id": "reg_cyber",
+      "titulo": "R2. Ciber — Não clica, não cai",
+      "descricao": "Simulação estilo Hacker Rangers de phishing: 5 e-mails chegam, identifique os 3 maliciosos em 90 s. Perder derruba NPS do dia.",
+      "fase": "regulamentar",
+      "dia": 5,
+      "kpi": "conclusao_regulatorio"
+    },
+    {
+      "id": "reg_assedio",
+      "titulo": "R3. Prevenção a Assédio",
+      "descricao": "Role-play de três cenas: identifique a resposta correta diante de assédio moral, sexual e discriminação. Sem resposta certa, repete.",
+      "fase": "regulamentar",
+      "dia": 15,
+      "kpi": "conclusao_regulatorio"
+    },
+    {
+      "id": "reg_compliance",
+      "titulo": "R4. Compliance — Conflito de interesse",
+      "descricao": "Puzzle de decisão: brinde, consultoria externa, parente fornecedor. Marque os conflitos antes do temporizador.",
+      "fase": "regulamentar",
+      "dia": 22,
+      "kpi": "conclusao_regulatorio"
+    },
+    {
+      "id": "reg_fraude",
+      "titulo": "R5. Prevenção a Fraudes",
+      "descricao": "Caso prático: nota fiscal duplicada, reembolso inflado, boleto redirecionado. Aponte a fraude e abra o chamado certo.",
+      "fase": "regulamentar",
+      "dia": 28,
+      "kpi": "conclusao_regulatorio"
+    },
+    {
       "id": "cracha_recepcao",
       "titulo": "1. Check-in na Recepção",
-      "descricao": "Fale com a Guilhermina na Recepção (térreo) para receber o crachá e liberar o elevador."
+      "descricao": "Fale com a Guilhermina na Recepção (térreo) para receber o crachá e liberar o elevador.",
+      "fase": "especifica",
+      "mundo_ip": "Dead Cells/SSF2/Spider-Verse/Loki (pastiche sob o wrapper RPO)"
     },
     {
       "id": "dossies_cultura",
       "titulo": "2. Coletar os 3 Pergaminhos do Onboarding",
-      "descricao": "Um pergaminho está na Recepção e dois no Open Space (1º andar). Os três liberam o 2º andar."
+      "descricao": "Um pergaminho está na Recepção e dois no Open Space (1º andar). Os três liberam o 2º andar.",
+      "fase": "especifica",
+      "mundo_ip": "Dead Cells/SSF2/Spider-Verse/Loki (pastiche sob o wrapper RPO)"
     },
     {
       "id": "notebook_configurado",
       "titulo": "3. Configurar o Notebook",
-      "descricao": "Sente na sua mesa do Open Space (E) e conclua as 5 tarefas do Windows 11: ligar, email, arquivos, intranet e setup. Com os 3 pergaminhos, libera o 3º andar."
+      "descricao": "Sente na sua mesa do Open Space (E) e conclua as 5 tarefas do Windows 11: ligar, email, arquivos, intranet e setup. Com os 3 pergaminhos, libera o 3º andar.",
+      "fase": "especifica",
+      "mundo_ip": "Dead Cells/SSF2/Spider-Verse/Loki (pastiche sob o wrapper RPO)"
     },
     {
       "id": "celula_dourada",
       "titulo": "4. Recuperar a Célula Dourada",
-      "descricao": "A Lia escondeu uma célula de teste no topo das passarelas do Laboratório de Jogos (2º andar)."
+      "descricao": "A Lia escondeu uma célula de teste no topo das passarelas do Laboratório de Jogos (2º andar).",
+      "fase": "especifica",
+      "mundo_ip": "Dead Cells/SSF2/Spider-Verse/Loki (pastiche sob o wrapper RPO)"
     },
     {
       "id": "seguranca_aprovada",
       "titulo": "5. Auditoria de Segurança",
-      "descricao": "Enfrente o treinamento educativo do Meta Knight sem cair em phishing."
+      "descricao": "Enfrente o treinamento educativo do Meta Knight sem cair em phishing.",
+      "fase": "especifica",
+      "mundo_ip": "Dead Cells/SSF2/Spider-Verse/Loki (pastiche sob o wrapper RPO)"
     },
     {
       "id": "crise_resolvida",
       "titulo": "6. Sala de Crise",
-      "descricao": "Resolva o desafio de comunicação de prazo do Ganondorf."
+      "descricao": "Resolva o desafio de comunicação de prazo do Ganondorf.",
+      "fase": "especifica",
+      "mundo_ip": "Dead Cells/SSF2/Spider-Verse/Loki (pastiche sob o wrapper RPO)"
     },
     {
       "id": "aprovacao_diretor",
       "titulo": "7. Desafio do Colecionador",
-      "descricao": "Suba até a Diretoria (5º andar) e responda ao desafio do Colecionador."
+      "descricao": "Suba até a Diretoria (5º andar) e responda ao desafio do Colecionador.",
+      "fase": "especifica",
+      "mundo_ip": "Dead Cells/SSF2/Spider-Verse/Loki (pastiche sob o wrapper RPO)"
     },
     {
       "id": "nucleo_salvo",
       "titulo": "8. Alguém tem que ficar",
-      "descricao": "O banco de dados central está caindo. Desça ao Subsolo e chegue ao Núcleo, no fim do Data Center."
+      "descricao": "O banco de dados central está caindo. Desça ao Subsolo e chegue ao Núcleo, no fim do Data Center.",
+      "fase": "especifica",
+      "mundo_ip": "Dead Cells/SSF2/Spider-Verse/Loki (pastiche sob o wrapper RPO)"
     }
   ],
   "salas": [

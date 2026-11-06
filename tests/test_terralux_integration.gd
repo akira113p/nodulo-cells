@@ -103,7 +103,9 @@ func _test_intro_quarto_footfall() -> void:
 	intro.start_scene()
 	for _i in range(95):
 		intro._process(1.0 / 30.0)
-	_expect(intro.footfall._steps > 0, "IntroQuarto mocap footsteps must trigger footfall step puffs")
+	# mocap foi tirado: sem corpo, não há passos (ver memory/abertura-sem-mocap-2026-11-06.md).
+	# O footfall segue montado para quando um corpo voltar a ser animado à mão.
+	_expect(intro.footfall._steps == 0, "IntroQuarto footfall has no mocap body driving steps")
 
 	intro.free()
 	intro = null
