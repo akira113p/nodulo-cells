@@ -5,7 +5,10 @@ extends Node
 
 const Mapa := preload("res://scripts/subsolo/subsolo_mapa.gd")
 const DcAssets := preload("res://scripts/world/dc_assets.gd")
-const Puzzles := preload("res://scripts/subsolo/subsolo_puzzles.gd")
+const Tarefas := preload("res://scripts/subsolo/tarefas/tarefas.gd")
+const TarefaPainel := preload("res://scripts/subsolo/tarefas/tarefa_painel.gd")
+const Estacoes := preload("res://scripts/subsolo/subsolo_estacoes.gd")
+const Limpo := preload("res://scripts/subsolo/subsolo_limpo.gd")
 const Fuga := preload("res://scripts/subsolo/subsolo_fuga.gd")
 const Diretor := preload("res://scripts/subsolo/subsolo_diretor.gd")
 const Vfx := preload("res://scripts/subsolo/subsolo_vfx.gd")
@@ -21,7 +24,7 @@ const ALCANCE_E := 50.0
 const CHAO_PADRAO := 570.0
 
 signal area_entrada(id)
-## o 3º puzzle do hub: sobrecarga, a fuga começa (exatamente uma vez)
+## a sobrecarga (a última tarefa do labirinto): a cena da explosão toca e a fuga se anuncia (exatamente uma vez)
 signal fuga_iniciada
 signal cena_fim(id)
 
@@ -32,7 +35,7 @@ var realidade: Node = null
 const Gerador := preload("res://scripts/subsolo/subsolo_gerador.gd")
 var area_id := ""
 var checkpoint := Vector2.ZERO
-## condições que o resto do Subsolo liga (ex.: "hub_completo" quando as 3 alas estão religadas)
+## condições que o resto do Subsolo liga (ex.: "tarefas_completas" quando todas as estações do labirinto foram feitas)
 var requisitos := {}
 
 var _area := {}
@@ -43,11 +46,13 @@ var _plataformas := []  # as entradas de game.active_platforms desta área, na o
 var _colapsadas := {}
 var _forja_avisou := false
 var _npcs_originais := []
-var _hub_avisado := false
-## os puzzles de energia do hub (criados ao começar o Subsolo e mantidos até sair dele)
-var hub: Puzzles.Hub
-var puzzles := {}
-var _piscar := {}  # chave do objeto → [cor, tempo restante]
+## as tarefas do labirinto (estado criado ao começar o Subsolo e mantido até sair dele), as estações no mundo e o painel modal
+var tarefas: Tarefas
+var estacoes: Node2D
+var painel: CanvasLayer
+var _sobrecarga_pendente := false
+var _msg_porta := 0.0
+var _glitch_pausado := false
 ## a fuga em chamas (só na área "fuga") e o relógio dela
 var fuga: Fuga
 var _t_fuga := 0.0
@@ -92,6 +97,15 @@ func setup(g: Node, s: Node) -> void:
 	_cena.draw.connect(_desenhar)
 	add_child(_cena)
 	fuga_iniciada.connect(_ao_fuga_iniciada)
+	estacoes = Estacoes.new()
+	estacoes.name = "Estacoes"
+	estacoes.z_index = -6
+	add_child(estacoes)
+	painel = TarefaPainel.new()
+	add_child(painel)
+	painel.concluida.connect(_ao_tarefa_concluida)
+	painel.fechada.connect(_ao_painel_fechado)
+	painel.cancelada.connect(func(_id): _pausar_glitch(false))
 	vfx = Vfx.new()
 	vfx.z_index = 6
 	add_child(vfx)
@@ -153,7 +167,7 @@ func _stinger(id: String) -> void:
 
 ## Dano ao estagiário (com empurrão e um instante de invulnerabilidade); a 0 de vida volta ao último checkpoint.
 func dano(n: float, origem := Vector2(1.0e9, 0.0)) -> bool:
-	if not ativo() or _inv > 0.0 or _inv_estrela > 0.0:
+	if not ativo() or _inv > 0.0 or _inv_estrela > 0.0 or tarefa_aberta():
 		return false
 	vida = maxf(0.0, vida - n)
 	_inv = 0.9
@@ -204,7 +218,7 @@ func tocar_som(nome: String, db := -6.0) -> void:
 
 
 func trava_jogador() -> bool:
-	return _cena_id != "" or _preso > 0.0
+	return _cena_id != "" or _preso > 0.0 or tarefa_aberta()
 
 
 ## A armadilha do chão segura o estagiário parado por alguns segundos.
@@ -261,6 +275,8 @@ func _exit_tree() -> void:
 
 
 func objetivo() -> String:
+	if tarefas != null and area_id == "corredor_racks" and tarefas.total() > 0 and not tarefas.completo():
+		return "Conclua as tarefas (%d de %d)" % [tarefas.feitas(), tarefas.total()]
 	return String(_area.get("objetivo", ""))
 
 
@@ -273,7 +289,7 @@ func entrar(id: String, spawn_x := -1.0) -> void:
 	if area_id == "":
 		_chao_original = game.ground_y
 		_npcs_originais = game.active_npcs.duplicate(true)
-		_novos_puzzles()
+		_novas_tarefas()
 		_cenas_vistas.clear()
 	_area = a
 	area_id = id
@@ -285,7 +301,6 @@ func entrar(id: String, spawn_x := -1.0) -> void:
 	_plataformas.clear()
 	_colapsadas.clear()
 	_forja_avisou = false
-	_hub_avisado = _hub_avisado and id == "hub"
 	_pisadas.clear()
 	_explosoes_vistas.clear()
 	fuga = Fuga.new(a, game.player.run_speed, 7) if id == "fuga" else null
@@ -315,6 +330,7 @@ func entrar(id: String, spawn_x := -1.0) -> void:
 	referencias.area(id)
 	chuva.area(id)
 	fx.limpar()
+	_ligar_estacoes(a)
 	vfx.luz_emergencia(id == "antecamara")
 	var luzes := []
 	for l in a.get("lamps", []):
@@ -345,8 +361,12 @@ func parar() -> void:
 	area_id = ""
 	_area = {}
 	requisitos.clear()
-	hub = null
-	puzzles.clear()
+	if painel != null and painel.ativa:
+		painel.sair()
+	_pausar_glitch(false)
+	tarefas = null
+	_sobrecarga_pendente = false
+	estacoes.limpar()
 	fuga = null
 	vfx.definir_parede_fogo(false, 0.0, 720.0)
 	vfx.definir_avisos_explosao([])
@@ -422,7 +442,7 @@ func _process(delta: float) -> void:
 		fx.parar(_escudo)
 		_escudo = -1
 	pl.modulate = Color(1.0, 1.0, 1.0, 0.45 + 0.4 * absf(sin(_t_area * 22.0))) if _inv > 0.0 else (Color.from_hsv(fposmod(_t_area * 2.0, 1.0), 0.35, 1.0) if _inv_estrela > 0.0 else Color.WHITE)
-	chuva.ativa = _cena_id == "" and sacrificio.phase in ["subsolo", "corredor"]
+	chuva.ativa = _cena_id == "" and sacrificio.phase in ["subsolo", "corredor"] and not tarefa_aberta()
 	chuva.avancar(delta, pl.position)
 	if _cena_id == "":
 		if area_id == "final" and sacrificio.phase == "corredor":
@@ -448,90 +468,110 @@ func _process(delta: float) -> void:
 			reiniciar_no_checkpoint()
 	_falas()
 	_efeitos(delta)
-	if area_id == "hub" and not _piscar.is_empty():
-		for k in _piscar.keys():
-			_piscar[k][1] -= delta
-			if _piscar[k][1] <= 0.0:
-				_piscar.erase(k)
-		_cena.queue_redraw()
+	_msg_porta = maxf(0.0, _msg_porta - delta)
+	estacoes.atualizar(delta, pl.position)
 	_checar_saida()
 
 
-func _novos_puzzles() -> void:
-	var cfg: Dictionary = Mapa.area("hub").get("puzzles", {})
-	hub = Puzzles.Hub.new()
-	puzzles = {
-		"energia": Puzzles.Energia.new(cfg.get("energia", {}).get("sequencia", [])),
-		"resfriamento": Puzzles.Resfriamento.new(cfg.get("resfriamento", {}).get("alvo", [])),
-		"backups": Puzzles.Backups.new(int(cfg.get("backups", {}).get("n", 0))),
-	}
+## O estado das tarefas começa vazio com o Subsolo; as estações vêm da área do labirinto quando o estagiário entra nela.
+func _novas_tarefas() -> void:
+	tarefas = Tarefas.new()
 	requisitos.clear()
+	_sobrecarga_pendente = false
 
 
-## Os objetos com que se interage no hub: disjuntores, válvulas, módulos de backup e baias.
-func objetos_do_hub() -> Array:
-	var r := []
-	for ala in Mapa.area("hub").get("alas", []):
-		var x := float(ala["x"])
-		match String(ala["id"]):
-			"energia":
-				for i in 3:
-					r.append({"tipo": "disjuntor", "idx": i, "x": x + (i - 1) * 60.0})
-			"resfriamento":
-				for i in 4:
-					r.append({"tipo": "valvula", "idx": i, "x": x + (i - 1.5) * 60.0})
-			"backups":
-				for i in int(puzzles["backups"].n):
-					r.append({"tipo": "modulo", "idx": i, "x": x - 120.0 + i * 50.0})
-					r.append({"tipo": "baia", "idx": i, "x": x + 40.0 + i * 60.0})
+## Liga as estações da área (se ela tem `estacoes`): sorteia os tipos uma única vez por Subsolo e mostra as estações só nessa área.
+func _ligar_estacoes(a: Dictionary) -> void:
+	if tarefas != null and tarefas.total() == 0 and a.has("estacoes"):
+		tarefas.configurar(a, int(Mapa.semente))
+	if tarefas != null and a.has("estacoes") and tarefas.total() > 0:
+		estacoes.configurar(tarefas, Color(String(a.get("visual", {}).get("acento", "38cbd0"))))
+	else:
+		estacoes.limpar()
+
+
+## As estações que ainda faltam ({x, y, sala}), para a seta-guia.
+func estacoes_pendentes() -> Array:
+	return tarefas.pendentes() if tarefas != null and area_id == "corredor_racks" else []
+
+
+func tarefa_aberta() -> bool:
+	return painel != null and painel.ativa
+
+
+## Abre a tarefa da estação `e`. Se o script do tipo ainda não existe, a estação conta como feita (aviso na tela) para o jogo não travar.
+func abrir_estacao(e: Dictionary) -> bool:
+	if e.is_empty() or tarefa_aberta() or bool(e["feita"]):
+		return false
+	var id := String(e["id"])
+	var rotulo := "TAREFA %d/%d" % [tarefas.feitas() + 1, tarefas.total()]
+	var sem := int(Mapa.semente) + int(id.substr(1)) * 977 + 1
+	if painel.abrir(id, String(e["tipo"]), sem, rotulo):
+		_pausar_glitch(true)
+		return true
+	game._show_toast("%s: ainda não disponível, contei como feita." % Tarefas.nome(String(e["tipo"])), 3.0)
+	concluir_tarefa(id)
+	return true
+
+
+## Marca a tarefa como feita (o painel avisa na vitória). A última libera a saída e, quando o painel fecha, dispara a sobrecarga (uma vez só).
+func concluir_tarefa(id: String) -> String:
+	if tarefas == null:
+		return "desconhecida"
+	var r := tarefas.concluir(id)
+	if r in ["ok", "completo"]:
+		var e := tarefas.estacao(id)
+		checkpoint = Vector2(float(e["x"]), float(e["y"]))  # morrer não devolve ao começo do labirinto
+		referencias._tocar("res://assets/audio/dc_sfx/bonus.ogg", -8.0)
+		estacoes.queue_redraw()
+		if r == "ok":
+			game._show_toast("Tarefa concluída: %d de %d" % [tarefas.feitas(), tarefas.total()], 2.4)
+	if r == "completo":
+		requisitos["tarefas_completas"] = true
+		_sobrecarga_pendente = true
+		if not tarefa_aberta():
+			_disparar_sobrecarga()
 	return r
 
 
-func _objeto_perto() -> Dictionary:
-	var melhor := {}
-	var dist := ALCANCE_E
-	for o in objetos_do_hub():
-		var d := absf(float(o["x"]) - game.player.position.x)
-		if d <= dist:
-			dist = d
-			melhor = o
-	return melhor
+func _ao_tarefa_concluida(id: String) -> void:
+	concluir_tarefa(id)
 
 
-## [E]: usa o objeto do hub mais perto do jogador. Devolve true se consumiu o [E].
+func _ao_painel_fechado() -> void:
+	_pausar_glitch(false)
+	if _sobrecarga_pendente:
+		_disparar_sobrecarga()
+
+
+func _disparar_sobrecarga() -> void:
+	_sobrecarga_pendente = false
+	fuga_iniciada.emit()
+
+
+## Com a tarefa na tela o diretor dos glitches espera (o glitch volta quando o painel fecha).
+func _pausar_glitch(on: bool) -> void:
+	var g = sacrificio.glitch if sacrificio != null else null
+	if g == null or g.get("director") == null:
+		return
+	if on and not g.director.paused:
+		g.director.paused = true
+		_glitch_pausado = true
+	elif not on and _glitch_pausado:
+		g.director.paused = false
+		_glitch_pausado = false
+
+
+## [E]: abre a estação de tarefa mais perto do estagiário (ou outra interação das referências). Devolve true se consumiu o [E].
 func interagir() -> bool:
 	if referencias.interagir(game.player.position):
 		return true
-	if area_id != "hub" or hub == null:
+	if tarefas == null or area_id != "corredor_racks" or tarefa_aberta():
 		return false
-	var o := _objeto_perto()
-	if o.is_empty():
+	var e := tarefas.perto(game.player.position)
+	if e.is_empty():
 		return false
-	var chave := "%s%d" % [o["tipo"], o["idx"]]
-	var ala := ""
-	var resultado := ""
-	match String(o["tipo"]):
-		"disjuntor":
-			ala = "energia"
-			resultado = puzzles["energia"].apertar(int(o["idx"]))
-		"valvula":
-			ala = "resfriamento"
-			puzzles["resfriamento"].alternar(int(o["idx"]))
-			resultado = "completo" if puzzles["resfriamento"].resolvido() else "ok"
-		"modulo":
-			ala = "backups"
-			resultado = "ok" if puzzles["backups"].pegar(int(o["idx"])) else "errou"
-		"baia":
-			ala = "backups"
-			resultado = puzzles["backups"].entregar(int(o["idx"]))
-	_piscar[chave] = [Color(0.95, 0.28, 0.12) if resultado in ["errou", "errado", "nada"] else Color(0.35, 1.0, 0.55), 0.5]
-	if ala != "" and puzzles[ala].resolvido() and hub.registrar(ala):
-		requisitos["hub_completo"] = true
-		fuga_iniciada.emit()
-	elif ala != "" and puzzles[ala].resolvido():
-		hub.registrar(ala)
-	_cena.queue_redraw()
-	return true
+	return abrir_estacao(e)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -633,7 +673,8 @@ func _efeitos(delta: float) -> void:
 	ambiencia.atualizar(delta, perigo)
 	_t_faisca -= delta
 	if _t_faisca <= 0.0:
-		_t_faisca = randf_range(0.5, 1.4)
+		var faixa: Array = Limpo.v("faiscas", "intervalo", [0.5, 1.4])
+		_t_faisca = randf_range(float(faixa[0]), float(faixa[1]))
 		var gy := float(_area["ground_y"])
 		var perto := []
 		for pr in _area.get("props", []):
@@ -645,14 +686,11 @@ func _efeitos(delta: float) -> void:
 			var ponto := Vector2(float(pr["x"]), base - 90.0 * float(pr.get("s", 1.0)))
 			vfx.curto(ponto)
 			polimento.curto(ponto)
-			if randf() < 0.28:
+			if randf() < float(Limpo.v("faiscas", "falha_maquina", 0.28)):
 				polimento.falha_maquina(ponto)
 
 
 func _falas() -> void:
-	if area_id == "hub" and not _hub_avisado:
-		_hub_avisado = true
-		sacrificio._say("Mestre Forja", "Religa as três alas, uma de cada vez! O Núcleo só aguenta se tudo voltar.", 4.0)
 	if area_id == "corredor_racks" and not _forja_avisou and game.player.position.x > 700.0:
 		_forja_avisou = true
 		sacrificio._say("Mestre Forja", "Estagiário! Os racks estão em curto. Vai pelas passarelas e não toca nos cabos!", 4.0)
@@ -663,9 +701,10 @@ func _checar_saida() -> void:
 	if s.is_empty():
 		return
 	var req := String(s.get("requer", ""))
-	if req != "" and not bool(requisitos.get(req, false)):
-		return
 	var p: Vector2 = game.player.position
+	if req != "" and not bool(requisitos.get(req, false)):
+		_porta_trancada(s, p)
+		return
 	var passou := false
 	match String(s.get("tipo", "")):
 		"porta":
@@ -676,6 +715,17 @@ func _checar_saida() -> void:
 			passou = p.y <= float(s["y"])
 	if passou:
 		entrar(String(s["para"]))
+
+
+## Porta trancada: o estagiário não passa e a tela diz quantas tarefas faltam (no máximo a cada 3 s).
+func _porta_trancada(s: Dictionary, p: Vector2) -> void:
+	if String(s.get("tipo", "")) != "porta" or p.x < float(s["x"]) or p.y < float(s.get("y_min", -1.0e9)):
+		return
+	game.player.position.x = float(s["x"]) - 2.0
+	game.player.velocity.x = 0.0
+	if _msg_porta <= 0.0 and tarefas != null and tarefas.total() > 0:
+		_msg_porta = 3.0
+		game._show_toast("A porta está trancada: faltam %d tarefas." % (tarefas.total() - tarefas.feitas()), 2.6)
 
 
 func _prop(nome: String, x: float, base_y: float, escala: float, cor: Color) -> void:
@@ -712,10 +762,10 @@ func _desenhar_kit(w: float, h: float, gy: float, vertical: bool) -> void:
 	var acento := Color(String(visual.get("acento", "49b7bd")))
 	var teto := 90.0 if not vertical else 0.0
 	var parede_h := maxf(0.0, minf(gy, h) - teto)
-	_asset_rect("wall_panel", Rect2(0.0, teto, w, parede_h), Color(0.72, 0.82, 0.9, 0.52), true)
+	_asset_rect("wall_panel", Rect2(0.0, teto, w, parede_h), Color(0.72, 0.82, 0.9, float(Limpo.v("cenario", "painel_alfa", 0.52))), true)
 
 	# Grandes janelas técnicas quebram a repetição dos painéis sem disputar com o caminho jogável.
-	if not vertical:
+	if not vertical and bool(Limpo.v("cenario", "janelas", true)):
 		var janela_x := 220.0
 		while janela_x < w - 160.0:
 			_asset_rect("glass_panel", Rect2(janela_x, 150.0, 176.0, 128.0), Color(acento, 0.36), true)
@@ -726,8 +776,10 @@ func _desenhar_kit(w: float, h: float, gy: float, vertical: bool) -> void:
 	var viga_x := 0.0
 	while viga_x < w:
 		_asset_rect("support_beam", Rect2(viga_x, 76.0, 192.0, 64.0), Color(0.72, 0.82, 0.92, 0.72))
-		viga_x += 384.0
+		viga_x += float(Limpo.v("cenario", "vigas_teto_passo", 384.0))
 	for p in _area.get("plataformas", []):
+		if not bool(Limpo.v("cenario", "vigas_sob_plataforma", true)):
+			break
 		var px := float(p["x"])
 		var py := float(p["top_y"]) + 14.0
 		_asset_rect("support_beam", Rect2(px - 72.0, py, 144.0, 48.0), Color(0.72, 0.84, 0.92, 0.86))
@@ -738,7 +790,7 @@ func _desenhar_kit(w: float, h: float, gy: float, vertical: bool) -> void:
 		while tubo_x < w:
 			_asset_no_chao("pipe_cluster", tubo_x, minf(gy, h - 70.0), 2.0, Color(0.72, 0.8, 0.88, 0.66))
 			tubo_x += 520.0
-	if perfil in ["entrada_tecnica", "hub_operacoes", "resfriamento"]:
+	if perfil in ["entrada_tecnica", "hub_operacoes", "resfriamento"] and bool(Limpo.v("cenario", "ventiladores", true)):
 		var vent_x := 420.0
 		while vent_x < w:
 			_asset_no_chao("vent_unit", vent_x, 210.0, 2.0, Color(0.76, 0.88, 0.94, 0.72))
@@ -759,13 +811,13 @@ func _desenhar_labirinto() -> void:
 			var x0 := float(c) * float(g["largura"])
 			var sala := Rect2(x0 + 20.0, fy - float(g["interior"]), float(g["largura"]) - 40.0, float(g["interior"]))
 			_cena.draw_rect(sala, Color(0.05, 0.09, 0.11))
-			for k in range(1, 10):
+			for k in range(1, 10 if bool(Limpo.v("cenario", "grade_salas", true)) else 1):
 				_cena.draw_line(Vector2(sala.position.x + sala.size.x * float(k) / 10.0, sala.position.y), Vector2(sala.position.x + sala.size.x * float(k) / 10.0, fy), Color(acento, 0.05), 2.0)
 			_cena.draw_rect(Rect2(sala.position.x, fy - 14.0, sala.size.x, 14.0), Color(0.02, 0.04, 0.05, 0.8))
 	for s in _area["solidos"]:
 		var rr := Rect2(float(s["x"]), float(s["y"]), float(s["w"]), float(s["h"]))
 		_cena.draw_rect(rr, Color("0f1a1e"))
-		_cena.draw_rect(rr, Color(acento, 0.55), false, 2.0)
+		_cena.draw_rect(rr, Color(acento, float(Limpo.v("cenario", "parede_borda_alfa", 0.55))), false, 2.0)
 		_cena.draw_rect(Rect2(rr.position.x + 14.0, rr.position.y, 6.0, rr.size.y), Color(acento, 0.12))
 
 
@@ -816,70 +868,10 @@ func _desenhar() -> void:
 		var r := Rect2(float(p["x"]) - float(p["half_w"]), float(p["top_y"]), float(p["half_w"]) * 2.0, 14.0)
 		_cena.draw_rect(r, Color("172534"))
 		_asset_rect("platform_edge", r, Color(0.78, 0.9, 0.96, 0.94), true)
-		_cena.draw_rect(Rect2(r.position, Vector2(r.size.x, 3.0)), Color(0.16, 0.62, 0.66, 0.9))
+		_cena.draw_rect(Rect2(r.position, Vector2(r.size.x, float(Limpo.v("cenario", "plataforma_topo", 3.0)))), Color(0.16, 0.62, 0.66, 0.9))
 		if p.has("colapsa_em"):
 			_cena.draw_rect(Rect2(r.position + Vector2(0, 3), Vector2(r.size.x, 4.0)), Color(0.95, 0.28, 0.12, 0.8))
 	var s: Dictionary = _area.get("saida", {})
 	if String(s.get("tipo", "")) == "porta":
 		var aberta: bool = String(s.get("requer", "")) == "" or bool(requisitos.get(String(s.get("requer", "")), false))
 		_cena.draw_rect(Rect2(float(s["x"]) - 30.0, gy - 130.0, 60.0, 130.0), Color(0.35, 1.0, 0.55, 0.35) if aberta else Color(0.95, 0.28, 0.12, 0.35))
-	if area_id == "hub" and hub != null:
-		_desenhar_hub(gy, w, h)
-
-
-const CORES_MODULO := [Color(0.25, 0.85, 0.9), Color(1.0, 0.25, 0.85), Color(1.0, 0.82, 0.38)]
-
-
-func _desenhar_hub(gy: float, w: float, h: float) -> void:
-	var t := Time.get_ticks_msec() / 1000.0
-	for ala in _area.get("alas", []):
-		var x := float(ala["x"])
-		var id := String(ala["id"])
-		var pronta: bool = hub.ligada(id)
-		_cena.draw_rect(Rect2(x - 150.0, gy - 190.0, 300.0, 190.0), Color(0.07, 0.11, 0.13))
-		_cena.draw_rect(Rect2(x - 150.0, gy - 190.0, 300.0, 4.0), Color(0.35, 1.0, 0.55, 0.9) if pronta else Color(0.95, 0.28, 0.12, 0.7))
-	var seq: Array = puzzles["energia"].sequencia
-	for o in objetos_do_hub():
-		var chave := "%s%d" % [o["tipo"], o["idx"]]
-		var x := float(o["x"])
-		var pisca = _piscar.get(chave)
-		match String(o["tipo"]):
-			"disjuntor":
-				var i := int(o["idx"])
-				_cena.draw_rect(Rect2(x - 15.0, gy - 70.0, 30.0, 70.0), Color(0.12, 0.16, 0.18))
-				var feito: bool = puzzles["energia"].resolvido() or seq.slice(0, puzzles["energia"].progresso()).has(i)
-				_cena.draw_rect(Rect2(x - 8.0, gy - 58.0 + (0.0 if feito else 26.0), 16.0, 24.0), Color(0.35, 1.0, 0.55) if feito else Color(0.5, 0.55, 0.58))
-				# a luz de cima pisca na vez dele: a ordem certa
-				var slot := seq.find(i)
-				var ciclo := fmod(t, 6.0)
-				var acesa: bool = slot >= 0 and ciclo >= slot * 1.5 and ciclo < slot * 1.5 + 0.8 and not puzzles["energia"].resolvido()
-				_cena.draw_circle(Vector2(x, gy - 110.0), 9.0, Color(1.0, 0.82, 0.38) if acesa else Color(0.2, 0.22, 0.24))
-			"valvula":
-				var i := int(o["idx"])
-				var aberta: bool = puzzles["resfriamento"].abertas().has(i)
-				var centro := Vector2(x, gy - 70.0)
-				_cena.draw_arc(centro, 18.0, 0.0, TAU, 20, Color(0.25, 0.85, 0.9) if aberta else Color(0.5, 0.55, 0.58), 4.0)
-				var ang := t * 3.0 if aberta else 0.0
-				for k in 3:
-					_cena.draw_line(centro, centro + Vector2(18.0, 0.0).rotated(ang + k * TAU / 3.0), Color(0.7, 0.75, 0.78), 3.0)
-				var alvo: bool = puzzles["resfriamento"].alvo.has(i)
-				_cena.draw_rect(Rect2(x - 6.0, gy - 130.0, 12.0, 12.0), Color(1.0, 0.82, 0.38) if alvo else Color(0.2, 0.22, 0.24))
-			"modulo":
-				var i := int(o["idx"])
-				if puzzles["backups"].entregues().has(i) or puzzles["backups"].carregando() == i:
-					continue
-				_cena.draw_rect(Rect2(x - 12.0, gy - 26.0, 24.0, 26.0), CORES_MODULO[i % 3])
-			"baia":
-				var i := int(o["idx"])
-				var cheia: bool = puzzles["backups"].entregues().has(i)
-				var r := Rect2(x - 22.0, gy - 90.0, 44.0, 90.0)
-				_cena.draw_rect(r, CORES_MODULO[i % 3] * Color(1, 1, 1, 0.5) if cheia else Color(0.09, 0.13, 0.15))
-				_cena.draw_rect(r, CORES_MODULO[i % 3], false, 2.0)
-		if pisca != null:
-			var base := Rect2(x - 26.0, gy - 130.0, 52.0, 134.0)
-			_cena.draw_rect(base, Color(pisca[0], 0.25 * float(pisca[1]) * 2.0))
-	var c: int = puzzles["backups"].carregando()
-	if c >= 0:
-		var p: Vector2 = game.player.position
-		_cena.draw_rect(Rect2(p.x - 10.0, p.y - 120.0, 20.0, 20.0), CORES_MODULO[c % 3])
-	_cena.draw_rect(Rect2(0, 0, w, h), Color(0.0, 0.0, 0.0, 0.5 - 0.15 * float(hub.religadas())))

@@ -5,6 +5,7 @@ extends Node2D
 
 const CATALOGO := "res://assets/rea/catalogo.json"
 const SubsoloAssets := preload("res://scripts/subsolo/subsolo_assets.gd")
+const Limpo := preload("res://scripts/subsolo/subsolo_limpo.gd")
 const SubsoloFxAssets := preload("res://scripts/subsolo/subsolo_fx_assets.gd")
 const GTA_FIREBALL := preload("res://assets/sprites/gta_fx/fireball6.png")
 const FLASHES_POR_SEGUNDO := 3
@@ -122,6 +123,12 @@ func configurar_ambiente(id: String, area: Dictionary) -> void:
 	if id == "corredor_racks":
 		for x in range(700, int(w), 920):
 			_ambiente_emissores["glitch"].append(Vector2(float(x), gy - 135.0))
+	# faxina: um só efeito ambiente por área (o vapor é o único que o VFX ainda desenha fora da fuga)
+	var unico := Limpo.ambiente(id)
+	if unico != "" and unico != "fogo":
+		for tipo in _ambiente_emissores:
+			if tipo != "vapor" or unico != "vapor":
+				_ambiente_emissores[tipo] = []
 
 
 func limpar_ambiente() -> void:
@@ -435,11 +442,11 @@ func _desenhar(c: Node2D, aditivo: bool) -> void:
 		c.draw_arc(_nucleo_pos, 90.0 + fase * 360.0 * forca, 0.0, TAU, 56, Color(1.0, 0.85, 0.5, 0.4 * forca * (1.0 - fase)), 3.0)
 	if aditivo and _luz_ligada:
 		var halo := textura("luz_emergencia")
-		var pulso := 0.55 + 0.45 * sin(_relogio * 4.0)
+		var pulso := 0.55 + 0.45 * sin(_relogio * Limpo.v("halo", "velocidade", 4.0))
 		if halo != null:
 			for i in _luzes.size():
 				var cor := cor_alarme(_relogio, i)
-				cor.a = 0.5 * pulso
+				cor.a = float(Limpo.v("halo", "alfa", 0.5)) * pulso
 				c.draw_texture_rect(halo, Rect2((_luzes[i] as Vector2) - Vector2(160.0, 160.0), Vector2(320.0, 320.0)), false, cor)
 
 

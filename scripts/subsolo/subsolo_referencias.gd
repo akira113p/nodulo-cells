@@ -4,6 +4,7 @@ extends Node2D
 ## personagens extraídos (surgem, fazem o gesto do jogo deles e somem) e sons. Só assets do REA; Dark Souls é só texto.
 
 const Mapa := preload("res://scripts/subsolo/subsolo_mapa.gd")
+const Limpo := preload("res://scripts/subsolo/subsolo_limpo.gd")
 const Elenco := preload("res://scripts/subsolo/subsolo_elenco.gd")
 const Homenagem := preload("res://scripts/subsolo/subsolo_homenagem.gd")
 const CAMINHO := "res://data/subsolo_referencias.json"
@@ -67,7 +68,7 @@ func area(id: String) -> void:
 		queue_redraw()
 		return
 	for r in _dados["referencias"]:
-		if String(r["area"]) != id:
+		if String(r["area"]) != id or String(r["tipo"]) in Limpo.tipos_barrados(id):
 			continue
 		var it := {"r": r, "alfa": 1.0 if String(r["tipo"]) in ["prop", "portal_end", "bloco_some", "piramide"] else 0.0, "seq": -1.0, "feito": false, "x": float(r["x"]), "gestos": 0, "gesto_t": -1.0, "tocado": false, "sumiu": false, "tempo": randf() * 2.0, "olha": 1}
 		if String(r["tipo"]) == "aparicao":

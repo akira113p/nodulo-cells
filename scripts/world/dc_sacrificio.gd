@@ -23,6 +23,7 @@ const Celulas := preload("res://scripts/andares/celulas_logica.gd")
 const DcAssetsRef := preload("res://scripts/world/dc_assets.gd")
 const GlitchManagerScript := preload("res://scripts/glitch/glitch_manager.gd")
 const SubsoloScript := preload("res://scripts/subsolo/subsolo.gd")
+const Limpo := preload("res://scripts/subsolo/subsolo_limpo.gd")
 const HomenagemScript := preload("res://scripts/subsolo/subsolo_homenagem.gd")
 const ElencoScript := preload("res://scripts/subsolo/subsolo_elenco.gd")
 const AUDIO := "res://assets/audio/sacrificio/"
@@ -732,7 +733,7 @@ func _process(delta: float) -> void:
 	camera_focus = camera_focus.lerp(Vector2(_cam_goal.x, _cam_goal.y), k)
 	camera_zoom = lerpf(camera_zoom, _cam_goal.z, k)
 	shake = maxf(0.0, shake - dt * 0.7)
-	var amp := shake * 6.0 + alarm * 0.6 * (1.0 if phase in ["alarme", "subsolo", "corredor"] else 0.0) + charge * 4.5 + _dip * 3.0
+	var amp := shake * 6.0 + alarm * 0.6 * (1.0 if phase in ["alarme", "subsolo", "corredor"] else 0.0) * (float(Limpo.v("alarme", "tremor", 1.0)) if _alarme_limpo() else 1.0) + charge * 4.5 + _dip * 3.0
 	shake_offset = Vector2(sin(t * 47.0) * amp, cos(t * 39.0) * amp * 0.6)
 	camera_roll = sin(t * 13.0) * (shake + charge * 0.6) * 0.004 + roll_extra
 	if _prewarm_frames >= 0:
@@ -1004,6 +1005,13 @@ func _draw_glow(c: Node2D) -> void:
 		c.draw_rect(Rect2((sh["p"] as Vector2) - Vector2(sz, sz) * 0.5, Vector2(sz, sz)), Color(col, 0.55 * a))
 
 
+## Nas áreas do Subsolo (menos antecâmara e fuga) o alarme vira só uma borda fraca, sem pulso nem tremor.
+func _alarme_limpo() -> bool:
+	if not Limpo.ativo or subsolo == null or not subsolo.ativo():
+		return false
+	return not (String(subsolo.area_id) in (Limpo.v("alarme", "areas_cheias", []) as Array))
+
+
 # ------------------------------------------------------------------ desenho na tela
 
 func _draw_screen() -> void:
@@ -1013,6 +1021,8 @@ func _draw_screen() -> void:
 	if alarm > 0.01 and phase != "corte":
 		var pulse := 0.5 + 0.5 * sin(t * PI * 2.0)
 		var a := alarm * (0.18 + 0.22 * pulse) * (1.0 - charge * 0.6)
+		if _alarme_limpo():  # faxina: nas áreas do Subsolo a borda vermelha fica fixa e fraca (antecâmara e fuga mantêm o alarme inteiro)
+			a = alarm * float(Limpo.v("alarme", "alfa", 0.1))
 		var e := 150.0
 		var red := Color(0.85, 0.04, 0.02, a)
 		var clear := Color(0.85, 0.04, 0.02, 0.0)

@@ -1,0 +1,14 @@
+{
+  "nota": "Catálogo das tarefas do Subsolo (estilo Among Us, mecânicas genéricas e nomes próprios). `dur_min` é o tempo mínimo inevitável de cada uma (os testes de percurso somam). A lógica de cada tipo mora em scripts/subsolo/tarefas/<tipo>.gd.",
+  "regras": {"min": 6, "max": 8, "salas_entre": 2, "alcance_px": 70},
+  "tipos": {
+    "cabos": {"nome": "Ligar cabos de rede", "dur_min": 12},
+    "cracha": {"nome": "Validar crachá", "dur_min": 8},
+    "backup": {"nome": "Backup de dados", "dur_min": 16},
+    "servidor": {"nome": "Reiniciar servidor", "dur_min": 15},
+    "filtro": {"nome": "Trocar filtro de ar", "dur_min": 12},
+    "antena": {"nome": "Alinhar antena", "dur_min": 15},
+    "chaves": {"nome": "Normalizar chaves", "dur_min": 12},
+    "console": {"nome": "Desbloquear console", "dur_min": 10}
+  }
+}

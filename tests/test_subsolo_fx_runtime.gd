@@ -66,7 +66,7 @@ func _run() -> void:
 	expect(amb.area_atual() == "", "ambiente encerra ao sair do Data Center")
 
 	var fonte := FileAccess.get_file_as_string("res://scripts/subsolo/subsolo.gd")
-	expect(fonte.contains('if area_id == "hub" and not _piscar.is_empty():'), "Hub não redesenha a camada estática sem piscar")
+	expect(fonte.contains("estacoes.atualizar(delta, pl.position)") and not fonte.contains('area_id == "hub"'), "só as estações animam e a camada estática não redesenha por quadro")
 
 	v.queue_free()
 	amb.queue_free()

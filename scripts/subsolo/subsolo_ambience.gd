@@ -2,6 +2,7 @@ extends Node
 ## Paisagem sonora reativa do Data Center. As camas continuam usando o áudio local;
 ## o Hit 1 aprovado entra apenas como terceira camada das explosões importantes.
 
+const Limpo := preload("res://scripts/subsolo/subsolo_limpo.gd")
 const CAMAS := {
 	"maquina": "res://assets/audio/dc_sfx/machine.ogg",
 	"eletricidade": "res://assets/rea/subsolo/sons/curto.ogg",
@@ -86,7 +87,8 @@ func atualizar(delta: float, perigo := 0.0) -> void:
 		_proximo_estalo -= delta
 		if _proximo_estalo <= 0.0:
 			evento("eletricidade", 0.28)
-			_proximo_estalo = _rng.randf_range(3.8, 8.0)
+			var faixa: Array = Limpo.v("faiscas", "estalo_audio", [3.8, 8.0])
+			_proximo_estalo = _rng.randf_range(float(faixa[0]), float(faixa[1]))
 
 
 static func camadas_evento(cue: String) -> int:

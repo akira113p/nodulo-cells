@@ -9,6 +9,8 @@ const Regras := preload("res://scripts/ui/dc_ui_regras.gd")
 const VisualProfile := preload("res://scripts/world/dc_visual_profile.gd")
 const Celulas := preload("res://scripts/andares/celulas_logica.gd")
 const Relogio := preload("res://scripts/sistema/relogio.gd")
+const Limpo := preload("res://scripts/subsolo/subsolo_limpo.gd")
+const Tarefas := preload("res://scripts/subsolo/tarefas/tarefas.gd")
 
 const GOLD := Color(1.0, 0.82, 0.38)
 const TEAL := Color(0.45, 0.92, 0.95)
@@ -76,6 +78,7 @@ func _process(delta: float) -> void:
 		or (game.loki_cutscene != null and game.loki_cutscene.is_active)
 	var cinematic: bool = game.gta_cameo != null and game.gta_cameo.is_running()
 	_post_layer.visible = not world_hidden
+	_vignette.modulate.a = Limpo.numero("vinheta", 1.0) if _no_subsolo() else 1.0  # faxina: uma vinheta só, mais fraca, no Subsolo
 	_labels.visible = not world_hidden and not cinematic
 	_hud.visible = not world_hidden and not cinematic
 	var traveling: bool = game.dc_elevator != null and game.dc_elevator.is_traveling()
@@ -356,8 +359,15 @@ func _draw_hud() -> void:
 		c.draw_rect(Rect2(Vector2.ZERO, vp), Color(0.0, 0.0, 0.0, fade))
 
 
+## Dentro das áreas do Subsolo (1–6): o HUD só mostra vida, objetivo, Banco de Dados e a lista de tarefas.
+func _no_subsolo() -> bool:
+	var sac = game.get("sacrificio")
+	return sac != null and sac.get("subsolo") != null and sac.subsolo.ativo()
+
+
 func _draw_status(c: CanvasItem) -> void:
-	_strip(c, Rect2(-40, 6, 470, 92), 0.95)
+	var enxuto := Limpo.ativo and _no_subsolo()
+	_strip(c, Rect2(-40, 6, 470, 62 if enxuto else 92), 0.95)
 	_text(c, "adys_18", Vector2(18, 30), "ESTAGIÁRIO", GOLD)
 	var bar := Rect2(18, 40, 250, 16)
 	c.draw_rect(bar.grow(3.0), Color(0.02, 0.03, 0.03, 0.9))
@@ -372,6 +382,9 @@ func _draw_status(c: CanvasItem) -> void:
 	c.draw_rect(Rect2(fill.position, Vector2(fill.size.x, 4)), Color(0.55, 0.95, 0.55))
 	c.draw_rect(Rect2(fill.position + Vector2(0, fill.size.y - 3), Vector2(fill.size.x, 3)), Color(0.12, 0.42, 0.2))
 	_text(c, "adys_12", bar.position + Vector2(0, 13), "%d / 100" % int(round(pct * 100.0)), Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, bar.size.x)
+	if enxuto:
+		_draw_tarefas(c)
+		return
 	# pergaminhos, célula e café
 	var y := 76.0
 	_icon(c, "scroll", Vector2(32, y), 26.0)
@@ -405,6 +418,34 @@ func _draw_status(c: CanvasItem) -> void:
 		var cor := Color.html(String(_celulas[k]["cor"]))
 		var pos: Vector2 = Celulas.voo(Vector2(640.0, 300.0), Vector2(30.0 + float(k) * 24.0, 112.0), p)
 		_icon(c, "cell", pos, 26.0 + 30.0 * (1.0 - p), Color(cor.r * 1.7, cor.g * 1.7, cor.b * 1.7, 1.0))
+
+
+## A barra global e a lista das tarefas do labirinto (estilo Among Us), logo abaixo da faixa de vida; some com um painel de tarefa aberto.
+func _draw_tarefas(c: CanvasItem) -> void:
+	var sub = game.sacrificio.subsolo
+	var t = sub.tarefas
+	if t == null or t.total() <= 0 or String(sub.area_id) != "corredor_racks" or sub.tarefa_aberta():
+		return
+	var n: int = t.total()
+	var altura := 54.0 + 22.0 * float(n)
+	_strip(c, Rect2(-40, 72, 330, altura), 0.9)
+	_text(c, "adys_12", Vector2(18, 90), "TAREFAS  %d/%d" % [t.feitas(), n], GOLD)
+	var bar := Rect2(18, 96, 250, 10)
+	c.draw_rect(bar.grow(2.0), Color(0.02, 0.03, 0.03, 0.9))
+	c.draw_rect(bar, Color(0.12, 0.2, 0.14))
+	c.draw_rect(Rect2(bar.position, Vector2(bar.size.x * float(t.feitas()) / float(n), bar.size.y)), Color(0.35, 0.9, 0.5))
+	for k in range(1, n):  # uma marca por tarefa
+		c.draw_rect(Rect2(bar.position.x + bar.size.x * float(k) / float(n) - 1.0, bar.position.y, 2.0, bar.size.y), Color(0.02, 0.03, 0.03, 0.9))
+	var y := 124.0
+	for e in t.estacoes:
+		var feita := bool(e["feita"])
+		var cor := Color(0.5, 0.85, 0.6) if feita else Color.WHITE
+		var nome: String = Tarefas.nome(String(e["tipo"]))
+		var sala: String = Tarefas.rotulo_sala(e["sala"])
+		_text(c, "dosis_18", Vector2(18, y), ("%s · %s" % [nome, sala]) if sala != "" else nome, cor)
+		if feita:
+			c.draw_line(Vector2(18, y - 5.0), Vector2(18.0 + _text_w("dosis_18", nome) + (_text_w("dosis_18", " · " + sala) if sala != "" else 0.0), y - 5.0), cor, 1.5)
+		y += 22.0
 
 
 func _sala() -> Dictionary:

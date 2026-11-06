@@ -4,6 +4,7 @@ extends Node2D
 
 const Mapa := preload("res://scripts/subsolo/subsolo_mapa.gd")
 const CAMINHO := "res://data/subsolo_chuva.json"
+const Limpo := preload("res://scripts/subsolo/subsolo_limpo.gd")
 const LIMITE := 22
 const TOPO := 340.0          # a rachadura nasce a tanto acima do estagiário (logo dentro da tela)
 const COR_UNIVERSO := {"Minecraft": Color(0.35, 1.0, 0.5), "Super Smash Flash 2": Color(0.45, 0.65, 1.0), "GTA San Andreas": Color(1.0, 0.85, 0.3)}
@@ -110,7 +111,7 @@ func universos_da_area(id: String) -> Array:
 
 ## Cria um item do tipo `chave` em `pos` (testes e eventos); falso se estourou o limite.
 func criar(chave: String, pos: Vector2, sobe := false, vel := Vector2.ZERO) -> bool:
-	if _itens.size() >= LIMITE or not _dados["itens"].has(chave):
+	if _itens.size() >= int(Limpo.v("chuva", "limite", LIMITE)) or not _dados["itens"].has(chave):
 		return false
 	var d: Dictionary = _dados["itens"][chave]
 	_itens.append({"k": chave, "d": d, "p": pos, "v": vel if vel != Vector2.ZERO else Vector2(_rng.randf_range(-40.0, 40.0), -_rng.randf_range(160.0, 260.0) if sobe else _rng.randf_range(60.0, 140.0)),
@@ -126,14 +127,15 @@ func avancar(dt: float, jogador: Vector2) -> void:
 		return
 	var cfg: Dictionary = _dados["areas"].get(_id, {})
 	_eventos(dt)
+	var eventos_ok: bool = _id in Limpo.v("chuva", "eventos_em", [_id])
 	if _inverso_t > 0.0:
 		_inverso_t = maxf(0.0, _inverso_t - dt)
 	else:
 		_prox_inverso -= dt
-		if _prox_inverso <= 0.0:
+		if _prox_inverso <= 0.0 and eventos_ok:
 			_inverso_t = 3.2
 			_prox_inverso = 22.0 + _rng.randf() * 18.0
-	_acc += dt * float(cfg.get("taxa", 0.0))
+	_acc += dt * float((Limpo.v("chuva", "taxa", {}) as Dictionary).get(_id, cfg.get("taxa", 0.0)))
 	while _acc >= 1.0:
 		_acc -= 1.0
 		_nascer(cfg)
@@ -176,7 +178,7 @@ func _eventos(dt: float) -> void:
 	# mini-evento de mundo
 	if _mundo.is_empty():
 		_prox_mundo -= dt
-		if _prox_mundo <= 0.0:
+		if _prox_mundo <= 0.0 and _id in Limpo.v("chuva", "eventos_em", [_id]):
 			_mundo = {"nome": "end" if _rng.randf() < 0.5 else "minecraft", "t": 0.0, "lado": 1.0 if _rng.randf() < 0.5 else -1.0, "x_ref": _jogador.x, "faisca": 0.0}
 			_prox_mundo = 35.0 + _rng.randf() * 25.0
 	else:

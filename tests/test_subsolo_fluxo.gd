@@ -77,6 +77,11 @@ func _transicoes() -> bool:
 	var b: Dictionary = Mapa.area("corredor_racks")
 	game.player.position.x = float(b["saida"]["x"]) + 5.0
 	await _frames(3)
+	expect(sub.area_id == "corredor_racks" and game.player.position.x < float(b["saida"]["x"]), "a porta trancada segura o estagiário (%s)" % sub.area_id)
+	for est in sub.tarefas.estacoes.duplicate():
+		sub.concluir_tarefa(String(est["id"]))
+	game.player.position.x = float(b["saida"]["x"]) + 5.0
+	await _frames(3)
 	expect(sub.area_id == "poco_a", "passar da porta leva ao poço A (%s)" % sub.area_id)
 	# cair até o chão do poço leva ao hub, sem softlock
 	var c: Dictionary = Mapa.area("poco_a")
@@ -140,20 +145,6 @@ func _mudar_de_sala() -> bool:
 	return true
 
 
-func _objeto(tipo: String, idx: int) -> Dictionary:
-	for o in sub.objetos_do_hub():
-		if String(o["tipo"]) == tipo and int(o["idx"]) == idx:
-			return o
-	return {}
-
-
-func _usar(tipo: String, idx: int) -> void:
-	var o := _objeto(tipo, idx)
-	game.player.position = Vector2(float(o["x"]), float(game.ground_y))
-	game.player.velocity = Vector2.ZERO
-	sub.interagir()
-
-
 ## textura de interface falsa (tela de carregamento do GTA, cursor, janelas falsas) em qualquer nó do jogo
 func _interface_falsa(n: Node) -> String:
 	var ruins := ["loadsc", "cursor_ghost", "fake_", "bsod"]
@@ -198,17 +189,14 @@ func _percurso_completo() -> bool:
 		if sub.cena_atual() != "":
 			minimo += sub._diretor.duracao(sub.cena_atual())
 			sub.pular_cena()
-		if id == "hub":
-			var seq: Array = a["puzzles"]["energia"]["sequencia"]
-			for k in seq:
-				_usar("disjuntor", int(k))
-			for k in int(a["puzzles"]["backups"]["n"]):
-				_usar("modulo", k)
-				_usar("baia", k)
-			for v in a["puzzles"]["resfriamento"]["alvo"]:
-				_usar("valvula", int(v))
-			# o hub é jogo de procurar, não de correr: a primeira jogada gasta uns 90 s (estimativa, ver LEIAME)
-			minimo += 90.0
+		if id == "corredor_racks":
+			expect(not bool(sub.requisitos.get("tarefas_completas", false)), "a porta do labirinto começa trancada")
+			expect(sub.tarefas.total() >= 6, "o labirinto tem de 6 a 8 estações (%d)" % sub.tarefas.total())
+			# cada tarefa vale o tempo mínimo dela (a soma do catálogo); andar entre as estações já entra em `dist_andada`
+			minimo += sub.tarefas.soma_dur_min()
+			for est in sub.tarefas.estacoes.duplicate():
+				sub.concluir_tarefa(String(est["id"]))
+			expect(bool(sub.requisitos.get("tarefas_completas", false)), "todas as tarefas abrem a porta")
 		var sp: Array = a["spawn"]
 		var saida: Dictionary = a["saida"]
 		match String(saida["tipo"]):

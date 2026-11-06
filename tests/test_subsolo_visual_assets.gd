@@ -16,7 +16,8 @@ const PERFIS := {
 	"poco_b": "resfriamento",
 	"final": "transicao_nucleo",
 }
-const GAMEPLAY_SHA256 := "35551c9f9ec155d7691d4020784dc139dbcd1d8af11e07a0e8adddffffdba309"
+## Refeito em 2026-11-06: o hub perdeu `alas` e `puzzles` e a porta dele não pede mais nada; o labirinto ganhou `estacoes` e a porta pede `tarefas_completas`.
+const GAMEPLAY_SHA256 := "f9549de409be1047234e144ab98144b0145f2dc1682590265f585f72cd49e522"
 const CONGELADO := {
 	"antecamara": [1800.0, 720.0, 570.0, Vector2(200, 570), 3, "porta", "corredor_racks"],
 	"corredor_racks": [3200.0, 720.0, 570.0, Vector2(150, 570), 7, "porta", "poco_a"],

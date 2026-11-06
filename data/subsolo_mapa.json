@@ -146,8 +146,17 @@
    "saida": {
     "tipo": "porta",
     "x": 3100,
-    "para": "poco_a"
+    "para": "poco_a",
+    "requer": "tarefas_completas"
    },
+   "estacoes": [
+    {"x": 700},
+    {"x": 1000},
+    {"x": 1550},
+    {"x": 1800},
+    {"x": 2350},
+    {"x": 2600}
+   ],
    "checkpoints": [
     150,
     1650
@@ -458,14 +467,13 @@
    "saida": {
     "tipo": "porta",
     "x": 3100,
-    "para": "fuga",
-    "requer": "hub_completo"
+    "para": "fuga"
    },
    "checkpoints": [
     200,
     1600
    ],
-   "objetivo": "Religue as três alas: Energia, Resfriamento e Backups",
+   "objetivo": "Siga até a porta de serviço",
    "props": [
     {
      "o": "server_rack",
@@ -567,40 +575,7 @@
     1100,
     2100,
     3100
-   ],
-   "alas": [
-    {
-     "id": "energia",
-     "x": 700
-    },
-    {
-     "id": "resfriamento",
-     "x": 1600
-    },
-    {
-     "id": "backups",
-     "x": 2480
-    }
-   ],
-   "puzzles": {
-    "energia": {
-     "sequencia": [
-      2,
-      0,
-      1
-     ]
-    },
-    "resfriamento": {
-     "alvo": [
-      0,
-      2,
-      3
-     ]
-    },
-    "backups": {
-     "n": 3
-    }
-   }
+   ]
   },
   {
    "id": "fuga",

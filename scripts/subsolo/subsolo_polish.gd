@@ -4,6 +4,7 @@ extends Node2D
 ## faíscas e detritos sem interferir no gameplay.
 
 const SubsoloFxAssets := preload("res://scripts/subsolo/subsolo_fx_assets.gd")
+const Limpo := preload("res://scripts/subsolo/subsolo_limpo.gd")
 
 signal impacto_camera(forca: float, importante: bool)
 signal som_evento(id: String, forca: float)
@@ -133,7 +134,24 @@ func configurar(id: String, area: Dictionary) -> void:
 	elif id == "poco_b":
 		for x in range(360, int(area.get("largura", 2400.0)), 620):
 			_emissores["glitch"].append(Vector2(float(x), 120.0))
+	_aplicar_faxina(id)
 	_atualizar_desenho()
+
+
+## Faxina: só o efeito ambiente da área sobra. "arcos" = curtos em 1 de cada N racks e mais nada; "fogo" (a fuga) fica como está.
+func _aplicar_faxina(id: String) -> void:
+	var unico := Limpo.ambiente(id)
+	if unico == "" or unico == "fogo":
+		return
+	var arcos: Array = []
+	if unico == "arcos":
+		var cada := maxi(1, int(Limpo.numero("arcos_cada", 4.0)))
+		var i := 0
+		for p in _emissores["energia"]:
+			if i % cada == 0:
+				arcos.append(p)
+			i += 1
+	_emissores = {"energia": arcos, "fumaca": [], "glitch": []}
 
 
 func limpar() -> void:

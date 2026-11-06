@@ -1,0 +1,20 @@
+{
+  "nota": "Faxina visual do Subsolo (2026-11-06): um efeito ambiente por área, chuva e faíscas raras, cenário com menos ruído. Só vale com janela (Limpo.ativo); os testes headless seguem os valores originais. O glitch da realidade fica, só mais raro.",
+  "alarme": {"alfa": 0.10, "tremor": 0.0, "areas_cheias": ["antecamara", "fuga"]},
+  "vinheta": 0.48,
+  "chuva": {
+    "limite": 6,
+    "taxa": {"antecamara": 0.2, "corredor_racks": 0.2, "poco_a": 0.3, "hub": 0.2, "poco_b": 0.3},
+    "eventos_em": ["antecamara", "fuga"]
+  },
+  "referencias": {
+    "corredor_racks": ["armadilha", "creeper", "enderman", "herobrine"],
+    "hub": ["armadilha", "bumper", "alavanca", "herobrine"]
+  },
+  "faiscas": {"intervalo": [5.0, 9.0], "falha_maquina": 0.0, "estalo_audio": [8.0, 16.0]},
+  "ambiente": {"antecamara": "luz", "corredor_racks": "arcos", "poco_a": "vapor", "hub": "nenhum", "fuga": "fogo", "poco_b": "vapor", "final": "nenhum"},
+  "arcos_cada": 4,
+  "halo": {"alfa": 0.3, "velocidade": 2.0},
+  "cenario": {"janelas": false, "ventiladores": false, "vigas_sob_plataforma": false, "vigas_teto_passo": 768.0, "painel_alfa": 0.3, "grade_salas": false, "parede_borda_alfa": 0.8, "plataforma_topo": 4.0},
+  "realidade": {"intervalo": [80.0, 55.0]}
+}

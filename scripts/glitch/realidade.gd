@@ -10,6 +10,7 @@ extends Node
 const Campo := preload("res://scripts/glitch/realidade_campo.gd")
 const Frente := preload("res://scripts/glitch/realidade_frente.gd")
 const Tinta := preload("res://assets/shaders/realidade_tinta.gdshader")
+const Limpo := preload("res://scripts/subsolo/subsolo_limpo.gd")
 ## As camadas do dc_world que recebem a lavagem de tinta e a categoria de cada uma (que decide quanto ela demora a ser alcançada).
 const CAMADAS := {"backdrop": "exterior", "wall": "parede", "props": "prop", "screens": "prop", "floor": "chao", "actors": "ator", "front_props": "prop", "foreground": "frente"}
 
@@ -171,13 +172,17 @@ func _gatilhos() -> void:
 	# eventos periódicos enquanto o glitch do final roda, mais frequentes e fortes com a intensidade dele
 	if g != null and g.running and fase in ["alarme", "descer", "corredor", "subsolo"] and _visivel() and relogio >= _proximo and not ativo:
 		var inten := float(g.intensity)
-		_proximo = relogio + lerpf(45.0, 25.0, clampf(inten, 0.0, 1.0))  # raros: o glitch toda hora poluía a cena
+		var faixa: Array = Limpo.v("realidade", "intervalo", [45.0, 25.0]) if fase == "subsolo" else [45.0, 25.0]
+		_proximo = relogio + lerpf(float(faixa[0]), float(faixa[1]), clampf(inten, 0.0, 1.0))  # raros: o glitch toda hora poluía a cena
 		var nomes := ["rachadura", "duas_realidades", "varredura"]
 		disparar(String(nomes[_rng.randi() % nomes.size()]), _perto(), clampf(0.55 + 0.45 * inten, 0.0, 1.0))
 
 
 ## Há cenário a distorcer: o mundo do dc_world ou as áreas do Subsolo.
 func _visivel() -> bool:
+	var sub = game.sacrificio.subsolo
+	if sub != null and sub.has_method("tarefa_aberta") and sub.tarefa_aberta():
+		return false  # com uma tarefa na tela a realidade não rasga o cenário
 	return game.dc_world.visible or String(game.sacrificio.phase) == "subsolo"
 
 

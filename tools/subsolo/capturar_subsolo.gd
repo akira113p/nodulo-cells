@@ -51,15 +51,14 @@ func _cena() -> void:
 		await _esperar(0.25)
 
 
-func _usar(tipo: String, idx: int) -> void:
-	for o in sub.objetos_do_hub():
-		if String(o["tipo"]) == tipo and int(o["idx"]) == idx:
-			game.player.position = Vector2(float(o["x"]), float(game.ground_y))
-			game.player.velocity = Vector2.ZERO
-			await _esperar(0.35)
-			sub.interagir()
-			await _esperar(0.35)
-			return
+## Faz as tarefas do labirinto pela API (cada uma na estação, na ordem), para a captura seguir adiante.
+func _fazer_tarefas() -> void:
+	for e in sub.tarefas.estacoes:
+		game.player.position = Vector2(float(e["x"]), float(e["y"]))
+		game.player.velocity = Vector2.ZERO
+		await _esperar(0.3)
+		sub.concluir_tarefa(String(e["id"]))
+		await _esperar(0.3)
 
 
 func _run() -> void:
@@ -81,21 +80,14 @@ func _run() -> void:
 	await _cena()
 	# 2 corredor dos racks: faíscas e curtos nos racks, o Mestre Forja não está aqui
 	await _andar(6.0)
+	await _fazer_tarefas()
 	await _sair("corredor_racks")
 	# 3 poço A: a queda guiada e a descida
 	await _cena()
 	await _esperar(3.0)
 	await _sair("poco_a")
 	await _cena()
-	# 4 hub: os três puzzles de energia
-	var a: Dictionary = Mapa.area("hub")
-	for k in a["puzzles"]["energia"]["sequencia"]:
-		await _usar("disjuntor", int(k))
-	for k in int(a["puzzles"]["backups"]["n"]):
-		await _usar("modulo", k)
-		await _usar("baia", k)
-	for v in a["puzzles"]["resfriamento"]["alvo"]:
-		await _usar("valvula", int(v))
+	# 4 hub: passagem limpa até a porta de serviço
 	await _cena()
 	await _esperar(2.0)
 	await _sair("hub")
