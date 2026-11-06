@@ -46,6 +46,8 @@ func _run() -> void:
 			await _duelo()
 		"labirinto":
 			await _labirinto()
+		"abertura":
+			await _abertura()
 	game.queue_free()
 	await create_timer(0.3).timeout
 	quit(0)
@@ -174,6 +176,21 @@ func _slots() -> void:
 	print("GRAVAR slots: estado do menu=", game.title_screen.state if game.title_screen != null else "sem menu", " slot em uso=", Salvar.slot_atual)
 	for n in 3:
 		Salvar.apagar(Salvar.caminho_do_slot(n + 1))
+
+
+## A abertura sem mocap: quarto escuro, porta abre, luz acende e o celular aparece com as mensagens.
+func _abertura() -> void:
+	var Salvar = load("res://scripts/sistema/salvar.gd")
+	Salvar.prefixo = "user://demo_save_abertura_"
+	for n in 3:
+		Salvar.apagar(Salvar.caminho_do_slot(n + 1))
+	game._open_title()
+	await create_timer(1.6).timeout
+	# "Iniciar" (primeiro item do menu quando não há save)
+	await _tecla(KEY_ENTER)
+	# a cena inteira dura CARD + 3.4 s (~30 s), grava mais um para ver o fade
+	await create_timer(32.0).timeout
+	print("GRAVAR abertura: fim, estado=", game.title_screen.state if game.title_screen != null else "sem menu")
 
 
 ## O alarme da Diretoria de verdade: a rachadura nasce na mesa e se espalha por objetos, personagens, parede e exterior até sumir.
