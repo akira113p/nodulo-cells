@@ -51,8 +51,9 @@ const CREDITS := [
 	"",
 	"Código, roteiro e cenas 3D: Claude (Claude Code)",
 	"Estagiário 3D: MakeHuman / MPFB2 (CC0)",
-	"Abertura: encenação de Homem-Aranha 2 (2004), movimento",
-	"  capturado do vídeo com MediaPipe e refeito em 3D",
+	"Abertura: quarto do estagiário e celular com mensagens,",
+	"  refeita em 3D animada à mão",
+	"Moldura inspirada em Jogador Nº 1 (Ready Player One)",
 	"Dead Cells: Motion Twin / Evil Empire",
 	"GTA San Andreas: Rockstar Games",
 	"Super Smash Flash 2: McLeodGaming",
@@ -594,7 +595,7 @@ func _draw_ui() -> void:
 	var glow := 0.5 + 0.5 * sin(menu_time * 1.3)
 	ui.draw_string(title_font, base + Vector2(2, 3), "NÓDULO CELLS", HORIZONTAL_ALIGNMENT_LEFT, -1, ts, Color(0, 0, 0, 0.6 * a))
 	ui.draw_string(title_font, base, "NÓDULO CELLS", HORIZONTAL_ALIGNMENT_LEFT, -1, ts, Color(1.0, 0.86, 0.6, a).lerp(Color(1.0, 0.95, 0.82, a), glow * 0.4))
-	ui.draw_string(small, base + Vector2(4, 30), "onboarding de estagiários", HORIZONTAL_ALIGNMENT_LEFT, -1, ss, Color(0.85, 0.82, 0.76, 0.75 * a))
+	ui.draw_string(small, base + Vector2(4, 30), "onboarding de estagiários  ·  90 dias, um mundo de jogo por andar", HORIZONTAL_ALIGNMENT_LEFT, -1, ss, Color(0.85, 0.82, 0.76, 0.75 * a))
 	_menu_rects.clear()
 	if state == "creditos":
 		var y := 230.0

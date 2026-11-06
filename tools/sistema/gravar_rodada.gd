@@ -48,6 +48,8 @@ func _run() -> void:
 			await _labirinto()
 		"abertura":
 			await _abertura()
+		"jornada":
+			await _jornada()
 	game.queue_free()
 	await create_timer(0.3).timeout
 	quit(0)
@@ -176,6 +178,39 @@ func _slots() -> void:
 	print("GRAVAR slots: estado do menu=", game.title_screen.state if game.title_screen != null else "sem menu", " slot em uso=", Salvar.slot_atual)
 	for n in 3:
 		Salvar.apagar(Salvar.caminho_do_slot(n + 1))
+
+
+## A jornada de 90 dias: o painel, o diálogo com o Seu Moeda, o treinamento de ciber (com um erro de propósito), a medalha, a nota de utilidade,
+## a pesquisa do dia 1 e o painel aberto com [H].
+func _jornada() -> void:
+	game.completed_missions.clear()
+	game.sistema.espera_contato = 2.5
+	game.load_room(0, 640.0)
+	await create_timer(2.0).timeout
+	var npc := {}
+	for n in game.config["salas"][0]["npcs"]:
+		if n["nome"] == "Seu Moeda":
+			npc = n
+	game._start_dialogue(npc)
+	for i in 3:
+		await create_timer(1.6).timeout
+		await _tecla(KEY_E)
+	await create_timer(1.5).timeout
+	# e-mails: 1 certo, 2 certo, 3 errado de propósito, 4 certo, 5 certo, e a 3 volta no fim
+	for tecla in [KEY_1, KEY_2, KEY_2, KEY_2, KEY_1, KEY_1]:
+		await _tecla(tecla)
+		await create_timer(2.4).timeout
+		await _tecla(KEY_ENTER)
+		await create_timer(1.2).timeout
+	await _tecla(KEY_5)  # nota de utilidade
+	await create_timer(1.5).timeout
+	await _tecla(KEY_ENTER)  # volta ao jogo
+	await create_timer(4.0).timeout
+	await _tecla(KEY_4)  # pesquisa do dia 1
+	await create_timer(2.5).timeout
+	await _tecla(KEY_H)
+	await create_timer(4.0).timeout
+	print("GRAVAR jornada: treinos=", game.sistema.kpis.treinos.keys(), " pulsos=", game.sistema.kpis.pulsos)
 
 
 ## A abertura sem mocap: quarto escuro, porta abre, luz acende e o celular aparece com as mensagens.

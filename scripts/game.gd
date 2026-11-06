@@ -435,6 +435,7 @@ func gta_scare_hop(id: String) -> float:
 
 func is_player_control_frozen() -> bool:
 	return dialogue_active or quiz_active or intro_active or not pending_door.is_empty() \
+		or (sistema != null and sistema.regulatorias != null and sistema.regulatorias.ativa) \
 		or (dc_elevator != null and dc_elevator.is_busy()) \
 		or (battle_mgr != null and battle_mgr.is_active) \
 		or (loki_cutscene != null and loki_cutscene.is_active) \
@@ -691,6 +692,8 @@ func _advance_dialogue() -> void:
 			if andares != null and andares.iniciar_duelo(dialogue_npc):
 				return  # o duelo de perguntas do Colecionador toma o lugar do quiz
 			quiz_active = true
+		elif dialogue_npc.has("treinamento") and sistema != null and sistema.abrir_treinamento(String(dialogue_npc["treinamento"])):
+			pass  # o treinamento regulatório do NPC abriu: a missão conclui quando as cartas acabam
 		else:
 			var mission_id := String(dialogue_npc.get("missao_id", ""))
 			if mission_id != "":

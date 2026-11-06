@@ -111,3 +111,15 @@ Para o jogo exportado funcionar foi preciso mudar a leitura de assets: o `.pck` 
 ## Não feito
 
 Tela para remapear teclas (o controle está feito, a troca de teclas não) e a variação da música por vida ou tempo restante nos desafios (hoje é liga/desliga: acelera 4% enquanto o desafio dura).
+
+
+## Nona rodada: jornada de 90 dias, treinamentos regulatórios e a moldura de Jogador Nº 1
+
+Esta rodada traz para dentro do jogo o que veio da mentoria com a Ane (Quinto Andar) e da mentoria do especialista Antonio Guaranys.
+
+- **Moldura:** o prédio é o Nódulo-Verso, um metaverso de onboarding em que cada andar é um mundo de jogo, inspirado em Jogador Nº 1 (sem reproduzir personagens nem falas). O texto está em `data/onboarding_config.json` (`meta.wrapper_narrativo`), no menu e na primeira fala da Guilhermina.
+- **Treinamentos regulatórios jogáveis:** ciber (com tempo por e-mail, como a simulação de phishing do Hacker Rangers), LGPD, assédio, compliance e fraude, em `data/regulatorias.json` e `scripts/regulatorias/regulatoria.gd`. Cada NPC (`treinamento` no JSON) abre o seu ao fim do diálogo. Errou, o jogo explica e a carta volta no fim da fila; só termina com tudo certo (conclusão de 100%). A medalha vem do acerto de primeira e a nota de utilidade (NTS) fecha o treinamento.
+- **Indicadores sem vitrine** (`scripts/regulatorias/kpis.gd`, painel em `kpi_hud.gd`, tecla [H]): conclusão regulatória, utilidade (NTS), rampagem, e um sinal de risco de evasão antes do dia 90 montado com os dois padrões de turnover citados (pouca liderança por perto e quebra de expectativa). O jogo não mede turnover de verdade.
+- **Trilha de 90 dias:** pontos de contato nos dias 1, 5, 15, 45 e 90 abrem uma pesquisa de um clique depois de 25 s de jogo livre, e a ofensiva (dias seguidos jogando, como no Duolingo) é guardada em `user://kpis.cfg`.
+- **Abertura:** a cena 3D ficou só com as animações feitas à mão (porta, luz, sons) e o celular com as mensagens; o movimento capturado do vídeo saiu.
+- Gravar: `... gravar_rodada.gd -- jornada` (e `-- abertura`). Testes novos: `test_regulatorias`; `test_intro_quarto` e `test_terralux_integration` foram adaptados.

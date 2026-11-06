@@ -1,0 +1,82 @@
+{
+  "meta": {
+    "fonte": "Mentoria Quinto Andar (04/11/2026) e Especialista Antonio Guaranys (05/11/2026)",
+    "regra": "Cada treinamento tem poucas cartas, feedback imediato depois de cada resposta e só termina quando todas foram acertadas (conclusão de 100%). A medalha vem do acerto de primeira; a nota de utilidade (NTS) fecha o treinamento."
+  },
+  "treinamentos": {
+    "reg_cyber": {
+      "titulo": "Ciber: não clica, não cai",
+      "mundo": "Caixa de entrada do Nódulo-Verso",
+      "npc": "Seu Moeda",
+      "dia": 1,
+      "tempo_s": 20,
+      "opcoes_fixas": ["É golpe: denunciar", "É legítimo: pode abrir"],
+      "cartas": [
+        {"de": "rh-pagamentos@nodulo-folha.co", "assunto": "URGENTE: confirme sua senha para receber o salário", "corpo": "Clique no link em 10 minutos ou o seu pagamento será bloqueado.", "certa": 0, "explica": "Domínio parecido com o da empresa, urgência e pedido de senha: três sinais clássicos de phishing."},
+        {"de": "ti@nodulo.com.br", "assunto": "Seu acesso ao repositório foi liberado", "corpo": "Conforme combinado, o acesso já está ativo. Nenhum link: é só entrar normalmente.", "certa": 1, "explica": "Domínio correto, sem link, sem pressa e sem pedido de dados. Dá para abrir."},
+        {"de": "ceo@nodulo.com.br.verificar-login.net", "assunto": "Preciso de 3 cartões-presente agora", "corpo": "Estou em reunião e não posso falar. Compre e me mande os códigos.", "certa": 0, "explica": "O domínio de verdade é o que vem antes da primeira barra: aqui é verificar-login.net. Pedido de dinheiro com sigilo é golpe."},
+        {"de": "calendario@nodulo.com.br", "assunto": "Convite: 1:1 com seu buddy, quinta às 15h", "corpo": "Convite criado no calendário corporativo.", "certa": 1, "explica": "Convite interno, de domínio correto e sem pedir nada. Pode aceitar."},
+        {"de": "suporte@nodulo.com.br", "assunto": "Atualização de segurança obrigatória", "corpo": "Instale agora o anexo atualizacao.exe para não perder o acesso.", "certa": 0, "explica": "TI não manda programa por e-mail. Anexo executável com pressa é o golpe mais comum."}
+      ]
+    },
+    "reg_lgpd": {
+      "titulo": "LGPD: dados em jogo",
+      "mundo": "Consultório do Nódulo-Verso",
+      "npc": "Doutora Peste",
+      "dia": 5,
+      "tempo_s": 0,
+      "cartas": [
+        {"pergunta": "Na ficha de um paciente constam nome, CPF, tipo sanguíneo e atestados. Qual destes é dado pessoal sensível?", "opcoes": ["O nome", "O CPF", "O tipo sanguíneo e os atestados", "Nenhum deles"], "certa": 2, "explica": "Dado de saúde é sensível e exige cuidado extra e base legal específica."},
+        {"pergunta": "Um colega pede, por mensagem, a planilha com CPF e endereço dos clientes \"para adiantar um trabalho\". O que fazer?", "opcoes": ["Enviar, ele é colega", "Confirmar se ele precisa e tem autorização, e enviar só o necessário pelo canal oficial", "Postar no grupo da equipe", "Salvar no pendrive pessoal"], "certa": 1, "explica": "Princípio da necessidade: só quem precisa, só o necessário, só por canal oficial."},
+        {"pergunta": "Você achou, na impressora, um papel com dados de clientes. E agora?", "opcoes": ["Jogar no lixo comum", "Guardar na gaveta", "Entregar ao responsável e avisar o encarregado de dados ou a segurança", "Fotografar e mandar no grupo"], "certa": 2, "explica": "Documento com dado pessoal esquecido é um incidente em potencial: avise quem cuida disso."},
+        {"pergunta": "Um cliente pergunta quais dados dele a empresa guarda. Isso é:", "opcoes": ["Um direito dele, previsto na LGPD: encaminhe ao canal do titular", "Um pedido sem efeito", "Algo que só vale para cliente VIP", "Algo que só vale para quem paga"], "certa": 0, "explica": "O titular tem direito de saber, corrigir e pedir a exclusão dos seus dados."}
+      ]
+    },
+    "reg_assedio": {
+      "titulo": "Prevenção a assédio",
+      "mundo": "Sala de reunião do Nódulo-Verso",
+      "npc": "Estagiário Veterano",
+      "dia": 15,
+      "tempo_s": 0,
+      "cartas": [
+        {"pergunta": "Em reunião, o gestor faz piadas repetidas sobre a aparência de uma colega, que fica sem graça. Isso é:", "opcoes": ["Brincadeira inofensiva", "Possível assédio: vale registrar e levar ao canal de ética ou ao RH", "Problema só dela", "Normal para equipe nova"], "certa": 1, "explica": "Piada repetida que constrange é assédio em potencial. Registrar data e fatos ajuda a apuração."},
+        {"pergunta": "Você vê um colega ser ridicularizado pelo sotaque. Qual a atitude adequada?", "opcoes": ["Rir junto para não ficar mal", "Ignorar", "Apoiar a pessoa, não reproduzir e relatar pelo canal de ética (pode ser anônimo)", "Postar nas redes"], "certa": 2, "explica": "Quem presencia também pode agir: acolher e usar o canal, que aceita denúncia anônima."},
+        {"pergunta": "Um líder cobra metas gritando e ameaçando \"mandar embora\" na frente do time. Isso é:", "opcoes": ["Cobrança de resultado normal", "Assédio moral: humilhação e ameaça repetidas", "Estilo de liderança, sem problema", "Culpa de quem errou"], "certa": 1, "explica": "Cobrar resultado é legítimo. Humilhar e ameaçar publicamente, não."},
+        {"pergunta": "Quem denuncia tem medo de retaliação. O que a empresa deve garantir?", "opcoes": ["Que ninguém saiba que o canal existe", "Sigilo, apuração imparcial e proteção contra retaliação", "Que a pessoa resolva sozinha", "Que a denúncia seja pública"], "certa": 1, "explica": "Sem sigilo e proteção, ninguém denuncia, e o problema continua."}
+      ]
+    },
+    "reg_compliance": {
+      "titulo": "Compliance: conflito de interesse",
+      "mundo": "Laboratório do Nódulo-Verso",
+      "npc": "Lia Headset",
+      "dia": 22,
+      "tempo_s": 0,
+      "cartas": [
+        {"pergunta": "Um fornecedor oferece um notebook de presente \"pela parceria\" antes da concorrência de preços. Você:", "opcoes": ["Aceita, é só um mimo", "Recusa e avisa o compliance: presente em meio à negociação é conflito de interesse", "Aceita e divide com o time", "Aceita se ninguém vir"], "certa": 1, "explica": "Presente durante uma negociação compromete a decisão e a imagem da empresa."},
+        {"pergunta": "Seu primo tem uma empresa que poderia ganhar um contrato de serviços. O correto é:", "opcoes": ["Indicar sem avisar ninguém", "Declarar o parentesco e se afastar da decisão", "Decidir você mesmo, pois sabe que ele é bom", "Esperar alguém descobrir"], "certa": 1, "explica": "Parentesco declarado e afastamento da decisão protegem você e a empresa."},
+        {"pergunta": "Você quer fazer consultoria nos fins de semana para uma concorrente. Antes de tudo:", "opcoes": ["Pode, é o seu tempo livre", "Consulte o compliance: pode haver conflito de interesse ou exclusividade", "Só não conte ao gestor", "Use o notebook da empresa para adiantar"], "certa": 1, "explica": "Trabalhar para concorrente costuma exigir autorização. Pergunte antes, não depois."},
+        {"pergunta": "Você percebe um erro que favoreceu a empresa numa prestação de contas. O que fazer?", "opcoes": ["Deixar quieto, favoreceu", "Corrigir e reportar: integridade vale mais que o ganho", "Apagar o registro", "Contar só no fim do ano"], "certa": 1, "explica": "Erro que favorece também é erro. Corrigir cedo evita virar fraude."}
+      ]
+    },
+    "reg_fraude": {
+      "titulo": "Prevenção a fraudes",
+      "mundo": "Mercado do Nódulo-Verso",
+      "npc": "Mercador",
+      "dia": 28,
+      "tempo_s": 0,
+      "cartas": [
+        {"pergunta": "Chega uma nota fiscal do mesmo fornecedor, com o mesmo valor e a mesma data de outra já paga. O que fazer?", "opcoes": ["Pagar, vai que é outra", "Não pagar e abrir chamado: nota duplicada é sinal de fraude", "Pagar metade", "Pedir desconto"], "certa": 1, "explica": "Nota duplicada é um dos sinais mais simples de fraude: pare e abra o chamado."},
+        {"pergunta": "Um boleto chega com o mesmo valor, mas a conta do favorecido mudou de última hora por \"troca de banco\". Você:", "opcoes": ["Paga logo", "Confirma por telefone oficial já cadastrado antes de pagar", "Paga metade", "Pede o Pix pessoal ao vendedor"], "certa": 1, "explica": "Troca de conta por e-mail é golpe frequente. Confirme por um canal que você já conhecia."},
+        {"pergunta": "Um colega pede reembolso de um jantar \"com cliente\", sem comprovante e com valor redondo e alto. Você:", "opcoes": ["Aprova, confia", "Exige o comprovante e segue a política de reembolso", "Aprova se for amigo", "Divide o valor"], "certa": 1, "explica": "Sem comprovante não há reembolso. A política vale para todos, amigos inclusive."},
+        {"pergunta": "Você suspeita de uma fraude. Qual é o caminho?", "opcoes": ["Investigar sozinho e confrontar a pessoa", "Comentar no corredor", "Registrar o que viu e abrir chamado no canal de integridade, sem confrontar", "Esperar a auditoria"], "certa": 2, "explica": "Registre fatos e use o canal. Confrontar sozinho pode atrapalhar a apuração."}
+      ]
+    }
+  },
+  "pulsos": {
+    "1": "Dia 1: o que te contaram sobre a vaga bate com o que você viu até agora?",
+    "5": "Dia 5: você sabe com quem falar quando trava?",
+    "15": "Dia 15: seu gestor já deu um feedback para você?",
+    "45": "Dia 45: você já faz uma tarefa do início ao fim sozinho(a)?",
+    "90": "Dia 90: você se vê aqui daqui a um ano?"
+  }
+}

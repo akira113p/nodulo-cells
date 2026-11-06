@@ -16,6 +16,9 @@ const ElevadorVfx := preload("res://scripts/sistema/elevador_vfx.gd")
 const SfxGlitch := preload("res://scripts/sistema/sfx_glitch.gd")
 const PainelSlots := preload("res://scripts/sistema/painel_slots.gd")
 const Quadrinho := preload("res://scripts/sistema/quadrinho.gd")
+const Kpis := preload("res://scripts/regulatorias/kpis.gd")
+const Regulatoria := preload("res://scripts/regulatorias/regulatoria.gd")
+const KpiHud := preload("res://scripts/regulatorias/kpi_hud.gd")
 const Realidade := preload("res://scripts/glitch/realidade.gd")
 const Guia := preload("res://scripts/sistema/guia.gd")
 const ElevadorSubsolo := preload("res://scripts/sistema/elevador_subsolo.gd")
@@ -43,6 +46,12 @@ var sfx_glitch: Node = null
 var quadrinho: Node = null
 var realidade: Node = null
 var guia: CanvasLayer = null
+var kpis: RefCounted = null  # indicadores da jornada de 90 dias (conclusão, NTS, rampagem, risco, ofensiva)
+var regulatorias: CanvasLayer = null  # o treinamento jogável e a pesquisa de pulso
+var kpi_hud: CanvasLayer = null
+var dados_treinos: Dictionary = {}
+var espera_contato := 25.0  # segundos de jogo livre antes de a pesquisa de um ponto de contato aparecer
+var _livre_contato := 0.0
 var elevador_subsolo: Array = []
 var _glitch_ligado_antes := false
 var transicao: CanvasLayer = null
@@ -82,6 +91,19 @@ func setup(g: Node) -> void:
 	guia = Guia.new()  # a seta que mostra para onde ir
 	guia.game = g
 	add_child(guia)
+	kpis = Kpis.new()
+	kpis.grava = autosave_ativo
+	if autosave_ativo:
+		kpis.carregar()
+	kpis.registrar_sessao()
+	dados_treinos = Regulatoria.carregar().get("treinamentos", {})
+	regulatorias = Regulatoria.new()
+	regulatorias.concluida.connect(_treino_concluido)
+	regulatorias.pulso_respondido.connect(_pulso_respondido)
+	add_child(regulatorias)
+	kpi_hud = KpiHud.new()
+	kpi_hud.sistema = self
+	add_child(kpi_hud)
 	recarregar_opcoes()
 
 
@@ -123,6 +145,9 @@ func pode_pausar() -> bool:
 
 func _input(event: InputEvent) -> void:
 	if game == null or not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	if event.keycode == KEY_H and kpi_hud != null and pausa == null and painel == null:
+		kpi_hud.alternar()  # painel da jornada de 90 dias
 		return
 	if pausa == null and painel == null and event.keycode in [KEY_P, KEY_ESCAPE] and pode_pausar():
 		abrir_pausa()
@@ -182,6 +207,7 @@ func _process(delta: float) -> void:
 	_checar_tutorial(delta)
 	_checar_notebook()
 	_checar_final()
+	_checar_contato(delta)
 	_glitch_no_subsolo()
 	_esconder_depuracao()
 	if realidade != null and game.dc_world != null and game.dc_world.realidade != realidade:
@@ -387,3 +413,39 @@ func _autosalvar() -> void:
 ## Salva agora (os testes e o "sair" usam).
 func salvar_agora() -> bool:
 	return Salvar.gravar(Salvar.capturar(game))
+
+
+# ------------------------------------------------------------------ jornada de 90 dias
+
+## O diálogo de um NPC com `treinamento` termina abrindo o treinamento regulatório dele (a missão só conclui ao terminar as cartas).
+func abrir_treinamento(id: String) -> bool:
+	if regulatorias == null or kpis.treinos.has(id):
+		return false
+	return regulatorias.abrir(id)
+
+
+func _treino_concluido(res: Dictionary) -> void:
+	var id := String(res["id"])
+	kpis.registrar_treino(res)
+	game.completed_missions[id] = true
+	game._show_toast("Treinamento concluído: medalha de %s (%d de %d de primeira)" % [res["medalha"], res["acertos"], res["total"]], 4.5)
+
+
+func _pulso_respondido(dia: int, nota: int) -> void:
+	kpis.registrar_pulso(dia, nota)
+	game._show_toast("Obrigado! Sua resposta do dia %d chegou ao RH." % dia, 3.5)
+
+
+## Passou um ponto de contato (dia 1, 5, 15, 45 ou 90) sem pesquisa: com o jogo livre, a pesquisa de 1 clique aparece.
+func _checar_contato(delta: float) -> void:
+	if regulatorias == null or regulatorias.ativa or game.is_player_control_frozen() or bool(estado()["abertura"]):
+		_livre_contato = 0.0
+		return
+	var c: int = kpis.contato_pendente(kpis.dia_virtual(game.config, game.completed_missions))
+	if c == 0:
+		_livre_contato = 0.0
+		return
+	_livre_contato += delta
+	if _livre_contato >= espera_contato:
+		_livre_contato = 0.0
+		regulatorias.abrir_pulso(c)
