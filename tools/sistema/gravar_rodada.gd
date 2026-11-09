@@ -58,6 +58,10 @@ func _run() -> void:
 			await _conflito()
 		"mesa":
 			await _mesa()
+		"comeco":
+			await _comeco()
+		"cj":
+			await _cj()
 	game.queue_free()
 	await create_timer(0.3).timeout
 	quit(0)
@@ -219,6 +223,97 @@ func _jornada() -> void:
 	await _tecla(KEY_H)
 	await create_timer(4.0).timeout
 	print("GRAVAR jornada: treinos=", game.sistema.kpis.treinos.keys(), " pulsos=", game.sistema.kpis.pulsos)
+
+
+func _tecla_estado(code: int, apertado: bool) -> void:
+	var e := InputEventKey.new()
+	e.keycode = code
+	e.physical_keycode = code
+	e.pressed = apertado
+	Input.parse_input_event(e)
+
+
+## Anda com A/D até o x pedido (o jogador de verdade, pelo teclado).
+func _andar_ate(x: float, limite := 12.0) -> void:
+	var t := 0.0
+	while absf(game.player.global_position.x - x) > 24.0 and t < limite:
+		var tecla := KEY_D if game.player.global_position.x < x else KEY_A
+		_tecla_estado(tecla, true)
+		await process_frame
+		t += 1.0 / 30.0
+	_tecla_estado(KEY_D, false)
+	_tecla_estado(KEY_A, false)
+	await process_frame
+
+
+## O começo do jogo como quem joga: menu, abertura inteira, Recepção, crachá com a Guilhermina, o treinamento de ciber com o
+## Seu Moeda, a pesquisa do dia 1, o celular e o painel da jornada, e a subida pelo elevador.
+func _comeco() -> void:
+	var Salvar = load("res://scripts/sistema/salvar.gd")
+	Salvar.prefixo = "user://demo_save_comeco_"
+	for n in 3:
+		Salvar.apagar(Salvar.caminho_do_slot(n + 1))
+	game.completed_missions.clear()
+	game.sistema.espera_contato = 4.0
+	game._open_title()
+	await create_timer(2.5).timeout
+	await _tecla(KEY_ENTER)  # Jogar: com os slots vazios começa a abertura
+	await create_timer(36.5).timeout
+	await create_timer(2.0).timeout
+	print("GRAVAR comeco: no jogo, sala=", game.current_room_index if "current_room_index" in game else "?", " x=", game.player.global_position.x)
+	await _andar_ate(285.0)
+	await _tecla(KEY_E)  # Guilhermina
+	for i in 6:
+		await create_timer(2.2).timeout
+		await _tecla(KEY_E)
+	await create_timer(1.0).timeout
+	_tecla_estado(KEY_SPACE, true)
+	await create_timer(0.1).timeout
+	_tecla_estado(KEY_SPACE, false)
+	await _andar_ate(700.0)
+	await _tecla(KEY_E)  # Seu Moeda
+	for i in 3:
+		await create_timer(1.8).timeout
+		await _tecla(KEY_E)
+	await create_timer(1.5).timeout
+	for tecla in [KEY_1, KEY_2, KEY_1, KEY_2, KEY_1]:
+		await _tecla(tecla)
+		await create_timer(2.2).timeout
+		await _tecla(KEY_ENTER)
+		await create_timer(1.0).timeout
+	await _tecla(KEY_5)
+	await create_timer(1.5).timeout
+	await _tecla(KEY_ENTER)
+	await create_timer(5.5).timeout
+	await _tecla(KEY_4)  # pesquisa do dia 1, se aparecer
+	await create_timer(2.0).timeout
+	await _tecla(KEY_M)  # celular
+	await create_timer(4.0).timeout
+	await _tecla(KEY_ESCAPE)
+	await create_timer(1.0).timeout
+	await _tecla(KEY_H)  # painel da jornada com as três Chaves
+	await create_timer(4.0).timeout
+	await _tecla(KEY_H)
+	var el: float = float(game.config["salas"][0].get("elevador_x", 1000.0))
+	await _andar_ate(el, 15.0)
+	await _tecla(KEY_E)
+	await create_timer(6.0).timeout
+	print("GRAVAR comeco: fim, missões=", game.completed_missions.keys())
+
+
+## A visita de Los Santos na Recepção: o CJ entra pegando fogo, os NPCs reagem e ele pula pela janela.
+func _cj() -> void:
+	game.completed_missions.clear()
+	game.load_room(0, 140.0)
+	await create_timer(1.5).timeout
+	game.gta_cameo_started = false
+	game._start_gta_cameo_once()
+	var t := 0.0
+	while game.gta_cameo.is_running() and t < 40.0:
+		await create_timer(0.5).timeout
+		t += 0.5
+	await create_timer(3.0).timeout
+	print("GRAVAR cj: durou ", t, " s")
 
 
 ## A abertura sem mocap: quarto escuro, porta abre, luz acende e o celular aparece com as mensagens.
