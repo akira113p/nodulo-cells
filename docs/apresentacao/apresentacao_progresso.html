@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nódulo Cells – Progresso do desenvolvimento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Pixelify+Sans:wght@500;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+  /* Layout: cada tela é uma tela do próprio jogo: fundo cheio com o jogo, HUD no canto, objetivo no topo e a fala embaixo; entre as telas, o elevador. */
+  :root {
+    --tinta:#070d10; --painel:rgba(6,14,18,.86); --borda:#24505a; --teal:#38cbd0; --ouro:#ffd04d; --vida:#5ccf4a; --led:#ff8a3d; --texto:#eef5f6; --suave:#a9bec3;
+    --f-titulo:"Chakra Petch","Segoe UI",sans-serif; --f-hud:"Pixelify Sans","DejaVu Sans Mono",monospace; --f-texto:Barlow,"Segoe UI",Ubuntu,sans-serif;
+    color-scheme:dark;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; background:var(--tinta); color:var(--texto); font-family:var(--f-texto); overflow:hidden; }
+  #tela { position:fixed; inset:0; }
+  .fundo { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .fundo:not(.contido) { transform:scale(1.15); transform-origin:50% 100%; } /* corta a interface do jogo que já vem na captura */
+  .fundo.contido { object-fit:contain; background:#000; }
+  .veu { position:absolute; inset:0; background:linear-gradient(180deg, rgba(7,13,16,.55), transparent 22%, transparent 62%, rgba(7,13,16,.85)); pointer-events:none; }
+  .hud { position:absolute; top:18px; left:20px; display:flex; flex-direction:column; gap:6px; font-family:var(--f-hud); z-index:5; }
+  .hud .nome { color:var(--ouro); font-size:22px; letter-spacing:.04em; text-shadow:2px 2px 0 #000; }
+  .hud .vida { width:220px; height:12px; background:#123; border:2px solid #000; }
+  .hud .vida i { display:block; height:100%; width:100%; background:var(--vida); }
+  .hud .itens { font-size:15px; color:var(--texto); text-shadow:1px 1px 0 #000; }
+  .objetivo { position:absolute; top:16px; left:50%; transform:translateX(-50%); text-align:center; z-index:5; background:var(--painel); border:1px solid var(--borda); padding:8px 26px 10px; border-radius:6px; min-width:min(520px,80vw); }
+  .objetivo small { display:block; font-family:var(--f-hud); color:var(--teal); font-size:14px; letter-spacing:.06em; }
+  .objetivo b { font-family:var(--f-titulo); font-size:clamp(18px,1.9vw,26px); }
+  .visor { position:absolute; top:18px; right:20px; z-index:5; font:700 20px/1 var(--f-hud); color:var(--led); background:#140804; border:2px solid #3a1a0a; padding:8px 14px; border-radius:6px; text-shadow:0 0 10px rgba(255,138,61,.7); font-variant-numeric:tabular-nums; }
+  .fala { position:absolute; left:50%; bottom:5vh; transform:translateX(-50%); width:min(1000px,90vw); z-index:5; background:var(--painel); border:2px solid var(--borda); border-radius:8px; padding:18px 26px 20px; box-shadow:0 10px 40px rgba(0,0,0,.6); }
+  .fala .quem { position:absolute; top:-16px; left:22px; font:700 15px/1 var(--f-hud); color:#1a0f00; background:var(--ouro); padding:6px 12px; border-radius:4px; letter-spacing:.06em; }
+  .fala p { font-size:clamp(17px,1.65vw,24px); line-height:1.45; min-height:2.9em; text-wrap:pretty; }
+  .fala p strong { color:var(--ouro); font-weight:600; }
+  .fala .seguir { position:absolute; right:18px; bottom:8px; font-family:var(--f-hud); color:var(--teal); animation:pisca 1s steps(2) infinite; }
+  @keyframes pisca { 50% { opacity:0; } }
+  .titulo-jogo { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; z-index:5; text-align:center; padding:0 16px; }
+  .titulo-jogo h1 { font-family:var(--f-titulo); font-size:clamp(54px,9vw,140px); line-height:.9; text-shadow:0 0 30px rgba(56,203,208,.5), 4px 4px 0 #000; }
+  .titulo-jogo h1 span { display:block; font-size:.36em; color:var(--teal); letter-spacing:.04em; margin-top:.3em; }
+  .titulo-jogo .menu { font:700 22px/1.9 var(--f-hud); }
+  .titulo-jogo .menu b { color:var(--ouro); }
+  .titulo-jogo .menu em { font-style:normal; color:var(--suave); animation:pisca 1.2s steps(2) infinite; }
+  .janela { position:absolute; left:50%; top:54%; transform:translate(-50%,-50%); width:min(1040px,92vw); max-height:70vh; overflow:auto; z-index:4; background:var(--painel); border:2px solid var(--borda); border-radius:10px; padding:22px 28px; }
+  .janela h2 { font:700 clamp(22px,2.4vw,34px)/1.1 var(--f-titulo); color:var(--ouro); margin-bottom:14px; }
+  .lista { display:flex; flex-direction:column; gap:10px; }
+  .lista li { list-style:none; display:grid; grid-template-columns:auto 7.5em minmax(0,1fr); gap:14px; align-items:baseline; font-size:clamp(15px,1.4vw,20px); color:var(--suave); opacity:0; animation:surge .3s steps(3) forwards; animation-delay:calc(var(--k) * .22s + .3s); }
+  .lista li::before { content:"✔"; color:var(--vida); font-family:var(--f-hud); }
+  .lista li.pend::before { content:"□"; color:var(--teal); }
+  .lista li b { font-family:var(--f-hud); color:var(--ouro); }
+  .planta .lista li { grid-template-columns:auto minmax(0,1fr); }
+  @keyframes surge { from { opacity:0; transform:translateX(-12px); } to { opacity:1; transform:none; } }
+  .planta { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.8fr); gap:18px; }
+  .planta .andares { display:flex; flex-direction:column; gap:6px; }
+  .planta button { all:unset; cursor:pointer; display:flex; gap:12px; align-items:center; padding:9px 12px; border:1px solid var(--borda); border-radius:6px; font-size:clamp(14px,1.3vw,18px); }
+  .planta button b { font-family:var(--f-hud); color:var(--ouro); width:1.4em; text-align:center; font-size:1.25em; }
+  .planta button.sel, .planta button:hover, .planta button:focus-visible { border-color:var(--ouro); background:#1e2f1a; }
+  .planta button.sub { background:#1a0c0c; }
+  .previa { min-width:0; } .previa img, .previa video { width:100%; border:1px solid var(--borda); border-radius:6px; background:#000; display:block; }
+  .previa p { font-family:var(--f-hud); color:var(--teal); margin-top:6px; }
+  .conquistas { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
+  .conquista { display:grid; grid-template-columns:44px minmax(0,1fr); gap:12px; align-items:start; background:rgba(255,255,255,.03); border:1px solid var(--borda); border-radius:8px; padding:12px; opacity:0; animation:surge .3s steps(3) forwards; animation-delay:calc(var(--k) * .18s + .3s); }
+  .conquista .selo { width:44px; height:44px; display:grid; place-items:center; border-radius:50%; background:#2a1a05; border:2px solid var(--ouro); font:700 20px var(--f-hud); color:var(--ouro); }
+  .conquista h3 { font:700 16px/1.2 var(--f-titulo); } .conquista p { font-size:14px; color:var(--suave); margin-top:3px; }
+  .placar { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; }
+  .placar div { text-align:center; padding:14px 8px; border:1px solid var(--borda); border-radius:8px; }
+  .placar b { display:block; font:700 clamp(40px,5vw,72px)/1 var(--f-hud); color:var(--ouro); font-variant-numeric:tabular-nums; }
+  .placar span { color:var(--suave); font-size:15px; }
+  .grade { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; aspect-ratio:5/3; max-width:100%; }
+  .grade span { background:#132830; border:2px solid #24505a; border-radius:4px; }
+  .grade span.rota { animation:acende 4s steps(1) infinite; animation-delay:calc(var(--k) * .35s); }
+  .grade span.ini { border-color:var(--vida); } .grade span.fim { border-color:var(--ouro); }
+  @keyframes acende { 0% { background:#132830; } 8%,70% { background:#2b6b4a; } 100% { background:#132830; } }
+  .duas { position:absolute; inset:0; display:grid; grid-template-columns:1fr 1fr; gap:4px; background:#000; }
+  .duas figure { position:relative; min-width:0; }
+  .duas video { width:100%; height:100%; object-fit:cover; display:block; transform:scale(1.15); transform-origin:50% 100%; }
+  .duas figure { overflow:hidden; }
+  .duas figcaption { position:absolute; bottom:24px; left:16px; font:700 18px var(--f-hud); padding:6px 12px; background:#000; color:var(--ouro); border-radius:4px; }
+  .duas figure:last-child figcaption { color:var(--teal); }
+  .creditos { position:absolute; inset:0; z-index:5; overflow:hidden; display:flex; justify-content:center; }
+  .creditos div { position:absolute; top:100%; text-align:center; animation:sobe 16s linear forwards; display:flex; flex-direction:column; gap:22px; }
+  .creditos h2 { font:700 54px var(--f-titulo); color:var(--ouro); } .creditos p { font-size:22px; color:var(--suave); } .creditos p b { display:block; font-family:var(--f-hud); color:var(--teal); font-size:16px; }
+  @keyframes sobe { to { transform:translateY(calc(-100vh - 100%)); } }
+  #trans { position:fixed; inset:0; z-index:40; pointer-events:none; display:none; overflow:hidden; }
+  #trans.vai { display:block; }
+  .poco { position:absolute; inset:0; background:repeating-linear-gradient(0deg, #0d1a1f 0 220px, #1a2a30 220px 236px), linear-gradient(90deg,#081014,#14262c 50%,#081014); animation:passa 1.5s linear both; }
+  .poco::before { content:""; position:absolute; inset:0; background:repeating-linear-gradient(90deg, transparent 0 18%, rgba(56,203,208,.14) 18% 18.4%); }
+  @keyframes passa { 0% { opacity:0; } 20% { opacity:1; background-position:0 0, 0 0; } 80% { opacity:1; } 100% { opacity:0; background-position:0 -1400px, 0 0; } }
+  .portas i { position:absolute; top:0; bottom:0; width:50.5%; background:linear-gradient(90deg,#55626b,#a3b0b8 46%,#6b7881); box-shadow:inset 0 0 0 3px #232b30, inset 0 0 0 8px rgba(0,0,0,.15); }
+  .portas i:first-child { left:0; animation:portaE 1.5s ease-in-out both; } .portas i:last-child { right:0; animation:portaD 1.5s ease-in-out both; }
+  @keyframes portaE { 0% { transform:translateX(-101%); } 22% { transform:none; } 34% { transform:translateX(-101%); } 66% { transform:translateX(-101%); } 78% { transform:none; } 100% { transform:translateX(-101%); } }
+  @keyframes portaD { 0% { transform:translateX(101%); } 22% { transform:none; } 34% { transform:translateX(101%); } 66% { transform:translateX(101%); } 78% { transform:none; } 100% { transform:translateX(101%); } }
+  .trans-visor { position:absolute; left:50%; top:8vh; transform:translateX(-50%); z-index:3; font:700 42px/1 var(--f-hud); color:var(--led); background:#140804; border:3px solid #3a1a0a; padding:10px 26px; border-radius:8px; text-shadow:0 0 14px rgba(255,138,61,.8); animation:visor 1.5s steps(1) both; }
+  @keyframes visor { 0% { opacity:0; } 18%,82% { opacity:1; } 100% { opacity:0; } }
+  .cacos i { position:absolute; inset:-10%; animation:caco .7s steps(6) both; }
+  .cacos i:nth-child(1) { background:#ff2fb3; clip-path:polygon(0 0,58% 0,30% 100%,0 100%); }
+  .cacos i:nth-child(2) { background:#19e3ff; clip-path:polygon(42% 0,100% 0,100% 100%,68% 100%); animation-delay:.05s; }
+  .cacos i:nth-child(3) { background:radial-gradient(circle,#ffd04d 3px,transparent 3.6px) 0 0/14px 14px, #120a3a; clip-path:polygon(25% 0,72% 0,58% 100%,8% 100%); animation-delay:.1s; }
+  .cacos b { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) rotate(-6deg); font:700 clamp(48px,9vw,130px)/1 var(--f-titulo); color:#fff; text-shadow:-6px 0 #19e3ff, 6px 0 #ff2fb3; animation:pow .7s steps(4) both; }
+  @keyframes caco { 0% { transform:translateX(-120%) skewX(-18deg); } 40% { transform:translateX(0) skewX(-4deg); } 100% { transform:translateX(125%) skewX(10deg); } }
+  @keyframes pow { 0% { opacity:0; transform:translate(-50%,-50%) scale(.3) rotate(-20deg); } 30%,60% { opacity:1; transform:translate(-50%,-50%) scale(1.1) rotate(-6deg); } 100% { opacity:0; transform:translate(-50%,-50%) scale(1.4) rotate(4deg); } }
+  .tva { position:absolute; inset:0; background:radial-gradient(circle at 50% 60%, #3a1a05, #0a0603 75%); animation:someTva 1.9s steps(12) both; }
+  .tva canvas { width:100%; height:100%; display:block; }
+  .tva .porta { position:absolute; left:50%; top:50%; width:4px; height:0; transform:translate(-50%,-50%); border:3px solid #ffb347; background:radial-gradient(ellipse, rgba(255,170,60,.95), rgba(255,110,20,.6) 60%, rgba(255,90,0,0)); box-shadow:0 0 60px 20px rgba(255,140,30,.6); animation:abre 1.9s ease-in-out both; }
+  @keyframes abre { 0%,45% { width:4px; height:0; } 62% { width:4px; height:70vh; } 85% { width:44vw; height:70vh; opacity:1; } 100% { width:120vw; height:120vh; opacity:0; } }
+  @keyframes someTva { 0%,85% { opacity:1; } 100% { opacity:0; } }
+  .aranha .fundo { animation:doze 1.6s steps(1) infinite; }
+  @keyframes doze { 0%,80% { filter:none; transform:none; } 84% { filter:hue-rotate(60deg) saturate(1.4); transform:translateX(4px); } 90% { filter:none; transform:translateX(-3px); } }
+  .aranha .fala { border-color:#ff2fb3; box-shadow:-6px 6px 0 rgba(25,227,255,.55), 6px -6px 0 rgba(255,47,179,.55); }
+  .aranha .fala .quem { background:#ff2fb3; color:#fff; }
+  .aranha .objetivo b { text-shadow:-2px 0 #19e3ff, 2px 0 #ff2fb3; }
+  .rpo .fala { border-color:var(--teal); box-shadow:0 0 0 2px rgba(56,203,208,.25), 0 10px 40px rgba(0,0,0,.6); }
+  .rpo .fala .quem { background:var(--teal); }
+  .loki .duas figcaption { color:#e8c45a; } .loki .duas figure:last-child figcaption { color:#7dff8a; }
+  .subsolo .veu { background:radial-gradient(ellipse at 50% 0%, rgba(255,40,30,.25), transparent 55%), linear-gradient(180deg, rgba(7,13,16,.5), transparent 25%, transparent 60%, rgba(7,13,16,.85)); animation:emerg 1.8s ease-in-out infinite; }
+  .subsolo .fala .quem { background:#ff6b5a; }
+  @keyframes emerg { 50% { opacity:.7; } }
+  .dica { position:fixed; left:20px; bottom:10px; font:500 13px var(--f-hud); color:var(--suave); opacity:.6; z-index:6; }
+  :focus-visible { outline:2px solid var(--ouro); outline-offset:3px; }
+  @media (max-width:700px) { .planta { grid-template-columns:1fr; } .hud .vida { width:140px; } .objetivo { top:80px; } .duas { grid-template-columns:1fr; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; } .lista li, .conquista { opacity:1; } #trans { display:none !important; } .creditos div { top:10%; } }
+</style>
+</head>
+<body>
+<div id="tela"></div>
+<div id="trans"></div>
+<div class="dica">→ avança · ← volta · F tela cheia</div>
+
+<script>
+const V = 'videos/', I = 'imagens/';
+const telas = [
+  { tipo:'titulo', fundo:{ v:V+'2026-11-02_10b_labirinto_completo.mp4' } },
+  { tipo:'jogo', fase:'FASE 1/7 · TÉRREO', objetivo:'Conhecer o projeto', fundo:{ i:I+'andares/andar_0.jpg' }, quem:'ESTAGIÁRIO',
+    fala:'Primeiro dia na <strong>Nódulo</strong>. Este é um jogo de plataforma sobre o <strong>onboarding de estagiários</strong>, feito em Godot: cada andar do prédio é uma fase.' },
+  { tipo:'jogo', tema:'rpo', fase:'NÓDULO-VERSO · TÉRREO', objetivo:'Jogador Nº 1 é a nossa base', fundo:{ i:I+'andares/andar_0.jpg' }, quem:'GUILHERMINA',
+    fala:'Como em <strong>Jogador Nº 1</strong>, o prédio é um metaverso: cada andar é um mundo de jogo. A meta é abrir <strong>três Chaves</strong> e achar o <strong>Ovo dourado</strong>. Do outro lado, o <strong>Atalho de Onboarding</strong>: a empresa da planilha e do PDF.' },
+  { tipo:'cartoes', fase:'NÓDULO-VERSO', objetivo:'Do filme para o jogo', cartoes:[
+    ['1','Chave da Conformidade','Conclua os 5 treinamentos regulatórios: ciber, LGPD, assédio, compliance e fraude.'],
+    ['2','Chave da Conversa','Resolva 3 chamados na Central: problemas reais de início de carreira.'],
+    ['3','Chave do Núcleo','Salve o Núcleo no Subsolo, o Data Center, cumprindo as tarefas.'],
+    ['★','Ovo dourado','Uma célula escondida no Laboratório de Jogos. Quem procura além da missão ganha.'],
+    ['!','Atalho de Onboarding','A empresa rival, de planilha e PDF. Perde quando as três Chaves se abrem.'],
+    ['▶','Portal aberto','As três Chaves viram o certificado de onboarding, a meta de quem entra.']] },
+  { tipo:'cartoes', fase:'A DOR', objetivo:'Evasão antes do dia 90', cartoes:[
+    ['90','Contratações por mês','A mentoria com a líder de L&D do Quinto Andar: o problema é perder gente cedo.'],
+    ['1','Pouca liderança por perto','Muitos funcionários para pouca liderança: ninguém ajuda a destravar.'],
+    ['2','Quebra de expectativa','A vaga prometida não é a vaga vivida, e o RH só descobre quando a pessoa sai.'],
+    ['!','Sem métrica de vitrine','Login e acesso não contam. Contam turnover, utilidade, conclusão e rampagem.']] },
+  { tipo:'cartoes', fase:'MÉTODO', objetivo:'Como a nossa metodologia funciona', cartoes:[
+    ['1','Objetivo claro','Cada tela diz o que fazer: missão no topo, seta dourada e três Chaves.'],
+    ['2','Regras que ensinam','Errou? O jogo explica o porquê e a carta volta. Só termina com 100% certo.'],
+    ['3','Resposta rápida','Feedback imediato a cada resposta, medalha ao fim e nota de utilidade.'],
+    ['4','Dificuldade crescente','Do térreo fácil (regulatório) ao Subsolo e ao duelo (específico).'],
+    ['▶','O jogo é o meio','Um problema só: a evasão antes do dia 90. O jogo entrega a solução, não é o fim.']] },
+  { tipo:'cartoes', fase:'ESTRATÉGIAS', objetivo:'Quais estratégias usamos', cartoes:[
+    ['A','Promessa Jogável','Cada promessa da vaga vira um chamado jogável com a pergunta: isso acontece de verdade?'],
+    ['B','Jornada de 90 dias','Contatos nos dias 1, 5, 15, 45 e 90, com ofensiva diária como no Duolingo.'],
+    ['C','Mesa do RH + celular','O RH vê a promessa quebrada e manda mensagem direto no celular do estagiário.'],
+    ['D','Fase regulatória primeiro','Cinco treinamentos fáceis no começo, e os específicos depois, com medalhas.'],
+    ['E','Pacote da empresa','Troca país e conteúdo em JSON, sem programar: Brasil para Portugal (LGPD para RGPD).'],
+    ['F','IP conhecida','Jogador Nº 1, Dead Cells, Among Us e Hacker Rangers dão contexto sem explicar tudo.']] },
+  { tipo:'cartoes', fase:'ESTAGIÁRIO', objetivo:'O que o estagiário ganha', cartoes:[
+    ['1','Treina sem risco','Erra no jogo, aprende o porquê e refaz, antes de errar na vida real.'],
+    ['2','Sabe o que esperar','As promessas da vaga aparecem cedo, com a checagem de realidade.'],
+    ['3','Voz direta ao RH','Responde pesquisas de um clique e conversa pelo celular do jogo.'],
+    ['4','Ritmo de 90 dias','Ofensiva, medalhas e Chaves mostram o progresso, em vez de uma planilha.'],
+    ['5','Soft skills treinadas','Comunicação, resolução independente, agenda, resiliência, flexibilidade e pensamento crítico.']] },
+  { tipo:'missoes', fase:'FASE 1/7 · TÉRREO', objetivo:'Missões concluídas', fundo:{ i:I+'andares/andar_1.jpg' }, itens:[
+    ['26/10','Primeira versão: o escritório, a física do Dead Cells e uma luta de chefe'],
+    ['27/10','Andares com elevador, visual 2.5D, sons e a cena final em 3D'],
+    ['28/10 a 01/11','Desafios em cada andar, Subsolo com 7 áreas, polimento de cada sala'],
+    ['02/11','Glitch no estilo Aranhaverso, elevador novo, saves, duelo e mundo gerado'],
+    ['03/11','Glitch mais limpo e setas que mostram para onde ir'],
+    ['06/11','Jogador Nº 1 como base, 5 treinamentos regulatórios, jornada de 90 dias, Central de Chamados, Mesa do RH e pacote da empresa'],
+    ['08/11','Combate com monstros no Subsolo, tarefas de Data Center e palco da Área de Trabalho']] },
+  { tipo:'planta', fase:'ELEVADOR', objetivo:'Planta do prédio · escolha um andar', fundo:{ i:I+'andares/andar_2.jpg' } },
+  { tipo:'jogo', fase:'TÉRREO · TREINAMENTO', objetivo:'Chave da Conformidade: ciber', fundo:{ v:V+'2026-11-09_jornada.mp4' }, quem:'SEU MOEDA',
+    fala:'Cinco e-mails, <strong>20 segundos</strong> por carta. Errou? O jogo explica e a carta volta. No fim, medalha e a nota de utilidade, que o RH recebe.' },
+  { tipo:'jogo', fase:'OPEN SPACE · CENTRAL DE CHAMADOS', objetivo:'Chave da Conversa: resolver, não lutar', fundo:{ v:V+'2026-11-09_conflito.mp4' }, quem:'CHAMADO 1',
+    fala:'<strong>A Cadeira Vazia</strong>: o gestor sumiu. Você ouve, investiga, propõe e combina, e esquiva da pressão com a Célula dourada. Ninguém é derrotado: o problema é resolvido.' },
+  { tipo:'jogo', fase:'RH · MESA DO RH', objetivo:'O RH vê a promessa que quebrou', fundo:{ v:V+'2026-11-09_mesa.mp4' }, quem:'MESA DO RH',
+    fala:'Depois de cada chamado vem a pergunta <strong>isso acontece de verdade?</strong>. Se a promessa quebrou, o RH vê o motivo e manda mensagem pelo celular. A coorte aqui é <strong>DEMONSTRAÇÃO</strong>, marcada na tela.' },
+  { tipo:'jogo', tema:'subsolo', fase:'SUBSOLO · DATA CENTER', objetivo:'Chave do Núcleo: cumprir as tarefas', fundo:{ v:V+'2026-11-09_tarefas.mp4' }, quem:'MESTRE FORJA',
+    fala:'No lugar dos puzzles entraram <strong>tarefas no estilo Among Us</strong>: cabos, crachá, backup, servidor, filtro, antena, chaves e console. Cada uma termina com uma lição de segurança.' },
+  { tipo:'jogo', fase:'FASE 7/7 · 5º ANDAR', objetivo:'Desafio do Colecionador', fundo:{ v:V+'2026-11-02_08_duelo_diretoria_lancamento_e_impacto.mp4' }, quem:'COLECIONADOR',
+    fala:'Errou a pergunta? Então <strong>desvie</strong>. Eu carrego, lanço as células, e o impacto congela por um instante e te empurra para trás.' },
+  { tipo:'jogo', fase:'ELEVADOR', objetivo:'Subir ao próximo andar', fundo:{ v:V+'2026-11-02_07_elevador_paleta_violeta.mp4' }, quem:'ELEVADOR',
+    fala:'Entre um andar e outro, o <strong>poço passa</strong> de verdade: tranco na partida, freio, as portas de cada andar e um sino na chegada, com sons feitos no próprio jogo.' },
+  { tipo:'jogo', tema:'aranha', fase:'FASE 7/7 · ALARME', objetivo:'Referência: Aranhaverso', fundo:{ i:I+'sessao_2026-11-02/2026-11-02_1414_7f78ded3_ref_sheet.png', contido:true }, quem:'GLITCH',
+    fala:'Do making of de <strong>Across the Spider-Verse</strong> tiramos: animação a 12 quadros por segundo, cópias fora de registro em ciano e magenta e uma paleta por evento.' },
+  { tipo:'duas', tema:'aranha', fase:'FASE 7/7 · ALARME', objetivo:'O glitch: antes e agora', videos:[[V+'2026-11-02_01_alarme_diretoria_cacos_e_linha_de_frente.mp4','ANTES · cacos espalhados'],[V+'2026-11-03_12_alarme_sem_pingadas.mp4','AGORA · uma mancha só']] },
+  { tipo:'jogo', tema:'subsolo', fase:'SUBSOLO · CORREDOR', objetivo:'Achar o caminho até a porta de serviço', fundo:{ v:V+'2026-11-02_10_labirinto_dos_racks.mp4' }, quem:'MESTRE FORJA',
+    fala:'O corredor reto virou um <strong>labirinto de 15 salas</strong> ligadas por portas e poços, como no Dead Cells. A cada partida o caminho muda, sem tela de carregamento.' },
+  { tipo:'jogo', tema:'subsolo', fase:'SUBSOLO · CORREDOR', objetivo:'Seguir a seta dourada', fundo:{ v:V+'2026-11-03_11_setas_no_labirinto.mp4' }, quem:'DICA',
+    fala:'Uma <strong>seta dourada</strong> aponta para quem dá a missão, para o elevador e, no labirinto, para a próxima porta. Fora da tela, ela fica na borda.' },
+  { tipo:'duas', tema:'loki', fase:'CENA FINAL', objetivo:'Loki × o nosso 3D', videos:[[V+'loki_referencia.mp4','LOKI · referência'],[V+'loki_jogo_3d.mp4','NOSSO JOGO · 3D']], sincronizar:true },
+  { tipo:'status', fase:'MENU', objetivo:'Status do projeto' },
+  { tipo:'conquistas', fase:'MENU', objetivo:'Bugs derrotados', itens:[
+    ['O elevador sumia','Ao chegar no Subsolo a cabine desaparecia. Agora fica na antecâmara.'],
+    ['Quadrados no lugar de símbolos','Estrelas e notas viravam quadrados. Copiamos os desenhos para a fonte.'],
+    ['Texto de depuração na tela','Um painel de números cobria o jogo. Some quando o jogo começa.'],
+    ['Tinta cobrindo tudo','A primeira versão do glitch pintava a tela inteira. Virou uma mancha.'],
+    ['Começava no fim','O jogo abria na última fase. Agora há três slots de save.'],
+    ['A apresentação vazia','A transição escondia o slide do Loki. Corrigido.'],
+    ['Subsolo poluído','Vinheta vermelha, chuva de itens e HUD demais. Ficou limpo, com tarefas no lugar dos puzzles.'],
+    ['Banners empilhados','O cartão da fase e o aviso de conquista se atropelavam. Agora um espera o outro.'],
+    ['Texto minúsculo','Fontes de 9 px no vídeo comprimido. Piso de 14 px no jogo.']] },
+  { tipo:'placar', fase:'FIM DE FASE', objetivo:'Resultado' },
+  { tipo:'missoes', fase:'PRÓXIMA FASE', objetivo:'Próximos objetivos', fundo:{ i:I+'andares/andar_4.jpg' }, pendente:true, itens:[
+    ['Piloto','Testar 5 minutos com estagiários de verdade e medir turnover antes dos 90 dias'],
+    ['Mundos','Cada andar com arte e falas do Nódulo-Verso, e o Atalho de Onboarding em cena'],
+    ['Empresas','Mais pacotes de empresa (países e culturas) e dados reais no lugar da coorte de demonstração'],
+    ['Versão','Exportar o jogo para jogar fora do editor']] },
+  { tipo:'creditos' }
+];
+
+const tela = document.getElementById('tela'), trans = document.getElementById('trans');
+let atual = 0, digitando = null;
+const movimento = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function hud(t) {
+  return `<div class="hud"><div class="nome">ESTAGIÁRIO</div><div class="vida"><i style="width:${100 - atual * 3}%"></i></div><div class="itens">🪪 ${Math.min(3, Math.floor(atual / 4))}/3</div></div>
+    <div class="objetivo"><small>${t.fase}</small><b>${t.objetivo}</b></div>
+    <div class="visor">${atual > 0 ? '▲' : '■'} ${String(atual + 1).padStart(2, '0')}/${telas.length}</div>`;
+}
+function fundo(f) {
+  if (!f) return '';
+  const c = f.contido ? ' contido' : '';
+  return f.v ? `<video class="fundo${c}" src="${f.v}" autoplay muted loop playsinline></video>` : `<img class="fundo${c}" src="${f.i}" alt="">`;
+}
+function grade() {
+  const rota = ['0,2','0,1','1,1','2,1','2,0','3,0','4,0','4,1','4,2'];
+  let h = '';
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) {
+    const id = c + ',' + r, k = rota.indexOf(id);
+    h += `<span class="${k >= 0 ? 'rota' : ''} ${id === '0,2' ? 'ini' : ''} ${id === '4,2' ? 'fim' : ''}" style="--k:${k}"></span>`;
+  }
+  return h;
+}
+function montar(t) {
+  let h = '';
+  switch (t.tipo) {
+    case 'titulo':
+      h = fundo(t.fundo) + `<div class="veu" style="background:rgba(7,13,16,.62)"></div><div class="titulo-jogo"><h1>NÓDULO CELLS<span>Onboarding de Estagiários</span></h1>
+        <div class="menu"><b>▶ Jogar</b><br>Progresso de 26/10 a 09/11/2026<br><em>Pressione → para começar</em></div></div>`; break;
+    case 'jogo':
+      h = fundo(t.fundo) + '<div class="veu"></div>' + hud(t) + `<div class="fala"><span class="quem">${t.quem}</span><p data-fala></p><span class="seguir">▼</span></div>`; break;
+    case 'missoes':
+      h = fundo(t.fundo) + '<div class="veu" style="background:rgba(7,13,16,.6)"></div>' + hud(t) + `<div class="janela"><h2>${t.objetivo}</h2><ul class="lista">` +
+        t.itens.map((x, k) => `<li style="--k:${k}"${t.pendente ? ' class="pend"' : ''}><b>${x[0]}</b><span>${x[1]}</span></li>`).join('') + '</ul></div>'; break;
+    case 'planta':
+      h = fundo(t.fundo) + '<div class="veu" style="background:rgba(7,13,16,.7)"></div>' + hud(t) + `<div class="janela"><h2>Planta do prédio</h2><div class="planta"><div class="andares">
+        ${[['5','Diretoria','v',V+'2026-11-02_08_duelo_diretoria_lancamento_e_impacto.mp4'],['4','Sala de Crise','i',I+'andares/andar_4.jpg'],['3','Auditoria de Segurança','i',I+'andares/andar_3.jpg'],['2','Laboratório de Jogos','i',I+'andares/andar_2.jpg'],['1','Open Space · Central de Chamados','i',I+'andares/andar_1.jpg'],['T','Recepção','i',I+'andares/andar_0.jpg'],['S','Subsolo · Data Center','v',V+'2026-11-02_10_labirinto_dos_racks.mp4']]
+          .map(a => `<button data-tipo="${a[2]}" data-src="${a[3]}" data-nome="${a[1]}" class="${a[0] === 'S' ? 'sub' : ''}${a[0] === 'T' ? ' sel' : ''}"><b>${a[0]}</b>${a[1]}</button>`).join('')}
+        </div><div class="previa" id="previa"><img src="${I}andares/andar_0.jpg" alt=""><p>Recepção</p></div></div></div>`; break;
+    case 'duas':
+      h = `<div class="duas">${t.videos.map((v, k) => `<figure><video src="${v[0]}" ${k === 1 || !t.sincronizar ? 'muted' : ''} ${t.sincronizar ? '' : 'loop autoplay'} playsinline${k === 0 && t.sincronizar ? ' controls' : ''}></video><figcaption>${v[1]}</figcaption></figure>`).join('')}</div>` + hud(t); break;
+    case 'status':
+      h = '<div class="veu" style="background:radial-gradient(circle at 70% 40%, #12303a, #070d10 70%)"></div>' + hud(t) + `<div class="janela"><h2>Por dentro</h2><div class="planta"><ul class="lista">
+        ${['Godot 4.7.2 e GDScript, cerca de 75 mil linhas','32 shaders próprios (tinta do glitch, paleta do elevador)','98 testes automáticos a cada mudança','Um gravador que joga sozinho e grava os vídeos','Labirinto de 15 salas com 6 a 8 tarefas e porta trancada','Pacote da empresa em JSON: troca país e conteúdo sem programar'].map((x, k) => `<li style="--k:${k}"><span>${x}</span></li>`).join('')}
+        </ul><div class="previa"><div class="grade">${grade()}</div><p>Labirinto: do começo (verde) à saída (dourado)</p></div></div></div>`; break;
+    case 'cartoes':
+      h = '<div class="veu" style="background:radial-gradient(circle at 30% 30%, #0f2a33, #070d10 70%)"></div>' + hud(t) + `<div class="janela"><h2>${t.objetivo}</h2><div class="conquistas">` +
+        t.cartoes.map((x, k) => `<div class="conquista" style="--k:${k}"><div class="selo">${x[0]}</div><div><h3>${x[1]}</h3><p>${x[2]}</p></div></div>`).join('') + '</div></div>'; break;
+    case 'conquistas':
+      h = '<div class="veu" style="background:radial-gradient(circle at 30% 30%, #2a1a05, #070d10 70%)"></div>' + hud(t) + `<div class="janela"><h2>Conquistas: bugs derrotados</h2><div class="conquistas">` +
+        t.itens.map((x, k) => `<div class="conquista" style="--k:${k}"><div class="selo">★</div><div><h3>${x[0]}</h3><p>${x[1]}</p></div></div>`).join('') + '</div></div>'; break;
+    case 'placar':
+      h = '<div class="veu" style="background:radial-gradient(circle at 50% 40%, #183a22, #070d10 70%)"></div>' + hud(t) + `<div class="janela"><h2>Fase concluída!</h2><div class="placar">
+        ${[[7,'fases do térreo ao Data Center'],[3,'Chaves para abrir o portal'],[98,'testes passando'],[75,'mil linhas de código']].map(x => `<div><b data-alvo="${x[0]}">${movimento ? 0 : x[0]}</b><span>${x[1]}</span></div>`).join('')}</div></div>`; break;
+    case 'creditos':
+      h = '<div class="veu" style="background:#070d10"></div><div class="creditos"><div><h2>NÓDULO CELLS</h2><p><b>JOGO</b>Onboarding de Estagiários</p><p><b>MOTOR</b>Godot 4.7.2</p><p><b>BASE</b>Jogador Número 1 (Ready Player One)</p><p><b>MENTORIAS</b>Quinto Andar (Ane e Marina) · Antonio Guaranys</p><p><b>REFERÊNCIAS</b>Dead Cells · Across the Spider-Verse · Loki · Hacker Rangers · Among Us · Duolingo</p><p><b>PERÍODO</b>26/10 a 09/11/2026</p><h2>Obrigado!</h2></div></div>'; break;
+  }
+  tela.className = t.tema || '';
+  tela.innerHTML = h;
+  const p = tela.querySelector('[data-fala]');
+  clearInterval(digitando);
+  if (p) {
+    if (!movimento) p.innerHTML = t.fala;
+    else {
+      const div = document.createElement('div'); div.innerHTML = t.fala; const texto = div.textContent; let n = 0;
+      digitando = setInterval(() => { n += 2; if (n >= texto.length) { clearInterval(digitando); p.innerHTML = t.fala; } else p.textContent = texto.slice(0, n); }, 22);
+    }
+  }
+  if (movimento) tela.querySelectorAll('[data-alvo]').forEach(b => { const fim = +b.dataset.alvo, t0 = performance.now();
+    (function conta(agora) { const k = Math.min(1, (agora - t0) / 1400); b.textContent = Math.round(fim * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(conta); })(t0); });
+  tela.querySelectorAll('.planta button[data-src]').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    tela.querySelectorAll('.planta button').forEach(x => x.classList.toggle('sel', x === b));
+    document.getElementById('previa').innerHTML = (b.dataset.tipo === 'v' ? `<video src="${b.dataset.src}" autoplay loop muted playsinline></video>` : `<img src="${b.dataset.src}" alt="">`) + `<p>${b.dataset.nome}</p>`;
+  }));
+  clearInterval(window._sinc);
+  if (t.sincronizar) {
+    const [ref, jogo] = tela.querySelectorAll('.duas video');
+    ref.addEventListener('play', () => jogo.play().catch(() => {}));
+    ref.addEventListener('pause', () => jogo.pause());
+    ref.play().catch(() => { ref.muted = true; ref.play().catch(() => {}); });
+    window._sinc = setInterval(() => { if (!ref.paused && Math.abs(jogo.currentTime - ref.currentTime) > 0.15) jogo.currentTime = ref.currentTime; }, 400);
+  }
+}
+
+// transições: elevador por padrão, cacos no Aranhaverso, brasas e porta da TVA no Loki
+function transicao(t, dir) {
+  if (!movimento) return { troca:0, fim:0 };
+  if (t.tema === 'aranha') {
+    trans.innerHTML = '<div class="cacos"><i></i><i></i><i></i><b>' + (dir > 0 ? 'THWIP!' : 'ZAP!') + '</b></div>';
+    return { troca:330, fim:750 };
+  }
+  if (t.tema === 'loki') {
+    trans.innerHTML = '<div class="tva"><canvas></canvas><div class="porta"></div></div>';
+    const cv = trans.querySelector('canvas'), ctx = cv.getContext('2d'); cv.width = innerWidth; cv.height = innerHeight;
+    const brasas = Array.from({ length: 200 }, () => ({ x: Math.random() * cv.width, y: cv.height * (.4 + Math.random() * .7), v: 60 + Math.random() * 240, r: 1 + Math.random() * 3.5, f: Math.random() * 6 }));
+    const t0 = performance.now();
+    (function passo(agora) { const s = (agora - t0) / 1000; ctx.clearRect(0, 0, cv.width, cv.height);
+      for (const b of brasas) { ctx.fillStyle = `rgba(255,${120 + Math.floor(80 * Math.sin(b.f + s * 9))},30,${Math.max(0, 1 - s / 1.6)})`; ctx.beginPath(); ctx.arc(b.x + Math.sin(b.f + s * 3) * 12, b.y - b.v * s, b.r, 0, 6.3); ctx.fill(); }
+      if (s < 1.9) requestAnimationFrame(passo); })(t0);
+    return { troca:1300, fim:1900 };
+  }
+  trans.innerHTML = `<div class="poco"></div><div class="portas"><i></i><i></i></div><div class="trans-visor">${dir > 0 ? '▲' : '▼'} ${String(atual + 1).padStart(2, '0')}</div>`;
+  return { troca:450, fim:1500 };
+}
+let ocupado = false;
+function ir(n) {
+  n = Math.max(0, Math.min(telas.length - 1, n));
+  if (n === atual || ocupado) return;
+  const dir = n > atual ? 1 : -1; atual = n;
+  const tempo = transicao(telas[n], dir);
+  ocupado = true;
+  trans.classList.remove('vai'); void trans.offsetWidth; if (tempo.fim) trans.classList.add('vai');
+  setTimeout(() => montar(telas[n]), tempo.troca);
+  setTimeout(() => { trans.classList.remove('vai'); trans.innerHTML = ''; ocupado = false; }, tempo.fim);
+  try { history.replaceState(null, '', '#' + (n + 1)); } catch (e) {}
+}
+document.addEventListener('keydown', e => {
+  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); ir(atual + 1); }
+  else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); ir(atual - 1); }
+  else if (e.key === 'Home') ir(0); else if (e.key === 'End') ir(telas.length - 1);
+  else if (e.key.toLowerCase() === 'f') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }
+});
+document.addEventListener('click', e => { if (e.target.closest('video, button')) return; ir(e.clientX < innerWidth * 0.3 ? atual - 1 : atual + 1); });
+atual = Math.max(0, Math.min(telas.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1));
+montar(telas[atual]);
+</script>
+</body>
+</html>
