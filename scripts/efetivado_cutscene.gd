@@ -3,7 +3,7 @@ class_name EfetivadoCutscene
 
 ## Cena final "Efetivado", completa: 31 planos de 2,7 s a 146,5 s, nos tempos,
 ## câmeras e ações do vídeo de referência (portados da cutscene em HTML).
-## O banco de dados central da Nódulo está se corrompendo e alguém precisa entrar no
+## O banco de dados central da Cifra está se corrompendo e alguém precisa entrar no
 ## Núcleo e segurar as conexões por dentro, sem volta. Vindo do subsolo 2D
 ## (scripts/world/dc_sacrificio.gd), o estagiário (humano 3D do MakeHuman) termina a
 ## despedida na antessala — o mesmo cenário 3D que o 2D mostrava ao vivo atrás dos sprites —,
@@ -1508,7 +1508,7 @@ func _draw_overlay() -> void:
 		overlay.draw_rect(Rect2(640.0 - line_w * 0.5, 372.0, line_w, 2.0), Color(GOLD, a))
 		_centered(font, "ESTAGIÁRIO", 300.0, 18, Color(0.75, 0.80, 0.86, a * 0.8))
 		_centered(font, "EFETIVADO", 352.0, 64, Color(GOLD, a))
-		_centered(font, "O banco de dados da Nódulo está salvo. Alguém ficou lá dentro para segurá-lo.", 412.0, 18, Color(0.88, 0.91, 0.94, a))
+		_centered(font, "O banco de dados da Cifra está salvo. Alguém ficou lá dentro para segurá-lo.", 412.0, 18, Color(0.88, 0.91, 0.94, a))
 		_centered(font, "[ENTER] continuar", 640.0, 14, Color(GOLD, a * 0.75))
 		return
 	# barras de cinema

@@ -55,7 +55,7 @@ func _init() -> void:
 	add_child(_timer)
 	_sons = Sons.new()
 	add_child(_sons)
-	_escrever("Microsoft Windows [versão 11.0.26100]\n(c) Nódulo Corporation. Todos os direitos reservados.\n".split("\n"))
+	_escrever("Microsoft Windows [versão 11.0.26100]\n(c) Cifra Segurança Digital. Todos os direitos reservados.\n".split("\n"))
 
 
 func _ready() -> void:
@@ -98,7 +98,7 @@ func executar(linha: String) -> void:
 	match cmd:
 		"help":
 			_escrever(["Comandos:", "  help      esta lista", "  dir       lista a pasta", "  cls       limpa a tela",
-					"  whoami    quem é você", "  ping nodulo", "  " + _comando + "    configura o ambiente do Dia 1"])
+					"  whoami    quem é você", "  ping cifra", "  " + _comando + "    configura o ambiente do Dia 1"])
 		"dir":
 			_escrever([" Pasta de C:\\Users\\estagiario", "", "05/10/2026  09:00    <DIR>  Documentos", "05/10/2026  09:00    <DIR>  Downloads",
 					"05/10/2026  09:01             0  motivacao.txt"])
@@ -106,9 +106,9 @@ func executar(linha: String) -> void:
 			_linhas.clear()
 			_redesenhar()
 		"whoami":
-			_escrever(["nodulo\\estagiario"])
-		"ping nodulo":
-			_escrever(["Disparando nodulo.local com 32 bytes:", "Resposta de 10.0.0.1: tempo=1ms", "Resposta de 10.0.0.1: tempo=1ms",
+			_escrever(["cifra\\estagiario"])
+		"ping cifra":
+			_escrever(["Disparando cifra.local com 32 bytes:", "Resposta de 10.0.0.1: tempo=1ms", "Resposta de 10.0.0.1: tempo=1ms",
 					"Resposta de 10.0.0.1: tempo=0ms (o servidor está feliz)"])
 		_:
 			_escrever(["'%s' não é reconhecido como um comando interno ou externo, um programa operável ou um arquivo em lote." % linha.strip_edges().split(" ")[0]])

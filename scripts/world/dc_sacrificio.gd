@@ -1,7 +1,7 @@
 extends Node2D
 ## O final "alguém tem que ficar", na parte 2D.
 ##
-## Depois do desafio do Colecionador o banco de dados central da Nódulo começa a se corromper:
+## Depois do desafio do Colecionador o banco de dados central da Cifra começa a se corromper:
 ## alarme no prédio, o Colecionador explica que alguém precisa entrar no Núcleo e segurar as
 ## conexões por dentro — e quem entra não sai. O estagiário se oferece. O Subsolo (Data Center)
 ## abre no elevador; ele chega no meio de um apagão, atravessa o corredor de servidores em pane
@@ -264,7 +264,7 @@ func start_alarm() -> void:
 	_beats = [
 		[0.3, func(): _gesture("what")],
 		[1.0, func(): _say("Colecionador", "Esse alarme... é o Núcleo. O banco de dados central.", 3.2)],
-		[4.4, func(): _say("Colecionador", "Está se corrompendo. Vinte anos da Nódulo — clientes, código, tudo — sumindo.", 4.0)],
+		[4.4, func(): _say("Colecionador", "Está se corrompendo. Vinte anos da Cifra — clientes, código, tudo — sumindo.", 4.0)],
 		[8.6, func(): _say("Colecionador", "Alguém precisa entrar no Núcleo e segurar as conexões por dentro. Na mão.", 3.8)],
 		[12.6, [func(): _say("Colecionador", "Só que quem entra lá... não sai mais.", 3.0), func(): _cam(Vector2(980.0, 440.0), 1.55, 0.8)]],
 		[15.8, [func(): _gesture("me"), func(): _say("Estagiário", "Eu vou.", 2.0), func(): _cam(Vector2(game.player.position.x, 450.0), 1.7, 1.2)]],
@@ -355,7 +355,7 @@ func _start_farewell() -> void:
 	_beats = [
 		[1.4, [func(): _face(-1), func(): _say("Buddy", "Você não precisa fazer isso. A gente liga pro suporte, chama alguém de fora...", 3.8)]],
 		[4.6, func(): _play_music("despedida", -9.0, 0.0)],
-		[5.2, [func(): _face(-1), func(): _gesture("no"), func(): _say("Estagiário", "Não dá tempo. Se o Núcleo apagar, a Nódulo perde tudo.", 3.8)]],
+		[5.2, [func(): _face(-1), func(): _gesture("no"), func(): _say("Estagiário", "Não dá tempo. Se o Núcleo apagar, a Cifra perde tudo.", 3.8)]],
 		[9.4, [func(): _say("Buddy", "Quem entra aí... não volta. Você sabe disso, né?", 3.4), func(): _cam(Vector2(BUDDY_X + 20.0, 452.0), 1.8, 1.0)]],
 		[13.2, [func(): _gesture("yes"), func(): _say("Estagiário", "Sei.", 1.8), func(): _cam(Vector2(DOOR_X - 10.0, 456.0), 1.9, 1.2)]],
 		[15.2, [func(): _say("Buddy", "...Obrigado. Por tudo. Pelos seis meses.", 3.0), func(): _cam(Vector2((BUDDY_X + DOOR_X) * 0.5 - 300.0, 440.0), 0.95, 1.0)]],
@@ -439,7 +439,7 @@ func _start_epilogue() -> void:
 		[1.2, [func(): _terminal("> banco_de_dados_central: ONLINE  •  100% íntegro  •  0 registros perdidos"), func(): _sfx("rune_ping", -6.0)]],
 		[3.0, func(): _say("Mestre Forja", "Voltou. Tudo. Até os backups de 2006.", 3.2)],
 		[6.6, func(): _say("Guilhermina", "Ele chegou aqui com crachá de visitante. Faz seis meses.", 3.4)],
-		[10.4, func(): _say("Colecionador", "E agora é o funcionário mais importante da Nódulo. Efetivado. Para sempre.", 4.2)],
+		[10.4, func(): _say("Colecionador", "E agora é o funcionário mais importante da Cifra. Efetivado. Para sempre.", 4.2)],
 		[13.6, func(): homenagem.todos_gesto(0.16)],
 		[15.0, [func(): _say("Buddy", "...A gente não vai te esquecer, estagiário.", 3.2), func(): _cam(Vector2(DOOR_X - 120.0, 400.0), 1.6, 0.6)]],
 		[18.6, [func(): _terminal("> estagiario: online"), func(): _sfx("ping", -8.0)]],
@@ -697,7 +697,7 @@ func _process(delta: float) -> void:
 		if not _forja_spoken and px > FORJA_X - 150.0:
 			_forja_spoken = true
 			_say("Mestre Forja", "Os backups caíram junto! O Núcleo está corrompendo o banco inteiro!", 3.6)
-			_beats.append([t + 3.9, func(): _say("Mestre Forja", "Vinte anos de Nódulo lá dentro... e daqui de fora eu não seguro.", 3.6)])
+			_beats.append([t + 3.9, func(): _say("Mestre Forja", "Vinte anos de Cifra lá dentro... e daqui de fora eu não seguro.", 3.6)])
 		if px > BUDDY_X - 175.0 and not game.dialogue_active and not (_glitch_on() and glitch.blocks_farewell()):
 			_start_farewell()
 	# fala some depois do tempo dela
@@ -1084,7 +1084,7 @@ func _draw_end_card(c: Node2D, vp: Vector2) -> void:
 	var a := end_card
 	var lines := [
 		["FIM", 64, GOLD, 300.0],
-		["O banco de dados da Nódulo está salvo.", 20, Color(0.92, 0.94, 0.96), 356.0],
+		["O banco de dados da Cifra está salvo.", 20, Color(0.92, 0.94, 0.96), 356.0],
 		["Alguém ficou lá dentro para segurá-lo — efetivado, para sempre.", 20, Color(0.92, 0.94, 0.96), 386.0],
 		["Humanos 3D: MakeHuman/MPFB2 (CC0)  •  Dead Cells © Motion Twin/Evil Empire  •  GTA San Andreas © Rockstar", 13, Color(0.6, 0.66, 0.7), 470.0],
 		["Projeto acadêmico, sem fins lucrativos.", 13, Color(0.6, 0.66, 0.7), 492.0],

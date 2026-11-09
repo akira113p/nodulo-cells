@@ -6,22 +6,22 @@
   "treinamentos": {
     "reg_cyber": {
       "titulo": "Ciber: não clica, não cai",
-      "mundo": "Caixa de entrada do Nódulo-Verso",
+      "mundo": "Caixa de entrada do Cifraverso",
       "npc": "Seu Moeda",
       "dia": 1,
       "tempo_s": 20,
       "opcoes_fixas": ["É golpe: denunciar", "É legítimo: pode abrir"],
       "cartas": [
-        {"de": "rh-pagamentos@nodulo-folha.co", "assunto": "URGENTE: confirme sua senha para receber o salário", "corpo": "Clique no link em 10 minutos ou o seu pagamento será bloqueado.", "certa": 0, "explica": "Domínio parecido com o da empresa, urgência e pedido de senha: três sinais clássicos de phishing."},
-        {"de": "ti@nodulo.com.br", "assunto": "Seu acesso ao repositório foi liberado", "corpo": "Conforme combinado, o acesso já está ativo. Nenhum link: é só entrar normalmente.", "certa": 1, "explica": "Domínio correto, sem link, sem pressa e sem pedido de dados. Dá para abrir."},
-        {"de": "ceo@nodulo.com.br.verificar-login.net", "assunto": "Preciso de 3 cartões-presente agora", "corpo": "Estou em reunião e não posso falar. Compre e me mande os códigos.", "certa": 0, "explica": "O domínio de verdade é o que vem antes da primeira barra: aqui é verificar-login.net. Pedido de dinheiro com sigilo é golpe."},
-        {"de": "calendario@nodulo.com.br", "assunto": "Convite: 1:1 com seu buddy, quinta às 15h", "corpo": "Convite criado no calendário corporativo.", "certa": 1, "explica": "Convite interno, de domínio correto e sem pedir nada. Pode aceitar."},
-        {"de": "suporte@nodulo.com.br", "assunto": "Atualização de segurança obrigatória", "corpo": "Instale agora o anexo atualizacao.exe para não perder o acesso.", "certa": 0, "explica": "TI não manda programa por e-mail. Anexo executável com pressa é o golpe mais comum."}
+        {"de": "rh-pagamentos@cifra-folha.co", "assunto": "URGENTE: confirme sua senha para receber o salário", "corpo": "Clique no link em 10 minutos ou o seu pagamento será bloqueado.", "certa": 0, "explica": "Domínio parecido com o da empresa, urgência e pedido de senha: três sinais clássicos de phishing."},
+        {"de": "ti@cifra.com.br", "assunto": "Seu acesso ao repositório foi liberado", "corpo": "Conforme combinado, o acesso já está ativo. Nenhum link: é só entrar normalmente.", "certa": 1, "explica": "Domínio correto, sem link, sem pressa e sem pedido de dados. Dá para abrir."},
+        {"de": "ceo@cifra.com.br.verificar-login.net", "assunto": "Preciso de 3 cartões-presente agora", "corpo": "Estou em reunião e não posso falar. Compre e me mande os códigos.", "certa": 0, "explica": "O domínio de verdade é o que vem antes da primeira barra: aqui é verificar-login.net. Pedido de dinheiro com sigilo é golpe."},
+        {"de": "calendario@cifra.com.br", "assunto": "Convite: 1:1 com seu buddy, quinta às 15h", "corpo": "Convite criado no calendário corporativo.", "certa": 1, "explica": "Convite interno, de domínio correto e sem pedir nada. Pode aceitar."},
+        {"de": "suporte@cifra.com.br", "assunto": "Atualização de segurança obrigatória", "corpo": "Instale agora o anexo atualizacao.exe para não perder o acesso.", "certa": 0, "explica": "TI não manda programa por e-mail. Anexo executável com pressa é o golpe mais comum."}
       ]
     },
     "reg_lgpd": {
       "titulo": "LGPD: dados em jogo",
-      "mundo": "Consultório do Nódulo-Verso",
+      "mundo": "Consultório do Cifraverso",
       "npc": "Doutora Peste",
       "dia": 5,
       "tempo_s": 0,
@@ -34,7 +34,7 @@
     },
     "reg_assedio": {
       "titulo": "Prevenção a assédio",
-      "mundo": "Sala de reunião do Nódulo-Verso",
+      "mundo": "Sala de reunião do Cifraverso",
       "npc": "Estagiário Veterano",
       "dia": 15,
       "tempo_s": 0,
@@ -47,7 +47,7 @@
     },
     "reg_compliance": {
       "titulo": "Compliance: conflito de interesse",
-      "mundo": "Laboratório do Nódulo-Verso",
+      "mundo": "Laboratório do Cifraverso",
       "npc": "Lia Headset",
       "dia": 22,
       "tempo_s": 0,
@@ -60,7 +60,7 @@
     },
     "reg_fraude": {
       "titulo": "Prevenção a fraudes",
-      "mundo": "Mercado do Nódulo-Verso",
+      "mundo": "Mercado do Cifraverso",
       "npc": "Mercador",
       "dia": 28,
       "tempo_s": 0,

@@ -4,7 +4,7 @@ extends CanvasLayer
 ## imagem vira a cena da referência (~/Downloads/iniciogame.mp4) quadro a quadro: a porta abre, a
 ## silhueta entra, ele acende a luz, larga as chaves e um papel na cômoda, fecha a porta, olha o
 ## capacete, larga o capacete, tira a mochila, vai cabisbaixo até a cama e senta de costas; corte
-## para o close do rosto. Depois o celular vibra: o RH da Nódulo avisa que ele passou no estágio,
+## para o close do rosto. Depois o celular vibra: o RH da Cifra avisa que ele passou no estágio,
 ## amanhã às 8h, arrumado. Ele sorri, escurece, "no dia seguinte" e o jogo começa na recepção.
 ##
 ## Corpo, dedos e rosto são a captura do próprio vídeo (tools/intro/mocap: MediaPipe -> esqueleto
@@ -68,7 +68,7 @@ const METODO := [
 ]
 var _lista_painel: Array = []
 const CREDITS := [
-	"Nódulo Cells — onboarding de estagiários",
+	"Cifra Cells — onboarding de estagiários",
 	"Projeto acadêmico, sem fins comerciais",
 	"",
 	"Código, roteiro e cenas 3D: Claude (Claude Code)",
@@ -621,8 +621,8 @@ func _draw_ui() -> void:
 	var ss := Assets.font_size("adys_18")
 	var base := Vector2(96, 438)
 	var glow := 0.5 + 0.5 * sin(menu_time * 1.3)
-	ui.draw_string(title_font, base + Vector2(2, 3), "NÓDULO CELLS", HORIZONTAL_ALIGNMENT_LEFT, -1, ts, Color(0, 0, 0, 0.6 * a))
-	ui.draw_string(title_font, base, "NÓDULO CELLS", HORIZONTAL_ALIGNMENT_LEFT, -1, ts, Color(1.0, 0.86, 0.6, a).lerp(Color(1.0, 0.95, 0.82, a), glow * 0.4))
+	ui.draw_string(title_font, base + Vector2(2, 3), "CIFRA CELLS", HORIZONTAL_ALIGNMENT_LEFT, -1, ts, Color(0, 0, 0, 0.6 * a))
+	ui.draw_string(title_font, base, "CIFRA CELLS", HORIZONTAL_ALIGNMENT_LEFT, -1, ts, Color(1.0, 0.86, 0.6, a).lerp(Color(1.0, 0.95, 0.82, a), glow * 0.4))
 	ui.draw_string(small, base + Vector2(4, 30), "onboarding de estagiários  ·  90 dias, um mundo de jogo por andar", HORIZONTAL_ALIGNMENT_LEFT, -1, ss, Color(0.85, 0.82, 0.76, 0.75 * a))
 	_menu_rects.clear()
 	if state == "creditos":
@@ -663,7 +663,7 @@ func _draw_card() -> void:
 	var blink := 1.0 if fmod(t - CARD, 1.0) < 0.55 else 0.35
 	card.draw_string(small, Vector2(0, 238), "No dia seguinte", HORIZONTAL_ALIGNMENT_CENTER, VIEW.x, ss, Color(0.9, 0.87, 0.8, a))
 	card.draw_string(big, Vector2(0, 392), "07%s%02d" % [":" if blink > 0.5 else " ", mins], HORIZONTAL_ALIGNMENT_CENTER, VIEW.x, bs * 2, Color(1.0, 0.86, 0.6, a))
-	card.draw_string(small, Vector2(0, 500), "Primeiro dia de estágio na Nódulo", HORIZONTAL_ALIGNMENT_CENTER, VIEW.x, ss, Color(0.85, 0.82, 0.76, a * 0.8))
+	card.draw_string(small, Vector2(0, 500), "Primeiro dia de estágio na Cifra", HORIZONTAL_ALIGNMENT_CENTER, VIEW.x, ss, Color(0.85, 0.82, 0.76, a * 0.8))
 
 
 # ------------------------------------------------------------------ tempo

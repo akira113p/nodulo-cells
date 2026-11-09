@@ -1,6 +1,6 @@
 extends Node2D
 
-## Cena principal: NÓDULO CELLS — onboarding de estagiários num escritório onde
+## Cena principal: CIFRA CELLS — onboarding de estagiários num escritório onde
 ## cada andar é um jogo. O primeiro andar usa os assets do Dead Cells (Motion Twin /
 ## Evil Empire, uso acadêmico): cenário 2.5D em scripts/world, interface em scripts/ui.
 ## - Física do Dead Cells e uma identidade visual fixa para o estagiário.
@@ -306,7 +306,7 @@ func _on_loki_cutscene_finished() -> void:
 		return
 	game_won = true
 	victory_banner_timer = 8.0
-	_show_toast("Efetivado! Agora você faz parte da Nódulo.", 6.0)
+	_show_toast("Efetivado! Agora você faz parte da Cifra.", 6.0)
 
 func start_pokemon_battle() -> void:
 	_cancel_gta_cameo()
@@ -339,7 +339,7 @@ func stop_intro_sequence(start_cameo_after := true) -> void:
 	if intro_music != null and intro_music.playing:
 		intro_music.stop()
 	player.visible = true
-	_show_toast("Bem-vindo à Nódulo! [A/D] Correr | [Espaço] Pulo Duplo | [Shift] Roll | [E] Conversar", 6.5)
+	_show_toast("Bem-vindo à Cifra! [A/D] Correr | [Espaço] Pulo Duplo | [Shift] Roll | [E] Conversar", 6.5)
 	if start_cameo_after:
 		_start_gta_cameo_once()
 
@@ -526,7 +526,7 @@ func load_room(room_idx: int, spawn_x: float) -> void:
 	player.position = Vector2(spawn_x, ground_y)
 	player.velocity = Vector2.ZERO
 
-	biome_banner_title = String(room.get("nome", "Nódulo")).to_upper()
+	biome_banner_title = String(room.get("nome", "Cifra")).to_upper()
 	biome_banner_sub = String(room.get("subtitulo", "Modo História — Onboarding"))
 	biome_banner_timer = 3.2
 	if dc_world != null:

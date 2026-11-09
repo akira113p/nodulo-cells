@@ -84,7 +84,7 @@ static func desenhar(c: CanvasItem, d: Dictionary) -> void:
 	c.draw_circle(centro, 5.5, papel)
 	_texto(c, "berylium_48", 142.0, "CERTIFICADO", tinta)
 	_texto(c, "berylium_48", 196.0, "DE EFETIVAÇÃO", tinta)
-	_texto(c, "dosis_18", 262.0, "Nódulo Cells • Onboarding de Estagiários", ouro)
+	_texto(c, "dosis_18", 262.0, "Cifra Cells • Onboarding de Estagiários", ouro)
 	var y := 298.0
 	for linha in ["Certificamos que o(a) estagiário(a) percorreu os sete andares do prédio,", "reuniu as células de cada universo, aprendeu a pedir ajuda cedo",
 			"e foi efetivado(a) com a aprovação da Diretoria."]:

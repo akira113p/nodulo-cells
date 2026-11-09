@@ -1,5 +1,5 @@
 extends RefCounted
-## A meta de Jogador Nº 1 dentro do Nódulo-Verso: três Chaves abrem o portal do certificado de onboarding, e o Ovo dourado (a célula
+## A meta de Jogador Nº 1 dentro do Cifraverso: três Chaves abrem o portal do certificado de onboarding, e o Ovo dourado (a célula
 ## escondida no Laboratório) é a caça ao tesouro. O vilão é o Atalho de Onboarding, a empresa fictícia de planilha e PDF: ele perde
 ## quando as três Chaves estão abertas. Nomes, falas e símbolos são originais; só a estrutura (chaves, ovo, empresa rival) vem do filme.
 
@@ -43,8 +43,8 @@ static func nome(id: String) -> String:
 ## A mensagem que o RH manda no celular quando uma chave (ou o ovo) é conquistada.
 static func mensagem(id: String, e: Dictionary) -> String:
 	if id == "ovo":
-		return "Você achou o Ovo dourado do Nódulo-Verso! Pouca gente procura além da missão: isso é curiosidade, e a gente valoriza."
+		return "Você achou o Ovo dourado do Cifraverso! Pouca gente procura além da missão: isso é curiosidade, e a gente valoriza."
 	if portal_aberto(e):
-		return "As três Chaves estão abertas e o portal do Nódulo-Verso se abriu. O Atalho de Onboarding, a empresa da planilha e do PDF, perdeu: você concluiu o onboarding do jeito jogado."
+		return "As três Chaves estão abertas e o portal do Cifraverso se abriu. O Atalho de Onboarding, a empresa da planilha e do PDF, perdeu: você concluiu o onboarding do jeito jogado."
 	var faltam := LISTA.size() - total(e)
-	return "Você abriu a %s! Faltam %d Chave%s para o portal do Nódulo-Verso. O Atalho de Onboarding ainda quer que todo mundo desista no meio." % [nome(id), faltam, "" if faltam == 1 else "s"]
+	return "Você abriu a %s! Faltam %d Chave%s para o portal do Cifraverso. O Atalho de Onboarding ainda quer que todo mundo desista no meio." % [nome(id), faltam, "" if faltam == 1 else "s"]

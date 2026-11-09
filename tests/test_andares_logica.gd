@@ -65,7 +65,7 @@ func _triagem(d: Dictionary) -> void:
 	# um e-mail com o domínio certo mas pedido absurdo existe (o golpe do favor do CEO)
 	var achou := false
 	for e in emails:
-		if bool(e["phishing"]) and String(e["de"]).contains("@nodulo.com.br>"):
+		if bool(e["phishing"]) and String(e["de"]).contains("@cifra.com.br>"):
 			achou = true
 	expect(achou, "há um golpe com o domínio oficial (confirmar por outro canal)")
 

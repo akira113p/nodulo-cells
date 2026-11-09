@@ -1,6 +1,6 @@
 {
   "empresa": {
-    "nome": "Nódulo Portugal",
+    "nome": "Cifra Portugal",
     "pais": "Portugal",
     "idioma": "pt-PT",
     "versao": "1.0",
@@ -8,7 +8,7 @@
   },
   "regulacao": {
     "lei_dados": "RGPD",
-    "canal_etica": "Canal de Denúncias Nódulo (Lei n.º 93/2021, anónimo), portal interno",
+    "canal_etica": "Canal de Denúncias Cifra (Lei n.º 93/2021, anónimo), portal interno",
     "overrides": {
       "reg_lgpd": {
         "titulo": "RGPD: dados em jogo",

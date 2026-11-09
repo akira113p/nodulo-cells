@@ -43,7 +43,7 @@ func _run() -> void:
 	expect(d.feitas.get("arquivos", false) and not d.tudo_feito(), "arquivos marcado")
 
 	var nav = d.abrir_app("navegador").conteudo.get_child(0)
-	nav.ir("intranet.nodulo.local")
+	nav.ir("intranet.cifra.local")
 	nav.entrar(conteudo["intranet"]["usuario"], conteudo["intranet"]["senha"])
 	expect(d.feitas.get("intranet", false) and not d.tudo_feito(), "intranet marcada")
 

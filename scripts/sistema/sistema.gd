@@ -181,7 +181,7 @@ func _input(event: InputEvent) -> void:
 		kpi_hud.alternar()  # painel da jornada de 90 dias
 		return
 	if event.keycode == KEY_M and celular != null and pausa == null and painel == null:
-		celular.alternar()  # celular com o RH da Nódulo
+		celular.alternar()  # celular com o RH da Cifra
 		return
 	if event.keycode == KEY_G and mesa != null and pausa == null and painel == null:
 		mesa.alternar()  # Mesa do RH (demonstração)
@@ -549,7 +549,7 @@ func _checar_boas_vindas() -> void:
 
 
 func _mensagem_chegou(_m: Dictionary) -> void:
-	game._show_toast("Nova mensagem do RH Nódulo: aperte [M] para abrir o celular", 4.0)
+	game._show_toast("Nova mensagem do RH Cifra: aperte [M] para abrir o celular", 4.0)
 
 
 ## O pacote da empresa mudou (ou foi carregado): o treinamento de dados que o jogo mostra e abre passa a ser o do país.

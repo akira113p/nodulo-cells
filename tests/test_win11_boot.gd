@@ -37,7 +37,7 @@ func _conteudo() -> void:
 	expect((d["emails"] as Array).size() == 3, "3 emails")
 	for e in d["emails"]:
 		expect((e["respostas"] as Array).size() == 3 and int(e["resposta_certa"]) in [0, 1, 2], "email %s tem 3 respostas e a certa" % e["id"])
-	expect(String(d["emails"][1]["corpo"]).contains("intranet.nodulo.local"), "o email 2 traz a URL da intranet")
+	expect(String(d["emails"][1]["corpo"]).contains("intranet.cifra.local"), "o email 2 traz a URL da intranet")
 	expect(String(d["emails"][1]["corpo"]).contains(String(d["intranet"]["senha"])), "o email 2 traz a senha provisória")
 	expect((d["arquivos"] as Array).size() == 5, "5 arquivos em Downloads")
 	for a in d["arquivos"]:

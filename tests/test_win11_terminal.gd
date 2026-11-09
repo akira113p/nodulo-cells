@@ -3,7 +3,7 @@ extends SceneTree
 # Terminal do Win11: comandos do cmd, o setup do onboarding (tarefa "setup") e o histórico.
 
 const Terminal := preload("res://scripts/win11/win11_app_terminal.gd")
-const COMANDO := "nodulo setup --dia1"
+const COMANDO := "cifra setup --dia1"
 
 var falhas := 0
 
@@ -25,7 +25,7 @@ func _run() -> void:
 	t.executar("foo")
 	expect(_tem(t, "'foo' não é reconhecido como um comando interno"), "comando desconhecido imprime a mensagem do cmd")
 	t.executar("whoami")
-	expect(_tem(t, "nodulo\\estagiario"), "whoami")
+	expect(_tem(t, "cifra\\estagiario"), "whoami")
 	t.executar("cls")
 	expect(t.linhas().is_empty(), "cls limpa a tela")
 

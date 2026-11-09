@@ -1,5 +1,5 @@
 extends Control
-## Navegador (Edge pixel): intranet da Nódulo com login (tarefa "intranet"), 404 de humor, Bing e uma página secreta.
+## Navegador (Edge pixel): intranet da Cifra com login (tarefa "intranet"), 404 de humor, Bing e uma página secreta.
 
 signal tarefa_feita(id)
 
@@ -22,12 +22,12 @@ var _aviso: Label
 var _sons: Node
 
 const PAGINAS := {
-	"inicio": "Nódulo — Página inicial\n\nBem-vindo(a) à rede da Nódulo.\nDica: a intranet fica em intranet.nodulo.local",
-	"intranet": "Intranet Nódulo — Painel do Estagiário\n\nOlá, estagiário(a)! Seu acesso foi liberado.\n• Cultura: perguntar cedo evita retrabalho.\n• Buddy: todo mundo precisa de um.\n• Café: segundo andar, esquerda.",
+	"inicio": "Cifra — Página inicial\n\nBem-vindo(a) à rede da Cifra.\nDica: a intranet fica em intranet.cifra.local",
+	"intranet": "Intranet Cifra — Painel do Estagiário\n\nOlá, estagiário(a)! Seu acesso foi liberado.\n• Cultura: perguntar cedo evita retrabalho.\n• Buddy: todo mundo precisa de um.\n• Café: segundo andar, esquerda.",
 	"erro404": "404 — Página não encontrada\n\nEsta página saiu para o café e não voltou.",
 	"bing": "Bing\n\nPesquisar: \"como terminar o onboarding\"\n\nResultados:\n1. Faça o onboarding.\n2. Termine o onboarding.\n3. Anúncio: compre mais um monitor.",
 	"secreto": "Fórum da Forja (acesso restrito)\n\n\"Quem achou esta página merece um café.\"\n— Mestre Forja\n\nRegra da forja: senha não se compartilha.",
-	"login": "Intranet Nódulo — Entrar\n\nUse seu usuário e a senha provisória do email do Dia 1.",
+	"login": "Intranet Cifra — Entrar\n\nUse seu usuário e a senha provisória do email do Dia 1.",
 }
 
 
@@ -91,13 +91,13 @@ func ir(url: String) -> String:
 	var u := _normalizar(url)
 	var id := "erro404"
 	match u:
-		"", "nodulo.local":
+		"", "cifra.local":
 			id = "inicio"
-		"intranet.nodulo.local":
+		"intranet.cifra.local":
 			id = "intranet" if _logado else "login"
 		"bing.com", "bing":
 			id = "bing"
-		"nodulo.local/forja":
+		"cifra.local/forja":
 			id = "secreto"
 	_url.text = u
 	_mostrar(id)

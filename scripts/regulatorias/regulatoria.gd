@@ -254,7 +254,7 @@ func _desenhar() -> void:
 	if estado == "pulso":
 		_pulso(ui, f, s, ft, st, x, y, iw, p)
 		return
-	ui.draw_string(f, Vector2(x, y), "NÓDULO-VERSO  ·  %s" % String(cfg.get("mundo", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, s, CIANO)
+	ui.draw_string(f, Vector2(x, y), "CIFRAVERSO  ·  %s" % String(cfg.get("mundo", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, s, CIANO)
 	ui.draw_string(ft, Vector2(x, y + 36), String(cfg.get("titulo", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, st, OURO)
 	var total := cartas.size()
 	for i in total:

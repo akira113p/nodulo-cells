@@ -15,10 +15,10 @@ const PASSOS := [
 		"como": ["Abra o Explorador de Arquivos.", "Arraste cada arquivo de Downloads para a pasta da barra esquerda:",
 			"@arquivos", "Dica: dê dois cliques num arquivo para abri-lo."]},
 	{"id": "intranet", "titulo": "Entrar na intranet",
-		"como": ["Abra o Navegador.", "Na barra de endereço, digite intranet.nodulo.local e dê Enter.",
+		"como": ["Abra o Navegador.", "Na barra de endereço, digite intranet.cifra.local e dê Enter.",
 			"Faça login. Usuário e senha provisória estão no e-mail \"Checklist\" do Dia 1."]},
 	{"id": "setup", "titulo": "Rodar o setup do ambiente",
-		"como": ["Abra o Terminal.", "Digite exatamente: nodulo setup --dia1", "Aperte Enter e espere terminar."]},
+		"como": ["Abra o Terminal.", "Digite exatamente: cifra setup --dia1", "Aperte Enter e espere terminar."]},
 ]
 
 const ARQUIVOS := [["contrato_estagio.pdf", "Contratos"], ["regras_da_casa.pdf", "Onboarding"],

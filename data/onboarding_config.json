@@ -1,12 +1,12 @@
 {
   "meta": {
-    "empresa": "Nódulo",
-    "titulo_jogo": "NÓDULO CELLS: o prédio onde cada andar é um jogo",
+    "empresa": "Cifra",
+    "titulo_jogo": "CIFRA CELLS: o prédio onde cada andar é um jogo",
     "subtitulo": "Onboarding de Estagiários em 90 dias — cada andar do prédio é um mundo de jogo",
-    "andar_atual": "Prédio da Nódulo",
+    "andar_atual": "Prédio da Cifra",
     "engine_base": "Assets do Dead Cells (Motion Twin / Evil Empire) extraídos do res.pak com REA + tools/extract_dc_office.py. Uso acadêmico, sem fins lucrativos.",
     "dica_edicao": "Cada andar é uma fase: termine a fase para o elevador liberar o próximo andar. [F5] recarrega JSON e sprites.",
-    "wrapper_narrativo": "O prédio da Nódulo é um 'Nódulo-Verso (um metaverso de onboarding)': cada andar emula um universo de jogo conhecido (plataforma, luta, dungeon, puzzle), e o estagiário avança coletando certificações regulatórias como se fossem chaves. Estilo inspirado em Jogador Nº 1, sem reproduzir personagens nem falas.",
+    "wrapper_narrativo": "O prédio da Cifra é um 'Cifraverso (um metaverso de onboarding)': cada andar emula um universo de jogo conhecido (plataforma, luta, dungeon, puzzle), e o estagiário avança coletando certificações regulatórias como se fossem chaves. Estilo inspirado em Jogador Nº 1, sem reproduzir personagens nem falas.",
     "vilao": "Atalho de Onboarding — a empresa fictícia que faz integração por planilha e mata engajamento. O estagiário derrota esse vilão terminando os 90 dias com todos os certificados e NPS positivo.",
     "jornada_90_dias": {
       "pontos_contato": [
@@ -32,11 +32,12 @@
       "conclusao_regulatorio": "100% exigido para auditoria",
       "rampage": "tempo até o estagiário executar uma tarefa real do início ao fim",
       "soft_skills": "radar de 6 soft skills e medalha Resolução (Central de Chamados); a checagem de realidade vira dado para o RH"
-    }
+    },
+    "ramo": "Cifra Segurança Digital: empresa de cibersegurança que protege dados de bancos, hospitais e lojas."
   },
   "player": {
     "nome": "O Estagiário",
-    "cargo": "Estagiário — Dia 1 na Nódulo",
+    "cargo": "Estagiário — Dia 1 na Cifra",
     "skin_padrao": "estagiario",
     "pasta_sprites_custom": "res://assets/custom_override/player",
     "pasta_sprites_office": "res://assets/sprites/skins/beheaded_suit",
@@ -65,14 +66,14 @@
   },
   "cenario": {
     "manifesto_assets": "res://assets/sprites/dc_office/manifest.json",
-    "bioma": "Escritório da Nódulo (cada andar é um jogo)",
+    "bioma": "Escritório da Cifra (cada andar é um jogo)",
     "escala_mundo": 2.0
   },
   "missoes_onboarding": [
     {
       "id": "reg_lgpd",
       "titulo": "R. LGPD: dados em jogo (fale com Doutora Peste)",
-      "descricao": "Treinamento regulatório no mundo Consultório do Nódulo-Verso: converse com Doutora Peste e acerte todas as cartas.",
+      "descricao": "Treinamento regulatório no mundo Consultório do Cifraverso: converse com Doutora Peste e acerte todas as cartas.",
       "fase": "regulamentar",
       "dia": 5,
       "kpi": "conclusao_regulatorio"
@@ -80,7 +81,7 @@
     {
       "id": "reg_cyber",
       "titulo": "R. Ciber: não clica, não cai (fale com Seu Moeda)",
-      "descricao": "Treinamento regulatório no mundo Caixa de entrada do Nódulo-Verso: converse com Seu Moeda e acerte todas as cartas.",
+      "descricao": "Treinamento regulatório no mundo Caixa de entrada do Cifraverso: converse com Seu Moeda e acerte todas as cartas.",
       "fase": "regulamentar",
       "dia": 1,
       "kpi": "conclusao_regulatorio"
@@ -88,7 +89,7 @@
     {
       "id": "reg_assedio",
       "titulo": "R. Prevenção a assédio (fale com Estagiário Veterano)",
-      "descricao": "Treinamento regulatório no mundo Sala de reunião do Nódulo-Verso: converse com Estagiário Veterano e acerte todas as cartas.",
+      "descricao": "Treinamento regulatório no mundo Sala de reunião do Cifraverso: converse com Estagiário Veterano e acerte todas as cartas.",
       "fase": "regulamentar",
       "dia": 15,
       "kpi": "conclusao_regulatorio"
@@ -96,7 +97,7 @@
     {
       "id": "reg_compliance",
       "titulo": "R. Compliance: conflito de interesse (fale com Lia Headset)",
-      "descricao": "Treinamento regulatório no mundo Laboratório do Nódulo-Verso: converse com Lia Headset e acerte todas as cartas.",
+      "descricao": "Treinamento regulatório no mundo Laboratório do Cifraverso: converse com Lia Headset e acerte todas as cartas.",
       "fase": "regulamentar",
       "dia": 22,
       "kpi": "conclusao_regulatorio"
@@ -104,7 +105,7 @@
     {
       "id": "reg_fraude",
       "titulo": "R. Prevenção a fraudes (fale com Mercador)",
-      "descricao": "Treinamento regulatório no mundo Mercado do Nódulo-Verso: converse com Mercador e acerte todas as cartas.",
+      "descricao": "Treinamento regulatório no mundo Mercado do Cifraverso: converse com Mercador e acerte todas as cartas.",
       "fase": "regulamentar",
       "dia": 28,
       "kpi": "conclusao_regulatorio"
@@ -203,7 +204,7 @@
           "y": 520,
           "missao_id": "cracha_recepcao",
           "dialogos": [
-            "Guilhermina: Bem-vindo(a) ao NÓDULOVERSO! Neste prédio cada andar é um mundo de jogo, e cada mundo ensina uma parte dos seus 90 dias de onboarding.",
+            "Guilhermina: Bem-vindo(a) à CIFRA, a empresa de cibersegurança que protege os dados de bancos, hospitais e lojas! Este prédio é o CIFRAVERSO: cada andar é um mundo de jogo, e cada mundo ensina uma parte dos seus 90 dias de onboarding.",
             "Guilhermina: Tome seu CRACHÁ! [A/D] corre, [Espaço] pula duas vezes, [Shift] rola e [E] conversa, abre portas e chama o elevador.",
             "Guilhermina: O elevador só libera o próximo andar quando você conclui a fase atual. Seu crachá já libera o 1º andar.",
             "Guilhermina: Cuidado com o ATALHO DE ONBOARDING, a empresa rival da planilha e do PDF: ela quer que você desista no meio. Abra as TRÊS CHAVES (Conformidade, Conversa e Núcleo) para derrotá-la e abrir o portal.",
@@ -260,7 +261,7 @@
           "titulo": "Pergaminho: Cultura",
           "x": 540,
           "y": 376,
-          "dica": "Cultura Nódulo: perguntar cedo evita retrabalho!"
+          "dica": "Cultura Cifra: perguntar cedo evita retrabalho!"
         }
       ],
       "portas": [
@@ -542,7 +543,7 @@
           "dialogos": [
             "Lia: Bem-vindo(a) ao Laboratório de Jogos! Aqui a gente testa os jogos de cada andar antes de abrir para o público.",
             "Lia: Achou um bug? Anote os passos para reproduzir, o que esperava e o que aconteceu. Bug sem passos vira lenda urbana.",
-            "Lia: Escondi uma CÉLULA DOURADA no topo das passarelas: é o nosso Ovo do Nódulo-Verso, como no OASIS. Considere seu primeiro teste de exploração!"
+            "Lia: Escondi uma CÉLULA DOURADA no topo das passarelas: é o nosso Ovo do Cifraverso, como no OASIS. Considere seu primeiro teste de exploração!"
           ],
           "treinamento": "reg_compliance"
         },
@@ -645,7 +646,7 @@
           "id": "ssf2_ganondorf",
           "sprite": "npc_ssf2_ganondorf",
           "nome": "Ganondorf",
-          "cargo": "CEO da Nódulo",
+          "cargo": "CEO da Cifra",
           "x": 1120,
           "y": 520,
           "missao_id": "crise_resolvida",
@@ -746,7 +747,7 @@
           "y": 520,
           "dialogos": [
             "Mestre Forja: Os backups caíram junto. O Núcleo está corrompendo o banco inteiro!",
-            "Mestre Forja: Vinte anos de Nódulo lá dentro... e daqui de fora eu não consigo segurar."
+            "Mestre Forja: Vinte anos de Cifra lá dentro... e daqui de fora eu não consigo segurar."
           ]
         },
         {

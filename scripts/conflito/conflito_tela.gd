@@ -538,7 +538,7 @@ func _d_fila() -> void:
 	var s := Assets.font_size("dosis_18")
 	var ft := Assets.font("adys_27")
 	var st := Assets.font_size("adys_27")
-	_txt(f, Vector2(140, 64), "NÓDULO-VERSO  ·  SALA DE PROBLEMAS", s, CIANO)
+	_txt(f, Vector2(140, 64), "CIFRAVERSO  ·  SALA DE PROBLEMAS", s, CIANO)
 	_txt(ft, Vector2(140, 104), "Central de Chamados", st + 6, OURO)
 	var feitos: Dictionary = kpis.conflitos if kpis != null else {}
 	var meta := int(dados.get("meta", {}).get("resolvidos_para_missao", 3))

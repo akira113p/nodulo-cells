@@ -1,6 +1,6 @@
 {
   "empresa": {
-    "nome": "Nódulo Brasil",
+    "nome": "Cifra Brasil",
     "pais": "Brasil",
     "idioma": "pt-BR",
     "versao": "1.0",
@@ -8,7 +8,7 @@
   },
   "regulacao": {
     "lei_dados": "LGPD",
-    "canal_etica": "Canal de Ética Nódulo (anônimo), ramal 0800 e portal interno",
+    "canal_etica": "Canal de Ética Cifra (anônimo), ramal 0800 e portal interno",
     "overrides": {}
   },
   "vaga": {

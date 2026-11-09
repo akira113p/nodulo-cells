@@ -1,5 +1,5 @@
 extends RefCounted
-## Planta de cada andar do prédio da Nódulo (cada andar é uma fase). Os móveis são
+## Planta de cada andar do prédio da Cifra (cada andar é uma fase). Os móveis são
 ## os sprites gerados em pixel-art/office (kind "office"); NPCs, itens, fontes e
 ## efeitos vêm do Dead Cells.
 ## Decor: x é o centro; "at" diz como y é usado: "floor" (base no chão, padrão),

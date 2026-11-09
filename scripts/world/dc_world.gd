@@ -1,5 +1,5 @@
 extends Node2D
-## Escritório 2.5D da Nódulo: cidade à noite pelas janelas, salão aberto com
+## Escritório 2.5D da Cifra: cidade à noite pelas janelas, salão aberto com
 ## fileiras de mesas ao fundo, parede, pilares, móveis em pixel art (gerados em
 ## pixel-art/office), portas, passarelas, luminárias e telas animadas, com luz 2D
 ## que revela o relevo pelos mapas de normais. NPCs, itens, efeitos e fontes vêm
@@ -865,7 +865,7 @@ func _draw_logo(c: CanvasItem) -> void:
 	if not layout.has("logo"):
 		return
 	var p: Array = layout["logo"]
-	var name := String(game.config.get("meta", {}).get("empresa", "Nódulo")).to_upper()
+	var name := String(game.config.get("meta", {}).get("empresa", "Cifra")).to_upper()
 	var font := Assets.font("berylium_48")
 	var fs := Assets.font_size("berylium_48")
 	var w := 400.0
@@ -1116,7 +1116,7 @@ func _draw_props_front(c: CanvasItem) -> void:
 			if String(d.get("o", "")) == "reception":
 				var r := _decor_rect(d)
 				var plate := Rect2(r.position + Vector2(35, 17) * S, Vector2(58, 12) * S)
-				var name := String(game.config.get("meta", {}).get("empresa", "Nódulo")).to_upper()
+				var name := String(game.config.get("meta", {}).get("empresa", "Cifra")).to_upper()
 				c.draw_string(Assets.font("adys_18"), Vector2(plate.position.x, plate.position.y + 19.0), name, HORIZONTAL_ALIGNMENT_CENTER, plate.size.x, Assets.font_size("adys_18"), Color(0.2, 0.12, 0.04))
 
 

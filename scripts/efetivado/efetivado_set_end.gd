@@ -1,7 +1,7 @@
 class_name EfetivadoSetEnd
 extends EfetivadoSet
 ## Planos 25-29: o campo escuro de destroços, os degraus com veios dourados, a
-## cadeira executiva dourada (o trono da Nódulo) dentro do anel quebrado e o leque de
+## cadeira executiva dourada (o trono da Cifra) dentro do anel quebrado e o leque de
 ## linhas que sobe atrás dele.
 
 var debris: Array = []
@@ -189,7 +189,7 @@ static func _crumpled(size: Vector3, seed: int, amount: float, jag_top := 0.0) -
 
 
 func _build_throne() -> void:
-	# cadeira executiva dourada (o "trono" da Nódulo): encosto alto capitonê, braços,
+	# cadeira executiva dourada (o "trono" da Cifra): encosto alto capitonê, braços,
 	# coluna a gás e base estrela com rodízios. O assento fica na mesma altura do trono
 	# antigo (0,42 acima do grupo), para a pose de sentar casar.
 	var gold := std(Color("#b9882c"), 0.2, 1.0, {"emission": Color("#4a2c06"), "energy": 0.22})

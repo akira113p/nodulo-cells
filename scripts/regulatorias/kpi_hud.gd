@@ -94,7 +94,7 @@ func _desenhar() -> void:
 	ui.draw_rect(p, CIANO.darkened(0.4), false, 2.0)
 	var x := p.position.x + 20.0
 	var y := p.position.y + 34.0
-	ui.draw_string(f, Vector2(x, y), "SUA JORNADA NO NÓDULO-VERSO", HORIZONTAL_ALIGNMENT_LEFT, -1, s + 2, OURO)
+	ui.draw_string(f, Vector2(x, y), "SUA JORNADA NO CIFRAVERSO", HORIZONTAL_ALIGNMENT_LEFT, -1, s + 2, OURO)
 	y += 34.0
 	_indicador(f, s, x, y, "Conclusão regulatória", "%d%%" % int(round(k.conclusao(total_reg) * 100.0)), "meta 100% (auditoria)", k.conclusao(total_reg) >= 1.0)
 	y += 52.0

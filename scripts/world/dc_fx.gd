@@ -421,7 +421,7 @@ func try_interact() -> bool:
 	game.player.facing = 1 if cx >= game.player.position.x else -1
 	game.player.play_context("drink")
 	game.player.activate_speed_combo(9.0)
-	game._show_toast("Café da Nódulo: energia extra por alguns segundos!", 3.0)
+	game._show_toast("Café da Cifra: energia extra por alguns segundos!", 3.0)
 	for d in _decor():
 		if String(d.get("c", "")) == "coffee_machine" and absf(float(d["x"]) - cx) < 1.0:
 			var r: Rect2 = game.dc_world._decor_rect(d)

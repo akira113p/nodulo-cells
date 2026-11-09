@@ -610,7 +610,7 @@ func _draw_victory(c: CanvasItem, vp: Vector2) -> void:
 	c.draw_rect(Rect2(Vector2.ZERO, vp), Color(0, 0, 0, 0.45 * a))
 	var r := Rect2(vp.x * 0.12, vp.y * 0.28, vp.x * 0.76, 250.0)
 	_box(c, "box_collector", r, 10, Color(1, 1, 1, a))
-	var empresa := String(game.config.get("meta", {}).get("empresa", "Nódulo"))
+	var empresa := String(game.config.get("meta", {}).get("empresa", "Cifra"))
 	_text(c, "berylium_48", Vector2(r.position.x, r.position.y + 70.0), "Onboarding concluído!", Color(GOLD.r, GOLD.g, GOLD.b, a), HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
 	_text(c, "dosis_18", Vector2(r.position.x, r.position.y + 118.0), "Você sobreviveu ao primeiro dia na %s." % empresa, Color(1, 1, 1, a), HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
 	_text(c, "dosis_18", Vector2(r.position.x, r.position.y + 152.0), "Prêmio especial: o NOTEBOOK do GAME ON está garantido!", Color(0.6, 1.0, 0.7, a), HORIZONTAL_ALIGNMENT_CENTER, r.size.x)

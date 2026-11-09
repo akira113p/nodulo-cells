@@ -1,5 +1,5 @@
 extends CanvasLayer
-## O celular do estagiário dentro do jogo (tecla [M]): a conversa com o "RH Nódulo". O RH manda as boas-vindas do dia 1, as mensagens
+## O celular do estagiário dentro do jogo (tecla [M]): a conversa com o "RH Cifra". O RH manda as boas-vindas do dia 1, as mensagens
 ## dos gatilhos das promessas, as da Mesa do RH e os avisos de atualização; o estagiário responde com 2 ou 3 botões rápidos, e a resposta
 ## volta gravada para a Mesa. Modal: congela o estagiário como a Central de Chamados. Mouse (clique nos botões, roda rola) e teclado
 ## (1, 2 e 3 respondem, setas rolam, M ou Esc fecham). O estado todo está em scripts/jornada/jornada.gd.
@@ -203,7 +203,7 @@ func _desenhar() -> void:
 	_rr(ui, cab, 22.0, BARRA)
 	ui.draw_circle(cab.position + Vector2(40.0, 38.0), 22.0, OURO)
 	ui.draw_string(f, cab.position + Vector2(30.0, 46.0), "RH", HORIZONTAL_ALIGNMENT_LEFT, -1, s, Color(0.1, 0.1, 0.12))
-	ui.draw_string(f, cab.position + Vector2(76.0, 34.0), "RH Nódulo", HORIZONTAL_ALIGNMENT_LEFT, -1, s + 3, Color(1, 1, 1))
+	ui.draw_string(f, cab.position + Vector2(76.0, 34.0), "RH Cifra", HORIZONTAL_ALIGNMENT_LEFT, -1, s + 3, Color(1, 1, 1))
 	ui.draw_string(f, cab.position + Vector2(76.0, 56.0), "%s  ·  v%s" % [Pacote.nome(), Pacote.versao_publicada()], HORIZONTAL_ALIGNMENT_LEFT, 280.0, s - 3, Color(0.7, 0.74, 0.8))
 	var pend: Dictionary = jornada.pendente() if jornada != null else {}
 	var rs: Array = pend.get("respostas", [])

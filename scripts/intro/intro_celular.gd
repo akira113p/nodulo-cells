@@ -1,14 +1,14 @@
 class_name IntroCelular
 extends Node3D
 ## O celular do estagiário no fim da abertura: aparelho 3D com a tela desenhada num SubViewport
-## (conversa com o RH da Nódulo). set_time(s) põe a tela no instante s desde que ele abre a
+## (conversa com o RH da Cifra). set_time(s) põe a tela no instante s desde que ele abre a
 ## conversa: "digitando…" e as mensagens chegando uma a uma, tudo função do tempo (seek).
 
 const SIZE := Vector2(0.071, 0.150)
 const SCREEN_PX := Vector2i(360, 760)
 ## [instante (s desde que ele abre a conversa), texto]
 const MSGS := [
-	[0.6, "Oi! Aqui é a Marta, do RH da Nódulo."],
+	[0.6, "Oi! Aqui é a Marta, do RH da Cifra."],
 	[2.0, "Parabéns: você passou para a vaga de estágio!"],
 	[3.5, "Seu primeiro dia é amanhã. Esteja aqui às 8h em ponto."],
 	[5.0, "E venha arrumado: camisa social e gravata."],
@@ -111,7 +111,7 @@ func _draw_lock(font: Font, w: float, h: float, oy: float) -> void:
 	var card := Rect2(14, oy + 290 - (1.0 - k) * 30.0, w - 28, 150)
 	_round_rect(card, 18.0, Color(0.2, 0.22, 0.27, 0.97 * k))
 	_avatar(Vector2(50, card.position.y + 40), 22)
-	ui.draw_string(_bold, Vector2(84, card.position.y + 36), "RH · Nódulo", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(1, 1, 1, k))
+	ui.draw_string(_bold, Vector2(84, card.position.y + 36), "RH · Cifra", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(1, 1, 1, k))
 	ui.draw_string(font, Vector2(w - 86, card.position.y + 36), "agora", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.75, 0.77, 0.8, k))
 	ui.draw_string(font, Vector2(84, card.position.y + 60), "2 novas mensagens", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(0.7, 0.72, 0.76, k))
 	ui.draw_string(_bold, Vector2(30, card.position.y + 100), "Parabéns: você passou", HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color(1, 1, 1, k))
@@ -169,7 +169,7 @@ func _draw_chat(font: Font, w: float, h: float) -> void:
 	# cabeçalho por cima das bolhas que sobem
 	ui.draw_rect(Rect2(0, 0, w, 128), Color(0.1, 0.12, 0.15))
 	_avatar(Vector2(54, 88), 28)
-	ui.draw_string(_bold, Vector2(96, 86), "RH · Nódulo", HORIZONTAL_ALIGNMENT_LEFT, -1, 27, Color(1, 1, 1))
+	ui.draw_string(_bold, Vector2(96, 86), "RH · Cifra", HORIZONTAL_ALIGNMENT_LEFT, -1, 27, Color(1, 1, 1))
 	ui.draw_string(font, Vector2(96, 112), "digitando…" if typing else "online", HORIZONTAL_ALIGNMENT_LEFT, -1, 19,
 		Color(0.45, 0.85, 0.55) if typing else Color(0.7, 0.72, 0.76))
 	# campo de resposta
