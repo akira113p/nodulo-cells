@@ -103,7 +103,7 @@ func _tecla(k: int) -> void:
 
 
 func _puro() -> void:
-	expect(Salvar.itens_do_menu(false) == ["Jogar", "Opções", "Créditos", "Sair"] and Salvar.itens_do_menu(true) == Salvar.itens_do_menu(false), "o menu é o mesmo com ou sem save: Jogar abre os slots")
+	expect(Salvar.itens_do_menu(false) == ["Jogar", "Opções", "Metodologia", "Créditos", "Sair"] and Salvar.itens_do_menu(true) == Salvar.itens_do_menu(false), "o menu é o mesmo com ou sem save: Jogar abre os slots")
 	expect(Salvar.ler("user://nao_existe.cfg").is_empty() and not Salvar.existe("user://nao_existe.cfg"), "arquivo ausente: sem save")
 	# corrompido e de outra versão
 	var f := FileAccess.open("user://x1.cfg", FileAccess.WRITE)

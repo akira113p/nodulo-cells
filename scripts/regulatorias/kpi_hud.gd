@@ -4,6 +4,7 @@ extends CanvasLayer
 
 const Assets := preload("res://scripts/world/dc_assets.gd")
 const Kpis := preload("res://scripts/regulatorias/kpis.gd")
+const Chaves := preload("res://scripts/regulatorias/chaves.gd")
 
 const OURO := Color(1.0, 0.82, 0.38)
 const CIANO := Color(0.45, 0.92, 0.95)
@@ -68,7 +69,8 @@ func _desenhar() -> void:
 	var dia: int = maxi(k.dia_virtual(cfg, feitas), 1)
 	var total_reg: int = k.total_regulatorias(cfg)
 	var reg: int = k.treinos.size()
-	var pill: String = "DIA %d DE 90    REG %d DE %d    OFENSIVA %d" % [dia, reg, total_reg, k.streak]
+	var ch: Dictionary = Chaves.estado(k, cfg, feitas)
+	var pill: String = "DIA %d DE 90    REG %d DE %d    CHAVES %d DE 3    OFENSIVA %d" % [dia, reg, total_reg, Chaves.total(ch), k.streak]
 	var w := f.get_string_size(pill, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x + 28.0
 	var r := Rect2(vp.x - w - 16.0, vp.y - 44.0, w, 30.0)
 	ui.draw_rect(r, Color(0.05, 0.06, 0.12, 0.82))
@@ -123,6 +125,7 @@ func _desenhar() -> void:
 			break
 	ui.draw_string(f, Vector2(x, y), "Ofensiva: %d  ·  próximo contato: %s" % [k.streak, ("dia %d" % prox) if prox > 0 else "nenhum"], HORIZONTAL_ALIGNMENT_LEFT, 420, s - 2, Color(0.8, 0.82, 0.9))
 	_radar(f, s, p)
+	_chaves(f, s, p, cfg, feitas)
 
 
 const NOMES_HAB := {"comunicacao": "Comunicação", "pensamento_critico": "Pensamento crítico", "resolucao": "Resolução independente",
@@ -174,3 +177,32 @@ func _indicador(f: Font, s: int, x: float, y: float, nome: String, valor: String
 	ui.draw_string(f, Vector2(x, y), nome, HORIZONTAL_ALIGNMENT_LEFT, -1, s - 1, Color(0.8, 0.82, 0.9))
 	ui.draw_string(f, Vector2(x + 300, y), valor, HORIZONTAL_ALIGNMENT_LEFT, -1, s + 2, VERDE if bom else OURO)
 	ui.draw_string(f, Vector2(x, y + 20), nota, HORIZONTAL_ALIGNMENT_LEFT, 420, s - 4, Color(0.55, 0.58, 0.68))
+
+
+## O objetivo de Jogador Nº 1: as três Chaves, o Ovo dourado e o Atalho de Onboarding (o vilão perde quando as três abrem).
+func _chaves(f: Font, s: int, p: Rect2, cfg: Dictionary, feitas: Dictionary) -> void:
+	var e: Dictionary = Chaves.estado(sistema.kpis, cfg, feitas)
+	var q := Rect2(p.position.x - 336.0 - 312.0, p.position.y + 70.0, 300.0, 392.0)
+	ui.draw_rect(q, Color(0.05, 0.06, 0.12, 0.94))
+	ui.draw_rect(q, CIANO.darkened(0.4), false, 2.0)
+	var x := q.position.x + 20.0
+	var y := q.position.y + 30.0
+	ui.draw_string(f, Vector2(x, y), "AS TRÊS CHAVES", HORIZONTAL_ALIGNMENT_LEFT, -1, s - 1, OURO)
+	y += 14.0
+	for k in Chaves.LISTA + [Chaves.OVO]:
+		y += 44.0
+		var feita: bool = bool(e[String(k["id"])])
+		var c := Vector2(x + 10.0, y - 14.0)
+		var cor := OURO if feita else Color(0.25, 0.27, 0.34)
+		ui.draw_circle(c, 9.0, cor)
+		ui.draw_circle(c, 4.0, Color(0.05, 0.06, 0.12))
+		ui.draw_rect(Rect2(c.x + 7.0, c.y - 2.0, 18.0, 4.0), cor)
+		ui.draw_rect(Rect2(c.x + 19.0, c.y + 2.0, 4.0, 7.0), cor)
+		ui.draw_string(f, Vector2(x + 38.0, y - 14.0), String(k["nome"]), HORIZONTAL_ALIGNMENT_LEFT, 240, s - 2, VERDE if feita else Color(1, 1, 1))
+		ui.draw_string(f, Vector2(x + 38.0, y + 4.0), "ok" if feita else String(k["como"]), HORIZONTAL_ALIGNMENT_LEFT, 250, s - 5, Color(0.55, 0.58, 0.68))
+	y += 52.0
+	var n := Chaves.total(e)
+	ui.draw_string(f, Vector2(x, y), "Atalho de Onboarding", HORIZONTAL_ALIGNMENT_LEFT, -1, s - 2, VERMELHO)
+	ui.draw_rect(Rect2(x, y + 8.0, 260.0, 10.0), Color(0.15, 0.16, 0.22))
+	ui.draw_rect(Rect2(x, y + 8.0, 260.0 * (1.0 - float(n) / 3.0), 10.0), VERMELHO)
+	ui.draw_string(f, Vector2(x, y + 36.0), "Perdeu: portal aberto" if n == 3 else "A empresa da planilha e do PDF", HORIZONTAL_ALIGNMENT_LEFT, 260, s - 5, Color(0.55, 0.58, 0.68))

@@ -146,3 +146,10 @@ O diferencial do pitch: cada promessa da vaga já é um chamado jogável na Cent
 - **Risco como regra aberta** (`Kpis.motivos_risco`): promessa que não acontece vale 1 ponto e, se o dono é o gestor, 2 (pouca liderança por perto); pulso 2 ou menos vale 2; utilidade abaixo de 3, ofensiva quebrada e conclusão abaixo de 40% depois do dia 15 valem 1 cada. De 2 a 4 pontos é médio e 5 ou mais é alto, sempre com o motivo por extenso. É um sinal, não uma previsão, e `Kpis.risco()` continua igual.
 - **Publicar atualização:** a versão nova do pacote devolve ao estagiário só o item alterado (o treinamento marcado como "revisar" fica pendente de novo e aparece no painel [H]) e manda a mensagem para o celular.
 - Gravar: `... gravar_rodada.gd -- mesa`. Testes novos: `test_pacote`, `test_jornada` e `test_mesa_rh`.
+
+## Décima primeira rodada: Jogador Nº 1 como base, metodologia e apresentação
+
+- **As Três Chaves** (`scripts/regulatorias/chaves.gd`): a meta do Nódulo-Verso, no estilo de Jogador Nº 1, mas com nomes e símbolos próprios. A Chave da Conformidade abre com os 5 treinamentos regulatórios, a da Conversa com 3 chamados resolvidos na Central, a do Núcleo ao salvar o Núcleo no Subsolo. A célula dourada do Laboratório é o Ovo. O Atalho de Onboarding (a empresa rival da planilha e do PDF) perde quando as três abrem. Cada chave vira aviso na tela e mensagem do RH no celular, uma vez só; o painel [H] mostra as chaves, o Ovo e a barra do vilão.
+- **Metodologia no menu:** o item "Metodologia" explica por que o jogo ajuda o estagiário, como funciona (objetivo claro, regra que ensina, resposta rápida) e quais estratégias usa, com as referências das mentorias.
+- **Apresentação** (`docs/apresentacao/apresentacao.html`): ganhou as telas de Jogador Nº 1, da dor, do método, das estratégias e do que o estagiário ganha, mais os vídeos da jornada, da Central de Chamados, da Mesa do RH e das tarefas do Subsolo. Os números e a linha do tempo foram atualizados até 09/11.
+- Testes novos: `test_chaves`.

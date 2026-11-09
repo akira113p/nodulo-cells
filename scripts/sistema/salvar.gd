@@ -166,4 +166,4 @@ static func aplicar(game: Node, d: Dictionary) -> void:
 
 ## O menu é o mesmo com ou sem save: "Jogar" abre os slots (scripts/sistema/painel_slots.gd), onde se escolhe jogo novo, continuar ou apagar.
 static func itens_do_menu(_tem_save: bool) -> Array:
-	return ["Jogar", "Opções", "Créditos", "Sair"]
+	return ["Jogar", "Opções", "Metodologia", "Créditos", "Sair"]

@@ -206,6 +206,7 @@
             "Guilhermina: Bem-vindo(a) ao NÓDULOVERSO! Neste prédio cada andar é um mundo de jogo, e cada mundo ensina uma parte dos seus 90 dias de onboarding.",
             "Guilhermina: Tome seu CRACHÁ! [A/D] corre, [Espaço] pula duas vezes, [Shift] rola e [E] conversa, abre portas e chama o elevador.",
             "Guilhermina: O elevador só libera o próximo andar quando você conclui a fase atual. Seu crachá já libera o 1º andar.",
+            "Guilhermina: Cuidado com o ATALHO DE ONBOARDING, a empresa rival da planilha e do PDF: ela quer que você desista no meio. Abra as TRÊS CHAVES (Conformidade, Conversa e Núcleo) para derrotá-la e abrir o portal.",
             "Guilhermina: Você tem 90 dias para provar que fica. Volte todo dia para manter sua OFENSIVA, e aperte [H] para ver sua jornada: treinamentos, nota de utilidade e risco de evasão.",
             "Guilhermina: Ah, e o primeiro pergaminho do onboarding está logo ali, em cima da passarela. Boa sorte!"
           ]
@@ -541,7 +542,7 @@
           "dialogos": [
             "Lia: Bem-vindo(a) ao Laboratório de Jogos! Aqui a gente testa os jogos de cada andar antes de abrir para o público.",
             "Lia: Achou um bug? Anote os passos para reproduzir, o que esperava e o que aconteceu. Bug sem passos vira lenda urbana.",
-            "Lia: Escondi uma CÉLULA DOURADA no topo das passarelas. Considere seu primeiro teste de exploração!"
+            "Lia: Escondi uma CÉLULA DOURADA no topo das passarelas: é o nosso Ovo do Nódulo-Verso, como no OASIS. Considere seu primeiro teste de exploração!"
           ],
           "treinamento": "reg_compliance"
         },

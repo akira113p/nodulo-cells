@@ -67,6 +67,11 @@ static func promessas(id: String = "") -> Array:
 	return carregar(id).get("vaga", {}).get("promessas", [])
 
 
+## A cultura da empresa (valores, rituais, buddy, glossário): opcional no pacote, muda com o país e a empresa sem programar.
+static func cultura(id: String = "") -> Dictionary:
+	return carregar(id).get("cultura", {})
+
+
 static func promessa(pid: String, id: String = "") -> Dictionary:
 	for p in promessas(id):
 		if String(p["id"]) == pid:

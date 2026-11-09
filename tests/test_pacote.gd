@@ -119,6 +119,7 @@ func _atualizacao() -> void:
 	var j := Jornada.new()
 	j.kpis = k
 	j.iniciar()
+	expect(String(j.mensagens[0]["texto"]).contains("Nossa cultura:") and String(j.mensagens[0]["texto"]).contains("Seu buddy:"), "as boas-vindas trazem a cultura do pacote")
 	var antes := j.mensagens.size()
 	expect(Pacote.versao_publicada() == "1.0" and not Pacote.mudanca_pendente().is_empty(), "começa na v1.0 com a v1.1 pendente")
 	var r := j.publicar_atualizacao()

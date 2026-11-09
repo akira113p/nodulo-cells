@@ -22,6 +22,7 @@ var ultimo_dia := ""
 var ofensiva_quebrou := false
 var conflitos := {}       # id do chamado -> melhor resultado {medalha, tentativas, estresse, erros, habilidades, padrao, promessa, apoio, jogadas}
 var checagens := {}       # id do chamado -> "acontece" | "nao_acontece" | "ninguem_falou" ("isso acontece no seu estágio de verdade?")
+var chaves_avisadas: Array = []  # chaves e ovo que o RH já anunciou no celular (não repete entre sessões)
 var hoje_fn: Callable = func() -> String: return Time.get_date_string_from_system()
 
 
@@ -36,6 +37,7 @@ func carregar() -> void:
 	ofensiva_quebrou = bool(c.get_value("kpis", "ofensiva_quebrou", false))
 	conflitos = c.get_value("kpis", "conflitos", {})
 	checagens = c.get_value("kpis", "checagens", {})
+	chaves_avisadas = c.get_value("kpis", "chaves_avisadas", [])
 
 
 func salvar() -> void:
@@ -49,6 +51,7 @@ func salvar() -> void:
 	c.set_value("kpis", "ofensiva_quebrou", ofensiva_quebrou)
 	c.set_value("kpis", "conflitos", conflitos)
 	c.set_value("kpis", "checagens", checagens)
+	c.set_value("kpis", "chaves_avisadas", chaves_avisadas)
 	c.save(caminho)
 
 

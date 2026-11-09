@@ -44,7 +44,29 @@ const END := CARD + 3.4
 const Salvar := preload("res://scripts/sistema/salvar.gd")
 const PainelOpcoes := preload("res://scripts/sistema/painel_opcoes.gd")
 ## Os itens do menu mudam: com um save, "Continuar" e "Novo jogo" no lugar de "Iniciar".
-var menu_items: Array = ["Iniciar", "Opções", "Créditos", "Sair"]
+var menu_items: Array = ["Iniciar", "Opções", "Metodologia", "Créditos", "Sair"]
+## Tela de Metodologia: por que ajuda o estagiário, como funciona e quais estratégias o jogo usa. Linhas com "# " são títulos.
+const METODO := [
+	"# POR QUE AJUDA O ESTAGIÁRIO",
+	"Treina o que a vaga promete, sem esperar o dia 90.",
+	"Cada chamado mostra uma promessa da vaga e pergunta:",
+	"isso acontece no seu estágio de verdade?",
+	"O RH vê a promessa que quebrou e fala direto no celular.",
+	"# COMO FUNCIONA",
+	"Objetivo claro, regra que ensina, resposta na hora.",
+	"Errou: o jogo explica e a carta volta. Só termina com 100%.",
+	"Jornada de 90 dias: contato nos dias 1, 5, 15, 45 e 90.",
+	"# ESTRATÉGIAS",
+	"O jogo é o meio: um problema só, a evasão antes do dia 90.",
+	"Ofensiva, medalhas e nota de utilidade, sem métrica de vitrine.",
+	"Pacote da empresa em JSON: troca país e conteúdo sem programar.",
+	"# REFERÊNCIAS",
+	"Mentoria do Quinto Andar e do especialista Antonio Guaranys.",
+	"Jogador Número 1, Hacker Rangers, Among Us, Duolingo, Dead Cells.",
+	"",
+	"[Esc] voltar",
+]
+var _lista_painel: Array = []
 const CREDITS := [
 	"Nódulo Cells — onboarding de estagiários",
 	"Projeto acadêmico, sem fins comerciais",
@@ -53,7 +75,7 @@ const CREDITS := [
 	"Estagiário 3D: MakeHuman / MPFB2 (CC0)",
 	"Abertura: quarto do estagiário e celular com mensagens,",
 	"  refeita em 3D animada à mão",
-	"Moldura inspirada em Jogador Nº 1 (Ready Player One)",
+	"Moldura inspirada em Jogador Número 1 (Ready Player One)",
 	"Dead Cells: Motion Twin / Evil Empire",
 	"GTA San Andreas: Rockstar Games",
 	"Super Smash Flash 2: McLeodGaming",
@@ -569,8 +591,13 @@ func _choose(i: int) -> void:
 			var painel := PainelOpcoes.new()
 			painel.game = get_parent()
 			get_tree().root.add_child(painel)
+		"Metodologia":
+			_sfx_play("menu_ok", -10.0)
+			_lista_painel = METODO
+			state = "creditos"
 		"Créditos":
 			_sfx_play("menu_ok", -10.0)
+			_lista_painel = CREDITS
 			state = "creditos"
 		"Sair":
 			get_tree().quit()
@@ -598,11 +625,16 @@ func _draw_ui() -> void:
 	ui.draw_string(small, base + Vector2(4, 30), "onboarding de estagiários  ·  90 dias, um mundo de jogo por andar", HORIZONTAL_ALIGNMENT_LEFT, -1, ss, Color(0.85, 0.82, 0.76, 0.75 * a))
 	_menu_rects.clear()
 	if state == "creditos":
-		var y := 230.0
-		ui.draw_rect(Rect2(600, 180, 620, 440), Color(0, 0, 0, 0.62 * a))
-		for line in CREDITS:
-			ui.draw_string(small, Vector2(628, y), line, HORIZONTAL_ALIGNMENT_LEFT, -1, ss, Color(0.92, 0.9, 0.84, a))
-			y += 28.0
+		var metodo := _lista_painel == METODO
+		var y := 166.0 if metodo else 230.0
+		ui.draw_rect(Rect2(300 if metodo else 600, 120.0 if metodo else 180.0, 680.0 if metodo else 620.0, 540.0 if metodo else 440.0), Color(0.02, 0.03, 0.05, 0.9 * a) if metodo else Color(0, 0, 0, 0.62 * a))
+		for line: String in (_lista_painel if not _lista_painel.is_empty() else CREDITS):
+			if line.begins_with("# "):
+				y += 8.0
+				ui.draw_string(small, Vector2(328, y), line.substr(2), HORIZONTAL_ALIGNMENT_LEFT, -1, ss, Color(1.0, 0.82, 0.38, a))
+			else:
+				ui.draw_string(small, Vector2(628 if not metodo else 328, y), line, HORIZONTAL_ALIGNMENT_LEFT, -1, ss, Color(0.92, 0.9, 0.84, a))
+			y += 28.0 if not metodo else 25.0
 		return
 	for i in menu_items.size():
 		var p := base + Vector2(10, 92 + i * 42)

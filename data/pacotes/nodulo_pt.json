@@ -1,5 +1,11 @@
 {
-  "empresa": {"nome": "Nódulo Portugal", "pais": "Portugal", "idioma": "pt-PT", "versao": "1.0", "vigencia": "2026-11-01 a 2027-10-31"},
+  "empresa": {
+    "nome": "Nódulo Portugal",
+    "pais": "Portugal",
+    "idioma": "pt-PT",
+    "versao": "1.0",
+    "vigencia": "2026-11-01 a 2027-10-31"
+  },
   "regulacao": {
     "lei_dados": "RGPD",
     "canal_etica": "Canal de Denúncias Nódulo (Lei n.º 93/2021, anónimo), portal interno",
@@ -7,26 +13,61 @@
       "reg_lgpd": {
         "titulo": "RGPD: dados em jogo",
         "cartas": [
-          {"pergunta": "Na ficha de um utente constam nome, NIF, grupo sanguíneo e atestados médicos. Quais destes dados pertencem às categorias especiais do RGPD?",
-           "opcoes": ["O nome", "O NIF", "O grupo sanguíneo e os atestados médicos", "Nenhum deles"],
-           "certa": 2,
-           "explica": "Os dados de saúde são categorias especiais (artigo 9.º do RGPD): o tratamento é proibido por regra e exige uma condição específica."},
-          {"pergunta": "Um colega pede, por mensagem, o ficheiro com NIF e morada dos clientes \"para adiantar um trabalho\". O que fazes?",
-           "opcoes": ["Envio, é meu colega", "Confirmo se precisa e tem autorização, e envio só o necessário pelo canal oficial", "Publico no grupo da equipa", "Guardo numa pen pessoal"],
-           "certa": 1,
-           "explica": "Princípio da minimização: só quem precisa, só os dados necessários, só por canal oficial da empresa."},
-          {"pergunta": "Perdeste o telemóvel de trabalho, que tinha e-mails com dados de clientes. Qual é o prazo para a empresa notificar a CNPD, a autoridade de controlo?",
-           "opcoes": ["72 horas depois de tomar conhecimento da violação", "30 dias", "Só se algum cliente reclamar", "Nunca, o telemóvel é da empresa"],
-           "certa": 0,
-           "explica": "A violação de dados pessoais deve ser notificada à CNPD sem demora injustificada e, sempre que possível, até 72 horas após o conhecimento. Avisa logo a equipa de segurança e o encarregado de proteção de dados."},
-          {"pergunta": "Um cliente pede o apagamento dos seus dados. Qual é a resposta correta?",
-           "opcoes": ["Ignorar, os dados são da empresa", "Encaminhar ao encarregado de proteção de dados: o pedido tem de ser respondido no prazo de um mês", "Apagar sozinho tudo o que encontrar, sem registo", "Pedir que escreva uma carta registada"],
-           "certa": 1,
-           "explica": "O titular tem direito ao apagamento (artigo 17.º). A resposta é devida no prazo de um mês, prorrogável em casos complexos, e passa pelo encarregado, que avalia se há motivo legal para conservar."},
-          {"pergunta": "Qual é o teto das coimas do RGPD para as infrações mais graves?",
-           "opcoes": ["Até 20 milhões de euros ou 4% do volume de negócios anual mundial, consoante o valor mais elevado", "Até 1000 euros", "Só uma advertência por escrito", "Até 100 mil euros por trabalhador"],
-           "certa": 0,
-           "explica": "As infrações mais graves podem custar até 20 milhões de euros ou 4% do volume de negócios anual mundial. Por isso a formação é obrigatória."}
+          {
+            "pergunta": "Na ficha de um utente constam nome, NIF, grupo sanguíneo e atestados médicos. Quais destes dados pertencem às categorias especiais do RGPD?",
+            "opcoes": [
+              "O nome",
+              "O NIF",
+              "O grupo sanguíneo e os atestados médicos",
+              "Nenhum deles"
+            ],
+            "certa": 2,
+            "explica": "Os dados de saúde são categorias especiais (artigo 9.º do RGPD): o tratamento é proibido por regra e exige uma condição específica."
+          },
+          {
+            "pergunta": "Um colega pede, por mensagem, o ficheiro com NIF e morada dos clientes \"para adiantar um trabalho\". O que fazes?",
+            "opcoes": [
+              "Envio, é meu colega",
+              "Confirmo se precisa e tem autorização, e envio só o necessário pelo canal oficial",
+              "Publico no grupo da equipa",
+              "Guardo numa pen pessoal"
+            ],
+            "certa": 1,
+            "explica": "Princípio da minimização: só quem precisa, só os dados necessários, só por canal oficial da empresa."
+          },
+          {
+            "pergunta": "Perdeste o telemóvel de trabalho, que tinha e-mails com dados de clientes. Qual é o prazo para a empresa notificar a CNPD, a autoridade de controlo?",
+            "opcoes": [
+              "72 horas depois de tomar conhecimento da violação",
+              "30 dias",
+              "Só se algum cliente reclamar",
+              "Nunca, o telemóvel é da empresa"
+            ],
+            "certa": 0,
+            "explica": "A violação de dados pessoais deve ser notificada à CNPD sem demora injustificada e, sempre que possível, até 72 horas após o conhecimento. Avisa logo a equipa de segurança e o encarregado de proteção de dados."
+          },
+          {
+            "pergunta": "Um cliente pede o apagamento dos seus dados. Qual é a resposta correta?",
+            "opcoes": [
+              "Ignorar, os dados são da empresa",
+              "Encaminhar ao encarregado de proteção de dados: o pedido tem de ser respondido no prazo de um mês",
+              "Apagar sozinho tudo o que encontrar, sem registo",
+              "Pedir que escreva uma carta registada"
+            ],
+            "certa": 1,
+            "explica": "O titular tem direito ao apagamento (artigo 17.º). A resposta é devida no prazo de um mês, prorrogável em casos complexos, e passa pelo encarregado, que avalia se há motivo legal para conservar."
+          },
+          {
+            "pergunta": "Qual é o teto das coimas do RGPD para as infrações mais graves?",
+            "opcoes": [
+              "Até 20 milhões de euros ou 4% do volume de negócios anual mundial, consoante o valor mais elevado",
+              "Até 1000 euros",
+              "Só uma advertência por escrito",
+              "Até 100 mil euros por trabalhador"
+            ],
+            "certa": 0,
+            "explica": "As infrações mais graves podem custar até 20 milhões de euros ou 4% do volume de negócios anual mundial. Por isso a formação é obrigatória."
+          }
         ]
       }
     }
@@ -34,32 +75,118 @@
   "vaga": {
     "area": "Atendimento",
     "promessas": [
-      {"id": "p_1on1", "texto": "reunião individual semanal com o gestor", "dono": "gestor", "chamado": "c1_lideranca", "dia": 7},
-      {"id": "p_feedback", "texto": "feedback específico", "dono": "gestor", "chamado": "c2_feedback", "dia": 14},
-      {"id": "p_plano", "texto": "plano dos primeiros 90 dias", "dono": "rh", "chamado": "c3_expectativa", "dia": 5},
-      {"id": "p_prioridades", "texto": "prioridades combinadas", "dono": "gestor", "chamado": "c4_demandas", "dia": 21},
-      {"id": "p_prazo", "texto": "prazos comunicados com antecedência", "dono": "equipe", "chamado": "c5_prazo", "dia": 30}
+      {
+        "id": "p_1on1",
+        "texto": "reunião individual semanal com o gestor",
+        "dono": "gestor",
+        "chamado": "c1_lideranca",
+        "dia": 7
+      },
+      {
+        "id": "p_feedback",
+        "texto": "feedback específico",
+        "dono": "gestor",
+        "chamado": "c2_feedback",
+        "dia": 14
+      },
+      {
+        "id": "p_plano",
+        "texto": "plano dos primeiros 90 dias",
+        "dono": "rh",
+        "chamado": "c3_expectativa",
+        "dia": 5
+      },
+      {
+        "id": "p_prioridades",
+        "texto": "prioridades combinadas",
+        "dono": "gestor",
+        "chamado": "c4_demandas",
+        "dia": 21
+      },
+      {
+        "id": "p_prazo",
+        "texto": "prazos comunicados com antecedência",
+        "dono": "equipe",
+        "chamado": "c5_prazo",
+        "dia": 30
+      }
     ]
   },
   "gatilhos": [
-    {"promessa": "p_1on1", "quando": "nao_acontece", "para": "estagiario",
-     "mensagem": "Vimos que a reunião individual ainda não aconteceu. Queres que avisemos o teu gestor?",
-     "respostas": ["Sim, avisem", "Prefiro falar eu"],
-     "retornos": ["Combinado. Avisamos o gestor hoje, sem expor o que nos contaste.", "Está bem. Se em uma semana não houver reunião, voltamos a falar."]},
-    {"promessa": "p_1on1", "quando": "nao_acontece", "para": "gestor",
-     "mensagem": "O seu estagiário está sem reunião individual marcada. Reserve 30 minutos fixos por semana ainda esta semana."},
-    {"promessa": "p_feedback", "quando": "nao_acontece", "para": "gestor",
-     "mensagem": "O seu estagiário não recebeu feedback específico. Dê um exemplo concreto do que correu bem e do que ajustar."},
-    {"promessa": "p_plano", "quando": "ninguem_falou", "para": "estagiario",
-     "mensagem": "Parece que ninguém te apresentou o plano dos 90 dias. Queres que os Recursos Humanos marquem essa conversa?",
-     "respostas": ["Quero, marquem", "Vou pedir ao gestor", "Depois"],
-     "retornos": ["Marcado: os Recursos Humanos vão propor um horário ao teu gestor.", "Boa. O plano deve ter metas por mês e uma data de revisão.", "Sem pressa, mas o plano é uma promessa da vaga."]},
-    {"promessa": "p_prazo", "quando": "ninguem_falou", "para": "gestor",
-     "mensagem": "Um estagiário da área não foi avisado dos prazos com antecedência. Avise a equipa com pelo menos cinco dias úteis."}
+    {
+      "promessa": "p_1on1",
+      "quando": "nao_acontece",
+      "para": "estagiario",
+      "mensagem": "Vimos que a reunião individual ainda não aconteceu. Queres que avisemos o teu gestor?",
+      "respostas": [
+        "Sim, avisem",
+        "Prefiro falar eu"
+      ],
+      "retornos": [
+        "Combinado. Avisamos o gestor hoje, sem expor o que nos contaste.",
+        "Está bem. Se em uma semana não houver reunião, voltamos a falar."
+      ]
+    },
+    {
+      "promessa": "p_1on1",
+      "quando": "nao_acontece",
+      "para": "gestor",
+      "mensagem": "O seu estagiário está sem reunião individual marcada. Reserve 30 minutos fixos por semana ainda esta semana."
+    },
+    {
+      "promessa": "p_feedback",
+      "quando": "nao_acontece",
+      "para": "gestor",
+      "mensagem": "O seu estagiário não recebeu feedback específico. Dê um exemplo concreto do que correu bem e do que ajustar."
+    },
+    {
+      "promessa": "p_plano",
+      "quando": "ninguem_falou",
+      "para": "estagiario",
+      "mensagem": "Parece que ninguém te apresentou o plano dos 90 dias. Queres que os Recursos Humanos marquem essa conversa?",
+      "respostas": [
+        "Quero, marquem",
+        "Vou pedir ao gestor",
+        "Depois"
+      ],
+      "retornos": [
+        "Marcado: os Recursos Humanos vão propor um horário ao teu gestor.",
+        "Boa. O plano deve ter metas por mês e uma data de revisão.",
+        "Sem pressa, mas o plano é uma promessa da vaga."
+      ]
+    },
+    {
+      "promessa": "p_prazo",
+      "quando": "ninguem_falou",
+      "para": "gestor",
+      "mensagem": "Um estagiário da área não foi avisado dos prazos com antecedência. Avise a equipa com pelo menos cinco dias úteis."
+    }
   ],
   "mudancas": [
-    {"versao": "1.1", "itens": ["reg_lgpd"],
-     "motivo": "Novo procedimento interno para violações de dados com notificação à CNPD",
-     "mensagem": "Atualizámos a formação de RGPD: há um novo procedimento para violações de dados e para notificar a CNPD. Refaz só essa formação, leva uns 3 minutos."}
-  ]
+    {
+      "versao": "1.1",
+      "itens": [
+        "reg_lgpd"
+      ],
+      "motivo": "Novo procedimento interno para violações de dados com notificação à CNPD",
+      "mensagem": "Atualizámos a formação de RGPD: há um novo procedimento para violações de dados e para notificar a CNPD. Refaz só essa formação, leva uns 3 minutos."
+    }
+  ],
+  "cultura": {
+    "valores": [
+      "Perguntar cedo",
+      "Rigor com os dados",
+      "Dono do combinado"
+    ],
+    "rituais": [
+      "almoço de equipa no dia 1",
+      "1:1 semanal com a chefia",
+      "demo da equipa às sextas"
+    ],
+    "buddy": "Estagiário Veterano",
+    "glossario": {
+      "daily": "reunião rápida diária",
+      "equipa": "equipe, no português de Portugal"
+    }
+  }
 }

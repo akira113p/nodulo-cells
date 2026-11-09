@@ -21,6 +21,7 @@ const Regulatoria := preload("res://scripts/regulatorias/regulatoria.gd")
 const KpiHud := preload("res://scripts/regulatorias/kpi_hud.gd")
 const Conflito := preload("res://scripts/conflito/conflito_tela.gd")
 const Jornada := preload("res://scripts/jornada/jornada.gd")
+const Chaves := preload("res://scripts/regulatorias/chaves.gd")
 const CelularHud := preload("res://scripts/jornada/celular_hud.gd")
 const MesaRh := preload("res://scripts/jornada/mesa_rh.gd")
 const Realidade := preload("res://scripts/glitch/realidade.gd")
@@ -277,6 +278,7 @@ func _process(delta: float) -> void:
 	_checar_notebook()
 	_checar_final()
 	_checar_contato(delta)
+	_checar_chaves()
 	_checar_boas_vindas()
 	_glitch_no_subsolo()
 	_esconder_depuracao()
@@ -573,3 +575,17 @@ func _checar_contato(delta: float) -> void:
 	if _livre_contato >= espera_contato:
 		_livre_contato = 0.0
 		regulatorias.abrir_pulso(c)
+
+
+## Jogador Nº 1: cada Chave (ou o Ovo) conquistada vira aviso na tela e mensagem do RH no celular, uma vez só.
+func _checar_chaves() -> void:
+	if jornada == null or game.intro_active or game.title_screen != null or jornada.mensagens.is_empty():
+		return
+	var e: Dictionary = Chaves.estado(kpis, game.config, game.completed_missions)
+	for id in ["conformidade", "conversa", "nucleo", "ovo"]:
+		if bool(e[id]) and not kpis.chaves_avisadas.has(id):
+			kpis.chaves_avisadas.append(id)
+			kpis.salvar()
+			var portal := Chaves.portal_aberto(e)
+			game._show_toast(("PORTAL ABERTO: as três Chaves estão abertas!" if portal and id != "ovo" else "%s conquistada (%d de 3 Chaves)" % [Chaves.nome(id), Chaves.total(e)]), 5.0)
+			jornada.nova_mensagem(Chaves.mensagem(id, e), "chave")

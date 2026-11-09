@@ -208,3 +208,12 @@ Tudo lido dos arquivos originais com o REA; a origem de cada arquivo, com SHA-25
   (proveniência em `assets/rea/combate/` e `assets/audio/combate/`). O comportamento dos monstros e o sistema de combate são originais.
   Uso acadêmico, sem fins lucrativos.
 
+
+## Moldura e método (Jogador Nº 1 e mentorias)
+
+- **Jogador Nº 1 (Ready Player One) — © Ernest Cline / Warner Bros.**: inspiração da moldura do Nódulo-Verso (metaverso em que cada andar é um mundo de jogo, três
+  chaves, um ovo escondido e uma empresa rival). Nomes, textos, símbolos e arte são originais; nenhuma fala, personagem ou cena do filme é reproduzida.
+- **Hacker Rangers, Among Us e Duolingo**: inspirações de mecânica (simulação de phishing com medalhas, tarefas em estações, ofensiva diária). Arte, textos e
+  código são originais.
+- **Mentorias do Game On**: líder de L&D do Quinto Andar e Marina Dante Monaco (dor do turnover antes de 90 dias, indicadores sem métrica de vitrine, pontos
+  de contato nos dias 1, 5, 15, 45 e 90) e o especialista Antonio Guaranys (o jogo como meio, objetivos claros, regras instrutivas, feedback rápido).

@@ -108,7 +108,11 @@ func iniciar() -> bool:
 		return false
 	var emp: Dictionary = Pacote.ativo().get("empresa", {})
 	var area := Pacote.area()
-	nova_mensagem("Oi! Aqui é o RH da %s. Bem-vindo(a) ao estágio em %s." % [String(emp.get("nome", "Nódulo")), area], "boas_vindas", {}, false)
+	var boas := "Oi! Aqui é o RH da %s. Bem-vindo(a) ao estágio em %s." % [String(emp.get("nome", "Nódulo")), area]
+	var cult: Dictionary = Pacote.cultura()
+	if not cult.is_empty():
+		boas += "\nNossa cultura: %s.\nRituais: %s.\nSeu buddy: %s." % [", ".join(cult.get("valores", [])), ", ".join(cult.get("rituais", [])), String(cult.get("buddy", "a equipe"))]
+	nova_mensagem(boas, "boas_vindas", {}, false)
 	var linhas: Array = []
 	var nomes := {"gestor": "gestor", "rh": "RH", "equipe": "equipe"}
 	for p in Pacote.promessas():
