@@ -1,7 +1,7 @@
 extends SceneTree
 ## A abertura sem mocap: menu sobre o quarto escuro, "Iniciar" roda os hand-keyed (porta, luz,
 ## sons), o celular aparece com as mensagens, cartão "no dia seguinte" e o jogo começa na recepção.
-## O corpo não aparece mais (ver memory/abertura-sem-mocap-2026-11-06.md).
+## O corpo é animado à mão, sem mocap (ver memory/abertura-sem-mocap-2026-11-06.md).
 
 const MAIN_SCENE := preload("res://scenes/main.tscn")
 const Salvar := preload("res://scripts/sistema/salvar.gd")
@@ -22,8 +22,6 @@ func _initialize() -> void:
 	expect(intro != null and intro.state == "menu", "the title opens on the menu")
 	expect(game.intro_active and game.is_player_control_frozen(), "the menu holds the game")
 	await process_frame
-	# sem mocap: o corpo some, as animações hand-keyed continuam
-	expect(not intro.human.visible, "the character is hidden (mocap removed)")
 	intro.seek(0.0)
 	expect(absf(intro.door.rotation.y) < 0.01, "the door starts closed")
 	expect(intro.lights["sala"].light_energy < 0.01, "the room starts dark")
@@ -35,6 +33,15 @@ func _initialize() -> void:
 	expect(intro.lights["sala"].light_energy > 1.2, "the switch turned the room light on at 2.27 s")
 	intro.seek(7.0)
 	expect(absf(intro.door.rotation.y) < 0.02, "the door is closed again")
+	# o estagiário animado à mão: visível, dentro do quarto, com os pés no chão; depois sentado na beira da cama
+	expect(intro.human.visible, "the intern is visible (hand-keyed animation)")
+	var pel: Vector3 = intro._global("pelvis").origin
+	expect(pel.z > 0.3 and pel.y > 0.8, "at 7 s he stands inside the room (%s)" % pel)
+	var feet := minf(intro.human.foot_world("L").y, intro.human.foot_world("R").y)
+	expect(absf(feet) < 0.08, "standing feet touch the floor (%.3f)" % feet)
+	intro.seek(16.0)
+	pel = intro._global("pelvis").origin
+	expect(pel.z > 1.9 and pel.y < 0.75, "after 15 s he sits on the foot of the bed (%s)" % pel)
 	# objetos invisíveis sem mocap (nenhuma mão os segura)
 	for nm in ["Chaves", "Papel", "Capacete", "Mochila"]:
 		expect(not intro.props[nm].visible, "%s stays hidden without mocap" % nm)

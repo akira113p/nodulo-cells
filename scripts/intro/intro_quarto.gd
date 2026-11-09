@@ -149,6 +149,8 @@ var _last_t := -1.0
 var _steps: Array = []          # instantes (s) em que um pé apoia
 var _drops := {}                # estado de soltura de cada objeto (posição/velocidade no instante)
 var _face_idx: Array = []       # [[mesh, {chave: índice}]]
+var _rest := {}                 # direções e bases de repouso dos ossos animados à mão
+var _dist_tab: PackedFloat32Array = PackedFloat32Array()  # distância andada a cada 1/60 s (fase do passo)
 var _finger_axes := {}
 ## direções da mão direita no referencial do osso: ao longo dos dedos e normal da palma
 var _hand_local := {}
@@ -254,8 +256,7 @@ func _build_world() -> void:
 	world.add_child(human)
 	sk = human.skeletons["A"]
 	_dress_casual()
-	# mocap fora: o estagiário não aparece mais na cena 3D (ver memory/abertura-sem-mocap-2026-11-06.md).
-	human.visible = false
+	# sem mocap: o corpo é animado à mão em _pose_body (ver memory/abertura-sem-mocap-2026-11-06.md)
 	# cabelo castanho-escuro como no vídeo (a luz quente deixava o castanho do modelo alaranjado)
 	for mi in human.find_children("*short02*", "MeshInstance3D", true, false):
 		var hm := mi as MeshInstance3D
@@ -785,12 +786,148 @@ func _curve(keys: Array, x: float) -> float:
 	return (2 * s3 - 3 * s2 + 1) * y0 + (s3 - 2 * s2 + s) * h * m0 + (-2 * s3 + 3 * s2) * y1 + (s3 - s2) * h * m1
 
 
+## Animação feita à mão (sem leitura de vídeo). Caminho do estagiário: [tempo, x, z] no quarto; a porta fica em z = 0,
+## a cômoda à esquerda e o pé da cama em z = 2. Ele espera no corredor, entra quando a porta abre, para na cômoda,
+## anda até a cama, vira de costas para ela e senta na beira, de frente para a porta.
+const CAMINHO := [[0.0, -0.12, -0.55], [3.0, -0.12, -0.55], [5.3, -0.32, 0.62], [7.0, -0.32, 0.62], [8.7, 0.12, 1.05], [9.4, 0.12, 1.05], [13.4, 0.42, 1.72]]
+## para onde ele olha (rad, 0 = para dentro do quarto): de lado na cômoda, de costas para a cama antes de sentar
+const OLHAR := [[0.0, 0.0], [3.0, 0.0], [5.0, -0.35], [5.6, -1.25], [6.7, -1.25], [7.3, 0.25], [13.3, 0.2], [14.2, PI], [40.0, PI]]
+const SENTA := 14.25
+const SENTA_FIM := 15.2
+const ASSENTO := Vector3(0.42, 0.62, 2.12)
+const PASSO := 0.62  # metros por passo
+
+
+func _caminho(tt: float) -> Vector2:
+	if tt <= float(CAMINHO[0][0]):
+		return Vector2(CAMINHO[0][1], CAMINHO[0][2])
+	for i in CAMINHO.size() - 1:
+		var a: Array = CAMINHO[i]
+		var b: Array = CAMINHO[i + 1]
+		if tt <= float(b[0]):
+			var k := A.sr(tt, float(a[0]), float(b[0]))
+			return Vector2(a[1], a[2]).lerp(Vector2(b[1], b[2]), k)
+	var u: Array = CAMINHO[CAMINHO.size() - 1]
+	return Vector2(u[1], u[2])
+
+
+func _distancia(tt: float) -> float:
+	if _dist_tab.is_empty():
+		var n := int(SENTA_FIM * 60.0) + 2
+		_dist_tab.resize(n)
+		var d := 0.0
+		var prev := _caminho(0.0)
+		for i in n:
+			var p := _caminho(i / 60.0)
+			d += p.distance_to(prev)
+			prev = p
+			_dist_tab[i] = d
+	var x := clampf(tt * 60.0, 0.0, _dist_tab.size() - 1.001)
+	var i := int(x)
+	return lerpf(_dist_tab[i], _dist_tab[i + 1], x - i)
+
+
+func _prepare_rest() -> void:
+	var lado := signf(sk.get_bone_global_rest(sk.find_bone("thigh_l")).origin.x)
+	_rest["lado"] = lado if lado != 0.0 else 1.0
+	for par in [["thigh_l", "calf_l"], ["calf_l", "foot_l"], ["thigh_r", "calf_r"], ["calf_r", "foot_r"],
+			["upperarm_l", "lowerarm_l"], ["lowerarm_l", "hand_l"], ["upperarm_r", "lowerarm_r"], ["lowerarm_r", "hand_r"]]:
+		var a := sk.get_bone_global_rest(sk.find_bone(par[0])).origin
+		var b := sk.get_bone_global_rest(sk.find_bone(par[1])).origin
+		_rest[par[0]] = (b - a).normalized()
+	_rest["altura"] = sk.get_bone_global_rest(sk.find_bone("pelvis")).origin.y
+
+
+func _rest_basis(bone: String) -> Basis:
+	return sk.get_bone_global_rest(sk.find_bone(bone)).basis.orthonormalized()
+
+
+## Aponta o osso na direção `dir` (mundo), partindo do repouso girado com o corpo.
+func _aim(bone: String, rot: Basis, dir: Vector3) -> void:
+	var r: Vector3 = rot * (_rest[bone] as Vector3)
+	_set_global_basis(bone, _swing(r, dir) * rot * _rest_basis(bone))
+
+
+## Direção no espaço do corpo: x para a esquerda dele, y para cima, z para a frente.
+func _corpo(rot: Basis, lado: float, x: float, ang: float) -> Vector3:
+	return (rot * Vector3(x * lado * float(_rest["lado"]), -cos(ang), sin(ang))).normalized()
+
+
+func _pose_body(tt: float) -> void:
+	if _rest.is_empty():
+		_prepare_rest()
+	sk.reset_bone_poses()
+	var pos := _caminho(tt)
+	var vel := (_caminho(tt + 0.05) - _caminho(tt - 0.05)).length() / 0.1
+	var sb := A.sr(tt, SENTA, SENTA_FIM)               # 0 em pé, 1 sentado
+	var w := clampf(vel / 0.45, 0.0, 1.0) * (1.0 - sb)  # quanto está andando
+	var ph := _distancia(tt) / PASSO * PI
+	var yaw := _curve(OLHAR, tt)
+	var rot := Basis(Vector3.UP, yaw)
+	var left := rot * Vector3.RIGHT
+	var breath := sin(tt * 1.6)
+	# quadril: anda, balança de leve, desce na cama
+	var stand := float(_rest["altura"]) - 0.02 * w * absf(cos(ph))
+	var hip := Vector3(pos.x, stand, pos.y).lerp(ASSENTO, sb)
+	hip.y -= 0.12 * A.pulse(tt, SENTA, SENTA + 0.45, SENTA + 0.5, SENTA_FIM)  # agacha antes de assentar
+	var pel := sk.find_bone("pelvis")
+	var par := sk.get_bone_parent(pel)
+	var inv := sk.get_bone_global_rest(par).affine_inverse() if par >= 0 else Transform3D.IDENTITY
+	sk.set_bone_pose_position(pel, inv * hip)
+	_set_global_basis("pelvis", Basis(Vector3.UP, sin(ph) * 0.06 * w) * rot * _rest_basis("pelvis"))
+	# tronco: um pouco à frente andando; sentado, curvado e respirando
+	var lean := 0.04 * w + sb * 0.16 + 0.35 * A.pulse(tt, SENTA, SENTA + 0.4, SENTA + 0.55, SENTA_FIM) + breath * 0.01 * sb
+	for b in ["spine_01", "spine_02", "spine_03"]:
+		_set_global_basis(b, Basis(left, lean * 0.33 * (["spine_01", "spine_02", "spine_03"].find(b) + 1) / 2.0) * rot * _rest_basis(b))
+	# cabeça: olha o celular quando vibra e levanta na reação
+	var olha_cel := A.sr(tt, BUZZ + 0.3, BUZZ + 1.0) * (1.0 - A.sr(tt, BACK + 0.05, BACK + 0.7))
+	var head_pitch := 0.06 * sb + 0.32 * olha_cel - 0.08 * A.sr(tt, BACK, BACK + 0.5) + 0.04 * A.pulse(tt, BACK + 2.2, BACK + 2.5, BACK + 2.7, BACK + 3.2)
+	var head_yaw := -0.25 * A.pulse(tt, 2.0, 2.3, 2.7, 3.0) + 0.05 * sin(tt * 0.6) * sb
+	_set_global_basis("neck_01", Basis(left, lean * 0.5 + head_pitch * 0.4) * rot * _rest_basis("neck_01"))
+	_set_global_basis("head", Basis(Vector3.UP, head_yaw) * Basis(left, lean * 0.5 + head_pitch) * rot * _rest_basis("head"))
+	# pernas: passo alternado; sentado, coxa na horizontal e canela para baixo
+	for lado in [["l", 1.0, 0.0], ["r", -1.0, PI]]:
+		var sd: String = lado[0]
+		var s := sin(ph + float(lado[2]))
+		var c := cos(ph + float(lado[2]))
+		var flex := lerpf(0.36 * w * s, 1.5, sb)
+		var knee := lerpf(w * (0.08 + 0.8 * pow(maxf(0.0, c), 1.5)), 1.45, sb)
+		var abre := 0.05 + 0.06 * sb
+		_aim("thigh_" + sd, rot, _corpo(rot, float(lado[1]), abre, flex))
+		_aim("calf_" + sd, rot, _corpo(rot, float(lado[1]), abre * 0.6, flex - knee))
+		_set_global_basis("foot_" + sd, rot * _rest_basis("foot_" + sd))
+		# braços: balançam ao contrário das pernas; sentado, mãos sobre as coxas
+		var swing := lerpf(-0.32 * w * s, 0.42, sb)
+		var elbow := lerpf(0.18 + 0.2 * w, 0.95, sb)
+		_aim("upperarm_" + sd, rot, _corpo(rot, float(lado[1]), 0.16, swing))
+		_aim("lowerarm_" + sd, rot, _corpo(rot, float(lado[1]), 0.1, swing + elbow))
+		var la := _global("lowerarm_" + sd).basis.orthonormalized() * _rest_basis("lowerarm_" + sd).inverse()
+		_set_global_basis("hand_" + sd, la * _rest_basis("hand_" + sd))
+		_curl(sd, 0.28 + 0.15 * sb)
+	# em pé, o pé mais baixo encosta no chão
+	if sb < 0.5:
+		var fl := human.foot_world("L")
+		var fr := human.foot_world("R")
+		var low := minf(fl.y, fr.y) - 0.0
+		hip.y += (FLOOR_Y - low + 0.03) * (1.0 - sb * 2.0)
+		sk.set_bone_pose_position(pel, inv * hip)
+		sk.force_update_all_bone_transforms()
+	# rosto: cansado ao chegar; olha para baixo no celular; surpresa e sorriso na reação
+	var r := tt - BACK
+	var smile := A.sr(r, 0.7, 2.2) if tt >= BACK else 0.0
+	var surpresa := A.sr(r, 0.0, 0.35) * (1.0 - 0.5 * A.sr(r, 1.4, 2.4)) if tt >= BACK else 0.0
+	human.set_face({"sad": 0.25 * (1.0 - smile), "eyeClose": 0.15 * (1.0 - surpresa), "lookY": -0.7 * olha_cel,
+		"smile": smile * 0.9, "browUp": 0.8 * surpresa, "open": 0.2 * surpresa * (1.0 - smile)}, tt)
+
+
 func _update_actor(tt: float) -> void:
-	# sem mocap: o corpo fica escondido. O celular aparece na janela do close, ancorado na câmera.
+	human.visible = true
+	_pose_body(tt)
 	if tt >= INSERT - 0.7 and tt < BACK + 0.4:
-		_hold_phone_sem_corpo(tt)
+		_hold_phone(tt)
 	elif phone != null:
 		phone.visible = false
+	_footsteps(tt)
 
 
 ## Celular na frente da câmera (sem mão): levanta do colo até a linha dos olhos e volta.
@@ -810,9 +947,20 @@ func _hold_phone_sem_corpo(tt: float) -> void:
 	phone.global_transform = Transform3D(pb, center)
 
 
-func _footsteps(_tt: float) -> void:
-	# mocap fora: passos não têm fonte (sem corpo); os sons de CUES continuam marcando chegada e saída.
-	pass
+func _footsteps(tt: float) -> void:
+	# um passo a cada meio ciclo de andar: som de passo e marca no piso
+	if state != "cena" or _last_t < 0.0 or tt <= _last_t or tt > SENTA:
+		return
+	var a := int(floor(_distancia(_last_t) / PASSO))
+	var b := int(floor(_distancia(tt) / PASSO))
+	if b > a:
+		_sfx_play("passo_%d" % (1 + b % 4), -14.0)
+		if footfall != null:
+			var fl := human.foot_world("L")
+			var fr := human.foot_world("R")
+			var fpos := fl if fl.y <= fr.y else fr
+			fpos.y = FLOOR_Y
+			footfall.step(fpos)
 
 
 # ------------------------------------------------------------------ close e celular
@@ -1115,45 +1263,51 @@ func _update_props(tt: float) -> void:
 # ------------------------------------------------------------------ câmera
 
 func _update_camera(tt: float) -> void:
-	# sem mocap: plano aberto do quarto (porta e luz) e, no close, câmera fixa que aproxima o celular.
-	# A tela do celular ancora no espaço (ver _hold_phone_sem_corpo) e a lente só muda de distância.
 	var key: SpotLight3D = lights["rosto"]
 	var rim: OmniLight3D = lights["contra"]
 	camera.projection = Camera3D.PROJECTION_PERSPECTIVE
 	camera.keep_aspect = Camera3D.KEEP_HEIGHT
 	if tt < CUT:
+		# plano aberto: a câmera acompanha o estagiário da porta até a cama, com atraso suave
+		var px := 0.0
+		for dt in [-0.6, -0.3, 0.0, 0.3, 0.6]:
+			px += _caminho(clampf(tt + dt, 0.0, CUT)).x / 5.0
 		camera.near = 0.05
 		camera.far = 60.0
 		camera.fov = 34.0
-		var drift := sin(tt * 0.35) * 0.04
-		camera.global_position = Vector3(drift, 1.3, 4.1)
-		camera.look_at(Vector3(0, 0.95, 1.0), Vector3.UP)
+		var cx := clampf(px * 0.8, -0.4, 0.9)
+		camera.global_position = Vector3(cx, 1.3, 4.1)
+		camera.look_at(Vector3(cx * 0.9, 0.95, 1.0), Vector3.UP)
 		key.light_energy = 0.0
 		rim.light_energy = 0.0
 		return
 	camera.near = 0.03
 	camera.far = 30.0
-	# ponto onde o celular é segurado no close (bate com _hold_phone_sem_corpo)
-	var anchor := Vector3(0, 1.15, 2.9)
+	var hpos := _global("head").origin + Vector3(0, 0.08, 0)
+	var fwd := Basis(Vector3.UP, _curve(OLHAR, tt)) * Vector3(0, 0, 1)
+	var left := Vector3.UP.cross(fwd).normalized()
 	if tt >= INSERT and tt < BACK and phone != null:
+		# o olhar dele: de frente para a tela, que ocupa quase o quadro; aproxima devagar enquanto as mensagens chegam
 		var ph := phone.global_transform
-		var push := A.sr(tt, INSERT, BACK)
-		var dist := lerpf(0.33, 0.255, push)
-		var dir := ph.basis.z
-		camera.global_position = ph.origin + dir * dist
-		camera.look_at(ph.origin, Vector3.UP)
+		var eyes := hpos + fwd * 0.06
+		var dir := (ph.basis.z * 0.88 + (eyes - ph.origin).normalized() * 0.12).normalized()
+		var dist := lerpf(0.33, 0.255, A.sr(tt, INSERT, BACK))
+		var hand_cam := Vector3(sin(tt * 0.7) * 0.0012, sin(tt * 0.9 + 0.5) * 0.001, 0)
+		camera.global_position = ph.origin + dir * dist + ph.basis.y * 0.004 + hand_cam
+		camera.look_at(ph.origin + ph.basis.y * 0.004, ph.basis.y.rotated(dir, -0.03))
 		camera.fov = 40.0
 	else:
+		# close frontal parado, lente longa
 		var drift := Vector3(sin(tt * 0.31) * 0.002, sin(tt * 0.47 + 1.0) * 0.0015, 0)
-		camera.global_position = anchor + Vector3(0, 0.0, 0.5) + drift
-		camera.look_at(anchor, Vector3.UP)
-		camera.fov = 28.0
-	key.global_position = anchor + Vector3(-0.5, 0.3, 0.75)
-	key.look_at(anchor, Vector3.UP)
-	rim.global_position = anchor + Vector3(0.3, 0.25, -0.4)
+		camera.global_position = hpos + fwd * 0.82 + Vector3(0, -0.06, 0) + drift
+		camera.look_at(hpos + Vector3(0, -0.1, 0), Vector3.UP)
+		camera.fov = 25.0
+	key.global_position = hpos + fwd * 0.75 - left * 0.5 + Vector3(0, 0.3, 0)
+	key.look_at(hpos, Vector3.UP)
+	rim.global_position = hpos - fwd * 0.4 + left * 0.3 + Vector3(0, 0.25, 0)
 	var ins := 1.0 if (tt >= INSERT and tt < BACK) else 0.0
-	key.light_energy = lerpf(0.9, 0.22, ins)
-	rim.light_energy = lerpf(0.45, 0.25, ins)
+	key.light_energy = lerpf(1.3, 0.22, ins)
+	rim.light_energy = lerpf(0.7, 0.25, ins)
 
 
 # ------------------------------------------------------------------ som

@@ -101,11 +101,10 @@ func _test_intro_quarto_footfall() -> void:
 	_expect(is_equal_approx(intro.footfall.ground_y, 0.0), "IntroQuarto footfall ground_y must be FLOOR_Y (0.0)")
 
 	intro.start_scene()
-	for _i in range(95):
+	for _i in range(160):
 		intro._process(1.0 / 30.0)
-	# mocap foi tirado: sem corpo, não há passos (ver memory/abertura-sem-mocap-2026-11-06.md).
-	# O footfall segue montado para quando um corpo voltar a ser animado à mão.
-	_expect(intro.footfall._steps == 0, "IntroQuarto footfall has no mocap body driving steps")
+	# o corpo é animado à mão: cada passo do caminho marca o piso (ver memory/abertura-sem-mocap-2026-11-06.md)
+	_expect(intro.footfall._steps > 0, "IntroQuarto hand-keyed walk must trigger footfall steps")
 
 	intro.free()
 	intro = null
