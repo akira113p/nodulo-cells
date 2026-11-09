@@ -158,6 +158,15 @@ const V = 'videos/', I = 'imagens/', N = I + '2026-11-09/';
 // O que falar NÃO fica na tela: a tela tem só palavras-chave e o roteiro completo está em roteiro.html (e na tecla N).
 const telas = [
  {
+  "tipo": "video",
+  "seg": 10,
+  "fundo": {
+   "v": "videos/2026-11-09_cj.mp4",
+   "t": 1.5
+  },
+  "nota": "<b>Abertura com o CJ</b> · Deixe o vídeo rodar sem falar · O CJ de GTA invade a Recepção pegando fogo · Quando ele pular pela janela, avance"
+ },
+ {
   "tipo": "titulo",
   "seg": 10,
   "fundo": {
@@ -184,11 +193,10 @@ const telas = [
   "fase": "A SOLUÇÃO",
   "objetivo": "Onboarding jogado no Cifraverso",
   "fundo": {
-   "v": "videos/2026-11-09_cj.mp4",
-   "t": 1.5
+   "v": "videos/2026-11-09_jornada.mp4"
   },
   "quem": "JOGADOR Nº 1",
-  "nota": "<b>A solução</b> · Onboarding jogado · Cifra: empresa de cibersegurança fictícia · Jogador Nº 1: cada andar é um mundo · 3 Chaves + vilão Atalho de Onboarding · No vídeo: o CJ de GTA invade a Recepção pegando fogo",
+  "nota": "<b>A solução</b> · Onboarding jogado · Cifra: empresa de cibersegurança fictícia · Jogador Nº 1: cada andar é um mundo · 3 Chaves + vilão Atalho de Onboarding",
   "fala": "Cifra, cibersegurança · um mundo por andar · 3 Chaves"
  },
  {
@@ -324,7 +332,7 @@ const telas = [
  },
  {
   "tipo": "cartoes",
-  "seg": 11,
+  "seg": 8,
   "fase": "GAMEPLAY",
   "objetivo": "Um gênero por andar",
   "fundo": {
@@ -446,7 +454,7 @@ const telas = [
  },
  {
   "tipo": "cartoes",
-  "seg": 17,
+  "seg": 15,
   "fase": "METODOLOGIA",
   "objetivo": "Por que funciona",
   "fundo": {
@@ -513,7 +521,7 @@ const telas = [
  },
  {
   "tipo": "linha",
-  "seg": 15,
+  "seg": 12,
   "fase": "COMO FIZEMOS",
   "objetivo": "Etapas do projeto",
   "fundo": {
@@ -555,7 +563,7 @@ const telas = [
  },
  {
   "tipo": "cta",
-  "seg": 18,
+  "seg": 16,
   "nota": "<b>Pedido</b> · Piloto: 1 turma, 90 dias, com e sem o jogo · Pergunta final: quantos ficam? · Agradecer e parar"
  }
 ];
@@ -581,6 +589,8 @@ const veu = a => `<div class="veu" style="background:rgba(7,13,16,${a})"></div>`
 function montar(t) {
   let h = '';
   switch (t.tipo) {
+    case 'video':
+      h = fundo(t.fundo); break;
     case 'titulo':
       h = fundo(t.fundo) + veu(.6) + `<div class="titulo-jogo"><h1>CIFRA CELLS<span>Onboarding de estagiários em 90 dias, jogado</span></h1>
         <div class="menu"><b>Por que o estagiário vai embora antes do dia 90?</b></div></div>`; break;
