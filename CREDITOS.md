@@ -198,3 +198,13 @@ Tudo lido dos arquivos originais com o REA; a origem de cada arquivo, com SHA-25
 ## Outras referências
 
 - Nomes e referências a outras franquias pertencem aos seus donos.
+
+## Combate do Subsolo (rodada do combate)
+
+- **Dead Cells — © Motion Twin / Evil Empire**: os sprites e animações dos monstros (Zumbi, Arqueiro Morto-Vivo, Granadeiro, Lacerador, Verme
+  Nojento, Escorpião e o Corredor), as animações de golpe, arco, dano e morte do estagiário (skin do Guia do *Terraria*, recolorida), os números
+  de dano e a cadeia de golpes da arma inicial (`data.cdb`) e os efeitos sonoros de golpe, acerto, flecha, granada, poção e dos monstros
+  (`sfx/`), lidos do `res.pak` da cópia do usuário na Steam por `tools/combate/extrair_inimigos.py` e `build_estagiario_combate.py`
+  (proveniência em `assets/rea/combate/` e `assets/audio/combate/`). O comportamento dos monstros e o sistema de combate são originais.
+  Uso acadêmico, sem fins lucrativos.
+

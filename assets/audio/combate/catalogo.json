@@ -1,0 +1,158 @@
+[
+ {
+  "categoria": "golpe_espada",
+  "arquivo": "golpe_espada_1.ogg",
+  "origem_no_pak": "sfx/weapon/weapon_broadsword_release1.wav",
+  "bytes": 13104
+ },
+ {
+  "categoria": "golpe_espada",
+  "arquivo": "golpe_espada_2.ogg",
+  "origem_no_pak": "sfx/weapon/weapon_broadsword_release2.wav",
+  "bytes": 12787
+ },
+ {
+  "categoria": "golpe_espada",
+  "arquivo": "golpe_espada_3.ogg",
+  "origem_no_pak": "sfx/weapon/weapon_broadsword_release3.wav",
+  "bytes": 13517
+ },
+ {
+  "categoria": "acerto_carne",
+  "arquivo": "acerto_carne_1.ogg",
+  "origem_no_pak": "sfx/weapon/hit_flesh.wav",
+  "bytes": 12688
+ },
+ {
+  "categoria": "acerto_carne",
+  "arquivo": "acerto_carne_2.ogg",
+  "origem_no_pak": "sfx/weapon/hit_blood.wav",
+  "bytes": 6039
+ },
+ {
+  "categoria": "acerto_carne",
+  "arquivo": "acerto_carne_3.ogg",
+  "origem_no_pak": "sfx/weapon/hit_broadsword.wav",
+  "bytes": 7927
+ },
+ {
+  "categoria": "acerto_critico",
+  "arquivo": "acerto_critico_1.ogg",
+  "origem_no_pak": "sfx/weapon/hit_crit.wav",
+  "bytes": 8766
+ },
+ {
+  "categoria": "arco_disparo",
+  "arquivo": "arco_disparo_1.ogg",
+  "origem_no_pak": "sfx/fx_bow_shoot.wav",
+  "bytes": 10700
+ },
+ {
+  "categoria": "arco_disparo",
+  "arquivo": "arco_disparo_2.ogg",
+  "origem_no_pak": "sfx/weapon/bow_shot1.wav",
+  "bytes": 10831
+ },
+ {
+  "categoria": "flecha_acerta",
+  "arquivo": "flecha_acerta_1.ogg",
+  "origem_no_pak": "sfx/env/arrow_hit.wav",
+  "bytes": 9691
+ },
+ {
+  "categoria": "pocao_beber",
+  "arquivo": "pocao_beber_1.ogg",
+  "origem_no_pak": "sfx/hero/use_potion.wav",
+  "bytes": 19796
+ },
+ {
+  "categoria": "pocao_beber",
+  "arquivo": "pocao_beber_2.ogg",
+  "origem_no_pak": "sfx/active/active_flask_use.wav",
+  "bytes": 18319
+ },
+ {
+  "categoria": "zumbi_grunhido",
+  "arquivo": "zumbi_grunhido_1.ogg",
+  "origem_no_pak": "sfx/enm/enm_zmb_dmg.wav",
+  "bytes": 5986
+ },
+ {
+  "categoria": "zumbi_morte",
+  "arquivo": "zumbi_morte_1.ogg",
+  "origem_no_pak": "sfx/enm/enm_zmb_die.wav",
+  "bytes": 14880
+ },
+ {
+  "categoria": "zumbi_ataque",
+  "arquivo": "zumbi_ataque_1.ogg",
+  "origem_no_pak": "sfx/enm/enm_zmb_release1.wav",
+  "bytes": 6074
+ },
+ {
+  "categoria": "zumbi_ataque",
+  "arquivo": "zumbi_ataque_2.ogg",
+  "origem_no_pak": "sfx/enm/enm_aggrozmb_charge1.wav",
+  "bytes": 14563
+ },
+ {
+  "categoria": "arqueiro_tiro",
+  "arquivo": "arqueiro_tiro_1.ogg",
+  "origem_no_pak": "sfx/enm/enm_archer_shot.wav",
+  "bytes": 9136
+ },
+ {
+  "categoria": "arqueiro_tiro",
+  "arquivo": "arqueiro_tiro_2.ogg",
+  "origem_no_pak": "sfx/enm/enm_archer_charge.wav",
+  "bytes": 11296
+ },
+ {
+  "categoria": "granadeiro_arremesso",
+  "arquivo": "granadeiro_arremesso_1.ogg",
+  "origem_no_pak": "sfx/enm/enm_grd_charge.wav",
+  "bytes": 9867
+ },
+ {
+  "categoria": "granadeiro_arremesso",
+  "arquivo": "granadeiro_arremesso_2.ogg",
+  "origem_no_pak": "sfx/active/active_grenade_throw.wav",
+  "bytes": 5524
+ },
+ {
+  "categoria": "granada_explosao",
+  "arquivo": "granada_explosao_1.ogg",
+  "origem_no_pak": "sfx/active/active_grenade_explo.wav",
+  "bytes": 15594
+ },
+ {
+  "categoria": "granada_explosao",
+  "arquivo": "granada_explosao_2.ogg",
+  "origem_no_pak": "sfx/env/explode.wav",
+  "bytes": 11018
+ },
+ {
+  "categoria": "heroi_dano",
+  "arquivo": "heroi_dano_1.ogg",
+  "origem_no_pak": "sfx/hero/hero_dmg1.wav",
+  "bytes": 13729
+ },
+ {
+  "categoria": "heroi_morte",
+  "arquivo": "heroi_morte_1.ogg",
+  "origem_no_pak": "sfx/hero/hero_die.wav",
+  "bytes": 53077
+ },
+ {
+  "categoria": "pegar_item",
+  "arquivo": "pegar_item_1.ogg",
+  "origem_no_pak": "sfx/inter/pick_weapon.wav",
+  "bytes": 19228
+ },
+ {
+  "categoria": "pegar_item",
+  "arquivo": "pegar_item_2.ogg",
+  "origem_no_pak": "sfx/inter/pick_active.wav",
+  "bytes": 22419
+ }
+]

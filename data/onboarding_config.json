@@ -51,16 +51,16 @@
     },
     "fisica_dead_cells": {
       "vida_maxima": 100,
-      "velocidade_corrida": 290.0,
+      "velocidade_corrida": 345.0,
       "bonus_speed_combo": 1.4,
-      "forca_pulo": -480.0,
-      "forca_pulo_duplo": -420.0,
-      "gravidade": 1250.0,
+      "forca_pulo": -520.0,
+      "forca_pulo_duplo": -450.0,
+      "gravidade": 1500.0,
       "coyote_time": 0.12,
-      "roll_velocidade": 490.0,
+      "roll_velocidade": 560.0,
       "roll_duracao": 0.4,
       "roll_cooldown": 0.37,
-      "dive_attack_velocidade": 780.0
+      "dive_attack_velocidade": 900.0
     }
   },
   "cenario": {

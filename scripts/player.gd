@@ -79,10 +79,12 @@ const SKIN_LABELS := {
 ## Animações extras que algumas skins têm (ex.: estagiário); as que não têm caem no básico.
 ## jump2 é o pulo no ar (pulo duplo) das skins do Super Smash Flash 2.
 const EXTRA_ANIMS := ["jump_top", "jump2", "roll_start", "roll_end", "hey", "think", "knock", "look", "look_back",
-	"what", "no", "yes", "oh_yes", "wow", "me", "show", "look_self", "drink", "sit", "sleep", "wave"]
+	"what", "no", "yes", "oh_yes", "wow", "me", "show", "look_self", "drink", "sit", "sleep", "wave",
+	"atk1", "atk2", "atk3", "arco", "dano", "morte", "aparar"]
 ## Animações que tocam uma vez e param no último quadro.
 const ONE_SHOT := ["jump", "jump_top", "jump2", "fall", "land", "roll_start", "roll_end", "hey", "knock", "look", "look_back",
-	"what", "no", "yes", "oh_yes", "wow", "me", "show", "look_self", "drink", "sit", "wave"]
+	"what", "no", "yes", "oh_yes", "wow", "me", "show", "look_self", "drink", "sit", "wave",
+	"atk1", "atk2", "atk3", "arco", "dano", "morte", "aparar"]
 
 ## Gravata do estagiário com física, como o cachecol do Dead Cells: presa ao nó desenhado
 ## no sprite (ponto de cada quadro em anim.json) e desenhada em pixels do sprite.
@@ -131,13 +133,13 @@ var context_hold := false
 
 
 const ANIM_META := {
-	"idle": {"frames": 16, "fps": 12.0},
-	"walk": {"frames": 16, "fps": 18.0},
-	"run":  {"frames": 16, "fps": 21.0},
-	"jump": {"frames": 6,  "fps": 15.0},
-	"fall": {"frames": 5,  "fps": 14.0},
-	"land": {"frames": 2,  "fps": 14.0},
-	"roll": {"frames": 15, "fps": 35.0}
+	"idle": {"frames": 16, "fps": 30.0},
+	"walk": {"frames": 16, "fps": 48.0},
+	"run":  {"frames": 16, "fps": 60.0},
+	"jump": {"frames": 6,  "fps": 30.0},
+	"fall": {"frames": 5,  "fps": 30.0},
+	"land": {"frames": 2,  "fps": 40.0},
+	"roll": {"frames": 15, "fps": 60.0}
 }
 
 func _init() -> void:
@@ -273,6 +275,22 @@ func play_context(anim_name: String, then := "", hold := false) -> void:
 	if current_anim != anim_name:
 		current_anim = anim_name
 		anim_frame = 0.0
+
+
+## Animação forçada pelo combate (golpe, tiro, dano, café): vale acima de tudo menos o rolamento e toca uma vez.
+var forced_anim := ""
+
+
+func play_forced(anim_name: String) -> void:
+	if not has_anim(anim_name):
+		return
+	forced_anim = anim_name
+	current_anim = anim_name
+	anim_frame = 0.0
+
+
+func clear_forced() -> void:
+	forced_anim = ""
 
 
 func clear_context() -> void:
@@ -438,6 +456,8 @@ func update_player(delta: float, room_width: float, platforms: Array, input_lock
 		next_anim = context_anim
 	elif context_anim != "" and (abs(velocity.x) > 10.0 or not on_ground):
 		clear_context()
+	if forced_anim != "" and not is_rolling and has_anim(forced_anim):
+		next_anim = forced_anim
 
 	if next_anim != current_anim:
 		current_anim = next_anim

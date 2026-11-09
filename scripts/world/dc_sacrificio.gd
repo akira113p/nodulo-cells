@@ -123,6 +123,8 @@ var _flicker_prev := false
 var glitch: Node
 ## as áreas 1–6 do Subsolo (antes do corredor final) e a altura do mundo que a câmera de cinema respeita
 var subsolo: Node
+## a área do Subsolo onde o estagiário estava quando saiu do Banco de Dados (volta para ela)
+var _retomar_area := ""
 var world_h := 720.0
 
 
@@ -283,6 +285,10 @@ func _end_alarm() -> void:
 ## O jogo chama ao trocar de andar.
 func on_room_loaded(room_id: String) -> void:
 	if room_id != "datacenter" and subsolo != null:
+		# saiu do Banco de Dados no meio do Subsolo: guarda a área e volta a "descer", para o elevador levar de volta
+		if phase in ["subsolo", "corredor"] and subsolo.area_id != "":
+			_retomar_area = subsolo.area_id
+			_begin("descer")
 		subsolo.parar()
 		homenagem.modo("")
 	if room_id == "datacenter" and phase == "descer":
@@ -296,7 +302,8 @@ func on_room_loaded(room_id: String) -> void:
 		shake = 0.4
 		_play_sfx("apagao", -4.0)
 		_play_cinematic_accent("cinematic/downer_1", -7.0)
-		subsolo.entrar("antecamara")
+		subsolo.entrar(_retomar_area if _retomar_area != "" else "antecamara")
+		_retomar_area = ""
 
 
 ## O Subsolo termina na área final (o corredor até o Núcleo): começa a fase do corredor.

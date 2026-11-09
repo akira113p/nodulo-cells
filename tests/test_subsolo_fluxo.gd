@@ -175,6 +175,7 @@ func _percurso_completo() -> bool:
 	game.completed_missions["aprovacao_diretor"] = true
 	game.completed_missions.erase("nucleo_salvo")
 	s.phase = "descer"
+	s._retomar_area = ""  # percurso do zero (sair no meio do Subsolo guarda a área para a volta)
 	game.load_room(_idx("datacenter"), 170.0)
 	var visitadas := []
 	var fugas := []

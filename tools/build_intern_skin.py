@@ -67,15 +67,15 @@ LIGHT = (-0.45, -0.55, 0.70)  # de cima à esquerda, um pouco de frente
 
 # animação do jogo: (prefixo no atlas, fps, laço)
 ANIMS = {
-    "idle": ("idle", 14, True), "walk": ("walk", 24, True), "run": ("run", 26, True),
-    "jump": ("jumpUp", 15, False), "jump_top": ("jumpTransition", 14, False), "fall": ("jumpDown", 14, True),
-    "land": ("land", 14, False), "roll": ("rolling", 35, True), "roll_start": ("rollStart", 30, False),
-    "roll_end": ("rollEnd", 30, False), "hey": ("idleHey", 10, False), "think": ("idleThink", 12, True),
+    "idle": ("idle", 30, True), "walk": ("walk", 48, True), "run": ("run", 60, True),
+    "jump": ("jumpUp", 30, False), "jump_top": ("jumpTransition", 30, False), "fall": ("jumpDown", 30, True),
+    "land": ("land", 40, False), "roll": ("rolling", 60, True), "roll_start": ("rollStart", 60, False),
+    "roll_end": ("rollEnd", 60, False), "hey": ("idleHey", 10, False), "think": ("idleThink", 12, True),
     "knock": ("idleKnocking", 14, False), "look": ("idleToLookInZ", 18, False),
     # emoções e gestos (o "o quê?!" de quando ele não entende nada, sim, não, eu?...)
     "what": ("what", 20, False), "no": ("no", 22, False), "yes": ("yes", 22, False),
     "oh_yes": ("ohYes", 20, False), "wow": ("idleHoulala", 12, False), "me": ("me", 18, False),
-    "show": ("show", 18, False), "look_self": ("lookAtHimself", 22, False), "drink": ("drink", 18, False),
+    "show": ("show", 18, False), "look_self": ("lookAtHimself", 22, False), "drink": ("drink", 38, False),
     "sit": ("sit", 14, False), "sleep": ("sitSleep", 4, True), "wave": ("hey", 18, False),
     "look_back": ("lookInZToIdle", 18, False),
 }

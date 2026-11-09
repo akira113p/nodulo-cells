@@ -1,0 +1,517 @@
+{
+  "nota": "Combate do Subsolo (monstros do Dead Cells). Todos os inimigos têm quase a mesma vida e o mesmo dano: o que muda é o jeito de atacar. Os números de golpe vêm do data.cdb do Dead Cells (StartSword: 25/30/40) e foram arredondados para o equilíbrio. Tempos em segundos; distâncias em pixels do mundo.",
+  "jogador": {
+    "vida_max": 100,
+    "invulneravel_depois_do_golpe": 0.9,
+    "cafe": {
+      "cargas": 3,
+      "cura": 55,
+      "tempo": 0.9
+    },
+    "espada": {
+      "nome": "Abridor de Cartas Enferrujado",
+      "nome_original": "Espada Enferrujada (Rusty Sword)",
+      "golpes": [
+        {
+          "anim": "atk1",
+          "dano": 25,
+          "duracao": 0.26,
+          "acerto": 0.07,
+          "alcance": 96,
+          "recuo": 150
+        },
+        {
+          "anim": "atk2",
+          "dano": 30,
+          "duracao": 0.24,
+          "acerto": 0.1,
+          "alcance": 100,
+          "recuo": 170
+        },
+        {
+          "anim": "atk3",
+          "dano": 40,
+          "duracao": 0.34,
+          "acerto": 0.14,
+          "alcance": 112,
+          "recuo": 300
+        }
+      ],
+      "janela_combo": 0.28,
+      "altura": 120
+    },
+    "arco": {
+      "nome": "Estilingue de Elásticos do Iniciante",
+      "nome_original": "Arco do Iniciante (Beginner's Bow)",
+      "dano": 22,
+      "recarga": 0.45,
+      "carga": 0.12,
+      "velocidade": 920,
+      "alcance": 760
+    }
+  },
+  "inimigos": {
+    "zumbi": {
+      "nome": "Zumbi",
+      "pasta": "zumbi",
+      "tipo": "corpo",
+      "vida": 90,
+      "dano": 12,
+      "vel": 78,
+      "agro": 560,
+      "alcance": 72,
+      "carga": 0.5,
+      "recarga": 1.3,
+      "golpe_quadro": 3,
+      "escala": 1.8,
+      "anim": {
+        "parado": "idle",
+        "andar": "walk",
+        "carga": "atkLoadA",
+        "ataque": "atkA",
+        "dano": "hit",
+        "queda": "fall"
+      }
+    },
+    "arqueiro": {
+      "nome": "Arqueiro Morto-Vivo",
+      "pasta": "arqueiro",
+      "tipo": "arco",
+      "vida": 90,
+      "dano": 11,
+      "vel": 60,
+      "agro": 760,
+      "distancia": [
+        280,
+        470
+      ],
+      "carga": 0.55,
+      "recarga": 2.0,
+      "golpe_quadro": 14,
+      "velocidade_proj": 560,
+      "escala": 1.8,
+      "anim": {
+        "parado": "idle",
+        "andar": "walk",
+        "ataque": "shoot",
+        "dano": "stun",
+        "queda": "fall"
+      }
+    },
+    "granadeiro": {
+      "nome": "Granadeiro",
+      "pasta": "granadeiro",
+      "tipo": "granada",
+      "vida": 90,
+      "dano": 13,
+      "vel": 62,
+      "agro": 700,
+      "distancia": [
+        300,
+        460
+      ],
+      "carga": 0.6,
+      "recarga": 2.6,
+      "golpe_quadro": 8,
+      "raio": 78,
+      "pavio": 1.25,
+      "escala": 1.7,
+      "anim": {
+        "parado": "idle",
+        "andar": "walk",
+        "carga": "atkLoad",
+        "ataque": "atk",
+        "dano": "hit",
+        "queda": "fall"
+      }
+    },
+    "lacerador": {
+      "nome": "Lacerador",
+      "pasta": "lacerador",
+      "tipo": "giro",
+      "vida": 90,
+      "dano": 13,
+      "vel": 70,
+      "agro": 560,
+      "alcance": 105,
+      "carga": 0.75,
+      "recarga": 1.9,
+      "golpe_quadro": 3,
+      "escala": 1.3,
+      "anim": {
+        "parado": "idle",
+        "andar": "walk",
+        "carga": "atkLoad",
+        "ataque": "atk",
+        "dano": "hit",
+        "queda": "fall"
+      }
+    },
+    "corredor": {
+      "nome": "Corredor",
+      "pasta": "corredor",
+      "tipo": "corpo",
+      "vida": 90,
+      "dano": 13,
+      "vel": 150,
+      "agro": 620,
+      "alcance": 95,
+      "carga": 0.45,
+      "recarga": 1.4,
+      "golpe_quadro": 10,
+      "avanco": 240,
+      "escala": 1.7,
+      "anim": {
+        "parado": "idle",
+        "andar": "run",
+        "carga": "atkLoad",
+        "ataque": "atk",
+        "dano": "hit",
+        "queda": "fall"
+      }
+    },
+    "escorpiao": {
+      "nome": "Escorpião",
+      "pasta": "escorpiao",
+      "tipo": "arco",
+      "proj": "cuspe",
+      "vida": 90,
+      "dano": 11,
+      "vel": 58,
+      "agro": 720,
+      "distancia": [
+        200,
+        380
+      ],
+      "carga": 0.5,
+      "recarga": 1.9,
+      "golpe_quadro": 6,
+      "velocidade_proj": 430,
+      "escala": 1.7,
+      "anim": {
+        "parado": "idle",
+        "andar": "walk",
+        "carga": "SpitLoad",
+        "ataque": "spit",
+        "dano": "stun",
+        "queda": "fall"
+      }
+    },
+    "verme": {
+      "nome": "Verme Nojento",
+      "pasta": "verme",
+      "tipo": "corpo",
+      "vida": 90,
+      "dano": 12,
+      "vel": 85,
+      "agro": 560,
+      "alcance": 80,
+      "carga": 0.5,
+      "recarga": 1.3,
+      "golpe_quadro": 0,
+      "ataque_dur": 0.35,
+      "avanco": 330,
+      "escala": 1.6,
+      "anim": {
+        "parado": "idle",
+        "andar": "walk",
+        "carga": "atkLoad",
+        "ataque": "atk",
+        "dano": "hit",
+        "queda": "hit"
+      }
+    }
+  },
+  "areas": {
+    "nota": "Sem monstros nas áreas dos NPCs (antecamara, final). x = posição; plat = x da plataforma onde o inimigo fica (omitido = chão).",
+    "antecamara": [],
+    "corredor_racks": [
+      {
+        "t": "zumbi",
+        "x": 640
+      },
+      {
+        "t": "arqueiro",
+        "x": 850,
+        "plat": 850
+      },
+      {
+        "t": "granadeiro",
+        "x": 1280
+      },
+      {
+        "t": "zumbi",
+        "x": 1450
+      },
+      {
+        "t": "zumbi",
+        "x": 1900
+      },
+      {
+        "t": "arqueiro",
+        "x": 2050,
+        "plat": 2050
+      },
+      {
+        "t": "granadeiro",
+        "x": 2480
+      },
+      {
+        "t": "zumbi",
+        "x": 2800
+      }
+    ],
+    "poco_a": [
+      {
+        "t": "arqueiro",
+        "x": 860,
+        "plat": 860,
+        "y": 960
+      }
+    ],
+    "hub": [
+      {
+        "t": "zumbi",
+        "x": 620
+      },
+      {
+        "t": "arqueiro",
+        "x": 900,
+        "plat": 900
+      },
+      {
+        "t": "granadeiro",
+        "x": 1400
+      },
+      {
+        "t": "zumbi",
+        "x": 1650
+      },
+      {
+        "t": "corredor",
+        "x": 1900
+      },
+      {
+        "t": "lacerador",
+        "x": 2300
+      },
+      {
+        "t": "escorpiao",
+        "x": 2650,
+        "plat": 2650
+      },
+      {
+        "t": "zumbi",
+        "x": 2900
+      }
+    ],
+    "fuga": [
+      {
+        "t": "verme",
+        "x": 880,
+        "plat": 880
+      },
+      {
+        "t": "escorpiao",
+        "x": 1640,
+        "plat": 1640
+      },
+      {
+        "t": "verme",
+        "x": 2400,
+        "plat": 2400
+      }
+    ],
+    "poco_b": [
+      {
+        "t": "corredor",
+        "x": 480,
+        "plat": 480,
+        "y": 1140
+      },
+      {
+        "t": "escorpiao",
+        "x": 900,
+        "plat": 900,
+        "y": 780
+      },
+      {
+        "t": "verme",
+        "x": 480,
+        "plat": 480,
+        "y": 420
+      }
+    ],
+    "final": []
+  },
+  "entrega":{
+    "nota": "Cena dos NPCs do Subsolo (Mestre Forja, O Colecionador, Guilhermina) entregando o equipamento. Cada passo: quem fala, o que fala, dur = tempo mínimo (s) depois do texto completo antes de avançar sozinho; opcionais: da (item que entrega: espada, arco ou cafe), gesto (animação do estagiário), camera (grupo, npc ou estagiario), descricao (linha do cartão do item). Dispara quando o estagiário chega a gatilho_x na antecâmara; ele anda sozinho até destino_x.",
+    "area": "antecamara",
+    "gatilho_x": 1150,
+    "destino_x": 1300,
+    "npcs": [
+      {
+        "id": "mestre_forja",
+        "x": 1430
+      },
+      {
+        "id": "colecionador",
+        "x": 1530
+      },
+      {
+        "id": "guilhermina",
+        "x": 1620
+      }
+    ],
+    "itens": {
+      "espada": {
+        "icone": "abridor",
+        "nome": "Abridor de Cartas Enferrujado",
+        "era": "Espada Enferrujada",
+        "numeros": "Combo de 3 golpes: 25 / 30 / 40",
+        "tecla": "X / botão esquerdo",
+        "aviso": "Abridor de Cartas Enferrujado"
+      },
+      "arco": {
+        "icone": "estilingue",
+        "nome": "Estilingue de Elásticos do Iniciante",
+        "era": "Arco do Iniciante",
+        "numeros": "Tiro: 22 de dano",
+        "tecla": "Z / botão direito",
+        "aviso": "Estilingue de Elásticos do Iniciante"
+      },
+      "cafe": {
+        "icone": "cafe",
+        "nome": "Café do RH",
+        "era": "Poção de Cura",
+        "numeros": "Cura 55 de vida  ·  3 cargas",
+        "tecla": "Q",
+        "aviso": "Café do RH x3"
+      }
+    },
+    "passos": [
+      {
+        "quem": "Mestre Forja",
+        "fala": "Estagiário! Chegou na hora. O Banco de Dados explode em... bom, em breve. Cláusula 14 do contrato.",
+        "dur": 1.2,
+        "camera": "grupo"
+      },
+      {
+        "quem": "Estagiário",
+        "fala": "Eu só vim entregar um currículo...",
+        "dur": 1.0,
+        "gesto": "what",
+        "camera": "estagiario"
+      },
+      {
+        "quem": "O Colecionador",
+        "fala": "Todo mundo só vem entregar um currículo. Depois vira patrimônio da empresa.",
+        "dur": 1.2,
+        "camera": "grupo"
+      },
+      {
+        "quem": "Guilhermina",
+        "fala": "Calma, rapaz. Ninguém aqui sabe o que é um vírus. Só sabemos que ele não paga vale-refeição.",
+        "dur": 1.2
+      },
+      {
+        "quem": "Mestre Forja",
+        "fala": "Pega isto: o Abridor de Cartas Enferrujado! Enferrujou porque ninguém abre carta desde 2009.",
+        "dur": 2.8,
+        "da": "espada",
+        "camera": "npc",
+        "gesto": "oh_yes",
+        "descricao": "Corta vírus, lacre e fita de caixa. Garantia vencida em 2009."
+      },
+      {
+        "quem": "Mestre Forja",
+        "fala": "Corta bem. O tétano a gente não garante, mas o plano de saúde cobre... parcialmente.",
+        "dur": 1.2,
+        "camera": "grupo"
+      },
+      {
+        "quem": "O Colecionador",
+        "fala": "Este é o Estilingue de Elásticos do Iniciante. É quase um arco, só que com mais burocracia.",
+        "dur": 2.8,
+        "da": "arco",
+        "camera": "npc",
+        "gesto": "show",
+        "descricao": "Elástico de escritório e um clipe de munição. Proibido mirar no gerente."
+      },
+      {
+        "quem": "O Colecionador",
+        "fala": "Mire nos vírus, não no gerente. Eu sei que a tentação é grande.",
+        "dur": 1.2,
+        "camera": "grupo"
+      },
+      {
+        "quem": "Guilhermina",
+        "fala": "E o Café do RH! Cura bastante. Sabor: ata de reunião requentada. Aperte Q para beber.",
+        "dur": 2.8,
+        "da": "cafe",
+        "camera": "npc",
+        "gesto": "wow",
+        "descricao": "Sabor: ata de reunião requentada. Reabastece a cada área."
+      },
+      {
+        "quem": "Guilhermina",
+        "fala": "Quando acabar, é só abrir um chamado no TI. Eles respondem em até 5 a 7 vidas úteis.",
+        "dur": 1.2,
+        "camera": "grupo"
+      },
+      {
+        "quem": "Mestre Forja",
+        "fala": "Os bichos vêm pelo corredor. Quanto mais fundo, mais feios. Gente simpática, no início.",
+        "dur": 1.2
+      },
+      {
+        "quem": "O Colecionador",
+        "fala": "Regra do RH: nenhum monstro ataca enquanto você mexe no painel de uma tarefa.",
+        "dur": 1.2
+      },
+      {
+        "quem": "Estagiário",
+        "fala": "Que acolhedor... Bom, vamos nessa.",
+        "dur": 0.8,
+        "gesto": "think",
+        "camera": "estagiario"
+      },
+      {
+        "quem": "Mestre Forja",
+        "fala": "Se morrer, volta ao começo do trecho. A gente chama isso de feedback construtivo. Vai lá!",
+        "dur": 1.6,
+        "camera": "grupo"
+      }
+    ]
+  },
+  "gerado": {
+    "nota": "Áreas que o Subsolo sorteia a cada partida (labirinto dos racks, poço B): os monstros nascem pelo layout gerado (scripts/combate/combate_spawns.gd). A lista fixa de 'areas' vale quando o jogo roda sem sorteio (testes).",
+    "corredor_racks": {
+      "modo": "salas",
+      "sala_inicial": [
+        0,
+        2
+      ],
+      "por_sala": [
+        0,
+        2
+      ],
+      "tipos": [
+        "zumbi",
+        "zumbi",
+        "arqueiro",
+        "granadeiro"
+      ]
+    },
+    "poco_b": {
+      "modo": "plataformas",
+      "a_cada": 2,
+      "tipos": [
+        "corredor",
+        "escorpiao",
+        "verme"
+      ],
+      "topo_min": 260
+    }
+  }
+}

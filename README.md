@@ -37,6 +37,7 @@ da mesma sala em 3D, com o estagiário como um humano 3D de verdade, até o epí
 | `assets/shaders/dc_post.gdshader` | Pós-processamento: cor, contraste, vinheta, aberração leve e grão |
 | `pixel-art/catalog/build.py` | Recorta o catálogo de escritório e os kits de prédios neon (gerados no ChatGPT) em sprites com mapas de normais |
 | `tools/build_intern_skin.py` | Skin do estagiário (camisa social, cinto, calça, cabeça proporcional, nó da gravata e 27 animações: correr, pular, "o quê?!", sim, não, beber café, sentar, cochilar...) a partir da skin do Guia do Terraria do Dead Cells |
+| `scripts/combate/`, `data/combate.json` | Combate do Subsolo: golpe, estilingue e café do estagiário, os monstros do Dead Cells (Zumbi, Arqueiro, Granadeiro, Corredor, Lacerador, Escorpião, Verme), a cena dos NPCs que entregam o equipamento; ver `docs/combate/LEIAME.md` |
 | `scripts/player.gd` | Estagiário: física do Dead Cells, gravata com física (como o cachecol do Dead Cells), gestos e animações de espera |
 | `scripts/world/dc_sfx.gd` | Sons do Dead Cells: passos, pulo, rolamento, coleta, portas, gestos, café, vozes dos NPCs, jingle de fase, elevador e ambiente (servidores, fliperamas, bebedouro) |
 | `scripts/gta_fire_cameo*.gd`, `scripts/gta_fire_actor_3d.gd` | Participação do CJ: modelo e animações reais do GTA SA, câmera cinematográfica com câmera lenta, passos reais |

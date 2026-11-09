@@ -14,8 +14,11 @@ import struct
 from pathlib import Path
 from PIL import Image, ImageDraw
 
-PAK_PATH = "/home/samuel/Downloads/Dead.Cells.Gamdie.com/Dead Cells/res.pak"
-PROJECT_ROOT = Path("/home/samuel/.gemini/antigravity/scratch/the_office_onboarding_cells")
+_STEAM_PAK = r"C:\Program Files (x86)\Steam\steamapps\common\Dead Cells\res.pak"
+PAK_PATH = os.environ.get("DC_PAK") or (
+    _STEAM_PAK if os.path.exists(_STEAM_PAK)
+    else "/home/samuel/Downloads/Dead.Cells.Gamdie.com/Dead Cells/res.pak")
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 def read_pak_index(f):
     magic = f.read(3)

@@ -19,6 +19,7 @@ const Homenagem := preload("res://scripts/subsolo/subsolo_homenagem.gd")
 const Referencias := preload("res://scripts/subsolo/subsolo_referencias.gd")
 const Chuva := preload("res://scripts/subsolo/subsolo_chuva.gd")
 const Fx := preload("res://scripts/subsolo/subsolo_fx.gd")
+const Combate := preload("res://scripts/combate/combate.gd")
 const SONS := "res://assets/rea/subsolo/sons/"
 const ALCANCE_E := 50.0
 const CHAO_PADRAO := 570.0
@@ -77,6 +78,7 @@ var referencias: Node2D
 var chuva: Node2D
 ## efeitos pixel animados (explosões, vórtices, impactos): folhas CC0 do OpenGameArt
 var fx: Node2D
+var combate: Node2D
 var _escudo := -1
 ## a vida do estagiário no Subsolo (a barra do HUD): itens que explodem machucam, itens de cura recuperam
 var vida := 100.0
@@ -140,6 +142,10 @@ func setup(g: Node, s: Node) -> void:
 	chuva.sacrificio = s
 	add_child(chuva)
 	referencias.chuva = chuva
+	combate = Combate.new()
+	combate.name = "Combate"
+	add_child(combate)
+	combate.setup(self, g, s)
 	_tocador = AudioStreamPlayer.new()
 	_tocador.volume_db = -6.0
 	add_child(_tocador)
@@ -167,7 +173,7 @@ func _stinger(id: String) -> void:
 
 ## Dano ao estagiário (com empurrão e um instante de invulnerabilidade); a 0 de vida volta ao último checkpoint.
 func dano(n: float, origem := Vector2(1.0e9, 0.0)) -> bool:
-	if not ativo() or _inv > 0.0 or _inv_estrela > 0.0 or tarefa_aberta():
+	if not ativo() or _inv > 0.0 or _inv_estrela > 0.0 or tarefa_aberta() or (combate != null and combate.entrega.ativa):
 		return false
 	vida = maxf(0.0, vida - n)
 	_inv = 0.9
@@ -218,7 +224,7 @@ func tocar_som(nome: String, db := -6.0) -> void:
 
 
 func trava_jogador() -> bool:
-	return _cena_id != "" or _preso > 0.0 or tarefa_aberta()
+	return _cena_id != "" or _preso > 0.0 or tarefa_aberta() or (combate != null and combate.trava())
 
 
 ## A armadilha do chão segura o estagiário parado por alguns segundos.
@@ -330,6 +336,7 @@ func entrar(id: String, spawn_x := -1.0) -> void:
 	referencias.area(id)
 	chuva.area(id)
 	fx.limpar()
+	combate.area(id)
 	_ligar_estacoes(a)
 	vfx.luz_emergencia(id == "antecamara")
 	var luzes := []
@@ -379,6 +386,7 @@ func parar() -> void:
 	referencias.area("")
 	chuva.area("")
 	fx.limpar()
+	combate.area("")  # o equipamento e a cena dos NPCs já vista ficam: sair e voltar não tira nada
 	vfx.luz_emergencia(false)
 	sacrificio.world_h = 720.0
 	game.ground_y = _chao_original
@@ -390,6 +398,7 @@ func parar() -> void:
 func reiniciar_no_checkpoint() -> void:
 	game.player.position = checkpoint
 	game.player.velocity = Vector2.ZERO
+	combate.reiniciar(checkpoint.x)
 	referencias.morreu()
 	sacrificio.flash = 0.25
 	sacrificio.flash_color = Color(1.0, 0.45, 0.2)
@@ -444,7 +453,7 @@ func _process(delta: float) -> void:
 	pl.modulate = Color(1.0, 1.0, 1.0, 0.45 + 0.4 * absf(sin(_t_area * 22.0))) if _inv > 0.0 else (Color.from_hsv(fposmod(_t_area * 2.0, 1.0), 0.35, 1.0) if _inv_estrela > 0.0 else Color.WHITE)
 	chuva.ativa = _cena_id == "" and sacrificio.phase in ["subsolo", "corredor"] and not tarefa_aberta()
 	chuva.avancar(delta, pl.position)
-	if _cena_id == "":
+	if _cena_id == "" and not (combate != null and combate.entrega.ativa):
 		if area_id == "final" and sacrificio.phase == "corredor":
 			# corredor de honra: a câmera abre e vai um pouco à frente dele, sem tirar o controle
 			var cam: Dictionary = Homenagem.camera(pl.position.x, pl.position.y)

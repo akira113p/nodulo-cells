@@ -1,0 +1,24 @@
+{
+ "pak": "Dead Cells/res.pak",
+ "bytes": 2071255850,
+ "inimigos": {
+  "escorpiao": {
+   "atlas": "atlas/spitter.atlas",
+   "mob_cdb": "Scorpio",
+   "brilho": "#ffe581",
+   "animacoes": [
+    "SpitLoad",
+    "atk",
+    "fall",
+    "idle",
+    "idleSpitLoad",
+    "land",
+    "rise",
+    "spit",
+    "stun",
+    "stunIdle",
+    "walk"
+   ]
+  }
+ }
+}
