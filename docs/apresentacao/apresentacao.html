@@ -157,21 +157,21 @@ const V = 'videos/', I = 'imagens/', N = I + '2026-11-09/';
 const telas = [
   { tipo:'titulo', seg:10, fundo:{ i:N+'abertura_5.jpg' },
     nota:'Abra com a pergunta e faça uma pausa de 2 segundos. Não explique o jogo ainda.' },
-  { tipo:'jogo', seg:20, fase:'A DOR', objetivo:'Evasão antes do dia 90', fundo:{ i:N+'abertura_6.jpg' }, quem:'ESTAGIÁRIO',
+  { tipo:'jogo', seg:15, fase:'A DOR', objetivo:'Evasão antes do dia 90', fundo:{ i:N+'abertura_6.jpg' }, quem:'ESTAGIÁRIO',
     fala:'Primeiro dia. A vaga prometeu <strong>1:1 semanal, feedback e um plano</strong>. Na mentoria com a líder de L&D do Quinto Andar, que contrata cerca de 90 pessoas por mês, ouvimos a dor: perder gente <strong>antes do dia 90</strong>, por pouca liderança por perto e pela vaga prometida que não é a vivida.',
     nota:'A dor é uma só: evasão antes do dia 90. Cite as duas causas da mentoria. O RH só descobre quando a pessoa já saiu.' },
-  { tipo:'jogo', seg:20, tema:'rpo', fase:'NÓDULO-VERSO', objetivo:'Jogador Nº 1 é a nossa base', fundo:{ v:V+'2026-11-09_jornada.mp4' }, quem:'GUILHERMINA',
+  { tipo:'jogo', seg:15, tema:'rpo', fase:'NÓDULO-VERSO', objetivo:'Jogador Nº 1 é a nossa base', fundo:{ v:V+'2026-11-09_jornada.mp4' }, quem:'GUILHERMINA',
     fala:'Como em <strong>Jogador Nº 1</strong>, o prédio é um metaverso: cada andar é um mundo de jogo. O estagiário abre <strong>três Chaves</strong>, acha o <strong>Ovo dourado</strong> e derrota o <strong>Atalho de Onboarding</strong>, a empresa da planilha e do PDF.',
     nota:'A IP conhecida dá contexto sem explicar regras (orientação do Antonio Guaranys). As três Chaves são o certificado de onboarding.' },
-  { tipo:'duas', seg:15, tema:'aranha', fase:'REFERÊNCIA DE CINEMA', objetivo:'Aranhaverso: o glitch da realidade', itens:[
+  { tipo:'duas', seg:10, tema:'aranha', fase:'REFERÊNCIA DE CINEMA', objetivo:'Aranhaverso: o glitch da realidade', itens:[
     { i:I+'sessao_2026-11-02/2026-11-02_1414_7f78ded3_ref_sheet.png', r:'REFERÊNCIA · Across the Spider-Verse' },
     { v:V+'2026-11-03_12_alarme_sem_pingadas.mp4', r:'NOSSO JOGO · o mundo rasga e se repinta' }],
     nota:'Do making of do Aranhaverso: animação a 12 quadros por segundo, cópias em ciano e magenta e uma paleta por evento. No jogo, é o alarme da Diretoria que leva ao Subsolo.' },
-  { tipo:'duas', seg:15, tema:'loki', fase:'REFERÊNCIA DE CINEMA', objetivo:'Loki: a cena final em 3D', sincronizar:true, itens:[
+  { tipo:'duas', seg:10, tema:'loki', fase:'REFERÊNCIA DE CINEMA', objetivo:'Loki: a cena final em 3D', sincronizar:true, itens:[
     { v:V+'loki_referencia.mp4', r:'REFERÊNCIA · Loki' },
     { v:V+'loki_jogo_3d.mp4', r:'NOSSO JOGO · 3D' }],
     nota:'A cena final do Efetivado foi refeita em 3D plano a plano, comparada com a referência. Jogador Nº 1 é a base; Aranhaverso e Loki são os efeitos de cinema.' },
-  { tipo:'linha', seg:25, fase:'COMO FUNCIONA', objetivo:'Os 90 dias do estagiário, jogados', fundo:{ i:N+'mesa_3.jpg' }, itens:[
+  { tipo:'linha', seg:20, fase:'COMO FUNCIONA', objetivo:'Os 90 dias do estagiário, jogados', fundo:{ i:N+'mesa_3.jpg' }, itens:[
     ['1','Dia 1','Celular com a cultura, o buddy e as promessas da vaga.'],
     ['5','Semana 1','Chave da Conformidade: 5 treinamentos regulatórios.'],
     ['15','Dia 15','Chave da Conversa: chamados com problemas reais.'],
@@ -190,7 +190,7 @@ const telas = [
   { tipo:'jogo', seg:25, fase:'DIA 45 · O RH AGE', objetivo:'O RH vê a promessa que quebrou', fundo:{ v:V+'2026-11-09_mesa.mp4', t:36 }, quem:'MESA DO RH', demo:true,
     fala:'"Não acontece" no 1:1 semanal? A Mesa do RH mostra a promessa quebrada, o motivo do risco e manda mensagem <strong>direto no celular</strong> do estagiário ou ao gestor. A resposta volta para o RH. <strong>Antes</strong> da saída, não depois.',
     nota:'Cruzamento de dados RH e trainee com comunicação direta, como pediu a mentoria. A coorte de 24 é demonstração e está marcada na tela. Visão agregada por promessa por padrão: perfil individual é dado sensível (LGPD).' },
-  { tipo:'cartoes', seg:20, fase:'CULTURA E ESCALA', objetivo:'A cultura de cada empresa, sem programar', fundo:{ i:N+'mesa_5.jpg' }, cartoes:[
+  { tipo:'cartoes', seg:15, fase:'CULTURA E ESCALA', objetivo:'A cultura de cada empresa, sem programar', fundo:{ i:N+'mesa_5.jpg' }, cartoes:[
     ['V','Valores','Cada empresa escreve os seus. O celular entrega no dia 1.'],
     ['R','Rituais','Café, 1:1, demo da equipe: o jogo cobra que aconteçam.'],
     ['B','Buddy','Um colega nomeado para destravar o estagiário.'],
@@ -198,10 +198,25 @@ const telas = [
     ['1.1','Atualização','Política mudou? Só o item alterado volta ao estagiário.'],
     ['{ }','Pacote em JSON','Multinacional escala sem programador: um arquivo por empresa.']],
     nota:'Escalabilidade e atualização processual constante, dois pontos que a mentoria cobrou. O pacote da empresa troca cultura, lei e promessas.' },
+  { tipo:'jogo', seg:15, fase:'DIRETORIA · LUTA', objetivo:'Luta no estilo Smash contra o chefe', fundo:{ v:V+'2026-11-09_smash.mp4' }, quem:'META KNIGHT',
+    fala:'Na Diretoria o desafio vira <strong>luta de plataforma no estilo Smash</strong>, num palco que é a mesa do escritório: porcentagem de dano, golpes carregados e o chefe tentando te jogar para fora.',
+    nota:'Mostra que o jogo tem dificuldade de verdade (orientação do especialista: dificuldade gera engajamento). Um chefe por andar no fim da fase.' },
+  { tipo:'duas', seg:15, fase:'SUBSOLO · COMBATE', objetivo:'Combate com monstros e itens no Data Center', itens:[
+    { i:N+'combate_golpe.jpg', r:'COMBATE · golpe, estilingue e café do RH' },
+    { i:N+'combate_item.jpg', r:'ITEM · Abridor de Cartas, entregue pelos NPCs' }],
+    nota:'Combate no estilo Dead Cells no Subsolo: sete monstros, morrer volta ao checkpoint, e não há monstro nas áreas dos NPCs nem durante as tarefas. Feito pelo akira113p em 08/11.' },
+  { tipo:'cartoes', seg:10, fase:'GAMEPLAY', objetivo:'Um mundo de jogo por andar', fundo:{ i:N+'conflito_2.jpg' }, cartoes:[
+    ['1','Plataforma estilo Dead Cells','Correr, pular duas vezes, rolar e explorar cada andar.'],
+    ['2','Luta estilo Smash','O chefe da Diretoria num palco de escritório.'],
+    ['3','Duelo do Colecionador','Errou a pergunta? Desvie das células lançadas.'],
+    ['4','Labirinto gerado','15 salas, caminho novo a cada partida, com seta dourada.'],
+    ['5','Tarefas e combate','Tarefas estilo Among Us e monstros no Data Center.'],
+    ['6','Glitch e elevador','A realidade rasga como no Aranhaverso; o elevador passa pelo poço.']],
+    nota:'Variedade: cada andar é um gênero, como os mundos do OASIS em Jogador Nº 1.' },
   { tipo:'jogo', seg:15, tema:'subsolo', fase:'DIA 90 · CHAVE DO NÚCLEO', objetivo:'Rampagem: uma tarefa real do início ao fim', fundo:{ v:V+'2026-11-09_tarefas.mp4', t:6 }, quem:'MESTRE FORJA',
     fala:'No Data Center, <strong>tarefas no estilo Among Us</strong>: cabos, crachá, backup, servidor. Cada uma ensina segurança. Três Chaves abertas: <strong>portal aberto</strong>, onboarding concluído.',
     nota:'KPI: rampagem, o tempo até executar uma tarefa real sozinho. Corte rápido: 15 segundos.' },
-  { tipo:'cartoes', seg:20, fase:'METODOLOGIA', objetivo:'Como e por que funciona', fundo:{ i:N+'metodologia.png' }, cartoes:[
+  { tipo:'cartoes', seg:15, fase:'METODOLOGIA', objetivo:'Como e por que funciona', fundo:{ i:N+'metodologia.png' }, cartoes:[
     ['1','Objetivo claro','Missão no topo, seta dourada e três Chaves.'],
     ['2','Regras que ensinam','O erro explica o porquê. Só termina com 100%.'],
     ['3','Resposta rápida','Feedback a cada resposta, medalha e nota de utilidade.'],
@@ -209,7 +224,7 @@ const telas = [
     ['5','Ofensiva de 90 dias','Volta todo dia, como no Duolingo.'],
     ['▶','O jogo é o meio','Um problema só: a evasão antes do dia 90.']],
     nota:'Os quatro ingredientes do especialista Antonio Guaranys: objetivos claros, regras instrutivas, feedback rápido e balanceamento contínuo. Mais a ofensiva do Duolingo.' },
-  { tipo:'linha', seg:20, fase:'O QUE FIZEMOS', objetivo:'De 03/11 a 09/11', fundo:{ i:N+'tarefas_2.jpg' }, itens:[
+  { tipo:'linha', seg:15, fase:'O QUE FIZEMOS', objetivo:'De 03/11 a 09/11', fundo:{ i:N+'tarefas_2.jpg' }, itens:[
     ['03','03/11','Glitch mais limpo e setas douradas que mostram o caminho.'],
     ['04','04/11','Mentoria do Quinto Andar: a dor é a evasão antes do dia 90.'],
     ['05','05/11','Mentoria com Antonio Guaranys: o jogo é o meio.'],
