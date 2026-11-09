@@ -119,8 +119,10 @@
   :focus-visible { outline:2px solid var(--ouro); outline-offset:3px; }
   @media (max-width:700px) { .planta { grid-template-columns:1fr; } .hud .vida { width:140px; } .objetivo { top:80px; } .duas { grid-template-columns:1fr; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; } .lista li, .conquista { opacity:1; } #trans { display:none !important; } .creditos div { top:10%; } }
+  video.fundo, .duas video, .duas img { object-fit:contain !important; transform:none !important; background:#000; }
+  .duas img { width:100%; height:100%; display:block; }
   .fundo.desfoque { filter:blur(4px) brightness(.8); }
-  .linha { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; position:relative; }
+  .linha { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:10px; position:relative; }
   .linha::before { content:""; position:absolute; left:4%; right:4%; top:26px; height:4px; background:linear-gradient(90deg,var(--teal),var(--ouro)); }
   .linha div { position:relative; text-align:center; opacity:0; animation:surge .3s steps(3) forwards; animation-delay:calc(var(--k) * .25s + .3s); }
   .linha b { display:grid; place-items:center; width:56px; height:56px; margin:0 auto 8px; border-radius:50%; background:#2a1a05; border:3px solid var(--ouro); font:700 18px var(--f-hud); color:var(--ouro); }
@@ -137,7 +139,7 @@
   .cta { position:absolute; inset:0; z-index:5; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; text-align:center; padding:0 20px; }
   .cta h2 { font:700 clamp(36px,5vw,72px)/1 var(--f-titulo); text-shadow:0 0 30px rgba(56,203,208,.5), 3px 3px 0 #000; }
   .cta p { font-size:clamp(17px,1.7vw,24px); color:var(--suave); max-width:900px; } .cta p strong { color:var(--ouro); }
-  @media (max-width:700px) { .linha { grid-template-columns:1fr; } .linha::before { display:none; } }
+  @media (max-width:700px) { .linha { grid-auto-flow:row; grid-template-columns:1fr; } .linha::before { display:none; } }
 </style>
 
 </head>
@@ -155,13 +157,21 @@ const V = 'videos/', I = 'imagens/', N = I + '2026-11-09/';
 const telas = [
   { tipo:'titulo', seg:10, fundo:{ i:N+'abertura_5.jpg' },
     nota:'Abra com a pergunta e faça uma pausa de 2 segundos. Não explique o jogo ainda.' },
-  { tipo:'jogo', seg:25, fase:'A DOR', objetivo:'Evasão antes do dia 90', fundo:{ i:N+'abertura_6.jpg' }, quem:'ESTAGIÁRIO',
+  { tipo:'jogo', seg:20, fase:'A DOR', objetivo:'Evasão antes do dia 90', fundo:{ i:N+'abertura_6.jpg' }, quem:'ESTAGIÁRIO',
     fala:'Primeiro dia. A vaga prometeu <strong>1:1 semanal, feedback e um plano</strong>. Na mentoria com a líder de L&D do Quinto Andar, que contrata cerca de 90 pessoas por mês, ouvimos a dor: perder gente <strong>antes do dia 90</strong>, por pouca liderança por perto e pela vaga prometida que não é a vivida.',
     nota:'A dor é uma só: evasão antes do dia 90. Cite as duas causas da mentoria. O RH só descobre quando a pessoa já saiu.' },
-  { tipo:'jogo', seg:25, tema:'rpo', fase:'NÓDULO-VERSO', objetivo:'Jogador Nº 1 é a nossa base', fundo:{ v:V+'2026-11-09_jornada.mp4' }, quem:'GUILHERMINA',
+  { tipo:'jogo', seg:20, tema:'rpo', fase:'NÓDULO-VERSO', objetivo:'Jogador Nº 1 é a nossa base', fundo:{ v:V+'2026-11-09_jornada.mp4' }, quem:'GUILHERMINA',
     fala:'Como em <strong>Jogador Nº 1</strong>, o prédio é um metaverso: cada andar é um mundo de jogo. O estagiário abre <strong>três Chaves</strong>, acha o <strong>Ovo dourado</strong> e derrota o <strong>Atalho de Onboarding</strong>, a empresa da planilha e do PDF.',
     nota:'A IP conhecida dá contexto sem explicar regras (orientação do Antonio Guaranys). As três Chaves são o certificado de onboarding.' },
-  { tipo:'linha', seg:30, fase:'COMO FUNCIONA', objetivo:'Os 90 dias do estagiário, jogados', fundo:{ i:N+'mesa_3.jpg' }, itens:[
+  { tipo:'duas', seg:15, tema:'aranha', fase:'REFERÊNCIA DE CINEMA', objetivo:'Aranhaverso: o glitch da realidade', itens:[
+    { i:I+'sessao_2026-11-02/2026-11-02_1414_7f78ded3_ref_sheet.png', r:'REFERÊNCIA · Across the Spider-Verse' },
+    { v:V+'2026-11-03_12_alarme_sem_pingadas.mp4', r:'NOSSO JOGO · o mundo rasga e se repinta' }],
+    nota:'Do making of do Aranhaverso: animação a 12 quadros por segundo, cópias em ciano e magenta e uma paleta por evento. No jogo, é o alarme da Diretoria que leva ao Subsolo.' },
+  { tipo:'duas', seg:15, tema:'loki', fase:'REFERÊNCIA DE CINEMA', objetivo:'Loki: a cena final em 3D', sincronizar:true, itens:[
+    { v:V+'loki_referencia.mp4', r:'REFERÊNCIA · Loki' },
+    { v:V+'loki_jogo_3d.mp4', r:'NOSSO JOGO · 3D' }],
+    nota:'A cena final do Efetivado foi refeita em 3D plano a plano, comparada com a referência. Jogador Nº 1 é a base; Aranhaverso e Loki são os efeitos de cinema.' },
+  { tipo:'linha', seg:25, fase:'COMO FUNCIONA', objetivo:'Os 90 dias do estagiário, jogados', fundo:{ i:N+'mesa_3.jpg' }, itens:[
     ['1','Dia 1','Celular com a cultura, o buddy e as promessas da vaga.'],
     ['5','Semana 1','Chave da Conformidade: 5 treinamentos regulatórios.'],
     ['15','Dia 15','Chave da Conversa: chamados com problemas reais.'],
@@ -171,16 +181,16 @@ const telas = [
   { tipo:'jogo', seg:25, fase:'DIA 1 · CULTURA', objetivo:'A cultura chega antes da primeira tarefa', fundo:{ i:N+'mesa_1.jpg' }, quem:'RH NÓDULO',
     fala:'No dia 1 o celular entrega a cultura: <strong>valores</strong> (perguntar cedo, erro vira aprendizado), <strong>rituais</strong> (café de boas-vindas, 1:1 semanal, demo às sextas), o <strong>buddy</strong> e as promessas da vaga, cada uma com um dono.',
     nota:'Cultura não é um PDF de valores: é ritual, linguagem e quem te ajuda. No jogo, os pergaminhos ensinam a perguntar cedo, o checklist do dia 1 e o mapa da equipe.' },
-  { tipo:'jogo', seg:20, fase:'SEMANA 1 · CHAVE DA CONFORMIDADE', objetivo:'Regulatório sem dropout', fundo:{ v:V+'2026-11-09_jornada.mp4', t:9 }, quem:'SEU MOEDA',
+  { tipo:'jogo', seg:15, fase:'SEMANA 1 · CHAVE DA CONFORMIDADE', objetivo:'Regulatório sem dropout', fundo:{ v:V+'2026-11-09_jornada.mp4', t:9 }, quem:'SEU MOEDA',
     fala:'Ciber, LGPD, assédio, compliance e fraude. <strong>Errou? O jogo explica e a carta volta.</strong> Só termina com 100% certo, que é o que a auditoria exige. No fim, medalha e a nota de utilidade.',
     nota:'KPI: taxa de conclusão de treinamento regulatório. Referência: Hacker Rangers, com simulação de phishing de 20 segundos por e-mail.' },
-  { tipo:'jogo', seg:35, fase:'DIA 15 · CHAVE DA CONVERSA', objetivo:'Promessa Jogável: o nosso diferencial', fundo:{ v:V+'2026-11-09_conflito.mp4', t:12 }, quem:'CENTRAL DE CHAMADOS',
+  { tipo:'jogo', seg:30, fase:'DIA 15 · CHAVE DA CONVERSA', objetivo:'Promessa Jogável: o nosso diferencial', fundo:{ v:V+'2026-11-09_conflito.mp4', t:12 }, quem:'CENTRAL DE CHAMADOS',
     fala:'Cada promessa da vaga vira um chamado. <strong>"A Cadeira Vazia"</strong>: o gestor sumiu. Você ouve, investiga, propõe e combina, e esquiva da pressão. Ninguém é derrotado. No fim, a pergunta: <strong>isso acontece no seu estágio de verdade?</strong>',
     nota:'Treina as soft skills que as empresas avaliam: comunicação, resolução independente, agenda, resiliência, flexibilidade e pensamento crítico. Ninguém no mercado mede promessa por promessa.' },
-  { tipo:'jogo', seg:30, fase:'DIA 45 · O RH AGE', objetivo:'O RH vê a promessa que quebrou', fundo:{ v:V+'2026-11-09_mesa.mp4', t:36 }, quem:'MESA DO RH', demo:true,
+  { tipo:'jogo', seg:25, fase:'DIA 45 · O RH AGE', objetivo:'O RH vê a promessa que quebrou', fundo:{ v:V+'2026-11-09_mesa.mp4', t:36 }, quem:'MESA DO RH', demo:true,
     fala:'"Não acontece" no 1:1 semanal? A Mesa do RH mostra a promessa quebrada, o motivo do risco e manda mensagem <strong>direto no celular</strong> do estagiário ou ao gestor. A resposta volta para o RH. <strong>Antes</strong> da saída, não depois.',
     nota:'Cruzamento de dados RH e trainee com comunicação direta, como pediu a mentoria. A coorte de 24 é demonstração e está marcada na tela. Visão agregada por promessa por padrão: perfil individual é dado sensível (LGPD).' },
-  { tipo:'cartoes', seg:25, fase:'CULTURA E ESCALA', objetivo:'A cultura de cada empresa, sem programar', fundo:{ i:N+'mesa_5.jpg' }, cartoes:[
+  { tipo:'cartoes', seg:20, fase:'CULTURA E ESCALA', objetivo:'A cultura de cada empresa, sem programar', fundo:{ i:N+'mesa_5.jpg' }, cartoes:[
     ['V','Valores','Cada empresa escreve os seus. O celular entrega no dia 1.'],
     ['R','Rituais','Café, 1:1, demo da equipe: o jogo cobra que aconteçam.'],
     ['B','Buddy','Um colega nomeado para destravar o estagiário.'],
@@ -191,7 +201,7 @@ const telas = [
   { tipo:'jogo', seg:15, tema:'subsolo', fase:'DIA 90 · CHAVE DO NÚCLEO', objetivo:'Rampagem: uma tarefa real do início ao fim', fundo:{ v:V+'2026-11-09_tarefas.mp4', t:6 }, quem:'MESTRE FORJA',
     fala:'No Data Center, <strong>tarefas no estilo Among Us</strong>: cabos, crachá, backup, servidor. Cada uma ensina segurança. Três Chaves abertas: <strong>portal aberto</strong>, onboarding concluído.',
     nota:'KPI: rampagem, o tempo até executar uma tarefa real sozinho. Corte rápido: 15 segundos.' },
-  { tipo:'cartoes', seg:25, fase:'METODOLOGIA', objetivo:'Como e por que funciona', fundo:{ i:N+'metodologia.png' }, cartoes:[
+  { tipo:'cartoes', seg:20, fase:'METODOLOGIA', objetivo:'Como e por que funciona', fundo:{ i:N+'metodologia.png' }, cartoes:[
     ['1','Objetivo claro','Missão no topo, seta dourada e três Chaves.'],
     ['2','Regras que ensinam','O erro explica o porquê. Só termina com 100%.'],
     ['3','Resposta rápida','Feedback a cada resposta, medalha e nota de utilidade.'],
@@ -199,13 +209,21 @@ const telas = [
     ['5','Ofensiva de 90 dias','Volta todo dia, como no Duolingo.'],
     ['▶','O jogo é o meio','Um problema só: a evasão antes do dia 90.']],
     nota:'Os quatro ingredientes do especialista Antonio Guaranys: objetivos claros, regras instrutivas, feedback rápido e balanceamento contínuo. Mais a ofensiva do Duolingo.' },
-  { tipo:'placar', seg:20, fase:'MÉTRICAS', objetivo:'O que medimos (sem métrica de vitrine)', itens:[
+  { tipo:'linha', seg:20, fase:'O QUE FIZEMOS', objetivo:'De 03/11 a 09/11', fundo:{ i:N+'tarefas_2.jpg' }, itens:[
+    ['03','03/11','Glitch mais limpo e setas douradas que mostram o caminho.'],
+    ['04','04/11','Mentoria do Quinto Andar: a dor é a evasão antes do dia 90.'],
+    ['05','05/11','Mentoria com Antonio Guaranys: o jogo é o meio.'],
+    ['06','06/11','Jogador Nº 1, 5 treinamentos, jornada de 90 dias, Central de Chamados, Mesa do RH, Subsolo com tarefas.'],
+    ['08','08/11','Palco da Área de Trabalho, combate com monstros no Subsolo, Sala de Crise.'],
+    ['09','09/11','Três Chaves, Metodologia no menu, cultura no dia 1 e o estagiário 3D animado à mão.']],
+    nota:'Uma semana de trabalho depois das mentorias: tudo o que veio delas virou jogo.' },
+  { tipo:'placar', seg:15, fase:'MÉTRICAS', objetivo:'O que medimos (sem métrica de vitrine)', itens:[
     [50,'% menos saídas antes do dia 90 (meta do piloto, 50 para 25 por ano)'],
     [100,'% de conclusão dos treinamentos regulatórios'],
     [4,'de 5 na nota de utilidade (NTS) por treinamento'],
     [45,'dias até a primeira tarefa real (rampagem)']],
     nota:'São metas do piloto, não resultados. Diga isso. Login e acesso não contam: contam retenção, conclusão, utilidade e rampagem.' },
-  { tipo:'cta', seg:15,
+  { tipo:'cta', seg:10,
     nota:'Peça o piloto: uma coorte, 90 dias, comparar com quem não jogou. Agradeça às mentorias.' }
 ];
 
@@ -241,6 +259,8 @@ function montar(t) {
     case 'linha':
       h = fundo(t.fundo, true) + veu(.7) + hud(t) + `<div class="janela"><h2>${t.objetivo}</h2><div class="linha">` +
         t.itens.map((x, k) => `<div style="--k:${k}"><b>${x[0]}</b><h3>${x[1]}</h3><p>${x[2]}</p></div>`).join('') + '</div></div>'; break;
+    case 'duas':
+      h = `<div class="duas">${t.itens.map((x, k) => `<figure>${x.v ? `<video src="${x.v}" muted playsinline ${t.sincronizar ? '' : 'autoplay loop'}${k === 0 && t.sincronizar ? ' controls' : ''}></video>` : `<img src="${x.i}" alt="">`}<figcaption>${x.r}</figcaption></figure>`).join('')}</div>` + hud(t); break;
     case 'placar':
       h = fundo({ i:N+'conflito_2.jpg' }, true) + veu(.75) + hud(t) + `<div class="janela"><h2>${t.objetivo}</h2><div class="placar">` +
         t.itens.map(x => `<div><b data-alvo="${x[0]}">${movimento ? 0 : x[0]}</b><span>${x[1]}</span></div>`).join('') + '</div></div>'; break;
@@ -252,6 +272,14 @@ function montar(t) {
   }
   tela.className = t.tema || '';
   tela.innerHTML = h;
+  clearInterval(window._sinc);
+  if (t.sincronizar) {
+    const [ref, jogo] = tela.querySelectorAll('.duas video');
+    ref.addEventListener('play', () => jogo.play().catch(() => {}));
+    ref.addEventListener('pause', () => jogo.pause());
+    ref.play().catch(() => {});
+    window._sinc = setInterval(() => { if (!ref.paused && Math.abs(jogo.currentTime - ref.currentTime) > 0.15) jogo.currentTime = ref.currentTime; }, 400);
+  }
   tela.querySelectorAll('video[data-t]').forEach(v => v.addEventListener('ended', () => { v.currentTime = +v.dataset.t; v.play().catch(() => {}); }));
   document.getElementById('notas').innerHTML = `<b>ROTEIRO · ${t.seg} s</b> ${t.nota || ''}`;
   const p = tela.querySelector('[data-fala]');
