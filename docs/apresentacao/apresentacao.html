@@ -570,6 +570,8 @@ const telas = [
 
 const tela = document.getElementById('tela'), trans = document.getElementById('trans');
 let atual = 0, digitando = null, inicio = null;
+// Som: o navegador só deixa tocar com som depois do primeiro toque; a tela inicial pede esse toque.
+let som = false;
 const total = telas.reduce((s, t) => s + t.seg, 0);
 const movimento = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
@@ -583,7 +585,7 @@ function hud(t) {
 function fundo(f, desfocado) {
   if (!f) return '';
   const c = (f.contido ? ' contido' : '') + (desfocado ? ' desfoque' : '');
-  return f.v ? `<video class="fundo${c}" src="${f.v}#t=${f.t || 0}" data-t="${f.t || 0}" autoplay muted playsinline></video>` : `<img class="fundo${c}" src="${f.i}" alt="">`;
+  return f.v ? `<video class="fundo${c}" src="${f.v}#t=${f.t || 0}" data-t="${f.t || 0}" autoplay ${som ? '' : 'muted'} playsinline></video>` : `<img class="fundo${c}" src="${f.i}" alt="">`;
 }
 const veu = a => `<div class="veu" style="background:rgba(7,13,16,${a})"></div>`;
 function montar(t) {
@@ -603,7 +605,7 @@ function montar(t) {
       h = fundo(t.fundo, true) + veu(.7) + hud(t) + `<div class="janela"><h2>${t.objetivo}</h2><div class="linha">` +
         t.itens.map((x, k) => `<div style="--k:${k}"><b>${x[0]}</b><h3>${x[1]}</h3><p>${x[2]}</p></div>`).join('') + '</div></div>'; break;
     case 'duas':
-      h = `<div class="duas">${t.itens.map((x, k) => `<figure>${x.v ? `<video src="${x.v}" muted playsinline ${t.sincronizar ? '' : 'autoplay loop'}${k === 0 && t.sincronizar ? ' controls' : ''}></video>` : `<img src="${x.i}" alt="">`}<figcaption>${x.r}</figcaption></figure>`).join('')}</div>` + hud(t); break;
+      h = `<div class="duas">${t.itens.map((x, k) => `<figure>${x.v ? `<video src="${x.v}" ${som && k === 0 ? '' : 'muted'} playsinline ${t.sincronizar ? '' : 'autoplay loop'}${k === 0 && t.sincronizar ? ' controls' : ''}></video>` : `<img src="${x.i}" alt="">`}<figcaption>${x.r}</figcaption></figure>`).join('')}</div>` + hud(t); break;
     case 'placar':
       h = fundo({ i:N+'conflito_2.jpg' }, true) + veu(.75) + hud(t) + `<div class="janela"><h2>${t.objetivo}</h2><div class="placar">` +
         t.itens.map(x => `<div><b data-alvo="${x[0]}">${movimento ? 0 : x[0]}</b><span>${x[1]}</span></div>`).join('') + '</div></div>'; break;
@@ -676,6 +678,17 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', e => { if (e.target.closest('video, button')) return; ir(e.clientX < innerWidth * 0.3 ? atual - 1 : atual + 1); });
 atual = Math.max(0, Math.min(telas.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1));
 montar(telas[atual]);
+</script>
+<div id="iniciar" style="position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(7,13,16,.86);cursor:pointer;font:700 clamp(22px,3vw,40px) var(--f-titulo);color:#fff;text-align:center">▶ Toque para começar<br><span style="font:500 16px var(--f-texto);color:#a9bec3">com som</span></div>
+<script>
+document.getElementById('iniciar').addEventListener('click', e => {
+  e.stopPropagation();
+  som = true;
+  e.currentTarget.remove();
+  inicio = performance.now();
+  document.querySelectorAll('#tela video').forEach(v => { if (!v.closest('.duas') || v === document.querySelector('.duas video')) v.muted = false; v.play().catch(() => {}); });
+}, true);
+document.addEventListener('keydown', e => { const b = document.getElementById('iniciar'); if (b) { e.stopImmediatePropagation(); e.preventDefault(); b.click(); } }, true);
 </script>
 </body>
 </html>
