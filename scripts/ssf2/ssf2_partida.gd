@@ -16,6 +16,7 @@ var eventos: Array = []
 var acertos: Array = []  # por vítima: {rótulo do golpe: quantas vezes acertou}
 var projeteis: Array = []  # {"dono", "pos", "vel", "dados", "vida", "face", "stale", "golpe", "id", "quiques"}
 var vencedor := -1
+var perigos: RefCounted = null  # ssf2_apps_caindo (o ssf2_cena cria quando o andar tem "perigos")
 var _fase_t := 0
 var _duracao := {}  # fase → passos (do clipe countdownTimer do DAT67: 3-2-1, GO e GAME)
 var _uid_projetil := 0
@@ -59,6 +60,8 @@ func passo(entradas: Array) -> void:
 	_acertos()
 	_novos_projeteis()
 	_mover_projeteis()
+	if perigos != null and fase == "luta":
+		eventos.append_array(perigos.passo(self))
 	if vale:
 		_kos()
 	for l in lutadores:

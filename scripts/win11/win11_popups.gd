@@ -8,6 +8,7 @@ const TEXTOS := {
 	"office": ["Microsoft Office", "Sua avaliação gratuita do Office expira em 3 dias.\n\nSerá que dá tempo de terminar o onboarding?", "Lembrar depois", "popup-blocked"],
 	"teams": ["Microsoft Teams", "Reunião de alinhamento em 5 minutos.\n\nVocê pode ignorar. Todo mundo ignora.", "Ignorar", "notify"],
 	"pergaminhos": ["Onboarding", "Notebook configurado!\n\nFalta coletar os 3 pergaminhos no Open Space para o elevador liberar o próximo andar.", "Ok", "notify"],
+	"pasta_errada": ["Pasta errada", "", "Entendi", "error"],
 	"paint": ["Paint", "Acesso negado: estagiários não têm permissão para diversão.", "Entendi", "error"],
 }
 const ESPERA := {"explorador": [25.0, "antivirus"], "email": [40.0, "office"]}
@@ -45,12 +46,14 @@ func _depois(segundos: float, id: String) -> void:
 	t.start()
 
 
-func disparar(id: String) -> Control:
+func disparar(id: String, mensagem := "") -> Control:
 	if _desktop == null or not TEXTOS.has(id):
 		return null
 	if _abertos.has(id) and is_instance_valid(_abertos[id]):
-		return _abertos[id]
-	if id != "paint" and _vistos.get(id, false):
+		if id != "pasta_errada":
+			return _abertos[id]
+		_abertos[id].queue_free()  # o aviso mais novo substitui o anterior
+	if id != "paint" and id != "pasta_errada" and _vistos.get(id, false):
 		return null
 	_vistos[id] = true
 	var dados: Array = TEXTOS[id]
@@ -62,7 +65,7 @@ func disparar(id: String) -> Control:
 	var v := VBoxContainer.new()
 	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 12)
 	var msg := Label.new()
-	msg.text = dados[1]
+	msg.text = mensagem if mensagem != "" else dados[1]
 	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	msg.add_theme_color_override("font_color", Color("1c1c1c"))
 	msg.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -78,6 +81,12 @@ func disparar(id: String) -> Control:
 	_abertos[id] = j
 	_desktop.sons.tocar(dados[3])
 	return j
+
+
+func pasta_errada(arquivo: String, pasta: String) -> Control:
+	return disparar("pasta_errada", "\"%s\" não vai na pasta \"%s\".
+
+Dica: dê dois cliques no arquivo para ver o que ele é." % [arquivo, pasta])
 
 
 func abrir_paint_negado() -> Control:

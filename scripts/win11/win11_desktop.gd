@@ -5,6 +5,7 @@ extends Control
 signal tarefa_feita(id)
 signal fechar_pedido
 signal app_aberto(id)
+signal progresso
 
 const Sons := preload("res://scripts/win11/win11_sons.gd")
 const Tema := preload("res://scripts/win11/win11_tema.gd")
@@ -18,6 +19,8 @@ const AppExplorador := preload("res://scripts/win11/win11_app_explorador.gd")
 const AppNavegador := preload("res://scripts/win11/win11_app_navegador.gd")
 const AppBloco := preload("res://scripts/win11/win11_app_bloco.gd")
 const AppTerminal := preload("res://scripts/win11/win11_app_terminal.gd")
+const Objetivos := preload("res://scripts/win11/win11_objetivos.gd")
+const Arquivos := preload("res://scripts/sistema/arquivos.gd")
 const CONTEUDO := "res://data/win11_conteudo.json"
 const TAREFAS := ["ligar", "email", "arquivos", "intranet", "setup"]
 
@@ -29,6 +32,8 @@ var camada_janelas: Control
 var boot: Control
 var popups: Node
 var boot_visto := false
+var objetivos: Panel
+var arquivos_ok := {}  # arquivos de Downloads já colocados na pasta certa
 
 var _apps := {}  # id → {titulo, icone, fabrica}
 var _janelas := {}  # id → Win11Janela
@@ -181,7 +186,7 @@ func montar(rapido := false) -> void:
 	var d = JSON.parse_string(FileAccess.get_file_as_string(CONTEUDO))
 	_conteudo = d if d is Dictionary else {}
 	registrar_app("email", "Email", "email", func(): return _ligar(AppEmail.new()))
-	registrar_app("explorador", "Explorador de Arquivos", "explorador", func(): return _ligar(AppExplorador.new()))
+	registrar_app("explorador", "Explorador de Arquivos", "explorador", func(): return _ligar_explorador(AppExplorador.new()))
 	registrar_app("navegador", "Navegador", "navegador", func(): return _ligar(AppNavegador.new()))
 	registrar_app("bloco", "Bloco de Notas", "bloco", func():
 		_bloco = AppBloco.new()
@@ -193,6 +198,10 @@ func montar(rapido := false) -> void:
 	popups = Popups.new()
 	add_child(popups)
 	popups.ligar(self)
+	objetivos = Objetivos.new()
+	add_child(objetivos)
+	objetivos.ligar(self)
+	progresso.connect(objetivos.atualizar)
 	if boot_visto:
 		return
 	boot = Boot.new()
@@ -202,6 +211,49 @@ func montar(rapido := false) -> void:
 		marcar("ligar")
 		popups.agendar(self))
 	boot.iniciar(rapido)
+
+
+func _ligar_explorador(app: Control) -> Control:
+	_ligar(app)
+	app.restaurar(arquivos_ok)
+	app.arquivo_movido.connect(func(nome):
+		arquivos_ok[nome] = true
+		progresso.emit())
+	app.movimento_errado.connect(func(nome, pasta): popups.pasta_errada(nome, app.PASTAS.get(pasta, pasta)))
+	app.arquivo_aberto.connect(abrir_arquivo)
+	return app
+
+
+## Duplo clique num arquivo do Explorador: imagem abre no visualizador, documento abre no Bloco de Notas.
+func abrir_arquivo(nome: String) -> Panel:
+	var imagens: Dictionary = _conteudo.get("imagens", {})
+	if imagens.has(nome):
+		return abrir_imagem(nome, String(imagens[nome]))
+	var textos: Dictionary = _conteudo.get("textos", {})
+	var j := abrir_app("bloco")
+	if j != null and is_instance_valid(_bloco):
+		_bloco.abrir_texto(nome, String(textos.get(nome, "(arquivo vazio)")))
+	return j
+
+
+func abrir_imagem(nome: String, caminho: String) -> Panel:
+	var tex := Arquivos.textura(caminho)
+	if tex == null:
+		return null
+	var j := Janela.new()
+	j.titulo = nome
+	j.size = Vector2(380, 520)
+	j.position = Vector2(300, 20) + Vector2(24, 24) * (camada_janelas.get_child_count() % 4)
+	camada_janelas.add_child(j)
+	var tr := TextureRect.new()
+	tr.texture = tex
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	j.conteudo.add_child(tr)
+	j.abrir()
+	sons.tocar("default")
+	return j
 
 
 func _ligar(app: Control) -> Control:
@@ -228,12 +280,15 @@ func tudo_feito() -> bool:
 
 
 func estado() -> Dictionary:
-	return {"feitas": feitas.duplicate(), "boot_visto": boot_visto or tudo_feito()}
+	return {"feitas": feitas.duplicate(), "boot_visto": boot_visto or tudo_feito(), "arquivos_ok": arquivos_ok.duplicate()}
 
 
 func carregar(e: Dictionary) -> void:
 	feitas = (e.get("feitas", {}) as Dictionary).duplicate()
 	boot_visto = bool(e.get("boot_visto", false))
+	arquivos_ok = (e.get("arquivos_ok", {}) as Dictionary).duplicate()
+	if objetivos != null:
+		objetivos.atualizar()
 	if boot_visto:
 		if boot != null and is_instance_valid(boot):
 			boot.queue_free()

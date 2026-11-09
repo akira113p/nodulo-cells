@@ -52,6 +52,12 @@ func setup(g: Node2D, p: Node2D) -> void:
 	add_child(_sons)
 
 
+## "Reiniciar andar" no Open Space: o notebook volta a desligado, sem nenhuma tarefa feita.
+func reiniciar() -> void:
+	_estado_salvo = {}
+	_avisou_pergaminhos = false
+
+
 func on_room_loaded(room_id: String) -> void:
 	_sala = room_id
 	if estado != "fora":

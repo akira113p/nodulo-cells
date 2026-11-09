@@ -1,0 +1,150 @@
+{
+ "superficies": [
+  {
+   "tipo": "solido",
+   "a": [
+    80,
+    560
+   ],
+   "b": [
+    1000,
+    560
+   ],
+   "peca": "taskbar",
+   "instancia": 1
+  },
+  {
+   "tipo": "plataforma",
+   "a": [
+    170,
+    420
+   ],
+   "b": [
+    390,
+    420
+   ],
+   "espessura": 12,
+   "peca": "janela_1",
+   "instancia": 2
+  },
+  {
+   "tipo": "plataforma",
+   "a": [
+    690,
+    420
+   ],
+   "b": [
+    910,
+    420
+   ],
+   "espessura": 12,
+   "peca": "janela_2",
+   "instancia": 3
+  },
+  {
+   "tipo": "plataforma",
+   "a": [
+    430,
+    300
+   ],
+   "b": [
+    650,
+    300
+   ],
+   "espessura": 12,
+   "peca": "janela_3",
+   "instancia": 4
+  }
+ ],
+ "mascara_solida": {
+  "png": "res://assets/ssf2_janelas/solido.png",
+  "pos": [
+   -400,
+   -300
+  ],
+  "px_por_unidade": 2.0
+ },
+ "bordas": [
+  {
+   "pos": [
+    80,
+    560
+   ],
+   "lado": -1,
+   "caixa": [
+    75,
+    555,
+    10,
+    10
+   ]
+  },
+  {
+   "pos": [
+    1000,
+    560
+   ],
+   "lado": 1,
+   "caixa": [
+    995,
+    555,
+    10,
+    10
+   ]
+  }
+ ],
+ "limite_ko": [
+  -218,
+  -169,
+  1515,
+  1042
+ ],
+ "limite_camera": [
+  -14,
+  7,
+  1100,
+  711
+ ],
+ "entradas": {
+  "p1": [
+   300,
+   540
+  ],
+  "p2": [
+   780,
+   540
+  ]
+ },
+ "renascer": {
+  "p1": [
+   330,
+   150
+  ],
+  "p2": [
+   750,
+   150
+  ]
+ },
+ "rotulos_iniciais": {},
+ "camadas": [
+  {
+   "png": "res://assets/ssf2_janelas/fundo.png",
+   "pos": [
+    -400,
+    -300
+   ],
+   "z": 0,
+   "paralaxe": 1.0,
+   "escala": 2.0
+  },
+  {
+   "png": "res://assets/ssf2_janelas/janelas.png",
+   "pos": [
+    -400,
+    -300
+   ],
+   "z": 1,
+   "paralaxe": 1.0,
+   "escala": 2.0
+  }
+ ]
+}

@@ -11,6 +11,7 @@ signal resultado_fechado  # o jogador confirmou (ou o tempo acabou) depois da te
 
 const SSF2Dados := preload("res://scripts/ssf2/ssf2_dados.gd")
 const SSF2Cena := preload("res://scripts/ssf2/ssf2_cena.gd")
+const DcAssets := preload("res://scripts/world/dc_assets.gd")
 const RAIZ := "res://assets/rea/ssf2/luta/"
 const LUTAS := "res://data/ssf2_lutas.json"
 const K := 2.0  # px da tela por px do SSF2 (640×360 em 1280×720)
@@ -22,6 +23,7 @@ const RESULTADO_MAXIMO := 6.0
 # os filtros dos campos "damage" do DAT55: Glow preto (blur 3, força 6) e DropShadow preto (45°, distância 1,5)
 const CONTORNO := 1.5
 const SOMBRA := Vector2(1.06, 1.06)
+const TEXTO_CONTROLES := "CONTROLES\nA/D ou setas: mover\nW, seta cima ou Espaço: pular\nS ou seta baixo: agachar\nJ: golpe\nK: especial\nL: escudo\nL e J: agarrar\nEsc: pausa"
 
 static var _fontes := {}
 
@@ -29,6 +31,7 @@ var cena: CanvasLayer
 var _placares: Array = []  # por lutador: {"pulso", "dano", "pct", "vidas", "valor", "q", "cor"}
 var _contagem: Sprite2D
 var _legenda: Dictionary = {}
+var _controles: Dictionary = {}
 var _legenda_t := 0.0
 var _pausa: Control
 var _resultado: Control
@@ -44,6 +47,9 @@ var _botoes := {}
 var _licoes := {}
 var _tick := -1
 var _musica: AudioStreamPlayer
+var _montado := false  # o placar e as telas só montam quando a luta começa (na demonstração do andar 3 só há a fala)
+var _fala: Dictionary = {}  # a caixa de fala da demonstração (retrato do Meta Knight e texto)
+var _fala_caixa: Control
 
 
 func _init() -> void:
@@ -54,11 +60,17 @@ func _init() -> void:
 func ligar(c: CanvasLayer) -> void:
 	cena = c
 	_licoes = licoes_do_chefe(String(c.partida.lutadores[1].id))
-	_montar()
 	c.passou.connect(_ao_passo)
 	c.pausou.connect(_ao_pausar)
 	c.terminou.connect(_ao_terminar)
 	sair.connect(func(): c.pediu_sair.emit())
+	if c.modo == "demo":
+		_montar_fala()
+		c.demo_fala.connect(_ao_fala_da_demo)
+		c.demo_terminou.connect(_ao_fim_da_demo)
+		_ao_fala_da_demo(c.fala_atual())
+	else:
+		_montar()
 
 
 ## As lições do andar do chefe em data/ssf2_lutas.json ({golpe: {"nome", "legenda", "cartao"}}).
@@ -99,6 +111,7 @@ static func cor_do_dano(dano: float) -> Color:
 # --- montagem -----------------------------------------------------------------------------------------
 
 func _montar() -> void:
+	_montado = true
 	var comum: Dictionary = SSF2Dados.comum()
 	var hud: Dictionary = comum.get("hud", {})
 	var pl: Dictionary = hud.get("placar", {})
@@ -118,6 +131,10 @@ func _montar() -> void:
 	add_child(_contagem)
 	_legenda = _texto_na_tela(Vector2(60, 26), 1160.0, 32, HORIZONTAL_ALIGNMENT_CENTER, fonte_texto)
 	(_legenda["no"] as Node).visible = false
+	# os controles, pequenos, no canto direito, para o jogador ver o que apertar durante a luta
+	_controles = _texto_na_tela(Vector2(1050, 260), 220.0, 14, HORIZONTAL_ALIGNMENT_LEFT, fonte_texto)
+	_escrever(_controles, TEXTO_CONTROLES)
+	(_controles["no"] as Node2D).modulate = Color(1, 1, 1, 0.85)
 	_musica = AudioStreamPlayer.new()
 	_musica.volume_db = -6.0
 	add_child(_musica)
@@ -157,7 +174,7 @@ func _novo_placar(i: int, pos: Vector2, hud: Dictionary, pl: Dictionary) -> Dict
 	var nome := _campo(pl["nome"], _fonte(String(SSF2Dados.comum().get("fonte_texto", ""))), false)
 	raiz.add_child(nome["no"])
 	var cn: Array = (pl["nome"]["texto"] as Dictionary).get("cor", [255, 255, 255, 255])
-	_escrever(nome, String(l.dados.get("nome", l.id)))
+	_escrever(nome, cena.nome_chefe if i == 1 and cena.nome_chefe != "" else String(l.dados.get("nome", l.id)))
 	_colorir(nome, Color8(int(cn[0]), int(cn[1]), int(cn[2]), int(cn[3])))
 	var vidas := []
 	var id := String(l.id)
@@ -347,10 +364,62 @@ func _montar_cartao(fonte: Font) -> void:
 		tentar_de_novo.emit())
 
 
+# --- fala da demonstração ---------------------------------------------------------------------------------
+
+# a caixa em baixo da tela: o retrato do Meta Knight (npc_idle.png, primeiro quadro) à esquerda e o texto, uma fala por vez
+func _montar_fala() -> void:
+	var fonte_texto := _fonte(String(SSF2Dados.comum().get("fonte_texto", "")))
+	_fala_caixa = Control.new()
+	_fala_caixa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_fala_caixa)
+	var painel := ColorRect.new()
+	painel.color = Color(0.05, 0.06, 0.12, 0.88)
+	painel.position = Vector2(110, 600)  # só em cima da barra de tarefas: o vírus surge acima dela
+	painel.size = Vector2(1060, 112)
+	painel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fala_caixa.add_child(painel)
+	var e := DcAssets.entry("anims", "npc_ssf2_meta_knight")
+	if not e.is_empty():
+		var at := AtlasTexture.new()
+		at.atlas = DcAssets.tex("anims", "npc_ssf2_meta_knight")
+		at.region = Rect2(0, 0, float(e.get("w", 64)), float(e.get("h", 57)))
+		var retrato := Sprite2D.new()
+		retrato.texture = at
+		retrato.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		retrato.scale = Vector2.ONE * 1.8
+		retrato.position = Vector2(190, 656)
+		_fala_caixa.add_child(retrato)
+	_fala = _texto_na_tela(Vector2(270, 608), 880.0, 24, HORIZONTAL_ALIGNMENT_LEFT, fonte_texto)
+	remove_child(_fala["no"])
+	_fala_caixa.add_child(_fala["no"])
+	var dica := _texto_na_tela(Vector2(800, 688), 360.0, 14, HORIZONTAL_ALIGNMENT_RIGHT, fonte_texto)
+	_escrever(dica, "J / Enter / Espaço: avançar    Esc: pular")
+	remove_child(dica["no"])
+	_fala_caixa.add_child(dica["no"])
+
+
+func _ao_fala_da_demo(texto: String) -> void:
+	if not _fala.is_empty():
+		_escrever(_fala, texto)
+
+
+func _ao_fim_da_demo() -> void:
+	if _fala_caixa != null:
+		_fala_caixa.queue_free()
+		_fala_caixa = null
+		_fala = {}
+	_montar()
+
+
+## O texto da fala da demonstração que está na tela ("" fora dela).
+func fala_visivel() -> String:
+	return String((_fala["frente"] as Label).text) if not _fala.is_empty() else ""
+
+
 # --- a cada quadro --------------------------------------------------------------------------------------
 
 func _process(delta: float) -> void:
-	if cena == null or not is_instance_valid(cena) or cena.partida == null:
+	if not _montado or cena == null or not is_instance_valid(cena) or cena.partida == null:
 		return
 	var p = cena.partida
 	var passos := maxi(0, int(p.tick) - _tick) if _tick >= 0 else 0
@@ -422,10 +491,12 @@ func legenda_atual() -> String:
 	return String((_legenda["frente"] as Label).text) if (_legenda["no"] as Node).visible else ""
 
 
-# um especial do chefe acerta o estagiário: a legenda da lição (b*_air conta como b*)
+# um especial do chefe (ou um app que cai) acerta o estagiário: a legenda da lição (b*_air conta como b*)
 func _ao_passo(evs: Array) -> void:
 	for ev in evs:
-		if String(ev.get("t", "")) != "acerto" or int(ev.get("vitima", -1)) != 0 or int(ev.get("atacante", -1)) != 1:
+		if String(ev.get("t", "")) != "acerto" or int(ev.get("vitima", -1)) != 0:
+			continue
+		if int(ev.get("atacante", -1)) != 1 and String(ev.get("golpe", "")) != "app_caindo":
 			continue
 		var golpe := String(ev.get("golpe", "")).trim_suffix("_air")
 		if _licoes.has(golpe):
@@ -435,6 +506,8 @@ func _ao_passo(evs: Array) -> void:
 # --- pausa --------------------------------------------------------------------------------------------
 
 func _ao_pausar(pausado: bool) -> void:
+	if not _montado:
+		return
 	_pausa.visible = pausado and not _resultado.visible and not _cartao.visible
 	if _pausa.visible:
 		(_botoes["Continuar"] as Button).grab_focus()
@@ -455,7 +528,8 @@ func _ao_terminar(venceu: bool, _acertos: Dictionary) -> void:
 	var vencedor = p.lutadores[0] if venceu else p.lutadores[1]
 	var perdedor = p.lutadores[1] if venceu else p.lutadores[0]
 	_vencedor = String(vencedor.id)
-	_resultado_titulo.text = "%s venceu!" % String(vencedor.dados.get("nome", vencedor.id))
+	var nome_vencedor: String = cena.nome_chefe if not venceu and cena.nome_chefe != "" else String(vencedor.dados.get("nome", vencedor.id))
+	_resultado_titulo.text = "%s venceu!" % nome_vencedor
 	for pose in _poses:
 		(pose["no"] as Node).queue_free()
 	_poses = [_pose(vencedor, "win", Vector2(470, 600), 1, 3.0), _pose(perdedor, "lose", Vector2(830, 600), -1, 2.4)]
@@ -506,7 +580,7 @@ func _atualizar_resultado(delta: float) -> void:
 # no andar, as teclas são engolidas no _input (nada vaza para o escritório) e o placar as lê antes: o resultado
 # fecha com J/K/Enter/Espaço; na pausa e no cartão, cima/baixo trocam o botão e J/Enter/Espaço apertam
 func _input(ev: InputEvent) -> void:
-	if not (ev is InputEventKey) or not ev.pressed or ev.echo:
+	if not _montado or not (ev is InputEventKey) or not ev.pressed or ev.echo:
 		return
 	var k := (ev as InputEventKey).physical_keycode
 	var confirma := k in [KEY_J, KEY_K, KEY_ENTER, KEY_SPACE, KEY_KP_ENTER]

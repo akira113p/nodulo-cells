@@ -1,6 +1,6 @@
 extends RefCounted
 ## Dados das lutas do SSF2 (assets/rea/ssf2/luta/, gerados por tools/ssf2/luta_*.py a partir do .tar):
-## lutadores, palco Desk, motor, efeitos/sons comuns e a entrada vazia de um passo. Cada arquivo é lido
+## lutadores, palcos, motor, efeitos/sons comuns e a entrada vazia de um passo. Cada arquivo é lido
 ## uma vez só (cache estático): as lutas criam lutadores de novo a cada tentativa sem reler o disco.
 
 const SSF2Palco := preload("res://scripts/ssf2/ssf2_palco.gd")
@@ -8,7 +8,7 @@ const SSF2Motor := preload("res://scripts/ssf2/ssf2_motor.gd")
 const RAIZ := "res://assets/rea/ssf2/luta/"
 
 static var _lutadores := {}
-static var _palco: RefCounted = null
+static var _palcos := {}  # nome do palco → SSF2Palco (cache)
 static var _comum := {}
 
 
@@ -26,10 +26,20 @@ static func lutador(id: String) -> Dictionary:
 	return _lutadores[id]
 
 
+## Palco por nome: "desk" (o original, usado pelos testes), "desk_aereo" (sem a mesa) e "janelas" (área de trabalho).
+static func palco_por_nome(nome: String) -> RefCounted:
+	if not _palcos.has(nome):
+		var caminho := {"desk": RAIZ + "palco_desk.json", "desk_aereo": RAIZ + "palco_desk_aereo.json",
+			"janelas": "res://assets/ssf2_janelas/palco_janelas.json"}.get(nome, "") as String
+		if caminho == "":
+			push_error("SSF2: palco desconhecido: " + nome)
+			return null
+		_palcos[nome] = SSF2Palco.carregar(caminho)
+	return _palcos[nome]
+
+
 static func palco() -> RefCounted:
-	if _palco == null:
-		_palco = SSF2Palco.carregar(RAIZ + "palco_desk.json")
-	return _palco
+	return palco_por_nome("desk")
 
 
 static func motor() -> Dictionary:

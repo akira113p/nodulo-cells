@@ -72,6 +72,11 @@ static func imagem(caminho: String) -> Image:
 	return img
 
 
+## PNG com res:// vale como está (palcos fora de assets/rea); senão é relativo a RAIZ.
+static func _caminho(png: String) -> String:
+	return png if png.begins_with("res://") else RAIZ + png
+
+
 func _ler(d: Dictionary) -> void:
 	for s in d.get("superficies", []):
 		var item: Dictionary = (s as Dictionary).duplicate()
@@ -87,11 +92,11 @@ func _ler(d: Dictionary) -> void:
 	for k in d.get("renascer", {}):
 		renascer[k] = _v(d["renascer"][k])
 	for c in d.get("camadas", []):
-		camadas.append({"png": RAIZ + String(c["png"]), "pos": _v(c["pos"]), "z": int(c.get("z", 0)),
+		camadas.append({"png": _caminho(String(c["png"])), "pos": _v(c["pos"]), "z": int(c.get("z", 0)),
 			"paralaxe": float(c.get("paralaxe", 1.0)), "escala": float(c.get("escala", 2.0))})
 	var ms: Dictionary = d.get("mascara_solida", {})
 	if not ms.is_empty():
-		_mascara = imagem(RAIZ + String(ms["png"]))
+		_mascara = imagem(_caminho(String(ms["png"])))
 		_mascara_pos = _v(ms["pos"])
 		_mascara_k = float(ms.get("px_por_unidade", 2.0))
 		if _mascara != null:
@@ -221,6 +226,48 @@ func parede(x_de: float, x_para: float, y_topo: float, y_pe: float) -> float:
 			return x
 		x = nx
 	return NAN
+
+
+## O canto esquerdo e o piso do palco, para o computador saber onde é "dentro": a borda da mesa no palco original; no palco só
+## de plataformas, o x da plataforma mais à esquerda e o y da mais baixa.
+func ancora() -> Vector2:
+	if not bordas.is_empty():
+		return bordas[0]["pos"]
+	var x := INF
+	var y := -INF
+	for s in superficies:
+		if String(s["tipo"]) != "plataforma":
+			continue
+		x = minf(x, minf((s["a"] as Vector2).x, (s["b"] as Vector2).x))
+		y = maxf(y, (s["a"] as Vector2).y)
+	return Vector2(x, y)
+
+
+## Para onde o computador deve ir para voltar ao palco: no original, o meio da mesa; sem mesa, o meio da plataforma mais perto de x.
+func centro_seguro(x: float) -> float:
+	if not bordas.is_empty():
+		return (bordas[0]["pos"] as Vector2).x + 260.0
+	var melhor := x
+	var melhor_d := INF
+	for s in superficies:
+		if String(s["tipo"]) != "plataforma":
+			continue
+		var cx := ((s["a"] as Vector2).x + (s["b"] as Vector2).x) * 0.5
+		if absf(cx - x) < melhor_d:
+			melhor_d = absf(cx - x)
+			melhor = cx
+	return melhor
+
+
+## Limite à direita em que o computador ainda anda: o fixo de antes no palco original; sem mesa, a ponta da última plataforma.
+func direita_segura(padrao: float) -> float:
+	if not bordas.is_empty():
+		return padrao
+	var x := -INF
+	for s in superficies:
+		if String(s["tipo"]) == "plataforma":
+			x = maxf(x, maxf((s["a"] as Vector2).x, (s["b"] as Vector2).x))
+	return x
 
 
 func borda_perto(pos: Vector2, raio: float) -> Dictionary:

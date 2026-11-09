@@ -2,6 +2,9 @@ extends Control
 ## Explorador de Arquivos: arrastar os 5 arquivos de Downloads para a pasta certa. Conclui a tarefa "arquivos".
 
 signal tarefa_feita(id)
+signal arquivo_movido(nome)
+signal movimento_errado(nome, pasta)
+signal arquivo_aberto(nome)
 
 const Sons := preload("res://scripts/win11/win11_sons.gd")
 const Tema := preload("res://scripts/win11/win11_tema.gd")
@@ -109,14 +112,25 @@ func abrir_pasta(pasta: String) -> void:
 		_icones[n] = item
 
 
+## Reaplica o progresso de uma abertura anterior do Explorador (arquivo → true se já foi para a pasta certa).
+func restaurar(ok: Dictionary) -> void:
+	for n in ok:
+		if _destino.has(n):
+			_local[n] = _destino[n]
+	_feito = arquivos_em("Downloads").is_empty()
+	abrir_pasta(_aberta)
+
+
 func mover(nome: String, pasta: String) -> bool:
 	if not _local.has(nome) or not PASTAS.has(pasta) or _local[nome] == pasta:
 		return false
 	if pasta != _destino[nome]:
 		_sons.tocar("error")
+		movimento_errado.emit(nome, pasta)
 		return false
 	_local[nome] = pasta
 	_sons.tocar("ding")
+	arquivo_movido.emit(nome)
 	abrir_pasta(_aberta)
 	if not _feito and arquivos_em("Downloads").is_empty():
 		_feito = true
@@ -127,7 +141,11 @@ func mover(nome: String, pasta: String) -> bool:
 
 func _item_input(nome: String, e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
-		if e.pressed:
+		if e.pressed and e.double_click:
+			_arrastando = ""
+			_fantasma.visible = false
+			arquivo_aberto.emit(nome)
+		elif e.pressed:
 			_arrastando = nome
 			_fantasma.size = Vector2(32, 32)
 			_fantasma.global_position = e.global_position - Vector2(16, 16)

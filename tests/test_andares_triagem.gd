@@ -119,7 +119,7 @@ func _perfeito() -> bool:
 	expect(game.andares.estado == "fora" and game.andares.tela == null, "a tela some ao concluir")
 	expect(game.andares.feitos.has("seguranca"), "o desafio fica registrado")
 	expect(int(game.ssf2_andar.bonus_por_andar.get("seguranca", -1)) == 2, "seis acertos dão bônus 2")
-	expect(game.ssf2_andar.estado == "provocacao", "depois da triagem vem a provocação do Meta Knight")
+	expect(game.ssf2_andar.estado == "transicao", "depois da triagem vem o corte para a demonstração (o andar 3 não tem provocação)")
 	expect(game.ssf2_andar.nivel_efetivo() == 3, "o computador começa 2 níveis mais fraco (5 − 2 = 3)")
 	game.ssf2_andar._encerrar(true)
 	return true
@@ -133,7 +133,7 @@ func _pular() -> bool:
 	expect(game.andares.estado == "fora", "Esc pula a triagem")
 	expect(not game.andares.feitos.has("seguranca"), "pular não conta como feito")
 	expect(int(game.ssf2_andar.bonus_por_andar.get("seguranca", 0)) == 0, "pular não dá bônus")
-	expect(game.ssf2_andar.estado == "provocacao" and game.ssf2_andar.nivel_efetivo() == 5, "pular segue para a luta no nível normal")
+	expect(game.ssf2_andar.estado == "transicao" and game.ssf2_andar.nivel_efetivo() == 5, "pular segue para a luta no nível normal")
 	game.ssf2_andar._encerrar(true)
 	# errar tudo: a integridade cai e o bônus é zero
 	npc = _andar3()
@@ -162,7 +162,7 @@ func _nao_repete() -> bool:
 			break
 		_tecla(KEY_E)
 	expect(game.andares.estado == "fora", "com o desafio feito, não abre de novo")
-	expect(game.ssf2_andar.estado == "provocacao", "vai direto à provocação")
+	expect(game.ssf2_andar.estado == "transicao", "vai direto ao corte da demonstração")
 	expect(game.ssf2_andar.nivel_efetivo() == 4, "o bônus 1 continua valendo (5 − 1 = 4)")
 	game.ssf2_andar._encerrar(true)
 	return true

@@ -6,6 +6,7 @@ extends SceneTree
 # vencido só tem a fala 3 e as teclas do escritório não vazam durante a luta.
 
 const MAIN_SCENE := preload("res://scenes/main.tscn")
+const SSF2Dados := preload("res://scripts/ssf2/ssf2_dados.gd")
 
 var falhas := 0
 var game: Node
@@ -26,7 +27,7 @@ func _run() -> void:
 	expect(tem, "o jogo tem o nó das lutas do SSF2")
 	if tem:
 		for secao in ["_andar3_fluxo", "_andar4_fluxo", "_derrota_cartao", "_tentar_de_novo_cinco_vezes", "_sair_da_luta",
-				"_ja_vencido", "_teclas_nao_vazam"]:
+				"_ja_vencido", "_teclas_nao_vazam", "_demonstracao_do_andar3", "_demo_esc_e_retentativa", "_crise_com_provocacao"]:
 			var r = await call(secao)
 			if r != true:
 				expect(false, "seção %s não terminou (erro de script?)" % secao)
@@ -101,6 +102,8 @@ func _ate_a_luta(npc: Dictionary) -> bool:
 		a._process(1.0 / 30.0)
 	if a.estado != "luta" or a.cena == null:
 		return false
+	if a.cena.modo == "demo":  # o andar 3 começa pela demonstração; estas seções querem a luta
+		a.cena.pular_demo()
 	a.cena.partida.fase = "luta"
 	return true
 
@@ -288,3 +291,108 @@ func _contar_glitches(no: Node) -> int:
 	for f in no.get_children():
 		n += _contar_glitches(f)
 	return n
+
+
+# --- demonstração do andar 3 e o palco do andar 4 ---------------------------------------------------------
+
+func _demonstracao_do_andar3() -> bool:
+	var npc := _andar("seguranca")
+	var a = game.ssf2_andar
+	var lutas: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ssf2_lutas.json"))
+	var demo: Array = lutas["seguranca"]["demonstracao"]
+	# a triagem vem antes: sem o desafio feito ela abre e nada de demonstração ainda
+	game.andares.feitos.erase("seguranca")
+	_falar(npc)
+	for i in 10:
+		if not game.dialogue_active:
+			break
+		_tecla(KEY_E)
+	expect(game.andares.estado != "fora" and a.estado == "fora", "a triagem abre antes da demonstração (andares %s, SSF2 %s)" % [game.andares.estado, a.estado])
+	game.andares.encerrar()
+	a._apos_o_desafio({"bonus": 0})
+	expect(a.estado == "transicao", "sem provocação: o corte vai direto (estado %s)" % a.estado)
+	for i in 400:
+		if a.estado == "luta":
+			break
+		a._process(1.0 / 30.0)
+	expect(a.estado == "luta" and a.cena != null and a.cena.modo == "demo", "depois do corte começa a demonstração (estado %s)" % a.estado)
+	if a.cena == null:
+		return true
+	expect(a.cena.partida.palco == SSF2Dados.palco_por_nome("janelas"), "o palco é o das janelas")
+	expect(a.hud.fala_visivel() == String(demo[0]["fala"]), "a primeira fala aparece (\"%s\")" % a.hud.fala_visivel())
+	expect(a.cena.partida.fase == "pronto" and a.cena.partida.tick == 0, "a partida não anda na demonstração")
+	for k in 40:
+		a.cena._passo()
+	expect(a.cena.partida.tick == 0, "a lógica da luta não corre na demonstração")
+	_tecla(KEY_J)
+	expect(a.hud.fala_visivel() == String(demo[1]["fala"]), "J avança para a segunda fala")
+	_tecla(KEY_ENTER)
+	_tecla(KEY_SPACE)
+	_tecla(KEY_J)
+	_tecla(KEY_ENTER)
+	expect(a.cena.modo == "demo" and a.hud.fala_visivel() == String(demo[5]["fala"]), "a sexta fala (modo %s)" % a.cena.modo)
+	for k in 200:
+		a.cena._passo()  # as ações rodam: popup, infecção, quedas, vírus
+	_tecla(KEY_J)
+	expect(a.cena.modo == "luta", "depois da última fala começa a luta (modo %s)" % a.cena.modo)
+	expect(a.hud.botao("Continuar") != null, "o placar da luta foi montado")
+	expect(a.cena.partida.fase == "pronto", "a luta começa no 3-2-1")
+	expect(a.cena.partida.perigos != null, "os apps caindo estão ligados")
+	_derrota_de_sem_cartao()
+	return true
+
+
+func _derrota_de_sem_cartao() -> void:
+	var a = game.ssf2_andar
+	a.cena.partida.fase = "luta"
+	a.cena.pausar(true)
+	a.hud.botao("Sair da luta").pressed.emit()
+
+
+func _demo_esc_e_retentativa() -> bool:
+	var npc := _andar("seguranca")
+	var a = game.ssf2_andar
+	_falar(npc)
+	for i in 10:
+		if not game.dialogue_active:
+			break
+		_tecla(KEY_E)
+	for i in 400:
+		if a.estado == "luta":
+			break
+		a._process(1.0 / 30.0)
+	expect(a.cena != null and a.cena.modo == "demo", "a demonstração começa")
+	_tecla(KEY_ESCAPE)
+	expect(a.cena.modo == "luta" and not a.cena.pausada, "Esc pula a demonstração inteira (modo %s)" % a.cena.modo)
+	a.cena.partida.fase = "luta"
+	_derrota_de(0)
+	await process_frame
+	a.hud.botao("Tentar de novo").pressed.emit()
+	await process_frame
+	expect(a.estado == "luta" and a.cena != null and a.cena.modo == "luta", "Tentar de novo não repete a demonstração")
+	a.cena.pausar(true)
+	a.hud.botao("Sair da luta").pressed.emit()
+	await process_frame
+	return true
+
+
+func _crise_com_provocacao() -> bool:
+	var npc := _andar("crise")
+	var a = game.ssf2_andar
+	_falar(npc)
+	for i in 10:
+		if not game.dialogue_active:
+			break
+		_tecla(KEY_E)
+	expect(a.estado == "provocacao", "a crise segue com a provocação (estado %s)" % a.estado)
+	for i in 600:
+		if a.estado == "luta":
+			break
+		a._process(1.0 / 30.0)
+	expect(a.estado == "luta" and a.cena != null and a.cena.modo == "luta", "e depois vai direto para a luta")
+	expect(a.cena.partida.palco == SSF2Dados.palco_por_nome("desk_aereo"), "no palco desk_aereo")
+	expect(a.cena.partida.perigos == null, "sem apps caindo")
+	a.cena.pausar(true)
+	a.hud.botao("Sair da luta").pressed.emit()
+	await process_frame
+	return true

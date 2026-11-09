@@ -47,7 +47,7 @@ func decidir(partida: RefCounted, eu: int) -> Dictionary:
 		return _fila.pop_front()
 	var palco = partida.palco
 	if me.cs == SSF2Lutador.REVIVAL:
-		return _e({"x": _para(me.pos.x, _centro(palco))}) if _rng.randf() < 0.06 else vazia
+		return _e({"x": _para(me.pos.x, _centro(palco, me.pos.x))}) if _rng.randf() < 0.06 else vazia
 	if _fora_do_palco(me, palco):
 		return _recuperar(me, palco)
 	if me.estado == "pendurado":
@@ -55,7 +55,7 @@ func decidir(partida: RefCounted, eu: int) -> Dictionary:
 	if me.estado == "no_chao":
 		return _levantar(me, alvo)
 	if me.estado in ["voando", "caindo", "atingido"]:
-		var e := _e({"x": _para(me.pos.x, _centro(palco))})
+		var e := _e({"x": _para(me.pos.x, _centro(palco, me.pos.x))})
 		if not me.no_chao and me.pos.y > alvo.pos.y - 200.0 and _rng.randf() < 0.04 * nivel:
 			e["escudo"] = true
 			e["escudo_p"] = true  # tech no chão
@@ -81,24 +81,23 @@ static func _para(de: float, para: float) -> int:
 	return 1 if para > de else -1
 
 
-func _centro(palco) -> float:
-	var b: Vector2 = palco.bordas[0].pos
-	return b.x + 260.0
+func _centro(palco, x: float) -> float:
+	return palco.centro_seguro(x)
 
 
 func _fora_do_palco(me, palco) -> bool:
-	var b: Vector2 = palco.bordas[0].pos
+	var b: Vector2 = palco.ancora()
 	if me.pos.x < b.x - MARGEM_PALCO:
 		return true
-	if me.pos.x > DIREITA_SEGURA + 60.0:
+	if me.pos.x > palco.direita_segura(DIREITA_SEGURA) + 60.0:
 		return true
 	return not me.no_chao and me.pos.y > b.y + 8.0
 
 
 # volta ao palco: segura para dentro, pula no ar e, sem pulos, usa o especial para cima
 func _recuperar(me, palco) -> Dictionary:
-	var b: Vector2 = palco.bordas[0].pos
-	var dentro := _para(me.pos.x, _centro(palco))
+	var b: Vector2 = palco.ancora()
+	var dentro := _para(me.pos.x, _centro(palco, me.pos.x))
 	var e := _e({"x": dentro})
 	if me.no_chao:
 		return e
@@ -244,8 +243,8 @@ func _lutar(me, alvo, palco) -> Dictionary:
 	# aproximar (sem passar da borda segura) e pular atrás de quem está em cima
 	var e := _e({})
 	var para_x: float = alvo.pos.x
-	var b: Vector2 = palco.bordas[0].pos
-	var x_segura := clampf(para_x, b.x + 25.0, DIREITA_SEGURA)
+	var b: Vector2 = palco.ancora()
+	var x_segura := clampf(para_x, b.x + 25.0, palco.direita_segura(DIREITA_SEGURA))
 	if absf(x_segura - me.pos.x) > 18.0:
 		e["x"] = _para(me.pos.x, x_segura)
 		_segurar = {"x": e["x"]}

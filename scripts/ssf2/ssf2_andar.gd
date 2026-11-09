@@ -1,6 +1,6 @@
 extends Node
 ## As lutas do SSF2 nos andares 3 (Meta Knight, segurança) e 4 (Ganondorf, crise) dentro do onboarding: as falas
-## 1–2 do chefe, a provocação real dele (o taunt neutro com a voz, na escala do NPC do escritório), o corte para o
+## 1–2 do chefe, a provocação real dele (o taunt neutro com a voz, na escala do NPC do escritório; o andar com "demonstracao" não tem provocação), o corte para o
 ## Desk, a luta (ssf2_cena + ssf2_hud), o resultado e, na vitória, a missão concluída e a fala 3; na derrota, o
 ## cartão com a lição do especial que mais acertou o estagiário e "Tentar de novo" com o computador um nível
 ## abaixo; "Sair da luta" volta ao andar sem concluir. Da provocação à volta, nenhuma tecla chega ao escritório.
@@ -150,6 +150,9 @@ func _exit_tree() -> void:
 # --- provocação: o taunt neutro do chefe no escritório ------------------------------------------------
 
 func _comecar_provocacao() -> void:
+	if _dados().has("demonstracao"):  # o andar tem demonstração no palco: sem provocação, o corte vai direto para ela
+		_cortar()
+		return
 	estado = "provocacao"
 	var d: Dictionary = SSF2Dados.lutador(String(_dados().get("chefe", "")))
 	_taunt_anim = (d.get("animacoes", {}) as Dictionary).get("taunt", {})
@@ -263,12 +266,12 @@ func _devolver_npc() -> void:
 
 # --- a luta -------------------------------------------------------------------------------------------
 
-func _nova_partida() -> void:
+func _nova_partida(com_demo := true) -> void:
 	_liberar_luta()
 	_soltar_crt()
 	cena = SSF2Cena.new()
 	add_child(cena)
-	cena.iniciar(String(_dados().get("chefe", "")), nivel_efetivo())
+	cena.iniciar(String(_dados().get("chefe", "")), nivel_efetivo(), _opcoes_da_luta(com_demo))
 	hud = SSF2Hud.new()
 	add_child(hud)
 	hud.ligar(cena)
@@ -283,6 +286,22 @@ func _nova_partida() -> void:
 	_venceu = false
 	_acertos = {}
 	estado = "luta"
+
+
+## O que o andar manda para a cena: palco, nome e visual do chefe, perigos e, na primeira luta, a demonstração.
+func _opcoes_da_luta(com_demo: bool) -> Dictionary:
+	var d := _dados()
+	var o := {"palco": String(d.get("palco", "desk"))}
+	for chave in ["nome_chefe", "visual_chefe", "perigos"]:
+		if d.has(chave):
+			o[chave] = d[chave]
+	if com_demo and d.has("demonstracao"):
+		o["demonstracao"] = d["demonstracao"]
+	var sis = game.get("sistema")
+	if sis != null:
+		o["reduzir_efeitos"] = bool((sis.opcoes as Dictionary).get("reduzir_efeitos", false))
+		o["sfx_glitch"] = sis.get("sfx_glitch")
+	return o
 
 
 func _liberar_luta() -> void:
@@ -312,7 +331,7 @@ func _ao_fechar_resultado() -> void:
 
 func _ao_tentar_de_novo() -> void:
 	nivel_atual[andar] = maxi(1, int(nivel_atual.get(andar, 5)) - 1)
-	_nova_partida()
+	_nova_partida(false)  # a demonstração só passa na primeira vez
 
 
 func _ao_sair() -> void:

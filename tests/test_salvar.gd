@@ -29,7 +29,7 @@ func _run() -> void:
 	game._cancel_gta_cameo()
 	Salvar.caminho_atual = SAVE
 	game.sistema.caminho_opcoes = OPC
-	for secao in ["_ida_e_volta", "_final_nao_salva", "_autosave", "_pausa"]:
+	for secao in ["_ida_e_volta", "_final_nao_salva", "_autosave", "_pausa", "_reiniciar_andar"]:
 		var r = await call(secao)
 		if r != true:
 			expect(false, "seção %s não terminou (erro de script?)" % secao)
@@ -44,6 +44,38 @@ func _run() -> void:
 		return
 	print("SALVAR ok")
 	quit(0)
+
+
+## "Reiniciar andar" zera só as missões, os itens e o desafio do andar atual (aqui o Open Space), não os de outros andares.
+func _reiniciar_andar() -> bool:
+	game.completed_missions = {"cracha_recepcao": true, "dossies_cultura": true, "notebook_configurado": true, "chamados_resolvidos": true,
+		"reg_lgpd": true, "celula_dourada": true}
+	game.collected_items = {}
+	game.dossies_coletados = 0
+	var salas: Array = game.config.get("salas", [])
+	var idx := 1  # salao
+	expect(String(salas[idx]["id"]) == "salao", "a sala 1 é o Open Space")
+	for item in salas[idx].get("itens", []):
+		game.collected_items[String(item["id"])] = true
+		if String(item.get("tipo", "")) in ["dossie", "dossie_raro", "livro_manual"]:
+			game.dossies_coletados += 1
+	game.collected_items["item_de_outro_andar"] = true
+	game.andares.feitos["salao"] = {"bonus": 1}
+	game.andares.feitos["seguranca"] = {"bonus": 2}
+	game.sistema.kpis.conflitos["x"] = {}
+	game.load_room(idx, 200.0)
+	game.sistema.reiniciar_andar()
+	for m in salas[idx].get("missoes", []):
+		expect(not game.completed_missions.has(String(m)), "a missão %s do andar foi zerada" % m)
+	expect(game.completed_missions.has("cracha_recepcao") and game.completed_missions.has("celula_dourada"), "as missões de outros andares ficam")
+	expect(game.dossies_coletados == 0, "os pergaminhos do andar voltam (%d)" % game.dossies_coletados)
+	expect(game.collected_items.has("item_de_outro_andar"), "o item de outro andar continua coletado")
+	for item in salas[idx].get("itens", []):
+		expect(not game.collected_items.has(String(item["id"])), "o item %s do andar voltou" % item["id"])
+	expect(not game.andares.feitos.has("salao") and game.andares.feitos.has("seguranca"), "o desafio do andar zera e o dos outros fica")
+	expect(game.sistema.kpis.conflitos.is_empty(), "os chamados do Open Space zeraram")
+	expect(game.current_room_idx == idx, "continua no mesmo andar")
+	return true
 
 
 func expect(cond: bool, msg: String) -> void:

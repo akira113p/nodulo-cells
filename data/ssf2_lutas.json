@@ -1,6 +1,21 @@
 {
  "seguranca": {
   "chefe": "meta_knight",
+  "palco": "janelas",
+  "nome_chefe": "VÍRUS.EXE",
+  "visual_chefe": "virus",
+  "perigos": {
+   "tipo": "apps_caindo",
+   "intervalo_inicial": 150,
+   "intervalo_minimo": 55,
+   "acelera_a_cada": 300,
+   "aviso": 30,
+   "gravidade": 0.55,
+   "vel_max": 14.0,
+   "dano": 7.0,
+   "no_chao": 25,
+   "max_simultaneos": 3
+  },
   "missao": "seguranca_aprovada",
   "nivel_cpu": 5,
   "falas_antes": [
@@ -9,6 +24,32 @@
   ],
   "fala_depois": 2,
   "licao_geral": 0,
+  "demonstracao": [
+   {
+    "fala": "Meta Knight: Esta é a área de trabalho de um colega. Tudo em ordem... por enquanto.",
+    "acao": "nada"
+   },
+   {
+    "fala": "Meta Knight: Veja o que acontece quando alguém clica num prêmio sem conferir o link.",
+    "acao": "popup_premio"
+   },
+   {
+    "fala": "Meta Knight: Pronto. O vírus entrou calado e começou a corromper os programas.",
+    "acao": "infectar"
+   },
+   {
+    "fala": "Meta Knight: Os apps caem um atrás do outro. Arquivos somem, senhas vazam, a rede inteira fica exposta.",
+    "acao": "apps_caem"
+   },
+   {
+    "fala": "Meta Knight: E ele copia quem você confia. Hoje ele está com a minha cara.",
+    "acao": "virus_surge"
+   },
+   {
+    "fala": "Meta Knight: Isso não pode acontecer na sua máquina. Derrote o vírus e desvie dos apps que caírem!",
+    "acao": "nada"
+   }
+  ],
   "licoes": {
    "b": {
     "nome": "Mach Tornado",
@@ -29,6 +70,11 @@
     "nome": "Dimensional Cape",
     "legenda": "Dimensional Cape é acesso indevido: some da vista e aparece onde não devia.",
     "cartao": "A Dimensional Cape te pegou como acesso indevido: ele sumiu e apareceu do seu lado sem ninguém ver. Bloqueie a tela ao levantar. Guarda aberta é convite."
+   },
+   "app_caindo": {
+    "nome": "Apps caindo",
+    "legenda": "Apps caindo: o vírus derruba o que está instalado.",
+    "cartao": "Os apps caindo te pegaram: é assim que um vírus se espalha pela máquina. Não instale programa de fonte estranha, mantenha tudo atualizado e, se algo travar de repente, avise a TI na hora."
    }
   }
  },
@@ -63,6 +109,7 @@
     "legenda": "Wizard's Dropkick é a mudança de última hora: cai do alto, sem aviso.",
     "cartao": "O Wizard's Dropkick te pegou como mudança de última hora: caiu do alto quando ninguém esperava. Combine prazos por escrito e avise mudanças assim que souber."
    }
-  }
+  },
+  "palco": "desk_aereo"
  }
 }

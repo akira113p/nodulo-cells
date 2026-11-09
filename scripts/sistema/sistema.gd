@@ -217,11 +217,44 @@ func _ao_escolher(item: String) -> void:
 			abrir_opcoes()
 		"Reiniciar andar":
 			fechar_pausa()
-			var salas: Array = game.config.get("salas", [])
-			game.load_room(game.current_room_idx, float(salas[game.current_room_idx].get("elevador_x", 200.0)))
+			reiniciar_andar()
 		"Menu principal":
 			fechar_pausa()
 			get_tree().reload_current_scene()
+
+
+## "Reiniciar andar": zera o progresso do andar atual (as missões da sala, os itens e pergaminhos dela, o desafio e o bônus da luta, as
+## tarefas do notebook e os chamados) e põe o estagiário de volta no elevador. Não mexe nos outros andares. No final (alarme do sacrifício) só
+## recarrega a sala, para não deixar a sequência final pela metade.
+func reiniciar_andar() -> void:
+	var salas: Array = game.config.get("salas", [])
+	var idx: int = game.current_room_idx
+	var sala: Dictionary = salas[idx]
+	var id := String(sala.get("id", ""))
+	var no_final: bool = game.get("sacrificio") != null and game.sacrificio.active()
+	if not no_final:
+		for m in sala.get("missoes", []):
+			game.completed_missions.erase(String(m))
+		for item in sala.get("itens", []):
+			var iid := String(item.get("id", ""))
+			if game.collected_items.has(iid):
+				game.collected_items.erase(iid)
+				if String(item.get("tipo", "")) in ["dossie", "dossie_raro", "livro_manual"]:
+					game.dossies_coletados = maxi(0, game.dossies_coletados - 1)
+		if game.get("andares") != null:
+			game.andares.feitos.erase(id)
+		if game.get("ssf2_andar") != null:
+			game.ssf2_andar.bonus_por_andar.erase(id)
+			game.ssf2_andar.nivel_atual.erase(id)
+		if id == "salao":
+			if game.get("win11_andar") != null:
+				game.win11_andar.reiniciar()
+			if kpis != null:
+				kpis.conflitos.clear()
+				kpis.checagens.clear()
+		game._show_toast("Andar reiniciado: as missões deste andar começaram de novo.", 3.5)
+		salvar_agora()
+	game.load_room(idx, float(sala.get("elevador_x", 200.0)))
 
 
 func abrir_opcoes() -> void:
