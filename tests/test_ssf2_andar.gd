@@ -390,7 +390,7 @@ func _crise_com_provocacao() -> bool:
 			break
 		a._process(1.0 / 30.0)
 	expect(a.estado == "luta" and a.cena != null and a.cena.modo == "luta", "e depois vai direto para a luta")
-	expect(a.cena.partida.palco == SSF2Dados.palco_por_nome("desk_aereo"), "no palco desk_aereo")
+	expect(a.cena.partida.palco == SSF2Dados.palco_por_nome("desk"), "no palco desk (com a mesa)")
 	expect(a.cena.partida.perigos == null, "sem apps caindo")
 	a.cena.pausar(true)
 	a.hud.botao("Sair da luta").pressed.emit()
