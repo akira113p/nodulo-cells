@@ -679,16 +679,16 @@ document.addEventListener('click', e => { if (e.target.closest('video, button'))
 atual = Math.max(0, Math.min(telas.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1));
 montar(telas[atual]);
 </script>
-<div id="iniciar" style="position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(7,13,16,.86);cursor:pointer;font:700 clamp(22px,3vw,40px) var(--f-titulo);color:#fff;text-align:center">▶ Toque para começar<br><span style="font:500 16px var(--f-texto);color:#a9bec3">com som</span></div>
+<div id="iniciar" style="position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(7,13,16,.82)"><div style="text-align:center"><div style="font:700 clamp(40px,7vw,96px)/1 var(--f-titulo);color:#fff;text-shadow:0 0 30px rgba(56,203,208,.5),3px 3px 0 #000;margin-bottom:28px">CIFRA CELLS</div><button id="btn-iniciar" style="all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:14px;padding:18px 44px;border-radius:12px;background:var(--ouro);color:#1a0f00;font:700 clamp(22px,2.6vw,34px) var(--f-hud);letter-spacing:.06em;box-shadow:0 0 0 4px rgba(255,208,77,.25),0 10px 30px rgba(0,0,0,.5)">▶ INICIAR</button><div style="margin-top:14px;font:500 15px var(--f-texto);color:#a9bec3">com som</div></div></div>
 <script>
-document.getElementById('iniciar').addEventListener('click', e => {
+document.getElementById('btn-iniciar').addEventListener('click', e => {
   e.stopPropagation();
   som = true;
-  e.currentTarget.remove();
+  document.getElementById('iniciar').remove();
   inicio = performance.now();
-  document.querySelectorAll('#tela video').forEach(v => { if (!v.closest('.duas') || v === document.querySelector('.duas video')) v.muted = false; v.play().catch(() => {}); });
+  document.querySelectorAll('#tela video').forEach(v => { if (!v.closest('.duas') || v === document.querySelector('.duas video')) v.muted = false; v.currentTime = +(v.dataset.t || 0); v.play().catch(() => {}); });
 }, true);
-document.addEventListener('keydown', e => { const b = document.getElementById('iniciar'); if (b) { e.stopImmediatePropagation(); e.preventDefault(); b.click(); } }, true);
+document.addEventListener('keydown', e => { const b = document.getElementById('btn-iniciar'); if (b) { e.stopImmediatePropagation(); e.preventDefault(); b.click(); } }, true);
 </script>
 </body>
 </html>
