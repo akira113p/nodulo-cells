@@ -191,19 +191,19 @@ const telas = [
   "seg": 17,
   "tema": "rpo",
   "fase": "A SOLUÇÃO",
-  "objetivo": "Onboarding jogado no Cifraverso",
+  "objetivo": "Onboarding gamificado no Cifraverso",
   "fundo": {
    "v": "videos/2026-11-09_jornada.mp4"
   },
   "quem": "JOGADOR Nº 1",
-  "nota": "<b>A solução</b> · Onboarding jogado · Cifra: empresa de cibersegurança fictícia · Jogador Nº 1: cada andar é um mundo · 3 Chaves + vilão Atalho de Onboarding",
+  "nota": "<b>A solução</b> · Onboarding gamificado · Cifra: empresa de cibersegurança fictícia · Jogador Nº 1: cada andar é um mundo · 3 Chaves + vilão Atalho de Onboarding",
   "fala": "Cifra, cibersegurança · um mundo por andar · 3 Chaves"
  },
  {
   "tipo": "linha",
   "seg": 17,
   "fase": "COMO FUNCIONA",
-  "objetivo": "Os 90 dias, jogados",
+  "objetivo": "Os 90 dias, gamificados",
   "fundo": {
    "i": "imagens/2026-11-09/mesa_3.jpg"
   },
@@ -594,7 +594,7 @@ function montar(t) {
     case 'video':
       h = fundo(t.fundo); break;
     case 'titulo':
-      h = fundo(t.fundo) + veu(.6) + `<div class="titulo-jogo"><h1>CIFRA CELLS<span>Onboarding de estagiários em 90 dias, jogado</span></h1>
+      h = fundo(t.fundo) + veu(.6) + `<div class="titulo-jogo"><h1>CIFRA CELLS<span>Onboarding de estagiários em 90 dias, gamificado</span></h1>
         <div class="menu"><b>Por que o estagiário vai embora antes do dia 90?</b></div></div>`; break;
     case 'jogo':
       h = fundo(t.fundo) + '<div class="veu"></div>' + hud(t) + `<div class="fala"><span class="quem">${t.quem}</span><p data-fala></p><span class="seguir">▼</span></div>`; break;
@@ -679,12 +679,14 @@ document.addEventListener('click', e => { if (e.target.closest('video, button'))
 atual = Math.max(0, Math.min(telas.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1));
 montar(telas[atual]);
 </script>
+<audio id="musica" src="audio/fundo_recepcao.m4a" loop preload="auto"></audio>
 <div id="iniciar" style="position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(7,13,16,.82)"><div style="text-align:center"><div style="font:700 clamp(40px,7vw,96px)/1 var(--f-titulo);color:#fff;text-shadow:0 0 30px rgba(56,203,208,.5),3px 3px 0 #000;margin-bottom:28px">CIFRA CELLS</div><button id="btn-iniciar" style="all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:14px;padding:18px 44px;border-radius:12px;background:var(--ouro);color:#1a0f00;font:700 clamp(22px,2.6vw,34px) var(--f-hud);letter-spacing:.06em;box-shadow:0 0 0 4px rgba(255,208,77,.25),0 10px 30px rgba(0,0,0,.5)">▶ INICIAR</button><div style="margin-top:14px;font:500 15px var(--f-texto);color:#a9bec3">com som</div></div></div>
 <script>
 document.getElementById('btn-iniciar').addEventListener('click', e => {
   e.stopPropagation();
   som = true;
   document.getElementById('iniciar').remove();
+  const mu = document.getElementById('musica'); mu.volume = 0.06; mu.play().catch(() => {});  // trilha da Recepção do jogo, bem baixa, só de detalhe
   inicio = performance.now();
   document.querySelectorAll('#tela video').forEach(v => { if (!v.closest('.duas') || v === document.querySelector('.duas video')) v.muted = false; v.currentTime = +(v.dataset.t || 0); v.play().catch(() => {}); });
 }, true);
