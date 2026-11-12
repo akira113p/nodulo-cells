@@ -731,8 +731,13 @@ document.addEventListener('keydown', e => { const b = document.getElementById('b
 </script>
 <script>
 // volume dos vídeos abaixo da trilha de fundo (pico do vídeo ≤ pico da música) (inclusive os criados depois)
-(function(){const m=v=>{v.volume=0.09};document.querySelectorAll('video').forEach(m);
+(function(){const m=v=>{v.volume=window._volv||0.09};document.querySelectorAll('video').forEach(m);
 new MutationObserver(l=>l.forEach(r=>r.addedNodes.forEach(n=>{if(n.tagName==='VIDEO')m(n);else if(n.querySelectorAll)n.querySelectorAll('video').forEach(m)}))).observe(document.documentElement,{childList:true,subtree:true});})();
+</script>
+<script>
+// slide 8: vídeo mais baixo; slide 15 (Loki): só a voz do vídeo, sem a trilha de fundo
+(function(){const _m=montar;montar=function(t){const i=telas.indexOf(t);window._volv=i===7?0.045:0.09;_m(t);
+const mu=document.getElementById('musica');if(i===14)mu.pause();else if(som)mu.play().catch(()=>{});};})();
 </script>
 </body>
 </html>
