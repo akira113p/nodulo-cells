@@ -698,11 +698,16 @@ document.getElementById('btn-iniciar').addEventListener('click', e => {
   e.stopPropagation();
   som = true;
   document.getElementById('iniciar').remove();
-  const mu = document.getElementById('musica'); mu.volume = 0.06; mu.play().catch(() => {});  // trilha da Recepção do jogo, bem baixa, só de detalhe
+  const mu = document.getElementById('musica'); mu.volume = 0.015; mu.play().catch(() => {});  // trilha da Recepção do jogo, bem baixa, só de detalhe
   inicio = performance.now();
   document.querySelectorAll('#tela video').forEach(v => { if (!v.closest('.duas') || v === document.querySelector('.duas video')) v.muted = false; v.currentTime = +(v.dataset.t || 0); v.play().catch(() => {}); });
 }, true);
 document.addEventListener('keydown', e => { const b = document.getElementById('btn-iniciar'); if (b) { e.stopImmediatePropagation(); e.preventDefault(); b.click(); } }, true);
+</script>
+<script>
+// volume dos vídeos em 1/4 (inclusive os criados depois)
+(function(){const m=v=>{v.volume=0.25};document.querySelectorAll('video').forEach(m);
+new MutationObserver(l=>l.forEach(r=>r.addedNodes.forEach(n=>{if(n.tagName==='VIDEO')m(n);else if(n.querySelectorAll)n.querySelectorAll('video').forEach(m)}))).observe(document.documentElement,{childList:true,subtree:true});})();
 </script>
 </body>
 </html>
