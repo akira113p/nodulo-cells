@@ -705,8 +705,8 @@ document.getElementById('btn-iniciar').addEventListener('click', e => {
 document.addEventListener('keydown', e => { const b = document.getElementById('btn-iniciar'); if (b) { e.stopImmediatePropagation(); e.preventDefault(); b.click(); } }, true);
 </script>
 <script>
-// volume dos vídeos em 1/4 (inclusive os criados depois)
-(function(){const m=v=>{v.volume=0.25};document.querySelectorAll('video').forEach(m);
+// volume dos vídeos abaixo da trilha de fundo (pico do vídeo ≤ pico da música) (inclusive os criados depois)
+(function(){const m=v=>{v.volume=0.09};document.querySelectorAll('video').forEach(m);
 new MutationObserver(l=>l.forEach(r=>r.addedNodes.forEach(n=>{if(n.tagName==='VIDEO')m(n);else if(n.querySelectorAll)n.querySelectorAll('video').forEach(m)}))).observe(document.documentElement,{childList:true,subtree:true});})();
 </script>
 </body>
