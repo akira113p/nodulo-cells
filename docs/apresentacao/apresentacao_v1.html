@@ -425,7 +425,7 @@
 </script>
 <script>
 // volume geral da apresentação: metade, em todos os vídeos (inclusive os criados depois)
-(function(){const m=v=>{v.volume=0.5};document.querySelectorAll('video').forEach(m);
+(function(){const m=v=>{v.volume=0.25};document.querySelectorAll('video').forEach(m);
 new MutationObserver(l=>l.forEach(r=>r.addedNodes.forEach(n=>{if(n.tagName==='VIDEO')m(n);else if(n.querySelectorAll)n.querySelectorAll('video').forEach(m)}))).observe(document.documentElement,{childList:true,subtree:true});})();
 </script>
 </body>
