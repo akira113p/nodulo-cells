@@ -11,3 +11,5 @@ __pycache__/
 *.pyc
 build/
 .vercel
+dashboard/node_modules/
+dashboard/dist/
