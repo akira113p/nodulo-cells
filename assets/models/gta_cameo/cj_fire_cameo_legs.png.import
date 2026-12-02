@@ -2,13 +2,10 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bc3a418pxsydt"
+uid="uid://cb37rb7jjy24e"
 path="res://.godot/imported/cj_fire_cameo_legs.png-73614f8b6b7204a83dd758eec2605bee.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "ae5a11591772fafac052ad78ab3a5306"
 }
 
 [deps]
@@ -26,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

@@ -33,7 +33,7 @@ Cada andar ensina uma parte do onboarding de verdade: cultura, acessos, seguran�
 
 ## Como jogar
 
-1. Baixe o **[NoduloCells-Windows.zip](https://github.com/akira113p/nodulo-cells/releases/latest/download/NoduloCells-Windows.zip)** (cerca de 300 MB).
+1. Baixe o **[NoduloCells-Windows.zip](https://github.com/akira113p/nodulo-cells/releases/latest/download/NoduloCells-Windows.zip)** (cerca de 255 MB).
 2. Extraia o `.zip` e abra o **`NoduloCells.exe`**. É um arquivo só, não precisa instalar nada nem ter o Godot.
 3. A primeira tela demora alguns segundos para abrir, porque o jogo carrega todos os andares.
 
